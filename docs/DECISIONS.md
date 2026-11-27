@@ -467,6 +467,17 @@ to the prototype and to the sections above.
   nothing when it isn't there. > "make the seeds create the same data as that rake task, I will change that later"
 - The Claude key is in the Rails credentials. Google sign-in waits for an OAuth client in Google Cloud Console.
 
+## 22. Pull request descriptions: "Stakes & confidence"
+
+Picked from 10 proposals, each one the shape of a real Smile pull request, applied to the sign-in card PR
+(`~/general/pr-description-alternatives/index.html`). Option 3, from smile-shopify-app-extensions #1967:
+
+- **Issue** (what it comes from), an optional `[!NOTE]` for the one thing not to miss, the **Stakes** and
+  **Confidence** checkboxes with a line each, **Description** as bold-led bullets, **Screenshots** as a Before/After
+  table, **How has this been tested?** (automated, then manual, saying what wasn't run) and **Dependencies**.
+- It lives in `.github/pull_request_template.md`, so GitHub fills it in for every new pull request.
+- No ticket line: orgnotes has no tracker.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

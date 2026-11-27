@@ -22,6 +22,7 @@ screens.
   Spanish, and it lives in `config/locales/es.yml`, never hard-coded in views.
 - Hotwire (Turbo + Stimulus) with importmap. No Node, no build step.
 - Minitest with fixtures. Every model and controller change comes with its tests.
+- Pull request descriptions follow `.github/pull_request_template.md` (decision 22).
 - `bin/ci` must pass before a commit: RuboCop (omakase), Brakeman, bundler-audit, tests, seeds.
 - Real company data never goes in the repo. It is loaded from a folder outside it (see `docs/PLAN.md`).
 - Secrets (the Claude key, the Google OAuth client) live in Rails credentials, never in code or `.env`.
