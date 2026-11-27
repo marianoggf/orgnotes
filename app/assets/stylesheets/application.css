@@ -637,6 +637,31 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .instruction-bar.waiting { visibility: hidden; }
 .instruction-bar.leaving { opacity: 0; transform: translateY(-4px); transition: opacity .4s, transform .4s; }
 @keyframes instruction-in { from { opacity: 0; transform: translateY(-4px); } }
+/* Thumbs for the assistant under its field, and the card a thumb opens to say more ("¿Te sirvió? + tarjeta", picked
+   from 10 proposals, decision 40). The text grows as it's typed, up to about ten lines. */
+.feedback { margin-top: 8px; }
+.feedback-row { display: flex; align-items: center; justify-content: flex-end; gap: 2px; font-size: 13px; color: var(--faint); }
+.feedback-q { margin-right: 4px; }
+.feedback-vote {
+  all: unset; box-sizing: border-box; cursor: pointer; display: grid; place-items: center; width: 32px; height: 32px;
+  border-radius: 999px; color: var(--faint); transition: background .15s, color .15s;
+}
+.feedback-vote:hover { background: var(--hover); color: var(--muted); }
+.feedback-vote:focus-visible { outline: 2px solid var(--accent-soft); }
+.feedback-vote[aria-pressed="true"] { background: var(--hover); color: var(--text); }
+.feedback-vote .t-ico { width: 17px; height: 17px; }
+.feedback-card {
+  display: flex; flex-direction: column; gap: 8px; margin-top: 8px; padding: 14px 14px 12px 16px; border-radius: 18px;
+  background: var(--surface); box-shadow: var(--shadow); animation: instruction-in .25s ease-out;
+}
+.feedback-card[hidden] { display: none; }
+.feedback-text {
+  all: unset; box-sizing: border-box; display: block; width: 100%; min-height: 44px; max-height: 240px; overflow-y: auto;
+  font-size: 14px; line-height: 1.5; color: var(--text); white-space: pre-wrap;
+}
+.feedback-text::placeholder { color: var(--faint); }
+.feedback-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.feedback-actions .btn { padding: 7px 14px; font-size: 13px; }
 .instruction-say { display: flex; align-items: center; gap: 8px; min-width: 0; margin-right: auto; }
 .instruction-say em { font-style: normal; }
 .instruction-bar[data-state="working"] .instruction-say em { color: var(--muted); }

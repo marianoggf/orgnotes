@@ -1,0 +1,20 @@
+<%# Under the card's field: thumbs up and down for the assistant, and pressing one opens a card to say more, its
+    question as the placeholder ("¿Te sirvió? + tarjeta", picked from 10 proposals, decision 40). It isn't sent
+    anywhere yet. %>
+<div class="feedback" data-controller="feedback" data-action="keydown.esc->feedback#cancel"
+  data-feedback-up-value="<%= t("assistant.feedback.up_placeholder") %>" data-feedback-down-value="<%= t("assistant.feedback.down_placeholder") %>">
+  <div class="feedback-row">
+    <span class="feedback-q"><%= t("assistant.feedback.question") %></span>
+    <% %w[ up down ].each do |vote| %>
+      <%= tag.button icon(:"thumbs_#{vote}"), type: "button", class: "feedback-vote", title: t("assistant.feedback.#{vote}"),
+        aria: { label: t("assistant.feedback.#{vote}"), pressed: false }, data: { feedback_target: vote, action: "feedback#vote", feedback_vote_param: vote } %>
+    <% end %>
+  </div>
+  <div class="feedback-card" hidden data-feedback-target="card">
+    <textarea class="feedback-text" rows="2" aria-label="<%= t("assistant.feedback.comment") %>" data-feedback-target="text" data-action="feedback#grow"></textarea>
+    <div class="feedback-actions">
+      <button class="btn" type="button" data-action="feedback#cancel"><%= t("assistant.feedback.cancel") %></button>
+      <button class="btn primary" type="button" data-action="feedback#cancel"><%= t("assistant.feedback.send") %></button>
+    </div>
+  </div>
+</div>

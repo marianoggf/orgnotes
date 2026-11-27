@@ -153,6 +153,15 @@ es:
     upload_image: Subir imagen
     upload_pdf: Subir PDF
     close_question: Cerrar
+    feedback:
+      question: ¿Te sirvió el asistente?
+      up: Me sirvió
+      down: No me sirvió
+      up_placeholder: ¿Qué te gustó?
+      down_placeholder: ¿Qué esperabas que hiciera?
+      comment: Comentario sobre el asistente
+      cancel: Cancelar
+      send: Enviar
     what_now: ¿Qué querés que haga?
     done: Listo.
     refused: Con eso no puedo ayudar.

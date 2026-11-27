@@ -869,6 +869,24 @@ Two changes:
 - **The prompt says not to put a stand-in**: when they ask for something it can't add (a video, a document), it
   says so instead of putting something else in its place.
 
+## 40. Thumbs for the assistant under its field, and a card to say more
+
+> "Que sea como […] la 9 pero con thumbs up and down. Al apretarlos, que permita enviar un comentario." Then, of
+> the second round: "Este […] la 2 pero que la pregunta solo esté como placeholder […] Que se agrande el height
+> generosamente pero hasta cierto punto a medida que el usuario escriba."
+
+To learn where the assistant goes wrong, from the people using it. Picked in two rounds of 10 proposals: first
+*under the field* (over buttons in the bubble, which only shows when the assistant changed nothing), then
+"¿Te sirvió? + tarjeta".
+
+- **Under the field, always there**: "¿Te sirvió el asistente?" and a thumb up and a thumb down, small and grey, on
+  the right. It works whether the assistant changed the card or answered in the bubble.
+- **A thumb opens a white card** under it, with only a text box (its question is the placeholder: "¿Qué esperabas
+  que hiciera?" for down, "¿Qué te gustó?" for up), Cancelar and Enviar. The box grows as it's typed, from two
+  lines up to about ten, then scrolls. The same thumb again, Cancelar or Esc closes it.
+- Enviar uses the app's primary button, as every modal does.
+- **Not sent yet**: what Enviar saves (the comment, the conversation, Claude's logs) is still being decided.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

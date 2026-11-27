@@ -110,6 +110,18 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".builder-col[data-instruction-placeholder-value='Decime qué agregar o cambiar'][data-instruction-answer-value='Respondele acá']"
   end
 
+  test "under the field, thumbs for the assistant open a card to say more, closed at first" do
+    get edit_topic_url(topics(:new_draft))
+
+    assert_select ".builder-col .instruction-bar + .feedback[data-controller=feedback]" do
+      assert_select ".feedback-q", "¿Te sirvió el asistente?"
+      assert_select "button.feedback-vote[type=button][aria-pressed=false][data-feedback-vote-param=up][aria-label='Me sirvió']"
+      assert_select "button.feedback-vote[type=button][aria-pressed=false][data-feedback-vote-param=down][aria-label='No me sirvió']"
+      assert_select ".feedback-card[hidden] textarea.feedback-text"
+    end
+    assert_select ".feedback[data-feedback-down-value='¿Qué esperabas que hiciera?'][data-feedback-up-value='¿Qué te gustó?']"
+  end
+
   test "opened while the assistant works or asks, the form says so" do
     conversation = assistant_conversations(:on_draft)
     conversation.messages.create!(role: "user", content: [ { type: "text", text: "Algo" } ], text: "Algo")
