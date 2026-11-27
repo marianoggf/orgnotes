@@ -19,6 +19,7 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".site.badge", "CUIT 30-11111111-1"
     assert_equal [ "A qué se dedican", "Con quién hablar", "Papeles" ], css_select(".entry-link").map(&:text)
     assert_select ".entry-peek", "Engorde de ganado en un campo de Mendoza."
+    assert_select ".entries-find .entries-find-badge + input[type=search][placeholder='¿Qué estás buscando?'][data-filter-target=input]"
     assert_select "#details-modal input[name='organization[name]'][value='Aldea S.A.']"
   end
 

@@ -480,6 +480,31 @@ Picked from 10 proposals, each one the shape of a real Smile pull request, appli
 - It lives in `.github/pull_request_template.md`, so GitHub fills it in for every new pull request.
 - No ticket line: orgnotes has no tracker.
 
+## 23. The topics' search box looks like the AI's
+
+> "Esto tiene que ser estilo text field para AI."
+
+Five rounds of options on Altair's page (`explorations/search-field-alternatives` to `-5`), each built on the pick
+before it:
+- **Round 1** (10, the company's own pastel): a sparkle, a microphone, a composer, chips… Not picked: > "I associate
+  this purple mix with AI interactions. Try again but with those colors." The colours come from the user's
+  reference, a round sparkle badge: blue `#6387d9`, violet `#7c74d9`, lilac `#b099ef`.
+- **Round 2** (10, in those colours): **picked 1, "AI badge"**: a gradient circle with a white sparkle at the start.
+- **Round 3** (5, a subtle gradient in the field itself): **picked 2, "Fade from the badge"**: a pale blue-to-lilac
+  tint behind the badge, fading to white by the middle.
+- **Round 4** (10, "animated, like a subtle wave"): **picked 4, "Shimmer"**: a sheen that crosses the field.
+  > "But more suble"
+- **Round 5** (10, calmer): **picked 2, "Fainter"**: the same sheen at half the strength, every 6 seconds. It stops
+  for people who ask their system for reduced motion.
+
+The placeholder is "¿Qué estás buscando?". The send arrow the options had is left out until AI search exists
+(decision 17 describes it): today the box only narrows the list as you type, and an arrow with nothing to send
+would be a button that does nothing.
+
+**The AI has its own colours**, the same blue-violet-lilac on every company, an exception to the company pastel
+rule below. The assistant's round button still uses the company's colour; whether it moves to the AI's colours is
+open.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like
@@ -491,7 +516,8 @@ Picked from 10 proposals, each one the shape of a real Smile pull request, appli
 - No labelled fact grids, no formal section headings, as few borders and boxes as possible.
 - No edit hints or helper text; inline buttons only.
 - One modal for everything (`openModal`).
-- Every new surface uses the company's own pastel (`--h-*`) for its accent.
+- Every new surface uses the company's own pastel (`--h-*`) for its accent, except what is the AI's, which uses the
+  AI's blue-violet-lilac (decision 23).
 - Design changes go through an options page on the real page first, unless the user asks for a direct change.
   Small direct asks (stack the cards, add a pencil) are just done.
 - Options pages are never published (no snel, no hosting): local HTML, opened in Chrome.

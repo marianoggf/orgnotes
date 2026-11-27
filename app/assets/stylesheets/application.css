@@ -11,6 +11,11 @@
   --accent: #3d5a80;
   --accent-soft: #e8edf3;
   --shadow: 0 1px 3px rgba(30,30,20,.04), 0 8px 28px rgba(30,30,20,.05);
+  /* The AI's own colours, the same on every company (decision 23). */
+  --ai-blue: #6387d9;
+  --ai-violet: #7c74d9;
+  --ai-lilac: #b099ef;
+  --ai-mix: linear-gradient(60deg, var(--ai-blue) 0%, var(--ai-violet) 45%, var(--ai-lilac) 100%);
 }
 
 * { box-sizing: border-box; }
@@ -338,12 +343,30 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
    when it changed) under a box that narrows them down. Clicking a row opens the entry's show page. Rows drag into
    any order: with the mouse from anywhere on the row, on touch by the grip, and with ↑ ↓ on the focused grip. */
 .entries { margin-top: 20px; }
+/* The box looks like the AI's ("Fainter shimmer", picked from 5 rounds of proposals): the gradient sparkle badge,
+   a pale blue-to-lilac tint fading out from it, and a faint sheen crossing it every 6 seconds. */
 .entries-find {
-  width: 100%; font: inherit; font-size: 15px; color: var(--text); background: var(--surface); border: 1px solid #e1e1da;
-  border-radius: 999px; padding: 11px 18px; margin-bottom: 14px; outline: none; box-shadow: 0 1px 2px rgba(0,0,0,.03);
+  position: relative; overflow: hidden; isolation: isolate; display: flex; align-items: center; gap: 6px;
+  margin-bottom: 14px; padding: 6px; border: 1px solid #e1e1da; border-radius: 999px; box-shadow: 0 1px 2px rgba(0,0,0,.03);
+  background: linear-gradient(90deg, #edf1fc 0%, #f5f0fe 28%, var(--surface) 60%); transition: border-color .15s;
 }
-.entries-find:focus { border-color: var(--h-fg); }
-.entries-find::placeholder { color: var(--faint); }
+.entries-find:focus-within { border-color: var(--ai-violet); }
+.entries-find::before {
+  content: ""; position: absolute; inset: 0 auto 0 0; z-index: -1; width: 45%; pointer-events: none;
+  background: linear-gradient(100deg, transparent 0%, rgba(176,153,239,.11) 45%, rgba(99,135,217,.07) 60%, transparent 100%);
+  transform: translateX(-110%); animation: entries-find-sheen 6s ease-in-out infinite;
+}
+@keyframes entries-find-sheen { 0% { transform: translateX(-110%); } 40%, 100% { transform: translateX(240%); } }
+@media (prefers-reduced-motion: reduce) { .entries-find::before { animation: none; } }
+.entries-find-badge {
+  flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; background: var(--ai-mix);
+}
+.entries-find-badge .t-ico { width: 18px; height: 18px; stroke: #fff; fill: #fff; }
+.entries-find input {
+  all: unset; box-sizing: border-box; flex: 1; min-width: 0; padding: 6px 14px 6px 6px; font-size: 15px; line-height: 1.5;
+  color: var(--text);
+}
+.entries-find input::placeholder { color: var(--faint); opacity: 1; }
 .entry-list {
   list-style: none; margin: 0; padding: 10px; position: relative;
   background: var(--surface); border-radius: 24px; box-shadow: var(--shadow);

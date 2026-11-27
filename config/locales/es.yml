@@ -70,7 +70,7 @@ es:
 
   topics:
     list:
-      find: Buscar una entrada
+      find: ¿Qué estás buscando?
       none: Ninguna entrada coincide con “%{query}”.
       move: Mover %{title} (arrastrá o usá las flechas)
     show:
