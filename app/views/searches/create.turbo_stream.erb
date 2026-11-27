@@ -9,7 +9,7 @@
     <% elsif @search.error %>
       <p class="empty entries-none"><%= t("assistant.#{@search.error}") %></p>
     <% else %>
-      <p class="empty entries-none"><%= t("topics.list.none", query: @search.query) %></p>
+      <p class="empty entries-none"><%= t("topics.list.none", organization: @search.organization.name, query: @search.query) %></p>
     <% end %>
   </div>
 <% end %>

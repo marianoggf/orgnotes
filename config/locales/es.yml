@@ -74,7 +74,7 @@ es:
   topics:
     list:
       find: ¿Qué tarjeta estás buscando?
-      none: Ninguna tarjeta coincide con “%{query}”.
+      none: En %{organization}, ninguna tarjeta coincide con “%{query}”.
       move: Mover %{title} (arrastrá o usá las flechas)
     show:
       count: "%{position} de %{total}"

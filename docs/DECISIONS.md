@@ -673,7 +673,7 @@ How it works:
   company's saved cards it names are shown, once each.
 - The picks take the list's place, each with Claude's reason (a dozen words at most) where the card's first line
   goes. The results don't drag. Emptying the box brings the list back.
-- Nothing found says "Ninguna tarjeta coincide con “…”"; a failed call says why, with the assistant's messages.
+- Nothing found says "En <empresa>, ninguna tarjeta coincide con “…”"; a failed call says why, with the assistant's messages.
 - The model is the assistant's (`claude-opus-5-5`) at low effort: about 2 to 3 seconds; the field breathes meanwhile.
   Haiku 5.5 was measured on the same six searches: faster (1 to 2 seconds) and about 35 times cheaper, but it added
   cards that didn't have it ("luz" brought the gas bill and the alarm). > "Usá Opus entonces."

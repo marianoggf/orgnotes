@@ -22,7 +22,7 @@ class SearchesControllerTest < ActionDispatch::IntegrationTest
       post organization_searches_url(organizations(:aldea)), params: { query: "hipopótamo" }, as: :turbo_stream
     end
 
-    assert_select ".entries-none", "Ninguna tarjeta coincide con “hipopótamo”."
+    assert_select ".entries-none", "En Aldea S.A., ninguna tarjeta coincide con “hipopótamo”."
   end
 
   test "when Claude can't be reached, it says so" do
