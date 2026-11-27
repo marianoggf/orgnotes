@@ -12,6 +12,9 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a.show-step[href='#{topic_path(topics(:about))}']"
     assert_select "a.show-step[href='#{topic_path(topics(:papers))}']"
     assert_select ".people li", 2
+    assert_select ".ai-input[placeholder='Preguntame sobre esta tarjeta']"
+    assert_select ".ai input[name=open_topic_id][value='#{topics(:people).id}']"
+    assert_select "turbo-cable-stream-source[signed-stream-name='#{Turbo::StreamsChannel.signed_stream_name([ users(:mariano), organizations(:aldea) ])}']"
   end
 
   test "every block type shows" do
@@ -25,6 +28,21 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     get topic_url(topics(:new_draft))
 
     assert_redirected_to edit_topic_url(topics(:new_draft))
+  end
+
+  test "the form saves with a floppy disk named \"Guardar tarjeta\"" do
+    get edit_topic_url(topics(:new_draft))
+
+    assert_select "button.save-card[aria-label='Guardar tarjeta'][title='Guardar tarjeta'] svg.t-ico"
+    assert_select "button.save-card", text: ""
+  end
+
+  test "the form has the field for instructions under the card, and an empty bar" do
+    get edit_topic_url(topics(:new_draft))
+
+    assert_select ".builder-col[data-controller=instruction] .builder + form.instruction .ai-field input[name=text][placeholder='Decime qué agregar o cambiar']"
+    assert_select "form.instruction input[name=instructions][value=true]"
+    assert_select ".instruction-bar[data-state='']"
   end
 
   test "adding a topic opens a draft, reusing an untouched one" do

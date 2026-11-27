@@ -314,10 +314,10 @@ Follow-ups after the first real run (2026-11-26):
   the bottom-right corner (the company's colour, a sparkle icon) opens a panel headed "Asistente" with the
   conversation and, at its foot, the microphone, the text box and send. Your messages on the right in the company's
   colour, its answers on the left, a typing indicator while it works, the upload button inside its bubble. The
-  panel opens by itself when it answers; the round button (an × while open) or Esc closes it. On phones the panel
-  takes the width of the screen. > "Que la
-  conversación sea como en widget de Intercom. Cosa de que se pueda ver como un ida y vuelta." Saving the
-  conversation is for later; today it ends when you leave the form.
+  panel opens by itself when it answers; the round button (an × while open), Esc or a click outside it closes it,
+  and the conversation is still there when it opens again. On phones the panel takes the width of the
+  screen. > "Que la conversación sea como en widget de Intercom. Cosa de que se pueda ver como un ida y vuelta."
+  Saving the conversation is for later; today it ends when you leave the form.
 
 - It searches the web (Anthropic's server-side `web_search`, up to 5 searches per instruction, located in Argentina)
   for anything current or uncertain: prices, regulations, public data. > "Y cómo que no tiene acceso a Internet?
@@ -327,6 +327,15 @@ Follow-ups after the first real run (2026-11-26):
   web, reads files you upload when it asks for them, and can read other companies. It names the card where it found
   something and says plainly when the entries don't say. > "Que el widget también esté en estas páginas de
   compañías pero para que se hagan consultas sobre la compañía en su conjunto"
+- In the Rails app it is on each card's page too, the same one as the company's: > "El widget debería estar en los
+  show también". There it reads "Preguntame sobre esta tarjeta" and knows which card is open: each message sent
+  from the page starts with the card's id and title in `<open_card>`, the way the form sends `<card>`, so "esta
+  tarjeta" or "esto" means it. It answers about that card first and about the rest of the company when the
+  question goes beyond it. Picked over keeping the card on the conversation (a new column, and a cached prompt per
+  card instead of one per company).
+- On screen a topic is always a *tarjeta*, the same word everywhere: the search's "nothing matches" line said
+  "entrada" and now says "Ninguna tarjeta coincide". The code keeps `Topic` (decision 18): it names the concept,
+  "tarjeta" names how it looks.
 
 It calls the Claude API from the page itself, with a key typed once on the settings page and kept in the browser.
 That's only acceptable here, in a local prototype: in the real app the key and the calls live on the server.
@@ -480,6 +489,83 @@ Picked from 10 proposals, each one the shape of a real Smile pull request, appli
 - It lives in `.github/pull_request_template.md`, so GitHub fills it in for every new pull request.
 - No ticket line: orgnotes has no tracker.
 
+## 23. The topics' search box looks like the AI's
+
+> "Esto tiene que ser estilo text field para AI."
+
+Five rounds of options on Altair's page (`explorations/search-field-alternatives` to `-5`), each built on the pick
+before it:
+- **Round 1** (10, the company's own pastel): a sparkle, a microphone, a composer, chips… Not picked: > "I associate
+  this purple mix with AI interactions. Try again but with those colors." The colours come from the user's
+  reference, a round sparkle badge: blue `#6387d9`, violet `#7c74d9`, lilac `#b099ef`.
+- **Round 2** (10, in those colours): **picked 1, "AI badge"**: a gradient circle with a white sparkle at the start.
+- **Round 3** (5, a subtle gradient in the field itself): **picked 2, "Fade from the badge"**: a pale blue-to-lilac
+  tint behind the badge, fading to white by the middle.
+- **Round 4** (10, "animated, like a subtle wave"): **picked 4, "Shimmer"**: a sheen that crosses the field.
+  > "But more suble"
+- **Round 5** (10, calmer): **picked 2, "Fainter"**: the same sheen at half the strength, every 6 seconds. It stops
+  for people who ask their system for reduced motion.
+
+The placeholder is "¿Qué estás buscando?". The send arrow the options had is left out until AI search exists
+(decision 17 describes it): today the box only narrows the list as you type, and an arrow with nothing to send
+would be a button that does nothing.
+
+**The AI has its own colours**, the same blue-violet-lilac on every company, an exception to the company pastel
+rule below. The assistant's widget wears them too: > "Usá esos colores del textfield para el widget, pero sin
+animación." The round button and the messages you send are the gradient with a white sparkle, the panel's header
+has the field's blue-to-lilac tint, and the rest of the panel (the replies, the microphone, the focus ring) takes the
+violet. No sheen: the widget does not move on its own.
+
+## 24. One colour for every company; the logo and the cover pick their own
+
+> "quiero que este color violáceo sea el mismo para todos. Excepto para el círculo. Y que hayan 5 opciones acá para
+> el color del círculo como con radio button y la última que sea para subir una imagen. El botón tiene que ser para
+> guardar. Lo mismo para el portrait, pero todos tienen que defaultear al mismo color"
+
+A direct ask, so no options round.
+- **Every company page has the same soft blue** (Aldebaran's: `#e2ebfa`, `#2f5aa8`, `#f3f7fd`): the entry tiles, the
+  badge, the buttons, the assistant's round button. Each company no longer gets its own colour by the order it was
+  added.
+- **The logo and the cover keep a colour of their own.** Their editor shows the preview, then five choices like
+  radio buttons: four colours (blue, lilac, green, peach) and, last, an image. Picking the image opens the file
+  picker, and a dropped image is picked too. Nothing is saved until **Guardar**. Saving a colour removes the image
+  there was, so "Quitar" is gone.
+- A cover's colour blends into the one before it in that list, so blue, the default, is blue into peach.
+- Every company starts again from blue, for both: the migration drops the old `hue` and adds `logo_hue` and
+  `cover_hue`, both defaulting to the first colour. Uploaded logos and covers stay.
+
+## 26. Instructions for the assistant from a field under the card
+
+> "Quiero que haya un text field del estilo del otro (que ese sea como un componente reusable, así si hago cambios
+> esteticos acá, impacten en la otra página). No se donde ponerlo, pero va a ser donde el usuario le de
+> indicaciones al agente."
+
+Six rounds of options on a new Aldebaran card (`explorations/card-ask-*-alternatives`), each built on the last:
+- **Where** (10 places): **picked 2, under the card**, so it follows the card as it grows.
+- **How it answers** (10 simulated flows): **picked 6, "Steps as it works"**, but ending like 3, with the changes
+  shown first and "¿Lo dejo así?" (Descartar, Aplicar) instead of a "Listo… Ver pasos" line.
+- **That mix** (10): **picked 2, "One line that turns"**: one bar under the field says the step it's on and then
+  asks. Plus 10 of an earlier round, "Writes in front of you", faster: the assistant types its changes into the
+  card. Then: some without Aplicar.
+- **Last round** (10): **picked 3, "Descartar fades away"**: what it writes stays; the bar says what it did with
+  only Descartar, and leaves after 6 seconds (a line under it runs out). > "que se desaparezca (con el efecto ese)
+  apenas el usuario edite el contenido": it also leaves as soon as the card is edited by hand.
+
+How it works:
+- **One component** (`shared/_ai_field`): the badge, the tint and the sheen of decision 23. The search on an
+  organization's page and this field both render it, so a change to its look shows in both.
+- **Its own conversation.** The field talks to the draft's second conversation (`instructions`), apart from the
+  widget's, so its answers don't open the widget and its messages don't show there. The widget stays as it was.
+- **The bar**: "Leo la tarjeta…" when it's sent, then one step per tool the assistant runs ("Le pongo título…",
+  "Armo una lista de tareas…"), then its one-line answer with Descartar. A request for a file shows its question
+  with the upload button there; an error shows what went wrong.
+- **Typed out**: each title or block that arrives while it works is typed into the card, fast (8 ms a letter, 14
+  for the title); the answer waits until the typing is done.
+- **Descartar** puts the card back as it was before the instruction (each instruction keeps the card as it was),
+  and that instruction and what came after it no longer go to Claude. A picture, video or document block the
+  assistant removed can't come back, since its files went with it.
+- Its answer is asked to be a dozen words or so, so it fits the bar.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like
@@ -491,7 +577,9 @@ Picked from 10 proposals, each one the shape of a real Smile pull request, appli
 - No labelled fact grids, no formal section headings, as few borders and boxes as possible.
 - No edit hints or helper text; inline buttons only.
 - One modal for everything (`openModal`).
-- Every new surface uses the company's own pastel (`--h-*`) for its accent.
+- Every new surface uses the company page's soft blue (`--h-*`, the same on every company) for its accent, except
+  what is the AI's, which uses the AI's blue-violet-lilac (decision 23). Only a logo and a cover pick their own
+  colour (decision 24).
 - Design changes go through an options page on the real page first, unless the user asks for a direct change.
   Small direct asks (stack the cards, add a pencil) are just done.
 - Options pages are never published (no snel, no hosting): local HTML, opened in Chrome.

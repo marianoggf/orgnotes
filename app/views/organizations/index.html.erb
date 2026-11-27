@@ -12,10 +12,10 @@
   <div class="panel">
     <ul class="rows" data-filter-target="list">
       <% @organizations.each do |organization| %>
-        <li style="<%= hue_style(organization) %>" data-filter-target="item"
+        <li data-filter-target="item"
           data-filter-text="<%= [ organization.name, organization.industry, organization.city ].join(" ").downcase %>">
           <%= link_to organization, class: "row" do %>
-            <span class="monogram <%= "has-image" if organization.logo.attached? %>" style="<%= image_style(organization.logo) %>"><%= monogram_for(organization) %></span>
+            <span class="monogram <%= "has-image" if organization.logo.attached? %>" style="<%= look_style(organization, :logo) %>"><%= monogram_for(organization) %></span>
             <span>
               <div class="row-name"><%= organization.name %></div>
               <div class="row-sub"><%= organization.tagline %></div>

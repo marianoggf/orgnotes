@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 import AutosaveController from "controllers/autosave_controller"
 
 // The assistant's widget: the round button opens and closes the panel, which also opens by itself when the
-// assistant says something. What you type or say is sent to the server (after anything still being saved on the
+// assistant says something, and closes with Esc or a press outside it. What you type or say is sent to the server (after anything still being saved on the
 // form), and the answer comes back over the page's Turbo Stream. One message at a time.
 export default class extends Controller {
   static targets = [ "thread", "form", "input", "mic", "file", "launcher" ]
@@ -31,6 +31,11 @@ export default class extends Controller {
       this.scrollDown()
       this.inputTarget.focus({ preventScroll: true })
     }
+  }
+
+  // A press anywhere outside the widget closes it; the conversation stays as it was for the next time it opens.
+  outside(event) {
+    if (this.element.classList.contains("open") && !this.element.contains(event.target)) this.open(false)
   }
 
   escape() {

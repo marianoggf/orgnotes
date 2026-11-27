@@ -9,7 +9,8 @@ class OrganizationsController < ApplicationController
     @topics = @organization.topics.saved.ordered.includes(blocks: { files_attachments: :blob })
   end
 
-  # The details form, and the logo and cover (an empty one removes it). A blank name keeps the one it had.
+  # The details form, and the logo and cover: a colour, or an image (an empty one removes it). A blank name keeps
+  # the one it had.
   def update
     @organization.update(organization_params.reject { |key, value| key == "name" && value.blank? })
     redirect_to @organization
@@ -21,6 +22,6 @@ class OrganizationsController < ApplicationController
     end
 
     def organization_params
-      params.expect(organization: %i[ initials name tagline subtitle badge logo cover ])
+      params.expect(organization: %i[ initials name tagline subtitle badge logo logo_hue cover cover_hue ])
     end
 end

@@ -11,6 +11,11 @@
   --accent: #3d5a80;
   --accent-soft: #e8edf3;
   --shadow: 0 1px 3px rgba(30,30,20,.04), 0 8px 28px rgba(30,30,20,.05);
+  /* The AI's own colours, the same on every company (decision 23). */
+  --ai-blue: #6387d9;
+  --ai-violet: #7c74d9;
+  --ai-lilac: #b099ef;
+  --ai-mix: linear-gradient(60deg, var(--ai-blue) 0%, var(--ai-violet) 45%, var(--ai-lilac) 100%);
 }
 
 * { box-sizing: border-box; }
@@ -27,7 +32,7 @@ a { color: inherit; text-decoration: none; }
 /* ---------- shared ---------- */
 h1 { font-size: 28px; font-weight: 600; letter-spacing: -.01em; margin: 0; }
 h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; letter-spacing: .02em; }
-/* Each company has its own soft colour (--h-*), set inline from HUES. */
+/* Every company page has the same soft blue (--h-*); a logo and a cover can take another of HUES, set inline. */
 .monogram {
   flex: none; display: grid; place-items: center;
   width: 36px; height: 36px; border-radius: 8px;
@@ -111,7 +116,7 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
 .settings-foot .btn .t-ico { width: 16px; height: 16px; color: var(--muted); }
 
 /* ---------- company page: "Cover" profile, picked from 10 proposals ---------- */
-.company { display: flex; flex-direction: column; }
+.company { display: flex; flex-direction: column; --h-bg: #e2ebfa; --h-fg: #2f5aa8; --h-tint: #f3f7fd; }
 /* Top row: back link, and "+ Add a card" across from it ("Top right", picked from 10 proposals). */
 .page-top { display: flex; justify-content: flex-start; align-items: center; gap: 12px; margin-bottom: 32px; }
 .back, .add-card {
@@ -219,6 +224,9 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
    grip. */
 .t-ico { width: 18px; height: 18px; flex: none; }
 .page-top .btn { padding: 8px 18px; }
+/* "Guardar tarjeta" is a floppy disk, round like the account button beside it. */
+.page-top .save-card { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border-radius: 999px; }
+.save-card .t-ico { width: 19px; height: 19px; }
 .new-card { display: grid; grid-template-columns: 190px 1fr; gap: 20px; align-items: start; }
 .types {
   position: sticky; top: 16px; display: grid; gap: 2px; padding: 8px;
@@ -333,17 +341,43 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .card-new { animation: card-new 2.4s ease-out; }
 @keyframes card-new { from { box-shadow: var(--shadow), 0 0 0 3px var(--h-bg); } }
 
+/* ---------- the AI's text field (shared/_ai_field): "Fainter shimmer", picked from 5 rounds of proposals ----------
+   The gradient sparkle badge, a pale blue-to-lilac tint fading out from it, and a faint sheen crossing it every
+   6 seconds. The organization's search and the card form's instructions both use it. */
+.ai-field {
+  position: relative; overflow: hidden; isolation: isolate; display: flex; align-items: center; gap: 6px;
+  padding: 6px; border: 1px solid #e1e1da; border-radius: 999px; box-shadow: 0 1px 2px rgba(0,0,0,.03);
+  background: linear-gradient(90deg, #edf1fc 0%, #f5f0fe 28%, var(--surface) 60%); transition: border-color .15s, box-shadow .3s;
+}
+.ai-field:focus-within { border-color: var(--ai-violet); }
+.ai-field::before {
+  content: ""; position: absolute; inset: 0 auto 0 0; z-index: -1; width: 45%; pointer-events: none;
+  background: linear-gradient(100deg, transparent 0%, rgba(176,153,239,.11) 45%, rgba(99,135,217,.07) 60%, transparent 100%);
+  transform: translateX(-110%); animation: ai-field-sheen 6s ease-in-out infinite;
+}
+@keyframes ai-field-sheen { 0% { transform: translateX(-110%); } 40%, 100% { transform: translateX(240%); } }
+.ai-field-badge {
+  flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; background: var(--ai-mix);
+}
+.ai-field-badge .t-ico { width: 18px; height: 18px; stroke: #fff; fill: #fff; }
+.ai-field input {
+  all: unset; box-sizing: border-box; flex: 1; min-width: 0; padding: 6px 14px 6px 6px; font-size: 15px; line-height: 1.5;
+  color: var(--text);
+}
+.ai-field input::placeholder { color: var(--faint); opacity: 1; }
+/* While the assistant works on it, the sheen speeds up and the badge breathes. */
+.ai-field.working { border-color: #d6cff6; box-shadow: 0 0 0 4px rgba(176,153,239,.12); }
+.ai-field.working::before { animation-duration: 1.8s; }
+.ai-field.working .ai-field-badge { animation: ai-field-breathe 1.2s ease-in-out infinite; }
+@keyframes ai-field-breathe { 50% { box-shadow: 0 0 0 6px rgba(176,153,239,.22); } }
+@media (prefers-reduced-motion: reduce) { .ai-field::before, .ai-field-badge { animation: none !important; } }
+
 /* ---------- entries on the company page: "Find", picked from 10 proposals ----------
    Every card on a company is an entry. They're rows (an icon for the first part's type, the name, a line of it,
    when it changed) under a box that narrows them down. Clicking a row opens the entry's show page. Rows drag into
    any order: with the mouse from anywhere on the row, on touch by the grip, and with ↑ ↓ on the focused grip. */
 .entries { margin-top: 20px; }
-.entries-find {
-  width: 100%; font: inherit; font-size: 15px; color: var(--text); background: var(--surface); border: 1px solid #e1e1da;
-  border-radius: 999px; padding: 11px 18px; margin-bottom: 14px; outline: none; box-shadow: 0 1px 2px rgba(0,0,0,.03);
-}
-.entries-find:focus { border-color: var(--h-fg); }
-.entries-find::placeholder { color: var(--faint); }
+.entries > .ai-field { margin-bottom: 14px; }
 .entry-list {
   list-style: none; margin: 0; padding: 10px; position: relative;
   background: var(--surface); border-radius: 24px; box-shadow: var(--shadow);
@@ -398,17 +432,52 @@ span.show-step { opacity: .45; cursor: default; box-shadow: none; }
 /* ---------- the assistant on the card form (a proof of concept) ----------
    A chat widget, like Intercom's: a round button in the bottom-right corner opens a panel with the conversation
    (what you said on the right, its answers on the left) and, at its foot, a microphone, a place to type and a send
-   button. You say what to add or change, it fills in the form, and you save. */
+   button. You say what to add or change, it fills in the form, and you save. It wears the AI's colours, like the
+   topics' search box, without its sheen (decision 23). */
 .builder-col { min-width: 0; }
-.ai { position: fixed; right: 24px; bottom: 24px; z-index: 40; }
+/* Instructions for the assistant under the card, and the bar that answers under them ("Descartar fades away",
+   picked from 6 rounds of proposals): the step it's on, then its answer with Descartar, which leaves on its own
+   after 6 seconds (the line under it runs out) or as soon as the card is edited. */
+.instruction { margin-top: 16px; }
+.instruction-bar {
+  position: relative; overflow: hidden; display: flex; align-items: center; gap: 8px; margin-top: 10px; min-height: 50px;
+  padding: 7px 7px 7px 16px; border-radius: 22px; background: var(--surface); box-shadow: var(--shadow); font-size: 14px;
+  animation: instruction-in .35s ease-out;
+}
+.instruction-bar[data-state=""] { display: none; }
+.instruction-bar.waiting { visibility: hidden; }
+.instruction-bar.leaving { opacity: 0; transform: translateY(-4px); transition: opacity .4s, transform .4s; }
+@keyframes instruction-in { from { opacity: 0; transform: translateY(-4px); } }
+.instruction-say { display: flex; align-items: center; gap: 8px; min-width: 0; margin-right: auto; }
+.instruction-say em { font-style: normal; }
+.instruction-bar[data-state="working"] .instruction-say em { color: var(--muted); }
+.instruction-say .t-ico { flex: none; width: 17px; height: 17px; color: var(--ai-violet); }
+.instruction-spin {
+  flex: none; width: 13px; height: 13px; border-radius: 50%; border: 2px solid #e4ddfb; border-top-color: var(--ai-violet);
+  animation: ai-spin .8s linear infinite;
+}
+.instruction-bar .btn { padding: 8px 16px; }
+.instruction-bar[data-state="done"]:not(.waiting)::after {
+  content: ""; position: absolute; left: 0; bottom: 0; width: 100%; height: 2px; background: var(--ai-mix);
+  transform-origin: left; animation: instruction-timer 6s linear forwards;
+}
+@keyframes instruction-timer { to { transform: scaleX(0); } }
+/* What the assistant is writing into the card, typed out as it arrives. */
+.part.writing { background: #fbfaff; box-shadow: 0 0 0 1.5px #e4ddfb; }
+.card-name.writing { box-shadow: 0 2px 0 #c9bff4; }
+.ai {
+  position: fixed; right: 24px; bottom: 24px; z-index: 40;
+  --h-fg: var(--ai-violet); --h-bg: #e6e1fb; --h-tint: #f3f0fe;
+}
 .ai-launcher {
   all: unset; box-sizing: border-box; cursor: pointer; width: 56px; height: 56px; border-radius: 999px;
-  display: grid; place-items: center; background: var(--h-fg); color: #fff;
-  box-shadow: 0 8px 24px rgba(30,30,20,.18); transition: transform .15s, filter .15s;
+  display: grid; place-items: center; background: var(--ai-mix); color: #fff;
+  box-shadow: 0 8px 24px rgba(99,90,200,.28); transition: transform .15s, filter .15s;
 }
 .ai-launcher:hover { transform: scale(1.05); filter: brightness(1.08); }
 .ai-launcher:focus-visible { outline: 3px solid var(--h-bg); outline-offset: 3px; }
 .ai-launcher .t-ico { width: 26px; height: 26px; }
+.ai-launcher .ai-chat .t-ico { fill: #fff; }
 .ai-launcher .ai-x { display: none; }
 .ai.open .ai-launcher .ai-x { display: block; }
 .ai.open .ai-launcher .ai-chat { display: none; }
@@ -422,9 +491,10 @@ span.show-step { opacity: .45; cursor: default; box-shadow: none; }
 @keyframes ai-open { from { opacity: 0; transform: translateY(8px) scale(.98); } }
 .ai-head {
   display: flex; align-items: center; gap: 10px; padding: 14px 16px; font-weight: 600; font-size: 15px;
-  background: var(--h-bg); color: var(--h-fg);
+  background: linear-gradient(90deg, #edf1fc 0%, #f5f0fe 28%, var(--surface) 60%); color: var(--h-fg);
+  border-bottom: 1px solid #ece9f6;
 }
-.ai-head .t-ico { width: 20px; height: 20px; }
+.ai-head .t-ico { width: 20px; height: 20px; fill: currentColor; }
 .ai-thread {
   flex: 1; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; padding: 16px;
   overscroll-behavior: contain;
@@ -434,7 +504,7 @@ span.show-step { opacity: .45; cursor: default; box-shadow: none; }
   max-width: 82%; padding: 9px 14px; border-radius: 18px; font-size: 14px; line-height: 1.45;
   white-space: pre-wrap; overflow-wrap: anywhere;
 }
-.ai-me { align-self: flex-end; background: var(--h-fg); color: #fff; border-bottom-right-radius: 6px; }
+.ai-me { align-self: flex-end; background: var(--ai-mix); color: #fff; border-bottom-right-radius: 6px; }
 .ai-it { align-self: flex-start; background: var(--h-tint); color: var(--text); border-bottom-left-radius: 6px; }
 .ai-it .btn { margin-top: 8px; padding: 7px 14px; background: var(--surface); color: var(--h-fg); white-space: nowrap; }
 .ai-it .btn:hover { background: var(--h-bg); }
@@ -467,9 +537,9 @@ span.show-step { opacity: .45; cursor: default; box-shadow: none; }
 .ai-mic { background: var(--h-tint); color: var(--h-fg); }
 .ai-mic:hover { background: var(--h-bg); }
 .ai-send { color: var(--faint); }
-.ai-bar:has(.ai-input:not(:placeholder-shown)) .ai-send { background: var(--h-fg); color: #fff; }
+.ai-bar:has(.ai-input:not(:placeholder-shown)) .ai-send { background: var(--ai-mix); color: #fff; }
 .ai-mic:focus-visible, .ai-send:focus-visible { outline: 3px solid var(--h-bg); outline-offset: 1px; }
-.ai.listening .ai-mic { background: var(--h-fg); color: #fff; animation: ai-pulse 1.4s ease-out infinite; }
+.ai.listening .ai-mic { background: var(--ai-mix); color: #fff; animation: ai-pulse 1.4s ease-out infinite; }
 @keyframes ai-pulse {
   from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--h-fg) 45%, transparent); }
   to { box-shadow: 0 0 0 12px transparent; }
@@ -558,6 +628,22 @@ html:has(.modal[open]) { overflow: hidden; }
   background-image: var(--img); background-size: cover; background-position: center; color: transparent;
 }
 .image-edit.dragging > div { outline: 2px dashed var(--h-fg); outline-offset: 6px; }
+/* The choices under the preview: a swatch per colour, then the image (its own picture once it has one). */
+.looks { display: flex; justify-content: center; gap: 12px; margin-top: 22px; }
+.look {
+  position: relative; flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px;
+  background: var(--h-bg); color: var(--muted); cursor: pointer; transition: box-shadow .15s;
+}
+.looks-cover .look { width: 56px; border-radius: 12px; background: linear-gradient(120deg, var(--h-bg) 10%, var(--h-bg2) 90%); }
+.look input { all: unset; position: absolute; inset: 0; border-radius: inherit; cursor: pointer; }
+.look:has(:checked) { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--h-fg); }
+.look:has(:focus-visible) { outline: 3px solid var(--h-bg); outline-offset: 5px; }
+.look-image, .looks-cover .look-image {
+  background: var(--surface) center / cover; background-image: var(--img, none); box-shadow: inset 0 0 0 1.5px var(--line);
+}
+.look-image:has(:checked) { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--h-fg); }
+.look-image .t-ico { width: 20px; height: 20px; }
+.look-image[style*="--img"] .t-ico { display: none; }
 
 @media (max-width: 560px) {
   .modal { width: 100vw; max-width: 100vw; margin: auto 0 0; border-radius: 24px 24px 0 0; }

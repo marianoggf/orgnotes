@@ -6,3 +6,9 @@ on_draft:
 on_aldea:
   user: mariano
   organization: aldea
+
+instructions_on_draft:
+  user: mariano
+  organization: aldea
+  topic: new_draft
+  instructions: true
