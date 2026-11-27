@@ -18,6 +18,12 @@ module ApplicationHelper
     name.to_s.delete("&").split.first(2).map { |word| word[0] }.join.upcase
   end
 
+  # Someone's picture in a circle, or their initials until they upload one.
+  def avatar_for(user, **options)
+    tag.span initials_for(user.name), **options, class: [ "me-av", options[:class], ("has-image" if user.avatar.attached?) ],
+      style: image_style(user.avatar)
+  end
+
   def monogram_for(organization)
     organization.initials.presence || initials_for(organization.name)
   end

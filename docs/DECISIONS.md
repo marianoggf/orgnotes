@@ -566,6 +566,22 @@ How it works:
   assistant removed can't come back, since its files went with it.
 - Its answer is asked to be a dozen words or so, so it fits the bar.
 
+## 27. One "Configuración", and your own picture
+
+> "Solo van a poder cambiar la foto y cerrar la sesión actual. Mergealas. Agregá el feature para cambiar la imagen"
+
+- **Account and Settings are one entry.** Both led to the same page, and there's nothing about you to change
+  besides your picture: the name and email are Google's. The menu is now your name and email, *Configuración*, a
+  hairline, *Cerrar sesión*. They split again only if there's more about you to manage (other sessions, leaving)
+  or settings only some can change.
+- **Your picture** takes the place of your initials everywhere they show (the avatar at the top right, the menu,
+  settings). On settings, clicking it or *Cambiar foto* opens the file picker, and a picture dropped on it counts
+  too; it's saved as soon as it's picked, with no *Guardar*. *Quitar foto* shows only when there's one, and brings
+  the initials back. It's yours, not taken from Google.
+- **Only this session's *Cerrar sesión***: no list of other devices.
+- The picture is kept as uploaded, like the other images (no libvips here), so a big photo is loaded whole for a
+  36px circle. Fine for a family; shrink it in the browser if it ever shows.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

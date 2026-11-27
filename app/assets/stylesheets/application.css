@@ -68,7 +68,7 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
 
 /* ---------- you: "Avatar, top right", picked from 10 proposals ----------
    Your initials in a circle at the top right of the home page, across from "Hi there 👋". Clicking it opens a small
-   menu: who you are, Account, Settings, Log out. Account and Settings both go to the settings page for now. */
+   menu: who you are, Settings, Log out. Your picture takes the place of your initials once you upload one. */
 .list-head { position: relative; }
 .me { position: absolute; top: -8px; right: 0; z-index: 60; }
 .me-btn { all: unset; box-sizing: border-box; display: inline-flex; cursor: pointer; border-radius: 999px; }
@@ -84,6 +84,7 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
   transition: box-shadow .15s;
 }
 .me-btn:hover > .me-av, .me-btn[aria-expanded="true"] > .me-av { box-shadow: 0 0 0 4px var(--hover); }
+.me-av.has-image { background: var(--img) center / cover; color: transparent; }
 .me-av-lg { width: 40px; height: 40px; font-size: 14px; }
 /* Under the avatar, right edges lined up. */
 .me-menu {
@@ -103,7 +104,7 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
 }
 .me-item .t-ico { color: var(--muted); }
 .me-item:hover, .me-item:focus-visible { background: var(--hover); }
-/* the settings page: a stand-in until settings are designed */
+/* the settings page: who you are, changing your picture, and Log out */
 .settings { --h-fg: var(--accent); --h-bg: var(--accent-soft); }
 .settings h1 { margin-bottom: 24px; }
 .settings .section + .section { margin-top: 16px; }
@@ -112,6 +113,13 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
 .settings .me-av-lg { width: 56px; height: 56px; font-size: 18px; }
 .settings .me-name { font-size: 17px; }
 .settings .me-mail { font-size: 14px; }
+.settings .avatar-edit { flex: none; position: relative; cursor: pointer; border-radius: 999px; }
+.settings .avatar-edit:hover .me-av, .settings .avatar-edit:focus-within .me-av { box-shadow: 0 0 0 4px var(--hover); }
+.avatar-actions { display: flex; gap: 14px; margin-top: 6px; }
+.avatar-actions button { all: unset; cursor: pointer; font-size: 13px; color: var(--h-fg); }
+.avatar-actions button:hover { text-decoration: underline; }
+.avatar-actions button:focus-visible { outline: 2px solid var(--h-bg); outline-offset: 2px; border-radius: 4px; }
+.settings .dragging .me-av { box-shadow: 0 0 0 4px var(--h-bg); }
 .settings-foot { margin-top: 22px; padding-top: 20px; border-top: 1px solid #f0f0eb; }
 .settings-foot .btn .t-ico { width: 16px; height: 16px; color: var(--muted); }
 
