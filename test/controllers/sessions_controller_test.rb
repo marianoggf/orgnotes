@@ -11,7 +11,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the sign-in page says when Google isn't configured" do
-    get new_session_url
+    with_google_sign_in(false) { get new_session_url }
 
     assert_response :success
     assert_select "p.note", text: I18n.t("sessions.new.not_configured")
@@ -19,13 +19,9 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the sign-in page has Google's button once it's configured" do
-    Rails.configuration.x.google_sign_in = true
-
-    get new_session_url
+    with_google_sign_in(true) { get new_session_url }
 
     assert_select "form[action='/auth/google_oauth2'][method=post] button.btn-google", text: I18n.t("sessions.new.google")
-  ensure
-    Rails.configuration.x.google_sign_in = false
   end
 
   test "signing in starts a session" do
@@ -74,4 +70,14 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to root_url
   end
+
+  private
+    # Whether Google's button shows depends on the credentials, so each test sets it.
+    def with_google_sign_in(enabled)
+      configured = Rails.configuration.x.google_sign_in
+      Rails.configuration.x.google_sign_in = enabled
+      yield
+    ensure
+      Rails.configuration.x.google_sign_in = configured
+    end
 end
