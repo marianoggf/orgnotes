@@ -82,14 +82,12 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".avatar[style*='--h-bg:#dcf1e6']"
   end
 
-  test "only the list and a company's page ask for the slide between them" do
+  test "the list and a company's page say how deep they are, for the slide between pages" do
     get root_url
     assert_select "meta[name=view-transition][content=same-origin]"
+    assert_select "body[data-depth='0']:not([data-order])"
 
     get organization_url(organizations(:aldea))
-    assert_select "meta[name=view-transition][content=same-origin]"
-
-    get topic_url(organizations(:aldea).topics.saved.first)
-    assert_select "meta[name=view-transition]", count: 0
+    assert_select "body[data-depth='1']:not([data-order])"
   end
 end

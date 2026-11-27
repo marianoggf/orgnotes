@@ -123,4 +123,18 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_response :no_content
     assert_equal [ topics(:papers), topics(:about), topics(:people) ], organizations(:aldea).topics.saved.ordered.to_a
   end
+
+  test "a card's page is a step deeper than its company, in its place among the others" do
+    get topic_url(topics(:people))
+
+    assert_select "body[data-depth='2'][data-order='1']"
+  end
+
+  test "a new card's form is as deep as a card, and editing one goes a step into it" do
+    get edit_topic_url(topics(:new_draft))
+    assert_select "body[data-depth='2']:not([data-order])"
+
+    get edit_topic_url(topics(:people).edit_draft)
+    assert_select "body[data-depth='3']:not([data-order])"
+  end
 end

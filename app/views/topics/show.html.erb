@@ -1,6 +1,8 @@
 <% title = @topic.title.presence || t("untitled") %>
 <% content_for :title, "#{title} · #{@organization.name}" %>
 <% index = @siblings.index(@topic) %>
+<% content_for :depth, 2 %>
+<% content_for :order, index %>
 
 <%= turbo_stream_from Current.user, @organization %>
 

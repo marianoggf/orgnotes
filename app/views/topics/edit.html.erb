@@ -1,4 +1,6 @@
 <% organization = @topic.organization %>
+<%# A new card sits beside the others; editing one goes a step into it. %>
+<% content_for :depth, @topic.original ? 3 : 2 %>
 <% content_for :title, @topic.original ? t(".edit_title", title: @topic.original.title.presence || t("untitled")) : t(".new_title", organization: organization.name) %>
 
 <%= turbo_stream_from Current.user, @topic %>

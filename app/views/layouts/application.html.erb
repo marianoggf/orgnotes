@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-controller="slide" data-action="turbo:before-render@document->slide#prepare turbo:load@document->slide#finish">
   <head>
     <title><%= content_for?(:title) ? "#{yield(:title)} · #{t("app.name")}" : t("app.name") %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -8,6 +8,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
+    <meta name="view-transition" content="same-origin">
 
     <%= yield :head %>
 
@@ -19,7 +20,7 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
+  <body <%= tag.attributes(data: { depth: yield(:depth).presence, order: yield(:order).presence }) %>>
     <main class="wrap">
       <%= yield %>
     </main>

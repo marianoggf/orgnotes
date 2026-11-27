@@ -653,18 +653,25 @@ How it works:
 - The picture is kept as uploaded, like the other images (no libvips here), so a big photo is loaded whole for a
   36px circle. Fine for a family; shrink it in the browser if it ever shows.
 
-## 30. The page slides between the list and a company
+## 30. Pages slide from the general to the particular
 
 > "I want for the home page to slide to the left and render a biz when a biz is clicked on"
 
-- **Opening a company slides the list out to the left** and the company in from the right, like a phone app.
-  Going back to the list, by the link or the browser, slides the other way.
-- **Only between those two pages.** The browser's View Transitions, through Turbo, and Turbo animates only when
-  both pages ask for it, so a card's page, the form and settings change as before. Which way it slides follows the
-  page arrived at, so the browser's forward button slides the right way too. Saving a company's details, which
-  comes back to the same page, doesn't slide.
-- **No banner for browsers without it.** Every current one has it (Firefox since 144); an older one just changes
-  page as before, and losing an animation isn't worth asking anyone to switch browsers.
+> "Tratá de hacer el código cosa de que si se agregan más secciones que van de lo general a lo particular y
+> viceversa, funcione así por defecto"
+
+- **The general is to the left, the particular to the right.** Opening a company, a card, or a new card's form
+  slides the page out to the left and the new one in from the right, like a phone app. Going back, by the link or
+  the browser, slides the other way.
+- **Between cards it follows the arrows**: › slides like going in, ‹ like coming back.
+- **A page says where it is, not where it goes.** Each one says how deep it is (the list 0, a company 1, a card or a
+  new card's form 2, the form editing a card 3) and, among pages as deep, its place (a card's position). Comparing
+  the page you leave with the one you reach gives the way, so the browser's back and forward slide right too, and a
+  new section only has to say its depth. A page that says nothing (settings, sign-in) changes as before, and so does
+  coming back to the same page, like saving a company's details.
+- It's the browser's View Transitions, through Turbo. **No banner for browsers without them.** Every current one
+  has them (Firefox since 144); an older one just changes page as before, and losing an animation isn't worth
+  asking anyone to switch browsers.
 - With reduced motion turned on, Turbo leaves the slide out.
 
 ## Standing rules that came out of all this
