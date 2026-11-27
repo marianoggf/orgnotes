@@ -608,8 +608,6 @@ How it works:
 - The model is the assistant's (`claude-opus-5-5`) at low effort: about 2 to 3 seconds. The arrow spins and the field
   breathes meanwhile.
 - The send arrow decision 23 left out comes back: faint until something's written, then the AI's gradient.
-- **A microphone** next to it, the assistant's (Chrome's speech recognition, in Spanish): it writes what you say in
-  the box and stops after a pause or a second click, but never sends. > "1. ok" (to adding one that fills the box)
 
 ## Standing rules that came out of all this
 

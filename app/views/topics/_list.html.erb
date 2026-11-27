@@ -1,15 +1,13 @@
 <%# The organization's topics ("Find"): a box dressed as the AI's (decision 23) over one panel of rows. What's
-    written or dictated in the box is sent with Enter or the arrow, and Claude's picks take the list's place until the box is
+    written in the box is sent with Enter or the arrow, and Claude's picks take the list's place until the box is
     emptied (decision 28). A row opens its topic; rows drag into any order, with the mouse from anywhere on them or
     by the grip. %>
-<div class="entries" data-controller="search"
-  data-search-no-microphone-value="<%= t("assistant.no_microphone") %>" data-search-not-heard-value="<%= t("assistant.not_heard") %>">
+<div class="entries" data-controller="search">
   <%= form_with url: organization_searches_path(organization), class: "search-form",
         data: { search_target: "form", action: "submit->search#send turbo:submit-end->search#stop" } do |form| %>
     <%= render layout: "shared/ai_field" do %>
       <%= form.search_field :query, placeholder: t("topics.list.find"), autocomplete: "off", id: nil, maxlength: Organization::Search::LONGEST,
             aria: { label: t("topics.list.find") }, data: { search_target: "input", action: "input->search#typed" } %>
-      <button type="button" class="ai-field-mic" aria-label="<%= t("assistant.speak") %>" data-search-target="mic" data-action="search#listen"><%= icon(:mic) %></button>
       <button type="submit" class="ai-field-send" aria-label="<%= t("topics.list.search") %>"><%= icon(:send) %></button>
     <% end %>
   <% end %>

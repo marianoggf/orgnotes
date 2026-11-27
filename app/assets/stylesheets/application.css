@@ -391,21 +391,14 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
   color: var(--text);
 }
 .ai-field input::placeholder { color: var(--faint); opacity: 1; }
-/* The search's microphone and send arrow. The arrow is faint until something's written, then the AI's gradient; a
-   spinner while it searches. The microphone takes the gradient and pulses while it listens. */
-.ai-field-mic, .ai-field-send {
+/* The search's send arrow: faint until something's written, then the AI's gradient; a spinner while it searches. */
+.ai-field-send {
   all: unset; box-sizing: border-box; flex: none; cursor: pointer; width: 36px; height: 36px; border-radius: 999px;
   display: grid; place-items: center; color: var(--faint); transition: background .15s, color .15s;
 }
-.ai-field-mic + .ai-field-send { margin-left: -4px; }
-.ai-field-mic { color: var(--ai-violet); }
-.ai-field-mic[hidden] { display: none; }
-.ai-field-mic:hover { background: #efebfc; }
-.ai-field.listening .ai-field-mic { background: var(--ai-mix); color: #fff; animation: ai-field-listen 1.4s ease-out infinite; }
-@keyframes ai-field-listen { from { box-shadow: 0 0 0 0 rgba(124,116,217,.45); } to { box-shadow: 0 0 0 12px transparent; } }
-.ai-field-mic .t-ico, .ai-field-send .t-ico { width: 18px; height: 18px; }
+.ai-field-send .t-ico { width: 18px; height: 18px; }
 .ai-field:has(input:not(:placeholder-shown)) .ai-field-send { background: var(--ai-mix); color: #fff; }
-.ai-field-mic:focus-visible, .ai-field-send:focus-visible { outline: 3px solid var(--h-bg); outline-offset: 1px; }
+.ai-field-send:focus-visible { outline: 3px solid var(--h-bg); outline-offset: 1px; }
 .ai-field.working .ai-field-send { background: none; }
 .ai-field.working .ai-field-send svg { display: none; }
 .ai-field.working .ai-field-send::after {
