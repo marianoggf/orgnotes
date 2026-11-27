@@ -128,15 +128,17 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
   end
 
   test "with the AI off it doesn't call Claude, and says so" do
-    users(:mariano).update!(ai_enabled: false)
-    instruction = @questions.ask("Hola")
-    fake = claude_answers(@questions)
+    with_ai_calls_file do
+      AiCalls.on = false
+      instruction = @questions.ask("Hola")
+      fake = claude_answers(@questions)
 
-    @questions.reply_to(instruction)
+      @questions.reply_to(instruction)
 
-    assert_empty fake.requests
-    assert_equal I18n.t("assistant.ai_off"), @questions.messages.last.text
-    assert_equal "notice", @questions.messages.last.role
+      assert_empty fake.requests
+      assert_equal I18n.t("assistant.ai_off"), @questions.messages.last.text
+      assert_equal "notice", @questions.messages.last.role
+    end
   end
 
   test "a refusal says it can't help" do

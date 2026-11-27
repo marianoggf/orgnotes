@@ -26,11 +26,13 @@ class SearchesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "with the AI off, it says so" do
-    users(:mariano).update!(ai_enabled: false)
+    with_ai_calls_file do
+      AiCalls.on = false
 
-    with_claude_answering do |fake|
-      post organization_searches_url(organizations(:aldea)), params: { query: "luz" }, as: :turbo_stream
-      assert_empty fake.requests
+      with_claude_answering do |fake|
+        post organization_searches_url(organizations(:aldea)), params: { query: "luz" }, as: :turbo_stream
+        assert_empty fake.requests
+      end
     end
 
     assert_select ".entries-none", I18n.t("assistant.ai_off")

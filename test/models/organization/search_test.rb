@@ -1,10 +1,7 @@
 require "test_helper"
 
 class Organization::SearchTest < ActiveSupport::TestCase
-  setup do
-    @aldea = organizations(:aldea)
-    Current.session = users(:mariano).sessions.create!
-  end
+  setup { @aldea = organizations(:aldea) }
 
   def picks(*cards)
     claude_message(:end_turn, { type: "text", text: { cards: cards }.to_json })
@@ -73,13 +70,15 @@ class Organization::SearchTest < ActiveSupport::TestCase
   end
 
   test "with the AI off it doesn't call Claude, and says so" do
-    Current.user.update!(ai_enabled: false)
-    search = Organization::Search.new(@aldea, "luz")
-    fake = claude_answers(search)
+    with_ai_calls_file do
+      AiCalls.on = false
+      search = Organization::Search.new(@aldea, "luz")
+      fake = claude_answers(search)
 
-    assert_empty search.results
-    assert_equal :ai_off, search.error
-    assert_empty fake.requests
+      assert_empty search.results
+      assert_equal :ai_off, search.error
+      assert_empty fake.requests
+    end
   end
 
   test "a failed search says why" do

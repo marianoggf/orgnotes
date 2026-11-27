@@ -684,18 +684,19 @@ How it works:
   everywhere else. Only the search: the assistant stays on Opus in development too, since Haiku lacks its web
   search tool and would fill cards worse than production does.
 
-## 31. "Usar IA": a switch in your menu that stops the AI's calls
+## 31. "Usar IA": a switch in the avatar menu that stops the AI's calls, locally
 
-> "Add a toggle here to allow/prevent real AI calls. When off bypass the calls."
+> "Add a toggle here to allow/prevent real AI calls. When off bypass the calls." It's for local development only.
 
-- **In the avatar menu**, between Configuración and Cerrar sesión: "Usar IA" with a small switch at its end, in the
-  AI's gradient when on. It's per user (`users.ai_enabled`, on by default) and saved through `settings#update`,
-  back on the page you were on.
+- **In the avatar menu, in development only** (and in tests), between Configuración and Cerrar sesión: "Usar IA"
+  with a small switch at its end, in the AI's gradient when on. Production has no switch and no route for it: the
+  AI is always on there.
+- **A file, not the database**: off is `tmp/ai-off-development.txt` (`AiCalls`), the way `bin/rails dev:cache` turns caching on
+  with `tmp/caching-dev.txt`. It's the machine's setting, for whoever uses the app there. A first version kept it
+  per user in a `users` column, shown in production too; that was a misreading and was dropped before merging.
 - **Off, nothing calls Claude**: the search and the assistant (widget and the card's field) answer "La IA está
-  apagada. Prendela desde tu menú, arriba a la derecha." where their answer would go. Nothing is made up in its place:
-  no fake cards, no fake changes to a card.
-- For trying things out without spending the API credit, alongside Haiku for the search in development
-  (decision 30).
+  apagada. Prendela desde tu menú, arriba a la derecha." where their answer would go. Nothing is made up in its
+  place: no fake cards, no fake changes to a card.
 
 ## Standing rules that came out of all this
 

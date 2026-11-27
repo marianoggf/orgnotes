@@ -13,6 +13,8 @@ Rails.application.routes.draw do
     end
   end
   resource :settings, only: %i[ show update ]
+  # "Usar IA", to try things out without calling Claude: never in production.
+  resource :ai_calls, only: :update if Rails.env.local?
 
   namespace :assistant do
     resources :messages, only: %i[ create destroy ]

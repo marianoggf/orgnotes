@@ -21,21 +21,6 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".me-menu a.me-item[href='#{settings_path}']", /Configuración/
   end
 
-  test "the AI is turned off and on from the menu, back on the same page" do
-    get organization_url(organizations(:aldea))
-    assert_select ".me-menu form[action='#{settings_path}'] button.me-switch[role=menuitemcheckbox][aria-checked=true]", /Usar IA/
-    assert_select ".me-menu input[name='user[ai_enabled]'][value=false]"
-
-    patch settings_url, params: { user: { ai_enabled: false } }, headers: { "HTTP_REFERER" => organization_url(organizations(:aldea)) }
-
-    assert_redirected_to organization_url(organizations(:aldea))
-    assert_not users(:mariano).reload.ai_enabled?
-
-    get organization_url(organizations(:aldea))
-    assert_select ".me-switch[aria-checked=false]"
-    assert_select ".me-menu input[name='user[ai_enabled]'][value=true]"
-  end
-
   test "a picture is uploaded and shows instead of the initials, and the initials take its place again" do
     patch settings_url, params: { user: { avatar: fixture_file_upload("photo.jpg", "image/jpeg") } }
 
