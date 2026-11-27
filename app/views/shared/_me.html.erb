@@ -1,0 +1,15 @@
+<%# You: your initials at the top right of every page, opening a small menu ("Avatar, top right" and "Far right"). %>
+<div class="me" data-controller="menu" data-action="keydown.esc@document->menu#close click@document->menu#closeOutside">
+  <button class="me-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="<%= Current.user.name %>"
+    data-menu-target="button" data-action="menu#toggle">
+    <span class="me-av"><%= initials_for(Current.user.name) %></span>
+  </button>
+  <div class="me-menu" role="menu" hidden data-menu-target="menu">
+    <%= render "shared/me_who" %>
+    <hr class="me-hr">
+    <%= link_to settings_path, class: "me-item", role: "menuitem" do %><%= icon(:account) %><%= t("me.account") %><% end %>
+    <%= link_to settings_path, class: "me-item", role: "menuitem" do %><%= icon(:settings) %><%= t("me.settings") %><% end %>
+    <hr class="me-hr">
+    <%= button_to session_path, method: :delete, class: "me-item", role: "menuitem" do %><%= icon(:logout) %><%= t("me.sign_out") %><% end %>
+  </div>
+</div>

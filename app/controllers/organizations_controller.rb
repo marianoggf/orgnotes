@@ -1,5 +1,26 @@
 class OrganizationsController < ApplicationController
+  before_action :set_organization, only: %i[ show update ]
+
   def index
-    @organizations = Organization.alphabetically
+    @organizations = Organization.alphabetically.with_attached_logo
   end
+
+  def show
+    @topics = @organization.topics.saved.ordered.includes(blocks: { files_attachments: :blob })
+  end
+
+  # The details form, and the logo and cover (an empty one removes it). A blank name keeps the one it had.
+  def update
+    @organization.update(organization_params.reject { |key, value| key == "name" && value.blank? })
+    redirect_to @organization
+  end
+
+  private
+    def set_organization
+      @organization = Organization.find_by!(slug: params[:id])
+    end
+
+    def organization_params
+      params.expect(organization: %i[ initials name tagline subtitle badge logo cover ])
+    end
 end

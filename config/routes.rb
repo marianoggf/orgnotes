@@ -3,6 +3,15 @@ Rails.application.routes.draw do
   match "auth/:provider/callback", to: "sessions#create", via: %i[ get post ], as: :omniauth_callback
   get "auth/failure", to: "sessions#new"
 
+  # A topic is created as a draft (from scratch, or as a copy of a saved one to edit it) and saved by update,
+  # which also reorders it. Blocks are made, changed, moved and removed on a draft's form.
+  resources :organizations, only: %i[ index show update ] do
+    resources :topics, only: %i[ create show edit update ], shallow: true do
+      resources :blocks, only: %i[ create update destroy ], shallow: true
+    end
+  end
+  resource :settings, only: :show
+
   get "up" => "rails/health#show", as: :rails_health_check
 
   root "organizations#index"

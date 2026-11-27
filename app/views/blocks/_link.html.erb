@@ -1,0 +1,6 @@
+<div class="card-links">
+  <% block.content.each do |link| %>
+    <%= link_to "#{link.delete_prefix("https://").delete_prefix("http://")} ↗", link.match?(%r{\Ahttps?://}) ? link : "https://#{link}",
+      class: "site", target: "_blank", rel: "noopener" %>
+  <% end %>
+</div>

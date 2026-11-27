@@ -12,7 +12,7 @@ module Positionable
     ids = siblings.where.not(id: id).ordered.ids
     ids.insert((position.to_i - 1).clamp(0, ids.size), id)
     transaction do
-      ids.each.with_index(1) { |sibling_id, index| self.class.where(id: sibling_id).update_all(position: index) }
+      ids.each.with_index(1) { |sibling_id, index| self.class.base_class.where(id: sibling_id).update_all(position: index) }
     end
     self.position = ids.index(id) + 1
   end

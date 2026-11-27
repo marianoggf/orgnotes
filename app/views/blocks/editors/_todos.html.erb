@@ -1,0 +1,7 @@
+<%# One line per row; Enter adds the next one from the template, Backspace in an empty one removes it. %>
+<div class="lines" data-lines-target="lines">
+  <% (block.content.presence || [ nil ]).each_with_index do |line, index| %>
+    <%= render "blocks/editors/line", block: block, line: line, index: index %>
+  <% end %>
+</div>
+<template data-lines-target="template"><%= render "blocks/editors/line", block: block, line: nil, index: "INDEX" %></template>

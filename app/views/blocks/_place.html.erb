@@ -1,0 +1,11 @@
+<ul class="card-places">
+  <% block.content.each do |address, what| %>
+    <li>
+      <span class="doc-tile"><%= icon(:place) %></span>
+      <span>
+        <%= link_to "#{address} ↗", "https://www.google.com/maps/search/?#{{ api: 1, query: address }.to_query}", target: "_blank", rel: "noopener" %>
+        <% if what.present? %><div class="place-note"><%= what %></div><% end %>
+      </span>
+    </li>
+  <% end %>
+</ul>

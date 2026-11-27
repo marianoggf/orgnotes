@@ -18,6 +18,12 @@ class Organization < ApplicationRecord
     slug
   end
 
+  # A draft for a new topic. One left untouched from before is used again, so opening the form and leaving
+  # doesn't pile up empty drafts.
+  def new_draft
+    topics.where(draft: true, original: nil, title: "").where.missing(:blocks).first || topics.create!(draft: true)
+  end
+
   private
     def set_slug
       self.slug = name.to_s.parameterize if slug.blank?

@@ -1,0 +1,37 @@
+<% organization = @topic.organization %>
+<% content_for :title, @topic.original ? t(".edit_title", title: @topic.original.title.presence || t("untitled")) : t(".new_title", organization: organization.name) %>
+
+<div class="company" style="<%= hue_style(organization) %>">
+  <div class="page-top">
+    <% if @topic.original %>
+      <%= link_to "← #{@topic.original.title.presence || t("untitled")}", @topic.original, class: "back" %>
+    <% else %>
+      <%= link_to "← #{organization.name}", organization, class: "back" %>
+    <% end %>
+    <%= button_to t(".save"), topic_path(@topic), method: :patch, params: { publish: true }, class: "btn primary save-card",
+      data: { controller: "publish", action: "publish#save" } %>
+    <%= render "shared/me" %>
+  </div>
+
+  <div class="new-card">
+    <div class="types">
+      <% Block::TYPES.each do |type| %>
+        <%= button_to topic_blocks_path(@topic), params: { type: type }, class: "type-pick" do %>
+          <span class="type-tile"><%= icon(type) %></span><%= t("blocks.types.#{type}") %>
+        <% end %>
+      <% end %>
+    </div>
+    <div class="builder-col">
+      <section class="card section builder">
+        <%= form_with model: @topic, data: { controller: "autosave", action: "input->autosave#save submit->autosave#submit" } do |form| %>
+          <%= form.text_field :title, class: "card-name", placeholder: t("untitled"), autocomplete: "off", aria: { label: t(".name") } %>
+        <% end %>
+        <div class="parts" id="blocks" data-controller="sortable">
+          <% @topic.blocks.each do |block| %>
+            <%= render "blocks/editor", block: block %>
+          <% end %>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>

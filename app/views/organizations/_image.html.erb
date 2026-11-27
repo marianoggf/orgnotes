@@ -1,0 +1,21 @@
+<%# Changing or removing the logo or the cover: a big preview, "Quitar" on the left and the upload on the right.
+    An image dropped on the modal is uploaded too. %>
+<% image = organization.public_send(kind) %>
+<%= render layout: "shared/modal", locals: { id: "#{kind}-modal", title: t("organizations.image.#{kind}") } do %>
+  <%= form_with model: organization, data: { controller: "upload", upload_over_class: "dragging", action: "dragover->upload#over dragleave->upload#leave drop->upload#drop" } do |form| %>
+    <div class="modal-body">
+      <div class="image-edit" data-upload-target="zone">
+        <div class="preview-<%= kind %> <%= "has-image" if image.attached? %>" style="<%= image_style(image) %>"><%= monogram_for(organization) if kind == :logo %></div>
+      </div>
+      <%= form.file_field kind, accept: "image/*", hidden: true, data: { upload_target: "input", action: "change->upload#submit" } %>
+    </div>
+    <div class="modal-foot">
+      <% if image.attached? %>
+        <%= form.button t("organizations.image.remove"), name: "organization[#{kind}]", value: "", class: "btn danger", data: { align: "start" } %>
+      <% end %>
+      <button type="button" class="btn primary" data-action="upload#pick">
+        <%= t(image.attached? ? "organizations.image.change" : "organizations.image.upload") %>
+      </button>
+    </div>
+  <% end %>
+<% end %>

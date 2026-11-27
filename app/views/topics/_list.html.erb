@@ -1,0 +1,25 @@
+<%# The organization's topics ("Find"): a box that narrows them down, over one panel of rows. A row opens its
+    topic; rows drag into any order, with the mouse from anywhere on them or by the grip. %>
+<div class="entries" data-controller="filter">
+  <input class="entries-find" type="search" placeholder="<%= t("topics.list.find") %>" aria-label="<%= t("topics.list.find") %>"
+    data-filter-target="input" data-action="input->filter#filter">
+  <ol class="entry-list" data-filter-target="list" data-controller="sortable" data-sortable-anywhere-value="true">
+    <% topics.each do |topic| %>
+      <% title = topic.title.presence || t("untitled") %>
+      <li class="entry <%= "card-new" if flash[:fresh] == topic.id %>" <%= "data-controller=reveal" if flash[:fresh] == topic.id %>
+        data-filter-target="item" data-filter-text="<%= topic.plain_text.downcase %>"
+        data-sortable-target="item" data-sortable-url="<%= topic_path(topic) %>">
+        <button type="button" class="entry-grip" aria-label="<%= t("topics.list.move", title: title) %>"
+          data-action="pointerdown->sortable#grab keydown->sortable#key"><%= icon(:grip) %></button>
+        <span class="entry-tile"><%= icon(topic.blocks.first&.type_key || :text) %></span>
+        <span class="entry-main">
+          <%= link_to title, topic, class: "entry-link", draggable: "false" %>
+          <span class="entry-peek"><%= topic.peek %></span>
+        </span>
+        <span class="entry-when"><%= ago(topic.updated_at) %></span>
+        <span class="chev" aria-hidden="true">›</span>
+      </li>
+    <% end %>
+  </ol>
+  <p class="empty entries-none" hidden data-filter-target="empty" data-message="<%= t("topics.list.none", query: "%{query}") %>"></p>
+</div>

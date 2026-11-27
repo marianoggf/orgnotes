@@ -31,8 +31,10 @@ class Block < ApplicationRecord
     self.class.name.demodulize.underscore
   end
 
-  def to_partial_path
-    "blocks/#{type_key}"
+  # A file block's files with their labels, in order: [blob, label] pairs.
+  def files_with_labels
+    blobs = files.blobs.index_by(&:id)
+    content.filter_map { |blob_id, label| [ blobs[blob_id], label ] if blobs[blob_id] }
   end
 
   def plain_text
@@ -43,6 +45,44 @@ class Block < ApplicationRecord
     when :rows then content.map { |row| line_of(*row) }.join("\n")
     when :files then content.map(&:last).compact_blank.join("\n")
     end
+  end
+
+  # What the card form sends for a block with lines: one hash per line, with its text (and done, for a todo),
+  # or its first and second values.
+  def lines=(lines)
+    lines = lines.respond_to?(:values) ? lines.values : Array(lines)
+    self.content = lines.map do |line|
+      case shape
+      when :items then line[:text].to_s
+      when :todos then [ ActiveModel::Type::Boolean.new.cast(line[:done]) || false, line[:text].to_s ]
+      when :rows then [ line[:first].to_s, line[:second].to_s ]
+      end
+    end
+  end
+
+  # Files uploaded on the card form, added after the ones it has. A document is labelled with its file name;
+  # files of the wrong kind (a PDF in pictures) are skipped.
+  def new_files=(uploads)
+    Array(uploads).compact_blank.each do |upload|
+      next unless accepts?(upload.content_type)
+
+      blob = ActiveStorage::Blob.create_and_upload!(io: upload, filename: upload.original_filename, content_type: upload.content_type)
+      files.attach(blob)
+      self.content = content + [ [ blob.id, is_a?(Block::Document) ? upload.original_filename.to_s : "" ] ]
+    end
+  end
+
+  # Drops empty lines, before saving a topic.
+  def tidy
+    return if shape.in?(%i[text files])
+
+    update!(content: content.reject { |line| Array(line).none? { |value| value.is_a?(String) && value.strip.present? } })
+  end
+
+  # A copy in another topic, for editing a saved one. It shares the files: a blob is only purged once nothing
+  # is attached to it.
+  def copy_to(topic)
+    topic.blocks.create!(type: type, position: position, content: content, files: files.blobs)
   end
 
   # Its lines on one line, for the organization's list.
@@ -59,6 +99,11 @@ class Block < ApplicationRecord
   end
 
   private
+    # Which uploads a file block takes. Blocks without files take none.
+    def accepts?(content_type)
+      false
+    end
+
     def siblings
       Block.where(topic_id: topic_id)
     end
@@ -91,6 +136,6 @@ class Block < ApplicationRecord
     end
 
     def attached_blob_ids
-      @attached_blob_ids ||= files.attachments.map(&:blob_id)
+      files.attachments.map(&:blob_id)
     end
 end

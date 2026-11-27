@@ -5,4 +5,9 @@ class Block::Video < Block
   def peek
     ""
   end
+
+  private
+    def accepts?(content_type)
+      content_type.to_s.start_with?("video/")
+    end
 end

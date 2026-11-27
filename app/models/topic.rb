@@ -1,11 +1,49 @@
 # A card on an organization: a title plus an ordered list of blocks.
+#
+# Topics are written as drafts. A new one starts as a draft; editing a saved one works on a draft copy of it
+# (its `original`). Drafts never show in the organization's list, the assistant only ever changes drafts, and
+# only the user saves one (`publish`, the form's "Guardar tarjeta").
 class Topic < ApplicationRecord
   include Positionable
 
   belongs_to :organization
+  belongs_to :original, class_name: "Topic", optional: true
+  has_one :draft_copy, class_name: "Topic", foreign_key: :original_id, inverse_of: :original, dependent: :destroy
   has_many :blocks, -> { ordered }, dependent: :destroy
 
   scope :saved, -> { where(draft: false) }
+
+  # The draft to edit this topic in: the copy left from before, if any, or a new copy of it.
+  def edit_draft
+    draft_copy || transaction do
+      create_draft_copy!(organization: organization, title: title, draft: true).tap do |copy|
+        blocks.each { |block| block.copy_to(copy) }
+      end
+    end
+  end
+
+  # Saves a draft. Empty lines and blocks are dropped first. A copy takes its original's place: the original gets
+  # its title and blocks, and the copy goes. A new one goes last in its organization. A draft left with nothing
+  # in it is thrown away (and an original stays as it was). Returns the saved topic, or nil when it was thrown
+  # away.
+  def publish
+    transaction do
+      blocks.each(&:tidy)
+      blocks.select(&:empty?).each(&:destroy)
+      blocks.reset
+
+      if title.blank? && blocks.none?
+        destroy!
+        nil
+      elsif original
+        replace_original
+      else
+        place_last
+        update!(draft: false)
+        self
+      end
+    end
+  end
 
   # All its text, for finding it and for the assistant.
   def plain_text
@@ -20,5 +58,14 @@ class Topic < ApplicationRecord
   private
     def siblings
       organization.topics.saved
+    end
+
+    def replace_original
+      original.blocks.destroy_all
+      blocks.update_all(topic_id: original.id)
+      original.update!(title: title, updated_at: Time.current)
+      blocks.reset
+      destroy!
+      original.reload
     end
 end

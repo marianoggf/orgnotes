@@ -396,6 +396,29 @@ to the prototype and to the sections above.
 - **`config/master.key` is no longer tracked.** It had been committed with the app; it's ignored now (see the
   handoff for rotating it).
 
+**Screens (step 3)**
+
+- **The card form saves as you type.** Each block is its own small form, saved in the background half a second
+  after the last change (files right away), so the draft in the database is always what's on screen: that's what
+  the assistant reads and edits. "Guardar tarjeta" waits for anything still being saved, then saves the topic.
+- **"+ Agregar tarjeta" and the pencil create the draft** (a POST, then the form), and a draft left untouched is
+  used again next time, so opening the form and going back leaves nothing behind. Editing a topic reuses the copy
+  left from a previous unsaved edit, if any.
+- **Saving an empty draft throws it away**, and saving an emptied copy leaves the original as it was (the
+  prototype's "emptied out, it stays as it was").
+- **A new topic, once saved, goes back to the organization's page**, scrolled to it with the pastel ring; an edited
+  one goes back to its own page, which flashes. As in the prototype.
+- **The organization's colour on its cover, logo and modals** works as in the prototype. After uploading a logo
+  or cover the page reloads with it, and the modal closes (the prototype kept it open on the new image).
+- **Pictures, videos and documents keep their original files**, with no thumbnails: Active Storage variants need
+  libvips, which isn't installed here (the Dockerfile has it). Fine for a handful of pictures per topic.
+- **Settings** is the prototype's stand-in minus the API key field (the key is on the server now): who you are and
+  "Cerrar sesión".
+- **Dragging rows** follows the pointer on the whole window, not only on the row: moving the row in the page drops
+  its pointer capture, which in the prototype could lose a drop.
+- **Sortable, autosave, upload and the rest are small Stimulus controllers** written for the app; no JavaScript
+  library was added.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

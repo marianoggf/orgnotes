@@ -5,4 +5,9 @@ class Block::Picture < Block
   def peek
     ""
   end
+
+  private
+    def accepts?(content_type)
+      content_type.to_s.start_with?("image/")
+    end
 end
