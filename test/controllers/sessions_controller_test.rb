@@ -10,6 +10,15 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_url(q: "campo")
   end
 
+  test "the sign-in page says it's private" do
+    get new_session_url
+
+    assert_select "title", text: "#{I18n.t("sessions.new.title")} · #{I18n.t("app.name")}"
+    assert_select ".sign-in .sign-in-lock svg"
+    assert_select ".sign-in h1", text: I18n.t("sessions.new.title")
+    assert_select ".sign-in .sign-in-sub", text: I18n.t("sessions.new.private")
+  end
+
   test "the sign-in page says when Google isn't configured" do
     with_google_sign_in(false) { get new_session_url }
 

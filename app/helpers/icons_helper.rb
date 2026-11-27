@@ -20,6 +20,7 @@ module IconsHelper
     grip: %w[6 12 18].map { |y| %(<circle cx="9" cy="#{y}" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="#{y}" r="1.3" fill="currentColor" stroke="none"/>) }.join,
     account: '<circle cx="12" cy="8.5" r="3.6"/><path d="M5 19.5c1.2-3.4 3.9-5.2 7-5.2s5.8 1.8 7 5.2"/>',
     settings: '<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M20.5 12h-2.2M5.7 12H3.5M18 6l-1.6 1.6M7.6 16.4 6 18M18 18l-1.6-1.6M7.6 7.6 6 6"/>',
+    lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
     logout: '<path d="M14 4.5h3.5a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H14"/><path d="M10 8 6 12l4 4M6 12h9.5"/>'
   }.freeze
 

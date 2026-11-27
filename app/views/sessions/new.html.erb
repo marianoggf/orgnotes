@@ -1,8 +1,9 @@
 <% content_for :title, t(".title") %>
 
 <section class="card sign-in">
-  <p class="hello"><%= t(".hello") %></p>
-  <h1><%= t("app.name") %></h1>
+  <span class="sign-in-lock"><%= icon(:lock) %></span>
+  <h1><%= t(".title") %></h1>
+  <p class="sign-in-sub"><%= t(".private") %></p>
 
   <% if alert %>
     <p class="note alert"><%= alert %></p>
@@ -20,7 +21,7 @@
 
   <% if Rails.env.development? %>
     <% email = Rails.configuration.x.allowed_emails.first %>
-    <%= button_to omniauth_callback_path(:developer), params: { email: email, name: email.split("@").first.capitalize }, class: "btn", data: { turbo: false } do %>
+    <%= button_to omniauth_callback_path(:developer), params: { email: email, name: email.split("@").first.capitalize }, class: "btn btn-developer", data: { turbo: false } do %>
       <%= t(".developer", email: email) %>
     <% end %>
   <% end %>
