@@ -12,6 +12,7 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a.show-step[href='#{topic_path(topics(:about))}']"
     assert_select "a.show-step[href='#{topic_path(topics(:papers))}']"
     assert_select ".people li", 2
+    assert_select ".ai-input[placeholder='Preguntame sobre Aldea S.A.']"
   end
 
   test "every block type shows" do

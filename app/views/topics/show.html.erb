@@ -27,4 +27,5 @@
   <%= render layout: "shared/modal", locals: { id: "picture-modal", title: "", style: "width: min(980px, 100vw - 32px)" } do %>
     <div class="modal-body"><img class="pic-big" alt="" data-modal-target="picture"></div>
   <% end %>
+  <%= render "assistant/widget", placeholder: t("assistant.ask_placeholder", organization: @organization.name), organization: @organization %>
 </div>

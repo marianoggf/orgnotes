@@ -327,6 +327,8 @@ Follow-ups after the first real run (2026-11-26):
   web, reads files you upload when it asks for them, and can read other companies. It names the card where it found
   something and says plainly when the entries don't say. > "Que el widget también esté en estas páginas de
   compañías pero para que se hagan consultas sobre la compañía en su conjunto"
+- In the Rails app it is on each card's page too, the same one as the company's: > "El widget debería estar en los
+  show también". It answers about the company as a whole, as on the company's page.
 
 It calls the Claude API from the page itself, with a key typed once on the settings page and kept in the browser.
 That's only acceptable here, in a local prototype: in the real app the key and the calls live on the server.
