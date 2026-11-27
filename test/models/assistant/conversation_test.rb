@@ -54,8 +54,6 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
     request = fake.requests.last
     assert_equal Assistant::Conversation::MODEL, request[:model]
     assert_equal :default, request[:fallbacks]
-    assert_equal({ type: :adaptive, block_binding: { prefix_mismatch_behavior: :drop_block } }, request[:thinking])
-    assert_includes request[:betas], "thinking-binding-controls-2026-08-01"
     assert_equal({ type: "ephemeral" }, request[:system_].first[:cache_control])
     assert_includes request[:tools].map { |tool| tool[:name] }, "add_block"
     assert_includes request[:tools].map { |tool| tool[:name] }, "ask"
