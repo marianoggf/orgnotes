@@ -23,6 +23,8 @@ module Orgnotes
 
     # Who may sign in. Everyone in the list has the same permissions.
     config.x.allowed_emails = %w[ marianoggf@gmail.com ]
+    # Where a thumb down for the assistant is filed as an issue (Assistant::Feedback::Issue).
+    config.x.feedback_repo = "marianoggf/orgnotes"
 
     # Where the nightly backups go (Backup). Outside the app, since they hold the real data.
     config.x.backup_folder = ENV.fetch("ORGNOTES_BACKUP_DIR") { File.expand_path("~/orgnotes-backups") }

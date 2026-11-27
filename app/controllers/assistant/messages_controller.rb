@@ -1,6 +1,5 @@
 # What the user says to the assistant (or the file it asked for). The message is stored and Claude's reply is
-# queued; the reply reaches the page over Turbo Streams. Destroying an instruction from the card's field is its
-# Descartar: the card goes back as it was before it.
+# queued; the reply reaches the page over Turbo Streams.
 class Assistant::MessagesController < ApplicationController
   def create
     @conversation = find_or_start_conversation
@@ -11,12 +10,6 @@ class Assistant::MessagesController < ApplicationController
     end
   end
 
-  def destroy
-    instruction = Assistant::Message.where(conversation: Current.user.conversations.where.not(topic: nil)).find(params[:id])
-    @conversation = instruction.conversation
-    @conversation.discard(instruction)
-    @topic = @conversation.draft
-  end
 
   private
     # A draft has one conversation per user, the field's; the widget starts a new one on each visit.

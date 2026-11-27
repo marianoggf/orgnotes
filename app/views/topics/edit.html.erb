@@ -4,13 +4,23 @@
 <% content_for :title, @topic.original ? t(".edit_title", title: @topic.original.title.presence || t("untitled")) : t(".new_title", organization: organization.name) %>
 
 <%= turbo_stream_from Current.user, @topic %>
-<div class="company">
+<div class="company" data-controller="save-card modal" data-save-card-url-value="<%= topic_versions_path(@topic) %>"
+  data-action="input->save-card#edited change->save-card#edited turbo:submit-start->save-card#edited turbo:before-fetch-request->save-card#edited sortable:moved->save-card#edited">
   <div class="page-top">
-    <%= link_to "← #{organization.name}", organization, class: "back" %>
-    <%= button_to topic_path(@topic), method: :patch, params: { publish: true }, class: "btn primary save-card",
-      title: t(".save"), aria: { label: t(".save") }, data: { controller: "publish", action: "publish#save" } do %>
-      <%= icon(:save) %>
-    <% end %>
+    <%= link_to "← #{organization.name}", organization, class: "back", data: { action: "save-card#leave" } %>
+    <%= render "topics/history", topic: @topic %>
+    <%# Three dots open the card's menu: "Ver completo" once the card has been saved, and "Eliminar tarjeta", which
+        asks first in the modal. %>
+    <div class="card-menu" data-controller="menu" data-action="keydown.esc@document->menu#close click@document->menu#closeOutside">
+      <button class="card-more" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="<%= t(".more") %>"
+        title="<%= t(".more") %>" data-menu-target="button" data-action="menu#toggle"><%= icon(:more) %></button>
+      <div class="me-menu" role="menu" hidden data-menu-target="menu">
+        <%= render "topics/view", topic: @topic %>
+        <button class="me-item danger" type="button" role="menuitem" data-action="menu#close modal#open" data-modal-id-param="delete-modal">
+          <%= icon(:trash) %><%= t(".delete") %>
+        </button>
+      </div>
+    </div>
     <%= render "shared/me" %>
   </div>
 
@@ -22,7 +32,9 @@
         <% end %>
       <% end %>
     </div>
-    <div class="builder-col" data-controller="instruction" data-action="input->instruction#edited change->instruction#edited">
+    <div class="builder-col" data-controller="instruction" data-action="input->instruction#edited change->instruction#edited"
+      data-instruction-placeholder-value="<%= t(".instruct") %>" data-instruction-answer-value="<%= t(".answer") %>"
+      data-instruction-state-url-value="<%= topic_instruction_path(@topic) %>">
       <section class="card section builder" data-instruction-target="card">
         <%= render "topics/title", topic: @topic %>
         <div class="parts" id="blocks" data-controller="sortable">
@@ -32,16 +44,38 @@
         </div>
       </section>
       <%# Instructions for the assistant, under the card ("Writes, then asks" without asking, picked from 6 rounds of
-          proposals): the bar under it says what it's doing while it writes into the card, then offers Descartar. %>
+          proposals): the bar under it says what it's doing while it writes into the card, then empties. A
+          question from the assistant floats over the card, just above the field, and is answered in the field. %>
       <%= form_with url: assistant_messages_path, class: "instruction", data: { instruction_target: "form", action: "submit->instruction#send" } do |form| %>
         <%= form.hidden_field :topic_id, value: @topic.id, id: nil %>
+        <%# Opened while the assistant works or asks, it says so; the end comes over the stream. %>
+        <% if (waiting = @conversation&.waiting) %>
+          <%= render "assistant/messages/question", text: waiting.text, file_request: waiting.file_request %>
+        <% else %>
+          <%= render "assistant/messages/question" %>
+        <% end %>
         <%= render layout: "shared/ai_field" do %>
           <%= form.text_area :text, rows: 1, placeholder: t("topics.edit.instruct"), autocomplete: "off", id: nil,
             aria: { label: t("topics.edit.instruction") }, data: { instruction_target: "input", action: "keydown.enter->instruction#enter" } %>
         <% end %>
         <%= form.file_field :file, hidden: true, id: nil, data: { instruction_target: "file", action: "change->instruction#send" } %>
       <% end %>
-      <%= render "assistant/messages/bar" %>
+      <% if @conversation&.state == :working %>
+        <%= render "assistant/messages/bar", state: :working, text: t("assistant.steps.working") %>
+      <% else %>
+        <%= render "assistant/messages/bar" %>
+      <% end %>
+      <%= render "assistant/feedbacks/form", topic: @topic %>
     </div>
   </div>
+
+  <%= render layout: "shared/modal", locals: { id: "delete-modal", title: t(".delete") } do %>
+    <div class="modal-body">
+      <p><%= t("topics.edit.delete_confirm", title: @topic.title.presence || t("untitled")) %></p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" type="button" data-action="modal#close"><%= t("topics.edit.cancel") %></button>
+      <%= button_to t("topics.edit.delete_button"), topic_path(@topic), method: :delete, class: "btn primary danger", form: { style: "display: contents" } %>
+    </div>
+  <% end %>
 </div>

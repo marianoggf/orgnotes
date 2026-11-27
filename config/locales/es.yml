@@ -90,10 +90,21 @@ es:
     edit:
       new_title: Nueva tarjeta · %{organization}
       edit_title: Editar · %{title}
-      save: Guardar tarjeta
+      view: Ver completo
+      more: Más opciones
+      delete: Eliminar tarjeta
+      delete_confirm: "“%{title}” se elimina con todas sus versiones. No se puede deshacer."
+      delete_button: Eliminar
+      cancel: Cancelar
       name: Nombre de la tarjeta
       instruct: Decime qué agregar o cambiar
+      answer: Respondele acá
       instruction: Indicaciones para el asistente
+    history:
+      saved_at: Guardada %{time}
+      saved_on: Guardada el %{date}
+      undo: Deshacer
+      redo: Rehacer
 
   blocks:
     types:
@@ -146,6 +157,25 @@ es:
     card_placeholder: Preguntame sobre esta tarjeta
     upload_image: Subir imagen
     upload_pdf: Subir PDF
+    close_question: Cerrar
+    feedback:
+      question: ¿Te sirvió el asistente?
+      up: Me sirvió
+      down: No me sirvió
+      up_placeholder: ¿Qué te gustó?
+      down_placeholder: ¿Qué esperabas que hiciera?
+      comment: Comentario sobre el asistente
+      cancel: Cancelar
+      send: Enviar
+      thanks: Gracias, lo voy a tener en cuenta.
+      issue:
+        comment: Comentario
+        no_comment: (sin comentario)
+        what_happened: Qué pasó
+        expected: Qué debería haber hecho (borrador del caso de prueba)
+        asked: Lo que pidió
+        footer: "Comentario %{id} · %{organization} · versión %{revision} · %{date}"
+    what_now: ¿Qué querés que haga?
     done: Listo.
     refused: Con eso no puedo ayudar.
     cut: La respuesta se cortó. Probá de nuevo.
@@ -154,10 +184,8 @@ es:
     busy: Hay demasiados pedidos en este momento. Probá de nuevo en un rato.
     unreachable: No pude conectarme con Claude.
     failed: Algo falló. Probá de nuevo.
-    discard: Descartar
     # What the bar under the card form's field says while the assistant works: the tool it's running.
     steps:
-      reading: Leo la tarjeta
       working: Trabajo en la tarjeta
       set_title: Le pongo título
       add_block:
@@ -169,6 +197,7 @@ es:
         link: Agrego los enlaces
         number: Anoto los números
         place: Anoto los lugares
+      add_picture: Agrego una foto
       replace_block: Cambio una parte
       remove_block: Saco una parte
       read_organization: Miro otra empresa

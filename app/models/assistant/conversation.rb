@@ -1,10 +1,11 @@
-# A conversation with Claude, from the field under a draft's card (it fills the draft in through its tools and never
-# saves) or from the widget on an organization's or a card's page (it only answers). Claude is called from
+# A conversation with Claude, from the field under a draft's card (it fills the draft in through its tools, and the
+# card is saved before and after each instruction, so what it wrote is one version to undo) or from the widget on an organization's or a card's page (it only answers). Claude is called from
 # Assistant::ReplyJob, never from the browser; what it says and what it changes on the form reach the page over
 # Turbo Streams.
 #
-# On the form it shows in the bar under the field instead of in bubbles: the step it's on, then its answer with
-# Descartar, which puts the card back as it was before the instruction (each one keeps it, `card_before`).
+# On the form it shows in the bar under the field instead of in bubbles: the step it's on while it works, and what
+# went wrong if it fails; its answer isn't shown, since what it did is on the card (and one undo takes it away). A
+# question (ask, or request_file for a file) shows in a bubble over the card instead, and is answered from the field.
 class Assistant::Conversation < ApplicationRecord
   TURNS = 10
   IMAGE_TYPES = %w[ image/jpeg image/png image/gif image/webp ].freeze
@@ -33,27 +34,28 @@ class Assistant::Conversation < ApplicationRecord
       "There's no block with id \"#{id}\". The card has: #{draft.blocks.map { |block| "#{block.id} (#{block.type_key})" }.join(", ").presence || "no blocks"}.")
   end
 
-  # What the user says, typed or spoken, with the file they upload when Claude asked for one. A file request
-  # still waiting gets its answer: the file, or word that none came. On the form, the card as it is goes along,
-  # since the user also edits it by hand; on a card's page, which card it is. Returns the new message, or nil when
-  # there's nothing to send.
+  # What the user says, typed or spoken, with the file they upload when Claude asked for one. A question still
+  # waiting gets its answer: what they wrote for an ask; the file, or word that none came, for a file request. On
+  # the form, the card as it is goes along, since the user also edits it by hand; on a card's page, which card it
+  # is. Returns the new message, or nil when there's nothing to send.
   def ask(text, file: nil, open_topic: nil)
     text = text.to_s.strip
     return if text.empty? && file.nil?
 
     transaction do
-      waiting = waiting_for_file
+      start_over_if_instructions_changed
+      waiting = self.waiting
+      draft.save_card if on_form? && !waiting
       content = []
       if waiting
-        content += waiting.pending_results + [ file_result(waiting.file_request, file) ]
+        content += waiting.pending_results + [ answer_to(waiting.question, text, file, open_topic) ]
         waiting.update!(pending_results: [])
       elsif file
         content << attached_block(file)
       end
-      content << { type: "text", text: "#{context_for(open_topic)}#{text.presence || "(a file)"}" } if text.present? || !waiting
+      content << { type: "text", text: "#{context_for(open_topic)}#{text.presence || "(a file)"}" } if !waiting || (waiting.file_request && text.present?)
 
-      messages.create!(role: "user", content: content, text: text.presence || "📎 #{file.original_filename}", file: file,
-        card_before: (draft.snapshot if on_form? && !waiting))
+      messages.create!(role: "user", content: content, text: text.presence || "📎 #{file.original_filename}", file: file)
     end
   end
 
@@ -61,9 +63,14 @@ class Assistant::Conversation < ApplicationRecord
   # TURNS times. It stops early when it asks for a file. A run that fails drops what it added after `instruction`,
   # so the conversation stays valid, and says what happened.
   def reply_to(instruction)
+    update!(instructions_digest: current_instructions_digest)
     TURNS.times do
+      started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
       response = client.beta.messages.create(**request)
-      answer = messages.create!(role: "assistant", content: response.content.map(&:deep_to_h))
+      answer = messages.create!(role: "assistant", content: response.content.map(&:deep_to_h), api_call: {
+        id: response.id, model: response.model, stop_reason: response.stop_reason, usage: response.usage.to_h,
+        seconds: (Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).round(2)
+      })
 
       case response.stop_reason
       when :pause_turn
@@ -72,9 +79,9 @@ class Assistant::Conversation < ApplicationRecord
         return fail_since(instruction, :refused)
       when :tool_use
         calls = answer.content.select { |block| block["type"] == "tool_use" }
-        results = calls.reject { |call| call["name"] == "request_file" }.map { |call| run(call) }
-        if (request = answer.file_request)
-          answer.update!(pending_results: results, text: request.dig("input", "ask").presence || I18n.t("assistant.upload_#{request.dig("input", "kind")}"))
+        results = calls.reject { |call| Assistant::Message::QUESTIONS.include?(call["name"]) }.map { |call| run(call) }
+        if (question = answer.question)
+          answer.update!(pending_results: results, text: question_text(question))
           return show(answer)
         end
         messages.create!(role: "user", content: results)
@@ -97,23 +104,30 @@ class Assistant::Conversation < ApplicationRecord
     fail_since(instruction, :failed)
   end
 
-  def waiting_for_file
-    last = messages.for_claude.last
-    last if last&.file_request
-  end
-
-  # Undoes an instruction from the field: the card goes back as it was, and the instruction and what came after
-  # it no longer go to Claude, so it doesn't count on those changes.
-  def discard(instruction)
-    transaction do
-      draft.restore(instruction.card_before)
-      messages.where(id: instruction.id..).update_all(dropped: true)
+  # Where the field stands, from its last message, for a page that missed what came over its stream or was opened
+  # meanwhile: :working while a reply is on its way, :asking while a question waits, :failed, or :done.
+  def state
+    last = messages.last
+    if last.nil? then nil
+    elsif last.role == "notice" then :failed
+    elsif last.from_user? then :working
+    elsif last == waiting then :asking
+    else :done
     end
   end
 
-  # The field's last instruction, the one Descartar undoes.
-  def last_instruction
-    messages.where.not(card_before: nil).last
+  # Whether the assistant changed the card since the instruction it's on: answers to its questions are part of it.
+  def changed_card?
+    start = messages.for_claude.where(role: "user").reverse.find { |message| message.content.none? { |block| block["type"] == "tool_result" } }
+    messages.for_claude.where(role: "assistant").where(id: start&.id.to_i..).any? do |message|
+      message.content.any? { |block| block["type"] == "tool_use" && Assistant::Tools::CHANGING.include?(block["name"]) }
+    end
+  end
+
+  # Claude's last message, when it's a question still waiting for its answer.
+  def waiting
+    last = messages.for_claude.last
+    last if last&.question
   end
 
   # The card as the user has it now, in each message they send from the form.
@@ -141,6 +155,11 @@ class Assistant::Conversation < ApplicationRecord
     Turbo::StreamsChannel.broadcast_remove_to(stream, target: ActionView::RecordIdentifier.dom_id(block))
   end
 
+  # What Claude is given besides the messages, as it is now: the model, the system prompt and the tools.
+  def instructions
+    { model: AiModel.id, system: system_prompt, tools: tool_definitions }
+  end
+
   private
     def context_for(open_topic)
       if on_form?
@@ -157,11 +176,35 @@ class Assistant::Conversation < ApplicationRecord
     def request
       {
         model: AiModel.id, max_tokens: 16_000, output_config: { effort: :low },
-        system_: [ { type: "text", text: Assistant::Prompt.new(self).to_s, cache_control: { type: "ephemeral" } } ],
+        system_: [ { type: "text", text: system_prompt, cache_control: { type: "ephemeral" } } ],
         cache_control: { type: "ephemeral" },
-        tools: Assistant::Tools.for(self).map(&:definition) + (AiModel.web_search? ? [ Assistant::Tools::WEB_SEARCH ] : []),
+        tools: tool_definitions,
         messages: messages.for_claude.map(&:to_api)
       }.merge(AiModel.fallbacks)
+    end
+
+    def system_prompt
+      Assistant::Prompt.new(self).to_s
+    end
+
+    def tool_definitions
+      Assistant::Tools.for(self).map(&:definition) + (AiModel.web_search? ? [ Assistant::Tools::WEB_SEARCH ] : [])
+    end
+
+    # Claude's instructions (the system prompt and the tools) as they are now, as a digest. Each run keeps the one it
+    # ran with (`instructions_digest`).
+    def current_instructions_digest
+      Digest::SHA256.hexdigest([ system_prompt, tool_definitions ].to_json)
+    end
+
+    # Claude's earlier thinking is bound to the instructions it was made with, and the API refuses it once they
+    # change: the prompt or a tool changed in the code, the day changed, or another card did. Then the conversation
+    # starts over: what was said before stays, but no longer goes to Claude. On the form the card goes with each
+    # message, so it still knows what's in it.
+    def start_over_if_instructions_changed
+      return if instructions_digest == current_instructions_digest || messages.for_claude.none?
+
+      messages.for_claude.update_all(dropped: true)
     end
 
     def run(call)
@@ -172,6 +215,21 @@ class Assistant::Conversation < ApplicationRecord
       { type: "tool_result", tool_use_id: call["id"], content: tool.call(call["input"]) }
     rescue Assistant::Tools::Error => error
       { type: "tool_result", tool_use_id: call["id"], content: error.message, is_error: true }
+    end
+
+    def question_text(question)
+      if question["name"] == "ask"
+        question.dig("input", "question").to_s.strip.presence || I18n.t("assistant.what_now")
+      else
+        question.dig("input", "ask").to_s.strip.presence || I18n.t("assistant.upload_#{question.dig("input", "kind")}")
+      end
+    end
+
+    # The answer to a question: what the user wrote, with the card as it is now, or the file they were asked for.
+    def answer_to(question, text, file, open_topic)
+      return file_result(question, file) if question["name"] == "request_file"
+
+      { type: "tool_result", tool_use_id: question["id"], content: "#{context_for(open_topic)}#{text.presence || "(no answer)"}" }
     end
 
     def file_result(request, file)
@@ -204,8 +262,23 @@ class Assistant::Conversation < ApplicationRecord
     def show(message)
       return broadcast(:append, target: "assistant_thread", partial: "assistant/messages/message", locals: { message: message }) unless on_form?
 
-      state = if message.role == "notice" then :failed elsif message.file_request then :asking else :done end
-      show_bar(state, message.text, file_request: message.file_request)
+      if message.question
+        show_bar(nil, nil)
+        show_bubble(message)
+      elsif message.role == "notice"
+        show_bar(:failed, message.text)
+      else
+        show_bar(:done, nil)
+        show_bubble(message) unless changed_card?
+      end
+      save_card
+    end
+
+    # A question goes in the bubble over the card, and the field waits for its answer. So does an answer when the
+    # card didn't change (it couldn't do what was asked, say): when it did, what it did is on the card.
+    def show_bubble(message)
+      broadcast(:replace, target: "instruction_question", partial: "assistant/messages/question",
+        locals: { text: message.text, file_request: message.file_request, asking: message.question.present? })
     end
 
     # What the bar says while it works: the tool it's running.
@@ -214,9 +287,18 @@ class Assistant::Conversation < ApplicationRecord
       show_bar(:working, I18n.t("assistant.steps.#{key}", default: I18n.t("assistant.steps.working")))
     end
 
-    def show_bar(state, text, file_request: nil)
+    def show_bar(state, text)
       broadcast(:replace, target: "instruction_bar", partial: "assistant/messages/bar",
-        locals: { state: state, text: text, instruction: last_instruction, file_request: file_request })
+        locals: { state: state, text: text })
+    end
+
+    # What the instruction changed goes into the card as one version, unless the form was closed meanwhile. The
+    # history and "Ver completo" are redrawn, since a new card's first save makes its card.
+    def save_card
+      draft = Topic.where(draft: true).find_by(id: topic_id) or return
+      draft.save_card
+      broadcast(:replace, target: "card_history", partial: "topics/history", locals: { topic: draft })
+      broadcast(:replace, target: "card_view", partial: "topics/view", locals: { topic: draft })
     end
 
     def broadcast(action, **options)

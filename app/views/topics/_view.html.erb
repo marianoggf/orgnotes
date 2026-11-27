@@ -1,0 +1,10 @@
+<%# "Ver completo" in the card's menu, once there's a card to see: a new card's draft gets it at its first save,
+    when the form redraws it with the history. %>
+<div id="card_view" class="card-view">
+  <% if topic.original %>
+    <%= button_to topic_path(topic), method: :patch, params: { publish: true }, class: "me-item", role: "menuitem",
+      data: { controller: "flush", action: "flush#go" } do %>
+      <%= icon(:view) %><%= t("topics.edit.view") %>
+    <% end %>
+  <% end %>
+</div>

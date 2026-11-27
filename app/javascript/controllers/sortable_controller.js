@@ -118,6 +118,7 @@ export default class extends Controller {
   }
 
   save(item) {
+    this.dispatch("moved")
     fetch(item.dataset.sortableUrl, {
       method: "PATCH",
       headers: { "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content },

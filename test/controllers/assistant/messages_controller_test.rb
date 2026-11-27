@@ -27,13 +27,13 @@ class Assistant::MessagesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "¿Y el CUIT?", conversation.messages.last.text
   end
 
-  test "from the card's field it's the draft's conversation, and the bar says it's reading the card" do
+  test "from the card's field it's the draft's conversation, and the bar says nothing until the first step" do
     assert_no_difference "Assistant::Conversation.count" do
       post assistant_messages_url, params: { topic_id: topics(:new_draft).id, text: "Una lista" }, as: :turbo_stream
     end
 
     assert_equal "Una lista", assistant_conversations(:on_draft).messages.last.text
-    assert_select "turbo-stream[target=instruction_bar] .instruction-bar[data-state=working] em", "Leo la tarjeta…"
+    assert_select "turbo-stream", count: 0
   end
 
   test "from a card's page the question says which card is open" do
@@ -67,26 +67,5 @@ class Assistant::MessagesControllerTest < ActionDispatch::IntegrationTest
 
     get organization_url(organizations(:aldea))
     assert_select ".ai textarea[placeholder='Preguntame sobre Aldea S.A.']"
-  end
-
-  test "Descartar puts the card back and empties the bar" do
-    conversation = assistant_conversations(:on_draft)
-    instruction = conversation.ask("Un título")
-    topics(:new_draft).update!(title: "Vacas")
-
-    delete assistant_message_url(instruction), as: :turbo_stream
-
-    assert_equal "", topics(:new_draft).reload.title
-    assert_select "turbo-stream[action=replace][target=topic_title]"
-    assert_select "turbo-stream[action=update][target=blocks]"
-    assert_select "turbo-stream[target=instruction_bar] .instruction-bar[data-state='']"
-  end
-
-  test "only an instruction from the field can be discarded" do
-    message = assistant_conversations(:on_aldea).ask("¿Quién firma?")
-
-    delete assistant_message_url(message), as: :turbo_stream
-
-    assert_response :not_found
   end
 end

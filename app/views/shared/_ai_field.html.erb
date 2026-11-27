@@ -1,5 +1,5 @@
-<%# The AI's text field: the gradient sparkle badge, a pale blue-to-lilac tint fading out from it and a faint sheen
-    crossing it (decision 23), and a microphone at its end that writes what's said into it (decision 28). What goes
+<%# The AI's text field: the gradient sparkle badge (a spinner while the AI works), a pale blue-to-lilac tint fading
+    out from it and a faint sheen crossing it (decision 23), and a microphone at its end that writes what's said into it (decision 28). What goes
     in it (the input) comes from the caller, so a change to its look shows everywhere it's used: the search on an
     organization's page and the instructions under the card form's card. %>
 <div class="ai-field" data-controller="microphone"
@@ -7,7 +7,7 @@
   data-microphone-speak-value="<%= t("ai_field.speak") %>" data-microphone-stop-value="<%= t("ai_field.stop") %>"
   data-microphone-listening-value="<%= t("ai_field.listening") %>"
   data-microphone-no-microphone-value="<%= t("ai_field.no_microphone") %>" data-microphone-not-heard-value="<%= t("ai_field.not_heard") %>">
-  <span class="ai-field-badge"><%= icon(:spark) %></span>
+  <span class="ai-field-badge"><%= icon(:spark) %><i class="ai-field-spin" aria-hidden="true"></i></span>
   <%= yield %>
   <span class="ai-field-live" aria-hidden="true"><span class="ai-field-words" data-microphone-target="words"></span></span>
   <span class="ai-field-status" role="status" data-microphone-target="status"></span>

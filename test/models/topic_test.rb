@@ -36,16 +36,103 @@ class TopicTest < ActiveSupport::TestCase
     end
   end
 
-  test "publishing a new draft puts it last and drops what's empty" do
+  test "saving a new draft makes its card, last, without what's empty, and the draft stays to go on editing" do
     draft = topics(:new_draft)
     draft.update!(title: "Vacas")
     draft.blocks.create!(type: "Block::Text", content: "Hay 120.")
+    draft.blocks.create!(type: "Block::List", content: [ "", "Comprar" ])
     draft.blocks.create!(type: "Block::List", content: [ "" ])
 
-    assert_equal draft, draft.publish
-    assert_not draft.reload.draft?
-    assert_equal 4, draft.position
-    assert_equal [ "Block::Text" ], draft.blocks.map(&:type)
+    card = draft.save_card
+
+    assert_equal card, draft.reload.original
+    assert draft.draft?
+    assert_equal 3, draft.blocks.count, "the draft keeps its empty block while it's edited"
+    assert_equal [ "Vacas", 4, false ], [ card.title, card.position, card.draft ]
+    assert_equal [ "Hay 120.", [ "Comprar" ] ], card.blocks.map(&:content)
+    assert_equal 1, card.versions.count
+  end
+
+  test "saving an unchanged draft keeps no new version, and a draft with nothing in it makes no card" do
+    assert_nil topics(:new_draft).save_card
+    assert_no_difference "Topic.count" do
+      topics(:new_draft).save_card
+    end
+
+    draft = topics(:about).edit_draft
+    draft.save_card
+    assert_no_difference "Topic::Version.count" do
+      draft.save_card
+    end
+  end
+
+  test "the first save of a card keeps it as it was before editing, then as it is" do
+    draft = topics(:papers).edit_draft
+    draft.update!(title: "Papeles al día")
+
+    draft.save_card
+
+    assert_equal [ "Papeles", "Papeles al día" ], topics(:papers).versions.map(&:title)
+    assert_equal "Papeles al día", topics(:papers).reload.title
+  end
+
+  test "a card keeps its last 20 versions" do
+    draft = topics(:about).edit_draft
+    22.times { |count| draft.update!(title: "Vez #{count}") && draft.save_card }
+
+    assert_equal 20, topics(:about).versions.count
+    assert_equal "Vez 21", topics(:about).versions.last.title
+  end
+
+  test "undo takes the card and the draft back a version, saving what wasn't saved first, and redo comes back" do
+    draft = topics(:papers).edit_draft
+    draft.update!(title: "Uno")
+    draft.save_card
+    draft.update!(title: "Dos")
+
+    draft.undo
+
+    assert_equal [ "Uno", "Uno" ], [ draft.reload.title, topics(:papers).reload.title ]
+    assert_equal [ "Papeles", "Uno" ], topics(:papers).versions.active.map(&:title)
+
+    draft.redo
+
+    assert_equal [ "Dos", "Dos" ], [ draft.reload.title, topics(:papers).reload.title ]
+    assert topics(:papers).versions.undone.none?
+  end
+
+  test "undoing brings back a picture removed since, and a new save drops what was undone" do
+    draft = topics(:papers).edit_draft
+    draft.blocks.find_by(type: "Block::Picture").destroy!
+    draft.save_card
+
+    draft.undo
+
+    picture = draft.reload.blocks.find_by(type: "Block::Picture")
+    assert picture.files.attached?
+    assert topics(:papers).reload.blocks.find_by(type: "Block::Picture").files.attached?
+
+    draft.update!(title: "Otra cosa")
+    draft.save_card
+    assert topics(:papers).versions.undone.none?
+    assert_nil draft.redo
+  end
+
+  test "there's nothing to undo before the first change" do
+    draft = topics(:papers).edit_draft
+
+    assert_nil draft.undo
+    assert_equal "Papeles", topics(:papers).reload.title
+  end
+
+  test "publishing a new draft saves its card and throws the draft away" do
+    draft = topics(:new_draft)
+    draft.update!(title: "Vacas")
+
+    card = draft.publish
+
+    assert_equal [ "Vacas", false ], [ card.title, card.draft ]
+    assert_not Topic.exists?(draft.id)
   end
 
   test "publishing an empty draft throws it away" do
@@ -53,7 +140,7 @@ class TopicTest < ActiveSupport::TestCase
     assert_not Topic.exists?(topics(:new_draft).id)
   end
 
-  test "editing works on a copy that replaces the original when published" do
+  test "editing works on a copy that is saved into the original" do
     original = topics(:papers)
     copy = original.edit_draft
 
@@ -67,6 +154,7 @@ class TopicTest < ActiveSupport::TestCase
 
     assert_equal original, copy.publish
     assert_not Topic.exists?(copy.id)
+    original.reload
     assert_equal [ "Papeles al día", 3, false ], [ original.title, original.position, original.draft ]
     assert_equal [ [ true, "Firmar el acta" ] ], original.blocks.first.content
     assert_equal 2, original.blocks.count
@@ -79,7 +167,7 @@ class TopicTest < ActiveSupport::TestCase
     copy.update!(title: "")
     copy.blocks.destroy_all
 
-    assert_nil copy.publish
+    assert_equal original, copy.publish
     assert_equal [ "Con quién hablar", 1 ], [ original.reload.title, original.blocks.count ]
   end
 end

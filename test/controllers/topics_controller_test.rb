@@ -29,19 +29,114 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to edit_topic_url(topics(:new_draft))
   end
 
-  test "the form saves with a floppy disk named \"Guardar tarjeta\"" do
+  test "the form's three dots open a menu with \"Eliminar tarjeta\", which asks first, and no \"Ver completo\" before a save" do
     get edit_topic_url(topics(:new_draft))
 
-    assert_select "button.save-card[aria-label='Guardar tarjeta'][title='Guardar tarjeta'] svg.t-ico"
-    assert_select "button.save-card", text: ""
+    assert_select ".card-menu[data-controller=menu]" do
+      assert_select "button.card-more[aria-haspopup=menu][aria-label='Más opciones'] svg.t-ico"
+      assert_select "[role=menu][hidden]" do
+        assert_select "#card_view button[role=menuitem]", count: 0
+        assert_select "button[role=menuitem][data-modal-id-param=delete-modal]", text: "Eliminar tarjeta"
+      end
+    end
+    assert_select "dialog#delete-modal" do
+      assert_select ".modal-body p", "“Sin título” se elimina con todas sus versiones. No se puede deshacer."
+      assert_select ".modal-foot button[data-action='modal#close']", "Cancelar"
+      assert_select ".modal-foot form[action='#{topic_path(topics(:new_draft))}'] input[name=_method][value=delete]"
+      assert_select ".modal-foot button.danger", "Eliminar"
+    end
   end
 
-  test "the form has the field for instructions under the card, with its microphone, and an empty bar" do
+  test "a saved card's menu has \"Ver completo\"" do
+    draft = topics(:papers).edit_draft
+
+    get edit_topic_url(draft)
+
+    assert_select "[role=menu] #card_view form[action='#{topic_path(draft)}'] button[role=menuitem]", text: "Ver completo"
+  end
+
+  test "deleting from the form takes the card, its draft and its versions" do
+    draft = topics(:papers).edit_draft
+    draft.update!(title: "Papeles al día")
+    draft.save_card
+
+    assert_difference -> { Topic.count } => -2, -> { Topic::Version.count } => -2 do
+      delete topic_url(draft)
+    end
+    assert_redirected_to organization_url(organizations(:aldea))
+  end
+
+  test "deleting a new card's form takes only its draft" do
+    assert_difference "Topic.count", -1 do
+      delete topic_url(topics(:new_draft))
+    end
+    assert_not Topic.exists?(topics(:new_draft).id)
+  end
+
+  test "the form's top row has undo and redo, asleep until there's a version to go back to" do
+    get edit_topic_url(topics(:new_draft))
+
+    assert_select ".company[data-controller~=save-card][data-action~='sortable:moved->save-card#edited'][data-action~='turbo:submit-start->save-card#edited']"
+
+    assert_select ".page-top #card_history[data-saved='0']" do
+      assert_select ".saved-at", count: 0
+      assert_select "form[action='#{topic_undo_path(topics(:new_draft))}'] button[disabled][aria-label=Deshacer]"
+      assert_select "form[action='#{topic_redo_path(topics(:new_draft))}'] button[disabled][aria-label=Rehacer]"
+    end
+  end
+
+  test "the form says when the card was saved, and undo wakes once there's a version before" do
+    draft = topics(:papers).edit_draft
+    draft.update!(title: "Papeles al día")
+    draft.save_card
+
+    get edit_topic_url(draft)
+
+    assert_select "#card_history[data-saved='2'] .saved-at", /\AGuardada \d\d:\d\d\z/
+    assert_select "form[action='#{topic_undo_path(draft)}'] button:not([disabled])"
+    assert_select "form[action='#{topic_redo_path(draft)}'] button[disabled]"
+  end
+
+  test "the form has the field for instructions under the card, with its microphone, no question and an empty bar" do
     get edit_topic_url(topics(:new_draft))
 
     assert_select ".builder-col[data-controller=instruction] .builder + form.instruction .ai-field textarea[name=text][rows='1'][placeholder='Decime qué agregar o cambiar']"
     assert_select "form.instruction input[name=topic_id][value='#{topics(:new_draft).id}']"
     assert_select "form.instruction .ai-field[data-controller=microphone] button.ai-field-mic[type=button][aria-label=Hablar]"
+    assert_select ".instruction-bar[data-state='']"
+    assert_select "form.instruction #instruction_question[data-instruction-target=question]" do
+      assert_select ".ask", count: 0
+    end
+    assert_select ".builder-col[data-instruction-placeholder-value='Decime qué agregar o cambiar'][data-instruction-answer-value='Respondele acá']"
+  end
+
+  test "under the field, thumbs for the assistant open a card to say more, closed at first" do
+    get edit_topic_url(topics(:new_draft))
+
+    assert_select ".builder-col .instruction-bar + form#assistant_feedback.feedback[data-controller=feedback][action='/assistant/feedbacks']" do
+      assert_select "input[type=hidden][name=topic_id][value='#{topics(:new_draft).id}']"
+      assert_select "input[type=hidden][name=vote][data-feedback-target=vote]"
+      assert_select ".feedback-q", "¿Te sirvió el asistente?"
+      assert_select "button.feedback-vote[type=button][aria-pressed=false][data-feedback-vote-param=up][aria-label='Me sirvió']"
+      assert_select "button.feedback-vote[type=button][aria-pressed=false][data-feedback-vote-param=down][aria-label='No me sirvió']"
+      assert_select ".feedback-card[hidden] textarea.feedback-text[name=comment]"
+      assert_select ".feedback-card button.btn.primary[type=submit]", "Enviar"
+    end
+    assert_select ".feedback[data-feedback-down-value='¿Qué esperabas que hiciera?'][data-feedback-up-value='¿Qué te gustó?']"
+  end
+
+  test "opened while the assistant works or asks, the form says so" do
+    conversation = assistant_conversations(:on_draft)
+    conversation.messages.create!(role: "user", content: [ { type: "text", text: "Algo" } ], text: "Algo")
+
+    get edit_topic_url(topics(:new_draft))
+    assert_select ".instruction-bar[data-state=working] em", "Trabajo en la tarjeta…"
+    assert_select ".builder-col[data-instruction-state-url-value='#{topic_instruction_path(topics(:new_draft))}']"
+
+    conversation.messages.create!(role: "assistant", text: "¿Qué?", content: [ { type: "tool_use", id: "t1", name: "ask", input: { question: "¿Qué?" } } ])
+
+    get edit_topic_url(topics(:new_draft))
+    assert_select "#instruction_question .ask[data-asking=true] .ask-text", "¿Qué?"
     assert_select ".instruction-bar[data-state='']"
   end
 
@@ -89,14 +184,16 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "A qué se dedican", topics(:about).reload.title
   end
 
-  test "saving a new draft goes back to the organization, with it last" do
+  test "saving a new draft opens its page, and it goes last in the organization" do
     topics(:new_draft).update!(title: "Vacas")
 
     patch topic_url(topics(:new_draft)), params: { publish: true }
 
-    assert_redirected_to organization_url(organizations(:aldea))
+    card = organizations(:aldea).topics.saved.ordered.last
+    assert_equal "Vacas", card.title
+    assert_redirected_to topic_url(card)
     follow_redirect!
-    assert_select ".entry.card-new .entry-link", "Vacas"
+    assert_select ".card-new h2", "Vacas"
   end
 
   test "saving a copy goes back to the topic" do

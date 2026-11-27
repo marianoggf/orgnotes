@@ -90,12 +90,19 @@ class BlockTest < ActiveSupport::TestCase
     assert_equal [ [ "acta.pdf", "acta.pdf" ] ], document.files_with_labels.map { |blob, label| [ blob.filename.to_s, label ] }
   end
 
-  test "tidy drops empty lines" do
+  test "what a version keeps of it has no empty lines" do
     block = Block::Todo.create!(topic: topics(:new_draft), content: [ [ false, "Llamar" ], [ false, " " ] ])
 
-    block.tidy
+    assert_equal({ "type" => "Block::Todo", "content" => [ [ false, "Llamar" ] ] }, block.to_version)
+  end
 
-    assert_equal [ [ false, "Llamar" ] ], block.reload.content
+  test "a block made again from a version has its files" do
+    kept = blocks(:papers_picture).to_version
+
+    block = Block.rebuild(kept, topic: topics(:new_draft), position: 1)
+
+    assert_equal blocks(:papers_picture).content, block.content
+    assert_equal blocks(:papers_picture).files.blobs, block.files.blobs
   end
 
   test "a copy shares the files" do

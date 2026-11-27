@@ -47,6 +47,10 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
     assert_equal "Pendientes", topics(:new_draft).reload.title
     assert_equal [ [ [ false, "Llamar" ] ] ], topics(:new_draft).blocks.map(&:content)
     assert_equal "Listo.", @form.messages.last.text
+    call = @form.messages.last.api_call
+    assert_equal [ "msg_test", "claude-haiku-5-5", "end_turn" ], call.values_at("id", "model", "stop_reason")
+    assert_equal 1, call.dig("usage", "output_tokens")
+    assert_kind_of Numeric, call["seconds"]
     results = @form.messages.where(role: "user").last.content
     assert_equal [ "t1", "t2" ], results.map { |result| result["tool_use_id"] }
     assert_match "Added. Its id is", results.first["content"]
@@ -56,6 +60,7 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
     assert_equal :default, request[:fallbacks]
     assert_equal({ type: "ephemeral" }, request[:system_].first[:cache_control])
     assert_includes request[:tools].map { |tool| tool[:name] }, "add_block"
+    assert_includes request[:tools].map { |tool| tool[:name] }, "ask"
     assert_includes request[:tools].map { |tool| tool[:name] }, "web_search"
     assert_equal %w[ user assistant user ], request[:messages].map { |message| message[:role] }
   end
@@ -92,11 +97,11 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
       claude_message(:tool_use, { type: "tool_use", id: "t1", name: "request_file", input: { kind: "image", ask: "Subí la foto." } }))
     @questions.reply_to(instruction)
 
-    asking = @questions.waiting_for_file
+    asking = @questions.waiting
     assert_equal "Subí la foto.", asking.text
 
     upload = @questions.ask("", file: fixture_file_upload("photo.jpg", "image/jpeg"))
-    assert_nil @questions.waiting_for_file
+    assert_nil @questions.waiting
     assert_equal "📎 photo.jpg", upload.text
     result = upload.to_api[:content].first
     assert_equal "t1", result[:tool_use_id]
@@ -113,6 +118,138 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
 
     assert_equal [ "tool_result", "text" ], content.map { |block| block["type"] }
     assert_equal "The user didn't upload a file.", content.first["content"]
+  end
+
+  test "from the card's field, a question stops the run and shows in the bubble over the card, and the bar empties" do
+    instruction = @form.ask("Agregá algo")
+    claude_answers(@form,
+      claude_message(:tool_use, { type: "tool_use", id: "t1", name: "ask", input: { question: "¿Qué querés agregar?" } }))
+
+    streams = capture_turbo_stream_broadcasts(@form.stream) { @form.reply_to(instruction) }
+
+    assert_equal "¿Qué querés agregar?", @form.waiting.text
+    question = streams.find { |stream| stream["target"] == "instruction_question" }
+    assert_equal "¿Qué querés agregar?", question.css(".ask .ask-text").text
+    assert question.css(".ask button.ask-x[aria-label=Cerrar]").any?
+    assert question.css(".ask-upload").none?
+    assert_equal "", streams.find { |stream| stream["target"] == "instruction_bar" }.css(".instruction-bar").first["data-state"]
+  end
+
+  test "what's written next answers the question, with the card as it is then" do
+    instruction = @form.ask("Agregá algo")
+    claude_answers(@form,
+      claude_message(:tool_use,
+        { type: "tool_use", id: "t1", name: "set_title", input: { title: "Vacas" } },
+        { type: "tool_use", id: "t2", name: "ask", input: { question: "¿Cuántas?" } }))
+    @form.reply_to(instruction)
+
+    answer = @form.ask("Cuarenta")
+
+    assert_nil @form.waiting
+    assert_equal [ "t1", "t2" ], answer.content.map { |block| block["tool_use_id"] }
+    assert_match %("title":"Vacas"), answer.content.last["content"]
+    assert answer.content.last["content"].end_with?("Cuarenta")
+  end
+
+  test "from the card's field, a file request shows in the bubble with its upload button" do
+    instruction = @form.ask("Mirá el plano")
+    claude_answers(@form,
+      claude_message(:tool_use, { type: "tool_use", id: "t1", name: "request_file", input: { kind: "pdf", ask: "Subí el plano." } }))
+
+    streams = capture_turbo_stream_broadcasts(@form.stream) { @form.reply_to(instruction) }
+
+    question = streams.find { |stream| stream["target"] == "instruction_question" }
+    assert_equal "Subí el plano.", question.css(".ask-text").text
+    assert_equal "application/pdf", question.css("button.ask-upload").first["data-instruction-accept-param"]
+  end
+
+  test "on the form, the card being edited stays out of the system prompt, so the card saving itself doesn't change it" do
+    draft = topics(:papers).edit_draft
+    conversation = Assistant::Conversation.create!(user: users(:mariano), organization: organizations(:aldea), topic: draft)
+    before = Assistant::Prompt.new(conversation).to_s
+    assert_no_match %("topic_id":#{topics(:papers).id},), before
+    assert_match %("topic_id":#{topics(:people).id},), before
+
+    draft.update!(title: "Papeles al día")
+    draft.save_card
+
+    assert_equal before, Assistant::Prompt.new(conversation.reload).to_s
+    assert_match %("topic_id":#{topics(:papers).id},), Assistant::Prompt.new(@questions).to_s
+  end
+
+  test "once Claude's instructions change, the conversation starts over: what was said stays, but no longer goes to Claude" do
+    instruction = @questions.ask("¿Quién firma?")
+    claude_answers(@questions, claude_message(:end_turn, { type: "text", text: "Ana." }))
+    @questions.reply_to(instruction)
+
+    @questions.ask("¿Y el CUIT?")
+    assert_equal 3, @questions.messages.for_claude.count
+
+    organizations(:aldea).topics.saved.first.update!(title: "Otro título")
+    @questions.ask("¿Y la dirección?")
+
+    assert_equal [ "¿Y la dirección?" ], @questions.messages.for_claude.map(&:text)
+    assert_equal 4, @questions.messages.count
+  end
+
+  test "a conversation from before its instructions were kept starts over" do
+    @questions.messages.create!(role: "user", content: [ { type: "text", text: "Hola" } ], text: "Hola")
+
+    @questions.ask("¿Quién firma?")
+
+    assert_equal [ "¿Quién firma?" ], @questions.messages.for_claude.map(&:text)
+  end
+
+  test "where the field stands: working, asking, done or failed" do
+    assert_nil @form.state
+    instruction = @form.ask("Agregá algo")
+    assert_equal :working, @form.state
+
+    claude_answers(@form, claude_message(:tool_use, { type: "tool_use", id: "t1", name: "ask", input: { question: "¿Qué?" } }))
+    @form.reply_to(instruction)
+    assert_equal :asking, @form.state
+
+    answer = @form.ask("Una lista")
+    claude_answers(@form, claude_message(:end_turn, { type: "text", text: "Listo." }))
+    @form.reply_to(answer)
+    assert_equal :done, @form.state
+
+    failing = @form.ask("Otra")
+    claude_answers(@form, Anthropic::Errors::APIConnectionError.new(url: URI("https://api.anthropic.com")))
+    @form.reply_to(failing)
+    assert_equal :failed, @form.state
+  end
+
+  test "on the form, an answer that changed nothing shows in the bubble, and one that changed the card doesn't" do
+    instruction = @form.ask("Agregá una foto")
+    claude_answers(@form, claude_message(:end_turn, { type: "text", text: "No puedo crear imágenes." }))
+    streams = capture_turbo_stream_broadcasts(@form.stream) { @form.reply_to(instruction) }
+
+    bubble = streams.find { |stream| stream["target"] == "instruction_question" }
+    assert_equal "No puedo crear imágenes.", bubble.css(".ask-text").text
+    assert_equal "false", bubble.css(".ask").first["data-asking"]
+
+    instruction = @form.ask("Un título")
+    claude_answers(@form,
+      claude_message(:tool_use, { type: "tool_use", id: "t1", name: "set_title", input: { title: "Vacas" } }),
+      claude_message(:end_turn, { type: "text", text: "Le puse título." }))
+    streams = capture_turbo_stream_broadcasts(@form.stream) { @form.reply_to(instruction) }
+
+    assert streams.none? { |stream| stream["target"] == "instruction_question" }
+  end
+
+  test "what it changed before a question counts for the instruction it's on" do
+    instruction = @form.ask("Agregá algo")
+    claude_answers(@form, claude_message(:tool_use,
+      { type: "tool_use", id: "t1", name: "set_title", input: { title: "Vacas" } },
+      { type: "tool_use", id: "t2", name: "ask", input: { question: "¿Cuántas?" } }))
+    @form.reply_to(instruction)
+
+    answer = @form.ask("Cuarenta")
+    claude_answers(@form, claude_message(:end_turn, { type: "text", text: "Listo." }))
+    @form.reply_to(answer)
+
+    assert @form.changed_card?
   end
 
   test "a failed run drops what it added and says so" do
@@ -169,9 +306,25 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
       claude_message(:tool_use, { type: "tool_use", id: "t1", name: "set_title", input: { title: "Vacas" } }),
       claude_message(:end_turn, { type: "text", text: "Listo." }))
 
-    assert_turbo_stream_broadcasts @form.stream, count: 3 do
+    assert_turbo_stream_broadcasts @form.stream, count: 5 do
       @form.reply_to(instruction)
     end
+  end
+
+  test "from the card's field, the card is saved before and after an instruction, so one undo takes it back" do
+    draft = topics(:new_draft)
+    draft.update!(title: "Vacas")
+    instruction = @form.ask("Otro título")
+    claude_answers(@form,
+      claude_message(:tool_use, { type: "tool_use", id: "t1", name: "set_title", input: { title: "Toros" } }),
+      claude_message(:end_turn, { type: "text", text: "Listo." }))
+
+    @form.reply_to(instruction)
+
+    card = draft.reload.original
+    assert_equal [ "Vacas", "Toros" ], card.versions.map(&:title)
+    draft.undo
+    assert_equal "Vacas", card.reload.title
   end
 
   test "the prompt has the organization and its saved topics" do
@@ -183,17 +336,7 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
     assert_match "You help the user fill in a card", Assistant::Prompt.new(@form).to_s
   end
 
-  test "from the card's field, an instruction keeps the card as it was" do
-    topics(:new_draft).blocks.create!(type: "Block::Text", content: "Hola")
-
-    instruction = @form.ask("Una lista")
-
-    assert_equal "", instruction.card_before["title"]
-    assert_equal [ "Hola" ], instruction.card_before["blocks"].pluck("content")
-    assert_nil @questions.ask("¿Quién firma?").card_before
-  end
-
-  test "from the card's field, the run shows in the bar: each step, then the answer with Descartar" do
+  test "from the card's field, the run shows its steps in the bar, then empties it: the answer isn't shown" do
     conversation = @form
     instruction = conversation.ask("Una lista de tareas")
     claude_answers(conversation,
@@ -204,31 +347,10 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
 
     streams = capture_turbo_stream_broadcasts(conversation.stream) { conversation.reply_to(instruction) }
 
-    bars = streams.select { |stream| stream["target"] == "instruction_bar" }.map { |stream| stream.css("em").text }
-    assert_equal [ "Le pongo título…", "Armo una lista de tareas…", "Le puse título y armé las tareas." ], bars
-    assert_match "Descartar", streams.last.to_html
+    bars = streams.select { |stream| stream["target"] == "instruction_bar" }
+    assert_equal [ "Le pongo título…", "Armo una lista de tareas…", "" ], bars.map { |stream| stream.css("em").text }
+    assert_equal "done", bars.last.css(".instruction-bar").first["data-state"]
+    assert_no_match "Descartar", bars.last.to_html
     assert streams.none? { |stream| stream["target"] == "assistant_thread" }
-  end
-
-  test "Descartar puts the card back as it was before the instruction, and Claude no longer counts on it" do
-    draft = topics(:new_draft)
-    hola = draft.blocks.create!(type: "Block::Text", content: "Hola")
-    list = draft.blocks.create!(type: "Block::List", content: [ "uno" ])
-    conversation = @form
-    instruction = conversation.ask("Cambiá todo")
-    conversation.messages.create!(role: "assistant", content: [ { type: "text", text: "Listo." } ], text: "Listo.")
-
-    draft.update!(title: "Otro")
-    hola.update!(content: "Chau")
-    list.destroy!
-    draft.blocks.create!(type: "Block::Todo", content: [ [ false, "Nueva" ] ])
-
-    conversation.discard(instruction)
-
-    draft.reload
-    assert_equal "", draft.title
-    assert_equal [ "Hola", [ "uno" ] ], draft.blocks.map(&:content)
-    assert_equal [ hola.id, list.id ], draft.blocks.map(&:id)
-    assert_empty conversation.messages.for_claude
   end
 end

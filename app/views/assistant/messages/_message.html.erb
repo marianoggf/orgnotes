@@ -2,7 +2,7 @@
 <% if message.from_user? %>
   <div class="ai-msg ai-me"><%= message.text %></div>
 <% else %>
-  <% request = message.file_request if message == message.conversation.waiting_for_file %>
+  <% request = message.file_request if message == message.conversation.waiting %>
   <% pdf = request&.dig("input", "kind") == "pdf" %>
   <div class="ai-msg ai-it"><%= message.text %><% if request %><div><%= tag.button t(pdf ? "assistant.upload_pdf" : "assistant.upload_image"), type: "button", class: "btn ai-upload", data: { action: "assistant#upload", assistant_accept_param: pdf ? "application/pdf" : "image/*" } %></div><% end %></div>
 <% end %>

@@ -4,12 +4,20 @@ Rails.application.routes.draw do
   get "auth/failure", to: "sessions#new"
 
   # A topic is created as a draft (from scratch, or as a copy of a saved one to edit it) and saved by update,
-  # which also reorders it. Blocks are made, changed, moved and removed on a draft's form.
+  # which also reorders it. Blocks are made, changed, moved and removed on a draft's form. While it's edited, a
+  # draft saves itself into its card as a new version, and an undo or a redo moves the card between its versions.
+  # The instruction is where the assistant's field under a draft's card stands, for a form that missed its stream.
   # A search is what the user sends from the box over an organization's cards: Claude picks the cards it means.
   resources :organizations, only: %i[ index show update ] do
     resources :searches, only: :create
-    resources :topics, only: %i[ create show edit update ], shallow: true do
+    resources :topics, only: %i[ create show edit update destroy ], shallow: true do
       resources :blocks, only: %i[ create update destroy ], shallow: true
+      scope module: :topics do
+        resources :versions, only: :create
+        resource :undo, only: :create
+        resource :redo, only: :create
+        resource :instruction, only: :show
+      end
     end
   end
   resource :settings, only: %i[ show update ]
@@ -17,7 +25,8 @@ Rails.application.routes.draw do
   resource :ai_model, only: :update if Rails.env.local?
 
   namespace :assistant do
-    resources :messages, only: %i[ create destroy ]
+    resources :messages, only: :create
+    resources :feedbacks, only: :create
   end
 
   get "up" => "rails/health#show", as: :rails_health_check

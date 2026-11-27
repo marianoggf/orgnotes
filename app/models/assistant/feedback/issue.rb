@@ -1,0 +1,98 @@
+# The GitHub issue for a thumb down. Claude reads what happened and drafts it: its type (Bug when the assistant did
+# something wrong, Feature when it was asked for something it can't do, Task otherwise), a title, what happened,
+# and what it should have done, as the draft of a test case. It goes to config.x.feedback_repo with the token in
+# the credentials (github.token); without one nothing is filed. Only the comment, what was asked and Claude's
+# summary go in it, never the conversation or the card, which stay in the app.
+class Assistant::Feedback::Issue
+  TYPES = %w[ Bug Feature Task ].freeze
+  TOOL = {
+    name: "file_issue",
+    description: "File the issue.",
+    input_schema: {
+      type: "object", additionalProperties: false, required: %w[ type title what_happened expected ],
+      properties: {
+        type: { type: "string", enum: TYPES },
+        title: { type: "string", description: "Short, in Spanish, about the assistant's behaviour." },
+        what_happened: { type: "string", description: "One to three sentences in Spanish: what the user asked and what the assistant did." },
+        expected: { type: "string", description: "In Spanish, what the assistant should have done, written so it can be checked on a rerun " \
+          "(\"hay un bloque de foto con el retrato y ningún bloque de enlace\")." }
+      }
+    }
+  }.freeze
+  PROMPT = <<~PROMPT.strip
+    A user of Empresas, a small private app where a family keeps its companies' notes as cards, gave a thumb down to the app's AI assistant, which fills in a card from what the user tells it. Below are their comment and the conversation. Write the GitHub issue for the developer: always answer by calling file_issue, never in text. The type is Bug when the assistant did something wrong or worse than it could, Feature when they asked for something it has no way to do, Task otherwise. Be concrete and short, and don't copy figures or personal details from the card that the issue doesn't need.
+  PROMPT
+
+  def initialize(feedback)
+    @feedback = feedback
+  end
+
+  # Files it and returns its URL, or nil when there's no token.
+  def create
+    return unless token
+
+    draft = self.draft
+    response = deliver(title: draft["title"], body: body(draft), type: draft["type"])
+    raise "GitHub answered #{response.code}: #{response.body}" unless response.is_a?(Net::HTTPSuccess)
+
+    JSON.parse(response.body)["html_url"]
+  end
+
+  # What Claude makes of it; when it drafts nothing, the comment as the title.
+  def draft
+    response = client.messages.create(model: AiModel.id, max_tokens: 2_000, system_: PROMPT,
+      tools: [ TOOL ], messages: [ { role: :user, content: story } ])
+    call = response.content.map { |block| block.deep_to_h.deep_stringify_keys }.find { |block| block["type"].to_s == "tool_use" }
+    call&.dig("input")&.slice("type", "title", "what_happened", "expected").presence || fallback
+  end
+
+  # The comment and the conversation as Claude reads them: what the user said, what the assistant did and said.
+  def story
+    lines = @feedback.transcript.flat_map do |message|
+      if message["role"] == "user" && message["text"] then [ "User: #{message["text"]}" ]
+      elsif message["role"] == "notice" then [ "The app showed: #{message["text"]}" ]
+      elsif message["role"] == "assistant" then message["content"].filter_map { |block| step(block) }
+      else message["content"].filter_map { |block| "Tool error: #{block["content"]}" if block["is_error"] }
+      end
+    end
+    "Their comment: #{@feedback.comment || "(none)"}\n\nThe conversation:\n#{lines.join("\n")}"
+  end
+
+  private
+    def step(block)
+      case block["type"]
+      when "text" then "Assistant: #{block["text"]}"
+      when "tool_use", "server_tool_use" then "Assistant called #{block["name"]} #{block["input"].to_json.truncate(300)}"
+      end
+    end
+
+    def body(draft)
+      asked = @feedback.transcript.select { |message| message["role"] == "user" && message["text"] }.map { |message| "> #{message["text"]}" }
+      t = ->(key, **options) { I18n.t("assistant.feedback.issue.#{key}", **options) }
+      [
+        "**#{t.(:comment)}**\n\n#{@feedback.comment ? "> #{@feedback.comment}" : t.(:no_comment)}",
+        ("**#{t.(:what_happened)}**\n\n#{draft["what_happened"]}" if draft["what_happened"]),
+        ("**#{t.(:expected)}**\n\n#{draft["expected"]}" if draft["expected"]),
+        ("**#{t.(:asked)}**\n\n#{asked.join("\n>\n")}" if asked.any?),
+        "---\n#{t.(:footer, id: @feedback.id, organization: @feedback.organization.name, revision: @feedback.revision || "?", date: @feedback.created_at.to_date.iso8601)}"
+      ].compact.join("\n\n")
+    end
+
+    def fallback
+      { "type" => "Bug", "title" => "👎 #{@feedback.comment&.truncate(70) || I18n.t("assistant.feedback.issue.no_comment")}" }
+    end
+
+    def deliver(payload)
+      Net::HTTP.post(URI("https://api.github.com/repos/#{Rails.configuration.x.feedback_repo}/issues"), payload.to_json,
+        "Authorization" => "Bearer #{token}", "Accept" => "application/vnd.github+json", "X-GitHub-Api-Version" => "2022-11-28",
+        "Content-Type" => "application/json")
+    end
+
+    def token
+      Rails.application.credentials.dig(:github, :token)
+    end
+
+    def client
+      Anthropic::Client.new(api_key: Rails.application.credentials.dig(:anthropic, :api_key))
+    end
+end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_27_182718) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_27_230100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -48,9 +48,28 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_182718) do
     t.bigint "topic_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "instructions_digest"
     t.index ["organization_id"], name: "index_assistant_conversations_on_organization_id"
     t.index ["topic_id"], name: "index_assistant_conversations_on_topic_id"
     t.index ["user_id"], name: "index_assistant_conversations_on_user_id"
+  end
+
+  create_table "assistant_feedbacks", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "organization_id", null: false
+    t.bigint "conversation_id"
+    t.string "vote", null: false
+    t.text "comment"
+    t.jsonb "card"
+    t.jsonb "transcript", default: [], null: false
+    t.jsonb "instructions", default: {}, null: false
+    t.string "revision"
+    t.string "issue_url"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["conversation_id"], name: "index_assistant_feedbacks_on_conversation_id"
+    t.index ["organization_id"], name: "index_assistant_feedbacks_on_organization_id"
+    t.index ["user_id"], name: "index_assistant_feedbacks_on_user_id"
   end
 
   create_table "assistant_messages", force: :cascade do |t|
@@ -62,7 +81,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_182718) do
     t.boolean "dropped", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.jsonb "card_before"
+    t.jsonb "api_call"
     t.index ["conversation_id"], name: "index_assistant_messages_on_conversation_id"
   end
 
@@ -110,6 +129,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_182718) do
     t.index ["user_id"], name: "index_sessions_on_user_id"
   end
 
+  create_table "topic_versions", force: :cascade do |t|
+    t.bigint "topic_id", null: false
+    t.string "title", default: "", null: false
+    t.jsonb "blocks", default: [], null: false
+    t.boolean "undone", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["topic_id"], name: "index_topic_versions_on_topic_id"
+  end
+
   create_table "topics", force: :cascade do |t|
     t.bigint "organization_id", null: false
     t.string "title", default: "", null: false
@@ -136,9 +165,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_182718) do
   add_foreign_key "assistant_conversations", "organizations"
   add_foreign_key "assistant_conversations", "topics"
   add_foreign_key "assistant_conversations", "users"
+  add_foreign_key "assistant_feedbacks", "assistant_conversations", column: "conversation_id", on_delete: :nullify
+  add_foreign_key "assistant_feedbacks", "organizations"
+  add_foreign_key "assistant_feedbacks", "users"
   add_foreign_key "assistant_messages", "assistant_conversations", column: "conversation_id"
   add_foreign_key "blocks", "topics"
   add_foreign_key "sessions", "users"
+  add_foreign_key "topic_versions", "topics"
   add_foreign_key "topics", "organizations"
   add_foreign_key "topics", "topics", column: "original_id"
 end

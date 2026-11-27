@@ -557,15 +557,18 @@ How it works:
   organization's page and this field both render it, so a change to its look shows in both.
 - **Its own conversation.** The field talks to the draft's second conversation (`instructions`), apart from the
   widget's, so its answers don't open the widget and its messages don't show there. The widget stays as it was.
-- **The bar**: "Leo la tarjeta…" when it's sent, then one step per tool the assistant runs ("Le pongo título…",
-  "Armo una lista de tareas…"), then its one-line answer with Descartar. A request for a file shows its question
-  with the upload button there; an error shows what went wrong.
+- **The bar**: nothing when it's sent, then one step per tool the assistant runs ("Le pongo título…",
+  "Armo una lista de tareas…"), then its one-line answer with Descartar (a question goes over the card instead,
+  decision 36). It used to start with "Leo la tarjeta…", but
+  there's no reading apart from the reply: the card goes to Claude with each instruction, and Claude keeps nothing
+  between calls, so reading it ahead can't save the wait. > "Entonces la UI está mal. No debería mostrar nada. Solo
+  quizá un loader": while it works, the field's badge shows a spinner in place of its sparkle (in every AI field,
+  since they share the component). A request for a file is a question too
+  (decision 36); an error shows what went wrong.
 - **Typed out**: each title or block that arrives while it works is typed into the card, fast (8 ms a letter, 14
   for the title); the answer waits until the typing is done.
-- **Descartar** puts the card back as it was before the instruction (each instruction keeps the card as it was),
-  and that instruction and what came after it no longer go to Claude. A picture, video or document block the
-  assistant removed can't come back, since its files went with it.
-- Its answer is asked to be a dozen words or so, so it fits the bar.
+- **Descartar** put the card back as it was before the instruction, and its answer was asked to be a dozen words so
+  it fit the bar. Both went with decision 38: the answer isn't shown, and undo (decision 35) takes back what it did.
 
 ## 27. The home page's header: "The sky greets you"
 
@@ -684,13 +687,13 @@ How it works:
   Haiku 5.5 was measured on the same six searches: faster (1 to 2 seconds) and about 35 times cheaper, but it added
   cards that didn't have it ("luz" brought the gas bill and the alarm). > "Usá Opus entonces."
 - No send arrow: the microphone sits at the field's end and Enter sends, as in the widget (decision 28).
-- (Replaced by decision 34's slider.) **Haiku 5.5 in development** (`config.x.search_model`), to spend less of the API credit while trying things; Opus
+- (Replaced by decision 35's slider.) **Haiku 5.5 in development** (`config.x.search_model`), to spend less of the API credit while trying things; Opus
   everywhere else. Only the search: the assistant stays on Opus in development too, since Haiku lacks its web
   search tool and would fill cards worse than production does.
 
 ## 31. "Usar IA": a switch in the avatar menu that stops the AI's calls, locally
 
-Replaced by decision 34: there is no "off" any more.
+Replaced by decision 35: there is no "off" any more.
 
 > "Add a toggle here to allow/prevent real AI calls. When off bypass the calls." It's for local development only.
 
@@ -759,6 +762,162 @@ cards (decision 32) went with them.
 - **On Haiku the assistant has no web search** (it lacks the tool with dynamic filtering) and a request Claude
   declines just stops: Haiku has no fallback. Opus and Sonnet keep both.
 
+## 35. The card saves itself, with undo and redo over its last 20 versions
+
+> "Que se guarde automáticamente cada X cantidad de tiempo, y que haya un volver atrás hasta las últimas 20 versiones
+> autoguardadas." Then: "Elimiá el botón azul. Cambiarlo por uno así [el "Editar" de la tarjeta] que diga algo cómo
+> "Ver completo"", and of 11 options for undo, "Deshacer y rehacer", with the time of "Guardada 15:42".
+
+Issue #7. The draft already saved itself as it was typed (decision 20); what didn't happen on its own was the save
+into the card. Now it does:
+
+- **Every 10 seconds** while the form is open, when the page is hidden, and before leaving by "← Company", the draft
+  goes into its card. The draft stays, to go on editing. Empty lines and blocks stay out of the card but stay in the
+  draft, so a part just added isn't taken away while it's being filled. The first save of a new card makes it, last
+  in its company. A draft with nothing in it leaves the card as it was.
+- **Three dots** in place of the blue floppy disk, a white circle opening a menu like the avatar's: "Ver completo"
+  (with an eye) saves one last time, the draft goes, and the card's page opens, a new card's too; "Eliminar tarjeta"
+  (in red, with a bin) asks first in the modal, then the card goes with its draft and its versions. First it was a
+  "Ver completo" pill like the card's "Editar" (decision 33); then: "cambiá esto por el tipico three dots vertical y
+  que abra un menú contextual para "Ver completo" o "Eliminar" tarjeta. El último tiene que levantar un modal de
+  confirmación".
+  "Ver completo" only shows once there's a card, after a new card's first save: > "El ver completo no tiene que estar
+  si no se ha guardado todavía".
+- **Versions live in the database**, on the card: each save that changes it is one, the first after the card as it
+  was before editing. The last 20 stay. A version holds on to the files its blocks name, so going back to a picture
+  removed since brings it back.
+- **Undo and redo** in one pill in the top row, before "Ver completo", with "Guardada 15:42" (or "Guardada el 3/11")
+  in grey before it. Both move the card and the draft between versions. Undo first saves what isn't saved yet, so it
+  can be redone; an edit not saved yet wakes undo at once. The next save after an undo drops what was undone.
+- **The assistant's changes are one version.** The card is saved before an instruction and after it, so one undo
+  takes away what it wrote.
+
+This changes decision 17's "the user is the one who saves": what the assistant writes reaches the card without anyone
+confirming it. Undo is what makes that safe. While a card is being edited, its page shows what was last saved.
+
+## 36. The assistant's question floats over the card, and is answered from the field
+
+> "Esto tampoco lo quiero [the question in the bar, with Descartar]. Para una burbuja o similar arriba del textfield
+> con la pregunta. La respuesta se tiene que hacer desde el mismo textfield, así que el placeholder tiene que cambiar."
+
+Two rounds of options on the real form (`~/general/card-question-alternatives*`):
+- **Round 1** (5 options): **picked 5, "Gradient bubble"**: a bubble in the AI's gradient coming out of the badge,
+  with a × to let the question go.
+- **Round 2** (10 options built on it): **picked 3, "Over the card"**: it floats over the bottom of the card instead
+  of pushing the field down. Then: "debería ponerse transparente al hacer hover" (to 0.3, "un poco menos
+  transparente"), "y que no se ponga transparente cuando se hace hover sobre la x".
+
+How it works:
+- **Claude asks with a tool**, `ask`, never in its answer's text, so a question can't be mistaken for an answer.
+  Like `request_file`, the run stops on it; what's written next in the field goes back as its result, with the
+  card as it is then. The field's placeholder says "Respondele acá" while the question is up.
+- **A file request is a question too**: the same bubble, with "Subir imagen" or "Subir PDF" in it. The bar under
+  the field only says the steps, or what went wrong.
+- **× puts the bubble away** on the page only; what's written next still answers the question, since Claude is
+  waiting for an answer.
+
+## 37. The card is locked while the assistant is on it, and its own card stays out of its instructions
+
+> "Si no hay nada nuevo que guardar, que no mande a guardar. Si yo le mando algo a Claude, que la tarjeta no se pueda
+> editar hasta que termine. Si la respuesta es una pregunta, entonces el formulario tiene que seguir bloqueado. Así
+> sucesivamente hasta que Claude reaccione sin preguntar."
+
+It came from an error: "Algo falló" on the second instruction to a card. Claude's earlier thinking is bound to the
+system prompt and tools it was made with, and the system prompt held every saved card, this one too, which now
+changes every time the card saves itself. The API refuses that thinking once they differ. A setting that told the
+API to drop it instead was added and taken back: see the standing rule on API settings.
+
+- **The card being edited stays out of the system prompt** on its form; it already goes, as it is then, with each
+  message. Saving it no longer changes the prompt, so the thinking stays valid and the prompt cache holds. Picked
+  over freezing the prompt for the whole conversation, which would hide changes to the other cards.
+- **A conversation starts over when Claude's instructions change** (the prompt or a tool changed in the code, the
+  day, another card), since its earlier thinking would be refused: what was said stays on record but no longer goes
+  to Claude, and the card still goes with each message. Each run keeps a digest of the instructions it ran with.
+  Picked over keeping the earlier messages without their thinking, which needs to know what each answer was made
+  with.
+- **The card saves itself only after a change by hand**: typing, a part added, removed or moved, a file. What the
+  assistant writes is saved by the server, and undo and redo save themselves.
+- **Locked from the moment an instruction is sent** until the assistant ends without a question (its answer, or an
+  error), and once what it wrote has been typed out: the card and the parts to add can't be touched, and undo and
+  redo fade. A question keeps it locked; the field stays open for the answer. × on the question unlocks it, since
+  it puts the question away.
+- **What was sent stays in the field**, muted and read-only, until the assistant answers (its question, an answer
+  in the bubble, or done); then it goes. If it fails it stays, to send again. > "Cuando se manda el mensaje, debería
+  seguir lo escrito dentro del textfield, en un tono más muted hasta que el agente responda. Por supuesto, no se
+  puede editar hasta ese entonces."
+
+## 38. The assistant's answer isn't shown, and Descartar is gone
+
+> "No quiero que esto aparezca más, en ningún contexto" [the bar's "Le puse el título «Tarjeta de prueba» y agregué
+> un párrafo de lorem ipsum." with Descartar].
+
+What it did is on the card, typed in as it happens, and one undo in the top row takes it away (decision 35), so the
+line saying what it did and Descartar went. The bar under the field only says the step it's on, or what went
+wrong; when it's done it empties. Claude still ends with a few words saying what it did, which nobody sees. What
+only Descartar used went with it: the instruction's copy of the card (`card_before`) and putting it back.
+
+## 39. A form that lost its stream asks where it stands; an answer that changed nothing shows in the bubble
+
+> "Seems this is stuck" [the field spinning and the card locked after "Agregá una imagen de Perón"].
+
+Claude had answered in two seconds ("No puedo agregar imágenes…"), but the browser's live connection dropped right
+then and came back eight seconds later; what was sent over it meanwhile is lost, so the end never arrived and the
+page stayed locked. Two things, picked from options:
+
+- **Reconnect and ask**: when the page's stream connects again while the card is locked, the page asks the server
+  where the field stands (`topics/:id/instruction`) and draws it: still working, a question waiting, done (with the
+  card drawn again), or what went wrong. A form opened while the assistant works or asks starts out that way too.
+  Picked over making the instruction's own request wait for Claude to finish.
+- **An answer that changed nothing shows in the bubble** over the card, with ×, and unlocks it; when it changed the
+  card, nothing shows (decision 38). It covers what it can't do, like making a picture. Picked over always making it
+  ask.
+
+## 40. The assistant can put a picture from the web on the card
+
+> [asked for a picture of San Martín, it added a link to Wikimedia Commons; asked again, it said it can't add
+> pictures] "Cosas así van a pasar y está bien, pero cómo podemos ir mejorando el modelo?" … "Dale" [to letting it
+> add the picture itself].
+
+It had found the picture with its web search but had no way to put it on the card, so it put a link in its place.
+Two changes:
+
+- **`add_picture`**: a tool on the form that takes an address and makes a picture block, with an optional caption.
+  The address can be the image's, or a page's, and then it takes the page's main picture (its `og:image`, which
+  Wikipedia, Commons, even a Commons category, and most news sites have). The app downloads it (JPEG, PNG, GIF or
+  WebP, up to 5 MB, three redirects) and keeps it like an upload, so the card doesn't break when the site changes.
+  It only fetches from the public web, never from the app's own machine or network, since an address can come from
+  a page Claude read.
+- **The prompt says not to put a stand-in**: when they ask for something it can't add (a video, a document), it
+  says so instead of putting something else in its place.
+
+## 41. Thumbs for the assistant under its field, and a card to say more
+
+> "Que sea como […] la 9 pero con thumbs up and down. Al apretarlos, que permita enviar un comentario." Then, of
+> the second round: "Este […] la 2 pero que la pregunta solo esté como placeholder […] Que se agrande el height
+> generosamente pero hasta cierto punto a medida que el usuario escriba."
+
+To learn where the assistant goes wrong, from the people using it. Picked in two rounds of 10 proposals: first
+*under the field* (over buttons in the bubble, which only shows when the assistant changed nothing), then
+"¿Te sirvió? + tarjeta".
+
+- **Under the field, always there**: "¿Te sirvió el asistente?" and a thumb up and a thumb down, small and grey, on
+  the right. It works whether the assistant changed the card or answered in the bubble.
+- **A thumb opens a white card** under it, with only a text box (its question is the placeholder: "¿Qué esperabas
+  que hiciera?" for down, "¿Qué te gustó?" for up), Cancelar and Enviar. The box grows as it's typed, from two
+  lines up to about ten, then scrolls. The same thumb again, Cancelar or Esc closes it.
+- Enviar uses the app's primary button, as every modal does.
+- **Enviar keeps it** (`Assistant::Feedback`) with a copy of everything needed to see later what happened, since
+  the conversation goes on and the prompt changes: the conversation as it was, with what each call to Claude
+  returned (its id, model, why it stopped, tokens and seconds, now kept on every message as `api_call`), Claude's
+  instructions (model, prompt, tools), the card, and the code's revision. The form comes back empty, saying thanks.
+- **A thumb down becomes a GitHub issue** of the type that fits, in the background: Claude reads the comment and
+  the conversation and drafts it (Bug when the assistant did something wrong, Feature when it can't do what was
+  asked, Task otherwise), with what happened and what it should have done, written to be checked on a rerun: the
+  draft of a test case, to approve by hand before it becomes one. Only the comment, what was asked and that summary
+  go to GitHub, never the conversation or the card. It needs a GitHub token in the credentials (`github.token`,
+  with Issues write on the repo); without one, nothing is filed. A thumb up is only kept.
+> "Me gusta, hace que agregue una entrada nueva a GH Issue del type que corresponda también."
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like
@@ -776,3 +935,8 @@ cards (decision 32) went with them.
 - Design changes go through an options page on the real page first, unless the user asks for a direct change.
   Small direct asks (stack the cards, add a pencil) are just done.
 - Options pages are never published (no snel, no hosting): local HTML, opened in Chrome.
+- API settings that change how a request is handled (beta flags, thinking, fallbacks and the like) aren't changed
+  to make an error go away, unless there's no other way, and never on the agent's own call: the developer has to
+  agree to the change first. Fix what causes the error instead. > "No hay que cambiar configuraciones como esa a
+  menos que no haya otra opción, y asegurarse de que el developer está de acuerdo en cambiarla; no puede ser una
+  decisión del agente solamente."

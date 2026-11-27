@@ -1,0 +1,19 @@
+<%# The bar and the bubble first, so the field stops waiting before the card is drawn again; the card only once the
+    assistant is done with it. %>
+<% message = @conversation&.messages&.last %>
+<% if @state == :working %>
+  <%= turbo_stream.replace "instruction_bar", partial: "assistant/messages/bar", locals: { state: :working, text: t("assistant.steps.working") } %>
+<% else %>
+  <%# A question waits in the bubble, so the bar stays empty. %>
+  <%= turbo_stream.replace "instruction_bar", partial: "assistant/messages/bar", locals: { state: (@state unless @state == :asking), text: message&.text } %>
+  <% if @state == :asking || (@state == :done && !@conversation.changed_card?) %>
+    <%= turbo_stream.replace "instruction_question", partial: "assistant/messages/question",
+      locals: { text: message.text, file_request: message.file_request, asking: @state == :asking } %>
+  <% else %>
+    <%= turbo_stream.replace "instruction_question", partial: "assistant/messages/question" %>
+  <% end %>
+  <%= turbo_stream.replace "topic_title", partial: "topics/title", locals: { topic: @topic } %>
+  <%= turbo_stream.update "blocks", partial: "blocks/editor", collection: @topic.blocks, as: :block %>
+  <%= turbo_stream.replace "card_history", partial: "topics/history", locals: { topic: @topic } %>
+  <%= turbo_stream.replace "card_view", partial: "topics/view", locals: { topic: @topic } %>
+<% end %>

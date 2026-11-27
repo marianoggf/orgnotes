@@ -95,11 +95,15 @@ class Block < ApplicationRecord
       end
   end
 
-  # Drops empty lines, before saving a topic.
-  def tidy
-    return if shape.in?(%i[text files])
+  # What a card and its versions keep of it: its type, and its content without empty lines.
+  def to_version
+    { "type" => type, "content" => shape.in?(%i[text files]) ? content : content.reject { |line| blank_line?(line) } }
+  end
 
-    update!(content: content.reject { |line| Array(line).none? { |value| value.is_a?(String) && value.strip.present? } })
+  # Makes a block again in `topic` from what `to_version` kept, with the files it names.
+  def self.rebuild(kept, topic:, position:)
+    files = kept["type"].constantize.shape == :files ? ActiveStorage::Blob.where(id: kept["content"].map(&:first)) : []
+    topic.blocks.create!(type: kept["type"], position: position, content: kept["content"], files: files)
   end
 
   # A copy in another topic, for editing a saved one. It shares the files: a blob is only purged once nothing
@@ -117,11 +121,15 @@ class Block < ApplicationRecord
     case shape
     when :text then content.strip.empty?
     when :files then content.empty?
-    else content.none? { |line| Array(line).any? { |value| value.is_a?(String) && value.strip.present? } }
+    else content.all? { |line| blank_line?(line) }
     end
   end
 
   private
+    def blank_line?(line)
+      Array(line).none? { |value| value.is_a?(String) && value.strip.present? }
+    end
+
     # Which uploads a file block takes. Blocks without files take none.
     def accepts?(content_type)
       false

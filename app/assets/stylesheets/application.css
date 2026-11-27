@@ -255,9 +255,6 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
    grip. */
 .t-ico { width: 18px; height: 18px; flex: none; }
 .page-top .btn { padding: 8px 18px; }
-/* "Guardar tarjeta" is a floppy disk, round like the account button beside it. */
-.page-top .save-card { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border-radius: 999px; }
-.save-card .t-ico { width: 19px; height: 19px; }
 .new-card { display: grid; grid-template-columns: 190px 1fr; gap: 20px; align-items: start; }
 .types {
   position: sticky; top: 16px; display: grid; gap: 2px; padding: 8px;
@@ -399,12 +396,20 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
   white-space: pre-wrap; overflow-wrap: anywhere;
 }
 .ai-field textarea::placeholder { color: var(--faint); opacity: 1; }
-/* While the assistant works on it, the sheen speeds up and the badge breathes. */
+/* While the assistant works on it, the sheen speeds up, the badge breathes and its sparkle turns into a spinner. */
 .ai-field.working { border-color: #d6cff6; box-shadow: 0 0 0 4px rgba(176,153,239,.12); }
 .ai-field.working::before { animation-duration: 1.8s; }
 .ai-field.working .ai-field-badge { animation: ai-field-breathe 1.2s ease-in-out infinite; }
+/* What was sent stays in it, muted, until the answer comes. */
+.ai-field.working textarea { color: var(--muted); }
+.ai-field-spin {
+  display: none; width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); border-top-color: #fff;
+  animation: ai-spin .8s linear infinite;
+}
+.ai-field.working .ai-field-badge .t-ico { display: none; }
+.ai-field.working .ai-field-spin { display: block; }
 @keyframes ai-field-breathe { 50% { box-shadow: 0 0 0 6px rgba(176,153,239,.22); } }
-@media (prefers-reduced-motion: reduce) { .ai-field::before, .ai-field-badge { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .ai-field::before, .ai-field-badge, .ai-field-spin { animation: none !important; } }
 /* The microphone at its end ("Words arrive in colour", picked from 10 proposals, decision 28): a click turns it into a
    stop with a small wave beside it, and what's heard is written in the field as it's said, each word arriving in
    the AI's gradient and settling into plain text. */
@@ -538,9 +543,40 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .show .section p.show-updated { margin: 2px 0 24px; }
 .show .card-part + .card-part { margin-top: 24px; }
 .show .pics i { width: 220px; height: 144px; }
-/* A card's "Editar", with its pencil, just before you. */
+/* A card's "Editar", with its pencil, just before you; and the form's "Ver completo", with an eye, in its place. */
 .show-edit { display: inline-flex; align-items: center; gap: 6px; }
 .show-edit svg { width: 15px; height: 15px; }
+/* The form's history, before "Ver completo": when the card was last saved, then undo and redo in one pill. */
+.history { display: flex; align-items: center; gap: 10px; }
+.saved-at { font-size: 13px; color: var(--faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.undo-redo {
+  display: inline-flex; align-items: stretch; height: 36px; border-radius: 999px; overflow: hidden; flex: none;
+  background: var(--surface); box-shadow: 0 1px 2px rgba(30,30,20,.06); transition: box-shadow .15s;
+}
+.undo-redo:not(:has(button:enabled)) { box-shadow: none; }
+.undo-redo form { display: contents; }
+.undo-redo button {
+  all: unset; box-sizing: border-box; display: inline-flex; align-items: center; padding: 0 11px; cursor: pointer;
+  color: var(--muted); transition: color .15s, background .15s, opacity .15s;
+}
+.undo-redo form:first-child button { padding-left: 13px; }
+.undo-redo form + form button { padding-right: 13px; border-left: 1px solid #f0f0eb; }
+.undo-redo button:hover:not(:disabled) { color: var(--text); background: var(--hover); }
+.undo-redo button:focus-visible { outline: 3px solid var(--h-bg); outline-offset: -3px; }
+.undo-redo button:disabled { opacity: .4; cursor: default; }
+.undo-redo .t-ico { width: 16px; height: 16px; }
+/* The form's three dots, a white circle like the pill beside it, opening the card's menu (the avatar's, smaller). */
+.card-menu { position: relative; flex: none; }
+.card-more {
+  all: unset; box-sizing: border-box; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 999px;
+  cursor: pointer; color: var(--muted); background: var(--surface); box-shadow: 0 1px 2px rgba(30,30,20,.06);
+  transition: color .15s, box-shadow .15s;
+}
+.card-more:hover, .card-more[aria-expanded="true"] { color: var(--text); box-shadow: 0 3px 10px rgba(30,30,20,.08); }
+.card-more:focus-visible { outline: 3px solid var(--h-bg); outline-offset: 1px; }
+.card-menu .me-menu { width: 210px; }
+.card-menu form, .card-view { display: contents; }
+.me-item.danger, .me-item.danger .t-ico { color: #b3261e; }
 
 /* ---------- the assistant on the card form (a proof of concept) ----------
    A chat widget, like Intercom's: a round button in the bottom-right corner opens a panel with the conversation
@@ -548,19 +584,73 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
    button. You say what to add or change, it fills in the form, and you save. It wears the AI's colours, like the
    topics' search box, without its sheen (decision 23). */
 .builder-col { min-width: 0; }
-/* Instructions for the assistant under the card, and the bar that answers under them ("Descartar fades away",
-   picked from 6 rounds of proposals): the step it's on, then its answer with Descartar, which leaves on its own
-   after 6 seconds (the line under it runs out) or as soon as the card is edited. */
-.instruction { margin-top: 16px; }
+/* Instructions for the assistant under the card, and the bar under them: the step it's on while it works, or what
+   went wrong, until the card is edited. Its answer isn't shown (decision 38). */
+.instruction { position: relative; margin-top: 16px; }
+/* While the assistant works or waits for an answer, the card can't be edited: the parts to add and undo and redo
+   fade, and the card itself stays as it is, since what the assistant writes is typed into it. */
+.company.locked .types, .company.locked .history { opacity: .45; pointer-events: none; transition: opacity .2s; }
+/* The assistant's question ("Over the card", picked from two rounds of proposals, decision 36): a bubble in the AI's
+   gradient floating over the bottom of the card, its tail at the field's badge, so the field doesn't move. Hovering
+   it lets the card show through, but not over its ×. */
+.instruction-question.waiting { visibility: hidden; }
+.ask {
+  position: absolute; z-index: 5; left: 0; bottom: calc(100% + 12px); isolation: isolate; display: flex; align-items: flex-start;
+  gap: 4px; width: fit-content; max-width: 82%; padding: 11px 8px 11px 16px; border-radius: 20px; background: var(--ai-mix);
+  color: #fff; font-size: 15px; line-height: 1.45; box-shadow: 0 6px 20px rgba(124,116,217,.25);
+  transition: opacity .2s; animation: ask-in .3s ease-out;
+}
+.ask:hover:not(:has(.ask-x:hover)) { opacity: .3; }
+.ask::after {
+  content: ""; position: absolute; z-index: -1; left: 18px; bottom: -7px; width: 16px; height: 16px; background: var(--ai-blue);
+  transform: rotate(45deg); border-radius: 0 0 4px 0;
+}
+@keyframes ask-in { from { opacity: 0; transform: translateY(4px); } }
+.ask-text { margin: 0; min-width: 0; }
+.ask .ask-upload { flex: none; margin: -4px 0 -4px 6px; padding: 7px 14px; background: rgba(255,255,255,.2); color: #fff; }
+.ask .ask-upload:hover { background: rgba(255,255,255,.3); }
+.ask-x {
+  all: unset; box-sizing: border-box; cursor: pointer; flex: none; display: grid; place-items: center; width: 28px; height: 28px;
+  margin-top: -3px; border-radius: 999px; color: rgba(255,255,255,.85);
+}
+.ask-x:hover { background: rgba(255,255,255,.16); color: #fff; }
+.ask-x:focus-visible { outline: 2px solid #fff; }
+.ask-x .t-ico { width: 16px; height: 16px; }
+@media (prefers-reduced-motion: reduce) { .ask { animation: none; } }
 .instruction-bar {
   position: relative; overflow: hidden; display: flex; align-items: center; gap: 8px; margin-top: 10px; min-height: 50px;
   padding: 7px 7px 7px 16px; border-radius: 22px; background: var(--surface); box-shadow: var(--shadow); font-size: 14px;
   animation: instruction-in .35s ease-out;
 }
-.instruction-bar[data-state=""] { display: none; }
+.instruction-bar[data-state=""], .instruction-bar[data-state="done"] { display: none; }
 .instruction-bar.waiting { visibility: hidden; }
 .instruction-bar.leaving { opacity: 0; transform: translateY(-4px); transition: opacity .4s, transform .4s; }
 @keyframes instruction-in { from { opacity: 0; transform: translateY(-4px); } }
+/* Thumbs for the assistant under its field, and the card a thumb opens to say more ("¿Te sirvió? + tarjeta", picked
+   from 10 proposals, decision 41). The text grows as it's typed, up to about ten lines. */
+.feedback { margin-top: 8px; }
+.feedback-row { display: flex; align-items: center; justify-content: flex-end; gap: 2px; font-size: 13px; color: var(--faint); }
+.feedback-q { margin-right: 4px; }
+.feedback-vote {
+  all: unset; box-sizing: border-box; cursor: pointer; display: grid; place-items: center; width: 32px; height: 32px;
+  border-radius: 999px; color: var(--faint); transition: background .15s, color .15s;
+}
+.feedback-vote:hover { background: var(--hover); color: var(--muted); }
+.feedback-vote:focus-visible { outline: 2px solid var(--accent-soft); }
+.feedback-vote[aria-pressed="true"] { background: var(--hover); color: var(--text); }
+.feedback-vote .t-ico { width: 17px; height: 17px; }
+.feedback-card {
+  display: flex; flex-direction: column; gap: 8px; margin-top: 8px; padding: 14px 14px 12px 16px; border-radius: 18px;
+  background: var(--surface); box-shadow: var(--shadow); animation: instruction-in .25s ease-out;
+}
+.feedback-card[hidden] { display: none; }
+.feedback-text {
+  all: unset; box-sizing: border-box; display: block; width: 100%; min-height: 44px; max-height: 240px; overflow-y: auto;
+  font-size: 14px; line-height: 1.5; color: var(--text); white-space: pre-wrap;
+}
+.feedback-text::placeholder { color: var(--faint); }
+.feedback-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.feedback-actions .btn { padding: 7px 14px; font-size: 13px; }
 .instruction-say { display: flex; align-items: center; gap: 8px; min-width: 0; margin-right: auto; }
 .instruction-say em { font-style: normal; }
 .instruction-bar[data-state="working"] .instruction-say em { color: var(--muted); }
@@ -569,12 +659,6 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
   flex: none; width: 13px; height: 13px; border-radius: 50%; border: 2px solid #e4ddfb; border-top-color: var(--ai-violet);
   animation: ai-spin .8s linear infinite;
 }
-.instruction-bar .btn { padding: 8px 16px; }
-.instruction-bar[data-state="done"]:not(.waiting)::after {
-  content: ""; position: absolute; left: 0; bottom: 0; width: 100%; height: 2px; background: var(--ai-mix);
-  transform-origin: left; animation: instruction-timer 6s linear forwards;
-}
-@keyframes instruction-timer { to { transform: scaleX(0); } }
 /* What the assistant is writing into the card, typed out as it arrives. */
 .part.writing { background: #fbfaff; box-shadow: 0 0 0 1.5px #e4ddfb; }
 .card-name.writing { box-shadow: 0 2px 0 #c9bff4; }

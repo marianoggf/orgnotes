@@ -1,5 +1,7 @@
 # The system prompt: how to work, then everything the assistant knows of the organization (its profile and every
-# saved topic). It changes only when the organization does, or the day, so it's cached.
+# saved topic). It changes only when the organization does, or the day, so it's cached. On the card form the card
+# being edited stays out of it (it goes with each message instead), so the card saving itself doesn't change it:
+# Claude's earlier thinking is bound to the prompt it was made with, and the API refuses it once that changes.
 class Assistant::Prompt
   def initialize(conversation)
     @conversation = conversation
@@ -17,7 +19,7 @@ class Assistant::Prompt
 
         Each of their messages starts with the card as it is now, inside <card>, because they also edit it by hand.
 
-        The blocks you can write: text (a paragraph), list (bullets), todo (a checklist), people (a name and a role or contact), event (a date and what happened or is due), link, number (a figure and what it measures) and place (an address or coordinates and what it is). Pictures, videos and documents are files: you can't make them, but you can ask the user for a picture or a PDF with request_file and read it.
+        The blocks you can write: text (a paragraph), list (bullets), todo (a checklist), people (a name and a role or contact), event (a date and what happened or is due), link, number (a figure and what it measures) and place (an address or coordinates and what it is). Pictures, videos and documents are files. A picture from the web you can add with add_picture; you can't make videos or documents, but you can ask the user for a picture or a PDF with request_file and read it. When they ask for something you can't add, say so: never put something else in its place.
 
         How to work:
         - Write in Spanish, in the user's own words tidied up: concise, no filler. Facts about this organization come from what you already know of it (below), the user, the card and the files they upload: never make one up. General knowledge that isn't about the organization (what breeds are common in a region, what a legal term means) you may use when it helps.
@@ -27,7 +29,7 @@ class Assistant::Prompt
         - When they mention a photo, a paper, a screenshot or a document you don't have, call request_file and then do what they asked with it.
         - For another organization, use read_organization.
         - Give a new card a short title when it has none and you can tell what it's about.
-        - When you finish, answer with one short sentence in Spanish saying what you did (a dozen words or so), in plain text. If you can't tell what they want, ask one short question instead of guessing. Don't read the card back to them.
+        - When you finish, end with one short sentence in Spanish, in plain text: what you did (they only see it when the card didn't change, since they see the card), or why you couldn't do it. If you can't tell what they want, ask one short question with ask instead of guessing, never in your answer's text. Don't read the card back to them.
       PROMPT
     end
 
@@ -45,16 +47,21 @@ class Assistant::Prompt
       PROMPT
     end
 
+    # The card the draft on the form saves into, read afresh: a new card's draft gets one at its first save.
+    def editing_card_id
+      Topic.where(id: @conversation.topic_id).pick(:original_id)
+    end
+
     def context
       others = Organization.alphabetically.map { |organization| "#{organization.name} (#{organization.slug})" }.join(", ")
-      editing = " The card being edited is a draft; when it's a change to a saved card, that card is among these as it was before." if @conversation.on_form?
+      editing = " The card being edited isn't among them: it comes with each of the user's messages, as it is then." if @conversation.on_form?
 
       <<~PROMPT.strip
         Today is #{Date.current.iso8601}. Write dates like "15 ene 2027". The organization is #{@organization.name} (organization_id #{@organization.slug}). The organizations in the app: #{others}.
 
         What you already know of #{@organization.name}: its profile, then every topic it has, in its order.#{editing}
         <organization>
-        #{@organization.to_assistant.to_json}
+        #{@organization.to_assistant(except: (editing_card_id if editing)).to_json}
         </organization>
       PROMPT
     end
