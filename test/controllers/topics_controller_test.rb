@@ -30,6 +30,13 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to edit_topic_url(topics(:new_draft))
   end
 
+  test "the form saves with a floppy disk named \"Guardar tarjeta\"" do
+    get edit_topic_url(topics(:new_draft))
+
+    assert_select "button.save-card[aria-label='Guardar tarjeta'][title='Guardar tarjeta'] svg.t-ico"
+    assert_select "button.save-card", text: ""
+  end
+
   test "adding a topic opens a draft, reusing an untouched one" do
     assert_no_difference "Topic.count" do
       post organization_topics_url(organizations(:aldea))

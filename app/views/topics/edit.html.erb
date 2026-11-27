@@ -9,8 +9,10 @@
     <% else %>
       <%= link_to "← #{organization.name}", organization, class: "back" %>
     <% end %>
-    <%= button_to t(".save"), topic_path(@topic), method: :patch, params: { publish: true }, class: "btn primary save-card",
-      data: { controller: "publish", action: "publish#save" } %>
+    <%= button_to topic_path(@topic), method: :patch, params: { publish: true }, class: "btn primary save-card",
+      title: t(".save"), aria: { label: t(".save") }, data: { controller: "publish", action: "publish#save" } do %>
+      <%= icon(:save) %>
+    <% end %>
     <%= render "shared/me" %>
   </div>
 

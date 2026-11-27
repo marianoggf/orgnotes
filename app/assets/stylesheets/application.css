@@ -224,6 +224,9 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
    grip. */
 .t-ico { width: 18px; height: 18px; flex: none; }
 .page-top .btn { padding: 8px 18px; }
+/* "Guardar tarjeta" is a floppy disk, round like the account button beside it. */
+.page-top .save-card { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border-radius: 999px; }
+.save-card .t-ico { width: 19px; height: 19px; }
 .new-card { display: grid; grid-template-columns: 190px 1fr; gap: 20px; align-items: start; }
 .types {
   position: sticky; top: 16px; display: grid; gap: 2px; padding: 8px;
