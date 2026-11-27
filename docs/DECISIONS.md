@@ -502,8 +502,10 @@ The placeholder is "¿Qué estás buscando?". The send arrow the options had is 
 would be a button that does nothing.
 
 **The AI has its own colours**, the same blue-violet-lilac on every company, an exception to the company pastel
-rule below. The assistant's round button still uses the company page's colour; whether it moves to the AI's colours is
-open.
+rule below. The assistant's widget wears them too: > "Usá esos colores del textfield para el widget, pero sin
+animación." The round button and the messages you send are the gradient with a white sparkle, the panel's header
+has the field's blue-to-lilac tint, and the rest of the panel (the replies, the microphone, the focus ring) takes the
+violet. No sheen: the widget does not move on its own.
 
 ## 24. One colour for every company; the logo and the cover pick their own
 
