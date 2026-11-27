@@ -81,4 +81,13 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#logo-modal input[type=submit][value='Guardar']"
     assert_select ".avatar[style*='--h-bg:#dcf1e6']"
   end
+
+  test "the list and a company's page say how deep they are, for the slide between pages" do
+    get root_url
+    assert_select "meta[name=view-transition][content=same-origin]"
+    assert_select "body[data-depth='0']"
+
+    get organization_url(organizations(:aldea))
+    assert_select "body[data-depth='1']"
+  end
 end

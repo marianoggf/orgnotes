@@ -12,19 +12,18 @@ class Assistant::MessagesController < ApplicationController
   end
 
   def destroy
-    instruction = Assistant::Message.where(conversation: Current.user.conversations.where(instructions: true)).find(params[:id])
+    instruction = Assistant::Message.where(conversation: Current.user.conversations.where.not(topic: nil)).find(params[:id])
     @conversation = instruction.conversation
     @conversation.discard(instruction)
     @topic = @conversation.draft
   end
 
   private
-    # A draft has two conversations per user, the widget's and the field's (`instructions`); on an organization's
-    # page each visit starts a new one.
+    # A draft has one conversation per user, the field's; the widget starts a new one on each visit.
     def find_or_start_conversation
       if params[:topic_id].present?
         topic = Topic.where(draft: true).find(params[:topic_id])
-        topic.conversations.find_or_create_by!(user: Current.user, organization: topic.organization, instructions: params[:instructions].present?)
+        topic.conversations.find_or_create_by!(user: Current.user, organization: topic.organization)
       elsif params[:conversation_id].present?
         Current.user.conversations.where(topic: nil).find(params[:conversation_id])
       else

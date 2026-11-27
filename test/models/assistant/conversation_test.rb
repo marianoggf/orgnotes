@@ -169,7 +169,7 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
       claude_message(:tool_use, { type: "tool_use", id: "t1", name: "set_title", input: { title: "Vacas" } }),
       claude_message(:end_turn, { type: "text", text: "Listo." }))
 
-    assert_turbo_stream_broadcasts @form.stream, count: 2 do
+    assert_turbo_stream_broadcasts @form.stream, count: 3 do
       @form.reply_to(instruction)
     end
   end
@@ -186,15 +186,15 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
   test "from the card's field, an instruction keeps the card as it was" do
     topics(:new_draft).blocks.create!(type: "Block::Text", content: "Hola")
 
-    instruction = assistant_conversations(:instructions_on_draft).ask("Una lista")
+    instruction = @form.ask("Una lista")
 
     assert_equal "", instruction.card_before["title"]
     assert_equal [ "Hola" ], instruction.card_before["blocks"].pluck("content")
-    assert_nil @form.ask("Una lista").card_before
+    assert_nil @questions.ask("¿Quién firma?").card_before
   end
 
   test "from the card's field, the run shows in the bar: each step, then the answer with Descartar" do
-    conversation = assistant_conversations(:instructions_on_draft)
+    conversation = @form
     instruction = conversation.ask("Una lista de tareas")
     claude_answers(conversation,
       claude_message(:tool_use,
@@ -214,7 +214,7 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
     draft = topics(:new_draft)
     hola = draft.blocks.create!(type: "Block::Text", content: "Hola")
     list = draft.blocks.create!(type: "Block::List", content: [ "uno" ])
-    conversation = assistant_conversations(:instructions_on_draft)
+    conversation = @form
     instruction = conversation.ask("Cambiá todo")
     conversation.messages.create!(role: "assistant", content: [ { type: "text", text: "Listo." } ], text: "Listo.")
 

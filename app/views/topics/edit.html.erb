@@ -1,14 +1,12 @@
 <% organization = @topic.organization %>
+<%# A new card sits beside the others; editing one goes a step into it. %>
+<% content_for :depth, @topic.original ? 3 : 2 %>
 <% content_for :title, @topic.original ? t(".edit_title", title: @topic.original.title.presence || t("untitled")) : t(".new_title", organization: organization.name) %>
 
 <%= turbo_stream_from Current.user, @topic %>
 <div class="company">
   <div class="page-top">
-    <% if @topic.original %>
-      <%= link_to "← #{@topic.original.title.presence || t("untitled")}", @topic.original, class: "back" %>
-    <% else %>
-      <%= link_to "← #{organization.name}", organization, class: "back" %>
-    <% end %>
+    <%= link_to "← #{organization.name}", organization, class: "back" %>
     <%= button_to topic_path(@topic), method: :patch, params: { publish: true }, class: "btn primary save-card",
       title: t(".save"), aria: { label: t(".save") }, data: { controller: "publish", action: "publish#save" } do %>
       <%= icon(:save) %>
@@ -37,7 +35,6 @@
           proposals): the bar under it says what it's doing while it writes into the card, then offers Descartar. %>
       <%= form_with url: assistant_messages_path, class: "instruction", data: { instruction_target: "form", action: "submit->instruction#send" } do |form| %>
         <%= form.hidden_field :topic_id, value: @topic.id, id: nil %>
-        <%= form.hidden_field :instructions, value: true, id: nil %>
         <%= render layout: "shared/ai_field" do %>
           <%= form.text_area :text, rows: 1, placeholder: t("topics.edit.instruct"), autocomplete: "off", id: nil,
             aria: { label: t("topics.edit.instruction") }, data: { instruction_target: "input", action: "keydown.enter->instruction#enter" } %>
@@ -47,5 +44,4 @@
       <%= render "assistant/messages/bar" %>
     </div>
   </div>
-  <%= render "assistant/widget", placeholder: t("assistant.form_placeholder"), topic: @topic, organization: organization %>
 </div>

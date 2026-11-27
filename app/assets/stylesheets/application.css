@@ -245,8 +245,6 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
 .section-edit:hover { background: var(--h-bg); color: var(--h-fg); }
 .section-edit:focus-visible { outline: 3px solid var(--h-bg); }
 @media (hover: none) { .section-edit { opacity: 1; } }
-/* On a card's page the pencil is always there, not only on hover. */
-.show .section-edit { opacity: 1; }
 .section h2 { font-size: 16px; color: var(--text); margin: 0 0 10px; }
 .section p { margin: 0; line-height: 1.6; }
 
@@ -551,10 +549,9 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .show .section p.show-updated { margin: 2px 0 24px; }
 .show .card-part + .card-part { margin-top: 24px; }
 .show .pics i { width: 220px; height: 144px; }
-.show-nav { display: flex; align-items: center; gap: 8px; flex: none; white-space: nowrap; }
-.show-count { font-size: 13px; color: var(--faint); margin-right: 4px; font-variant-numeric: tabular-nums; }
-.show-step { width: 34px; height: 34px; padding: 0 !important; display: grid; place-items: center; font-size: 19px; line-height: 1; }
-span.show-step { opacity: .45; cursor: default; box-shadow: none; }
+/* A card's "Editar", with its pencil, just before you. */
+.show-edit { display: inline-flex; align-items: center; gap: 6px; }
+.show-edit svg { width: 15px; height: 15px; }
 
 /* ---------- the assistant on the card form (a proof of concept) ----------
    A chat widget, like Intercom's: a round button in the bottom-right corner opens a panel with the conversation
@@ -753,7 +750,6 @@ html:has(.modal[open]) { overflow: hidden; }
   .page-top { gap: 8px; }
 }
 @media (max-width: 420px) {
-  .show-count { display: none; }
   .row { grid-template-columns: 48px 1fr 16px; gap: 14px; padding: 14px; }
   .row .monogram { width: 48px; height: 48px; border-radius: 16px; }
   .row .pill { display: none; }
@@ -789,3 +785,19 @@ html:has(.modal[open]) { overflow: hidden; }
 .btn-google { gap: 12px; padding: 11px 22px 11px 16px; background: #131314; color: #e3e3e3; }
 .btn-google:hover { background: #2a2a2c; }
 .btn-google svg { width: 20px; height: 20px; flex: none; }
+
+/* Pages slide from the general to the particular (decision 32): one more particular comes in from the right, one
+   more general from the left. The slide controller says which way; without it the page changes as before. The
+   assistant's widget never slides. Turbo leaves it all out with reduced motion. */
+@keyframes slide-out-left { to { transform: translateX(-100%); } }
+@keyframes slide-in-from-right { from { transform: translateX(100%); } }
+@keyframes slide-out-right { to { transform: translateX(100%); } }
+@keyframes slide-in-from-left { from { transform: translateX(-100%); } }
+.ai { view-transition-name: assistant; }
+::view-transition-old(root), ::view-transition-new(root) {
+  animation: none; mix-blend-mode: normal; animation-duration: .35s; animation-timing-function: cubic-bezier(.32,.72,0,1);
+}
+[data-slide=in]::view-transition-old(root) { animation-name: slide-out-left; }
+[data-slide=in]::view-transition-new(root) { animation-name: slide-in-from-right; }
+[data-slide=out]::view-transition-old(root) { animation-name: slide-out-right; }
+[data-slide=out]::view-transition-new(root) { animation-name: slide-in-from-left; }

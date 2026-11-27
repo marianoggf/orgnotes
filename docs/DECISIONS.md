@@ -252,7 +252,8 @@ Asked for directly, with no options round.
 A direct ask, so no options round. The pencil on an entry's page opens the same page as "+ Agregar tarjeta", at
 `…/entry/<id>/edit`, with the entry's name and parts filled in. Parts can be changed, added, moved and removed as
 when creating one. Saving replaces the entry, marks it updated today and goes back to its page, which flashes like
-a new card. The back pill goes to the entry.
+a new card. The back pill goes to the entry's company, as on a new card's form: pointing to the entry repeated the
+title just under it. > "Que cambie para que sea para volver a ver la empresa"
 
 ## 16. The real companies, and what came with them
 
@@ -700,6 +701,42 @@ How it works:
 - **Off, nothing calls Claude**: the search and the assistant (widget and the card's field) answer "La IA está
   apagada. Prendela desde tu menú, arriba a la derecha." where their answer would go. Nothing is made up in its
   place: no fake cards, no fake changes to a card.
+
+## 32. Pages slide from the general to the particular
+
+> "I want for the home page to slide to the left and render a biz when a biz is clicked on"
+
+> "Tratá de hacer el código cosa de que si se agregan más secciones que van de lo general a lo particular y
+> viceversa, funcione así por defecto"
+
+- **The general is to the left, the particular to the right.** Opening a company, a card, or a new card's form
+  slides the page out to the left and the new one in from the right, like a phone app. Going back, by the link or
+  the browser, slides the other way.
+- **The assistant's widget never slides**: "El widged debería ser siempre estático".
+- **A page says where it is, not where it goes.** Each one says how deep it is (the list 0, a company 1, a card or a
+  new card's form 2, the form editing a card 3). Comparing the page you leave with the one you reach gives the way,
+  so the browser's back and forward slide right too, and a new section only has to say its depth. A page that says nothing (settings, sign-in) changes as before, and so does
+  coming back to the same page, like saving a company's details.
+- **No widget on the card form**: "El widget no debería aparecen en la página de edición de una card". The
+  field under the card (decision 26) is how you ask for changes there. The widget's conversation on a draft went
+  with it, and so did the flag that told it from the field's: a draft has one conversation per user, the field's.
+- It's the browser's View Transitions, through Turbo. **No banner for browsers without them.** Every current one
+  has them (Firefox since 144); an older one just changes page as before, and losing an animation isn't worth
+  asking anyone to switch browsers.
+- With reduced motion turned on, Turbo leaves the slide out.
+
+## 33. A card's top row: back, and Editar
+
+> "Que en el header tenga el "back" igual que ahora, […] y al lado izquierdo del usuario, un "Editar" con el
+> ícono"
+
+A direct ask, so no options round. On a card's page the top row is the way back to the company on the left, and a
+pill with the pencil and "Editar" just before you on the right. The pencil in the card's corner is gone: one way to
+edit, where the page's other actions are.
+
+The arrows to the cards before and after, with "N de M" (decision 14), are gone too: "Mejor sacá esto
+directamente". A card is reached from its company. Only the arrows moved between cards, so the slide between
+cards (decision 32) went with them.
 
 ## Standing rules that came out of all this
 
