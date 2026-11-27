@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_27_024006) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_27_030628) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -40,6 +40,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_024006) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "assistant_conversations", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "organization_id", null: false
+    t.bigint "topic_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["organization_id"], name: "index_assistant_conversations_on_organization_id"
+    t.index ["topic_id"], name: "index_assistant_conversations_on_topic_id"
+    t.index ["user_id"], name: "index_assistant_conversations_on_user_id"
+  end
+
+  create_table "assistant_messages", force: :cascade do |t|
+    t.bigint "conversation_id", null: false
+    t.string "role", null: false
+    t.jsonb "content", default: [], null: false
+    t.text "text"
+    t.jsonb "pending_results", default: [], null: false
+    t.boolean "dropped", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["conversation_id"], name: "index_assistant_messages_on_conversation_id"
   end
 
   create_table "blocks", force: :cascade do |t|
@@ -108,6 +131,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_024006) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "assistant_conversations", "organizations"
+  add_foreign_key "assistant_conversations", "topics"
+  add_foreign_key "assistant_conversations", "users"
+  add_foreign_key "assistant_messages", "assistant_conversations", column: "conversation_id"
   add_foreign_key "blocks", "topics"
   add_foreign_key "sessions", "users"
   add_foreign_key "topics", "organizations"

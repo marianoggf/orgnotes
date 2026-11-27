@@ -23,6 +23,42 @@ module ActiveSupport
   end
 end
 
+# Stands in for the Claude client in tests: hands back the given responses in order (or raises them) and keeps the
+# requests. The suite never calls the API.
+class FakeClaude
+  attr_reader :requests
+
+  def initialize(responses)
+    @responses = responses
+    @requests = []
+  end
+
+  def beta = self
+  def messages = self
+
+  def create(**params)
+    @requests << params
+    response = @responses.shift
+    response.is_a?(Exception) ? raise(response) : response
+  end
+end
+
+module ActiveSupport
+  class TestCase
+    # Makes `conversation` talk to a FakeClaude with these responses.
+    def claude_answers(conversation, *responses)
+      FakeClaude.new(responses).tap { |fake| conversation.define_singleton_method(:client) { fake } }
+    end
+
+    def claude_message(stop_reason, *content)
+      Anthropic::Beta::BetaMessage.new(
+        id: "msg_test", type: :message, role: :assistant, model: Assistant::Conversation::MODEL, content: content,
+        stop_reason: stop_reason, stop_sequence: nil, usage: { input_tokens: 1, output_tokens: 1 }
+      )
+    end
+  end
+end
+
 class ActionDispatch::IntegrationTest
   # Signs in through the Google callback, the only way in.
   def sign_in_as(user)

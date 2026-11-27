@@ -1,0 +1,3 @@
+<%= form_with model: topic, id: "topic_title", data: { controller: "autosave", action: "input->autosave#save submit->autosave#submit" } do |form| %>
+  <%= form.text_field :title, class: "card-name", placeholder: t("untitled"), autocomplete: "off", aria: { label: t("topics.edit.name") } %>
+<% end %>

@@ -1,0 +1,32 @@
+<%# The assistant, like Intercom's widget: a round button in the corner opens a panel with the conversation and, at
+    its foot, the microphone, the text box and send. On the card form it fills the draft in; on an organization's
+    page it answers questions about it. Claude's answers arrive over the page's Turbo Stream. %>
+<% topic = local_assigns[:topic] %>
+<% conversation = topic&.conversations&.where(user: Current.user)&.last %>
+<div class="ai" data-controller="assistant" data-action="keydown.esc->assistant#escape"
+  data-assistant-no-microphone-value="<%= t("assistant.no_microphone") %>" data-assistant-not-heard-value="<%= t("assistant.not_heard") %>">
+  <section class="ai-panel" aria-label="<%= t("assistant.name") %>">
+    <header class="ai-head"><%= icon(:spark) %><%= t("assistant.name") %></header>
+    <div class="ai-thread" aria-live="polite" data-assistant-target="thread">
+      <div id="assistant_thread">
+        <% conversation&.messages&.shown&.each do |message| %>
+          <%= render "assistant/messages/message", message: message %>
+        <% end %>
+      </div>
+      <span class="ai-typing" aria-label="<%= t("assistant.typing") %>"><i></i><i></i><i></i></span>
+    </div>
+    <%= form_with url: assistant_messages_path, class: "ai-bar", data: { assistant_target: "form", action: "submit->assistant#send" } do |form| %>
+      <%= form.hidden_field :organization_id, value: organization.slug %>
+      <%= form.hidden_field :topic_id, value: topic&.id %>
+      <%= render "assistant/messages/conversation", conversation: conversation %>
+      <button type="button" class="ai-mic" aria-label="<%= t("assistant.speak") %>" data-assistant-target="mic" data-action="assistant#listen"><%= icon(:mic) %></button>
+      <%= form.text_area :text, class: "ai-input", rows: 1, placeholder: placeholder, aria: { label: t("assistant.message") },
+        data: { assistant_target: "input", action: "keydown.enter->assistant#enter" } %>
+      <button type="submit" class="ai-send" aria-label="<%= t("assistant.send") %>"><%= icon(:send) %></button>
+      <input type="file" name="file" hidden data-assistant-target="file" data-action="assistant#attach">
+    <% end %>
+  </section>
+  <button type="button" class="ai-launcher" aria-label="<%= t("assistant.name") %>" aria-expanded="false" data-assistant-target="launcher" data-action="assistant#toggle">
+    <span class="ai-chat"><%= icon(:spark) %></span><span class="ai-x"><%= icon(:remove) %></span>
+  </button>
+</div>

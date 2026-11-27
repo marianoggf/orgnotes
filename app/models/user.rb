@@ -2,6 +2,7 @@
 # (config.x.allowed_emails).
 class User < ApplicationRecord
   has_many :sessions, dependent: :destroy
+  has_many :conversations, class_name: "Assistant::Conversation", dependent: :destroy
 
   normalizes :email, with: ->(email) { email.strip.downcase }
 

@@ -1,0 +1,2 @@
+<%= turbo_stream.append "assistant_thread", partial: "assistant/messages/message", locals: { message: @message } %>
+<%= turbo_stream.replace "assistant_conversation", partial: "assistant/messages/conversation", locals: { conversation: @conversation } %>

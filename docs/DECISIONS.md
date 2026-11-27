@@ -419,6 +419,30 @@ to the prototype and to the sections above.
 - **Sortable, autosave, upload and the rest are small Stimulus controllers** written for the app; no JavaScript
   library was added.
 
+**The assistant (step 4)**
+
+- **The loop is written out, not the SDK's tool runner.** `request_file` has to stop the run until the user
+  uploads a file in a later request, and the conversation has to be stored message by message; the runner runs
+  everything in one call. Each tool is still one class (`app/models/assistant/tools/`), and the loop lives in
+  `Assistant::Conversation#reply_to`, run by `Assistant::ReplyJob`.
+- **The six tools of the plan**, no more: `read_organization` and `request_file` everywhere, plus `set_title`,
+  `add_block`, `replace_block` and `remove_block` on a draft. The prototype's `move_part` and `attach_file` are
+  not there (`add_block` takes a `before`), so a file the assistant reads isn't attached to the card by it; the
+  user adds it in a Pictures or Documents block.
+- **Each message on the form carries the card as it is** (`<card>…</card>`), as in the prototype, since the user
+  also edits by hand; everything still being saved on the form is sent first.
+- **Requests:** Claude Opus 5.5 at `low` effort (as the prototype), adaptive thinking (the default), the system
+  prompt cached and the conversation cached after it, web search located in Argentina, and the server-side
+  fallback for a refused request (`fallbacks: "default"`).
+- **A draft has one conversation per user**, kept with it and moved to the topic when the copy is saved; reopening
+  the form shows it. **On an organization's page every visit starts a new one** (the prototype's "it ends when you
+  leave"), all stored.
+- **Uploaded files are kept as attachments** of the message and sent as base64 each time; pictures go as JPEG,
+  2000px at most, converted in the browser as in the prototype.
+- **When a run fails** (an API error, a refusal, an answer cut off), what it added is kept but no longer sent, and a
+  bubble says what happened; what the user said stays on screen.
+- **One message at a time**: the box doesn't send while the assistant is working (the prototype queued them).
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

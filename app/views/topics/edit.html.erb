@@ -1,6 +1,7 @@
 <% organization = @topic.organization %>
 <% content_for :title, @topic.original ? t(".edit_title", title: @topic.original.title.presence || t("untitled")) : t(".new_title", organization: organization.name) %>
 
+<%= turbo_stream_from Current.user, @topic %>
 <div class="company" style="<%= hue_style(organization) %>">
   <div class="page-top">
     <% if @topic.original %>
@@ -23,9 +24,7 @@
     </div>
     <div class="builder-col">
       <section class="card section builder">
-        <%= form_with model: @topic, data: { controller: "autosave", action: "input->autosave#save submit->autosave#submit" } do |form| %>
-          <%= form.text_field :title, class: "card-name", placeholder: t("untitled"), autocomplete: "off", aria: { label: t(".name") } %>
-        <% end %>
+        <%= render "topics/title", topic: @topic %>
         <div class="parts" id="blocks" data-controller="sortable">
           <% @topic.blocks.each do |block| %>
             <%= render "blocks/editor", block: block %>
@@ -34,4 +33,5 @@
       </section>
     </div>
   </div>
+  <%= render "assistant/widget", placeholder: t("assistant.form_placeholder"), topic: @topic, organization: organization %>
 </div>

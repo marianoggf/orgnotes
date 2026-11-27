@@ -1,0 +1,41 @@
+# One message in a conversation with Claude. `content` is what goes to the API, as it went or came back; `text`
+# is what its bubble shows (nil for the tool results the user never sees). A notice is a bubble from the app
+# itself (an error, a refusal) and never goes to Claude. A message dropped from a failed run stays on screen but
+# no longer goes to Claude.
+class Assistant::Message < ApplicationRecord
+  ROLES = %w[ user assistant notice ].freeze
+
+  belongs_to :conversation, class_name: "Assistant::Conversation"
+  # A file the user uploaded when Claude asked for one. It goes to Claude from here, not from the content.
+  has_one_attached :file
+
+  validates :role, inclusion: { in: ROLES }
+
+  scope :for_claude, -> { where(dropped: false, role: %w[ user assistant ]) }
+  scope :shown, -> { where.not(text: nil) }
+
+  def from_user?
+    role == "user"
+  end
+
+  # A request_file call still waiting for its file.
+  def file_request
+    content.find { |block| block["type"] == "tool_use" && block["name"] == "request_file" } if role == "assistant"
+  end
+
+  def to_api
+    { role: role, content: content.map { |block| with_file(block) } }.deep_symbolize_keys
+  end
+
+  private
+    # Files are kept as attachments, and put back into the content as base64 when it's sent.
+    def with_file(block)
+      if block["attached"]
+        { "type" => block["type"], "source" => { "type" => "base64", "media_type" => file.content_type, "data" => Base64.strict_encode64(file.download) } }
+      elsif block["type"] == "tool_result" && block["content"].is_a?(Array)
+        block.merge("content" => block["content"].map { |inner| with_file(inner) })
+      else
+        block
+      end
+    end
+end

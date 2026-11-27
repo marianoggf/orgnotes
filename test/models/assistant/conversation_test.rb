@@ -1,0 +1,164 @@
+require "test_helper"
+
+class Assistant::ConversationTest < ActiveSupport::TestCase
+  include ActionDispatch::TestProcess::FixtureFile
+  include Turbo::Broadcastable::TestHelper
+
+  setup do
+    @form = assistant_conversations(:on_draft)
+    @questions = assistant_conversations(:on_aldea)
+  end
+
+  test "on the form, what the user says goes with the card as it is" do
+    topics(:new_draft).blocks.create!(type: "Block::Text", content: "Hola")
+
+    message = @form.ask("  Agregá una lista  ")
+
+    assert_equal "Agregá una lista", message.text
+    text = message.content.last["text"]
+    assert_match "<card>", text
+    assert_match %("type":"text","text":"Hola"), text
+    assert text.end_with?("Agregá una lista")
+  end
+
+  test "on an organization's page it's just the question, and nothing empty is sent" do
+    assert_equal [ { "type" => "text", "text" => "¿Quién firma?" } ], @questions.ask("¿Quién firma?").content
+    assert_nil @questions.ask("  ")
+  end
+
+  test "it runs the tools it calls, then answers" do
+    instruction = @form.ask("Una lista de tareas")
+    fake = claude_answers(@form,
+      claude_message(:tool_use,
+        { type: "text", text: "Agrego." },
+        { type: "tool_use", id: "t1", name: "add_block", input: { type: "todo", todos: [ { text: "Llamar", done: false } ] } },
+        { type: "tool_use", id: "t2", name: "set_title", input: { title: "Pendientes" } }),
+      claude_message(:end_turn, { type: "text", text: "Listo." }))
+
+    @form.reply_to(instruction)
+
+    assert_equal "Pendientes", topics(:new_draft).reload.title
+    assert_equal [ [ [ false, "Llamar" ] ] ], topics(:new_draft).blocks.map(&:content)
+    assert_equal "Listo.", @form.messages.last.text
+    results = @form.messages.where(role: "user").last.content
+    assert_equal [ "t1", "t2" ], results.map { |result| result["tool_use_id"] }
+    assert_match "Added. Its id is", results.first["content"]
+
+    request = fake.requests.last
+    assert_equal Assistant::Conversation::MODEL, request[:model]
+    assert_equal :default, request[:fallbacks]
+    assert_equal({ type: "ephemeral" }, request[:system_].first[:cache_control])
+    assert_includes request[:tools].map { |tool| tool[:name] }, "add_block"
+    assert_equal %w[ user assistant user ], request[:messages].map { |message| message[:role] }
+  end
+
+  test "a tool that fails tells Claude why, and the run goes on" do
+    instruction = @form.ask("Cambiá el bloque 0")
+    claude_answers(@form,
+      claude_message(:tool_use, { type: "tool_use", id: "t1", name: "replace_block", input: { block_id: "0", text: "x" } }),
+      claude_message(:end_turn, { type: "text", text: "No encontré ese bloque." }))
+
+    @form.reply_to(instruction)
+
+    result = @form.messages.where(role: "user").last.content.first
+    assert result["is_error"]
+    assert_match "There's no block with id \"0\"", result["content"]
+  end
+
+  test "on an organization's page it only reads" do
+    instruction = @questions.ask("¿Cómo está Bosque?")
+    fake = claude_answers(@questions,
+      claude_message(:tool_use, { type: "tool_use", id: "t1", name: "read_organization", input: { organization_id: "bosque" } }),
+      claude_message(:end_turn, { type: "text", text: "Bosque alquila un galpón." }))
+
+    @questions.reply_to(instruction)
+
+    assert_equal %w[ read_organization request_file web_search ], fake.requests.first[:tools].map { |tool| tool[:name] }
+    assert_match "$1.200.000", @questions.messages.where(role: "user").last.content.first["content"]
+    assert_equal "Bosque alquila un galpón.", @questions.messages.last.text
+  end
+
+  test "a file request waits for the file, which goes back with the answer" do
+    instruction = @questions.ask("Mirá la foto del acta")
+    claude_answers(@questions,
+      claude_message(:tool_use, { type: "tool_use", id: "t1", name: "request_file", input: { kind: "image", ask: "Subí la foto." } }))
+    @questions.reply_to(instruction)
+
+    asking = @questions.waiting_for_file
+    assert_equal "Subí la foto.", asking.text
+
+    upload = @questions.ask("", file: fixture_file_upload("photo.jpg", "image/jpeg"))
+    assert_nil @questions.waiting_for_file
+    assert_equal "📎 photo.jpg", upload.text
+    result = upload.to_api[:content].first
+    assert_equal "t1", result[:tool_use_id]
+    assert_equal "image/jpeg", result[:content].last[:source][:media_type]
+    assert_equal file_fixture("photo.jpg").binread, Base64.strict_decode64(result[:content].last[:source][:data])
+  end
+
+  test "a new message instead of the file says none came" do
+    instruction = @questions.ask("Mirá la foto")
+    claude_answers(@questions, claude_message(:tool_use, { type: "tool_use", id: "t1", name: "request_file", input: { kind: "pdf", ask: "Subí el PDF." } }))
+    @questions.reply_to(instruction)
+
+    content = @questions.ask("Mejor no").content
+
+    assert_equal [ "tool_result", "text" ], content.map { |block| block["type"] }
+    assert_equal "The user didn't upload a file.", content.first["content"]
+  end
+
+  test "a failed run drops what it added and says so" do
+    instruction = @questions.ask("Hola")
+    claude_answers(@questions,
+      claude_message(:tool_use, { type: "tool_use", id: "t1", name: "read_organization", input: { organization_id: "bosque" } }),
+      Anthropic::Errors::APIConnectionError.new(url: URI("https://api.anthropic.com")))
+
+    @questions.reply_to(instruction)
+
+    assert_equal [ "user" ], @questions.messages.for_claude.pluck(:role)
+    assert_equal I18n.t("assistant.unreachable"), @questions.messages.last.text
+    assert_equal "notice", @questions.messages.last.role
+  end
+
+  test "a refusal says it can't help" do
+    instruction = @questions.ask("Algo")
+    claude_answers(@questions, claude_message(:refusal, { type: "text", text: "" }))
+
+    @questions.reply_to(instruction)
+
+    assert_equal I18n.t("assistant.refused"), @questions.messages.last.text
+    assert_equal 1, @questions.messages.for_claude.count
+  end
+
+  test "a long web search pauses and goes on" do
+    instruction = @questions.ask("¿A cuánto está el novillo?")
+    fake = claude_answers(@questions,
+      claude_message(:pause_turn, { type: "text", text: "Busco." }),
+      claude_message(:end_turn, { type: "text", text: "A $3.000 el kilo." }))
+
+    @questions.reply_to(instruction)
+
+    assert_equal 2, fake.requests.size
+    assert_equal "A $3.000 el kilo.", @questions.messages.last.text
+  end
+
+  test "what it says and changes reaches the page" do
+    instruction = @form.ask("Un título")
+    claude_answers(@form,
+      claude_message(:tool_use, { type: "tool_use", id: "t1", name: "set_title", input: { title: "Vacas" } }),
+      claude_message(:end_turn, { type: "text", text: "Listo." }))
+
+    assert_turbo_stream_broadcasts @form.stream, count: 2 do
+      @form.reply_to(instruction)
+    end
+  end
+
+  test "the prompt has the organization and its saved topics" do
+    prompt = Assistant::Prompt.new(@questions).to_s
+
+    assert_match "You answer the user's questions about Aldea S.A.", prompt
+    assert_match "Engorde de ganado en un campo de Mendoza.", prompt
+    assert_match "Bosque SAS (bosque)", prompt
+    assert_match "You help the user fill in a card", Assistant::Prompt.new(@form).to_s
+  end
+end

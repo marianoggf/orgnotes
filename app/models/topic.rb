@@ -10,6 +10,7 @@ class Topic < ApplicationRecord
   belongs_to :original, class_name: "Topic", optional: true
   has_one :draft_copy, class_name: "Topic", foreign_key: :original_id, inverse_of: :original, dependent: :destroy
   has_many :blocks, -> { ordered }, dependent: :destroy
+  has_many :conversations, class_name: "Assistant::Conversation", dependent: :destroy
 
   scope :saved, -> { where(draft: false) }
 
@@ -50,6 +51,11 @@ class Topic < ApplicationRecord
     [ title, *blocks.map(&:plain_text) ].compact_blank.join("\n")
   end
 
+  # The topic the way the assistant reads it.
+  def to_assistant
+    { topic_id: id, title: title, updated: updated_at.to_date.iso8601, blocks: blocks.map(&:to_assistant) }
+  end
+
   # One line of it for the organization's list: its first text, or else its first block's lines.
   def peek
     blocks.find { |block| block.is_a?(Block::Text) }&.content || blocks.first&.peek.to_s
@@ -64,6 +70,7 @@ class Topic < ApplicationRecord
       original.blocks.destroy_all
       blocks.update_all(topic_id: original.id)
       original.update!(title: title, updated_at: Time.current)
+      conversations.update_all(topic_id: original.id)
       blocks.reset
       destroy!
       original.reload

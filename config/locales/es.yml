@@ -123,6 +123,27 @@ es:
       address: Dirección
       what_it_is: Qué es
 
+  assistant:
+    name: Asistente
+    typing: Escribiendo
+    speak: Hablar
+    message: Mensaje para el asistente
+    send: Enviar
+    form_placeholder: Decime qué agregar o cambiar
+    ask_placeholder: Preguntame sobre %{organization}
+    upload_image: Subir imagen
+    upload_pdf: Subir PDF
+    done: Listo.
+    refused: Con eso no puedo ayudar.
+    cut: La respuesta se cortó. Probá de nuevo.
+    halfway: Me quedé a mitad de camino. Decime cómo sigo.
+    bad_key: La clave de la API de Claude no es válida.
+    busy: Hay demasiados pedidos en este momento. Probá de nuevo en un rato.
+    unreachable: No pude conectarme con Claude.
+    failed: Algo falló. Probá de nuevo.
+    no_microphone: No tengo permiso para usar el micrófono.
+    not_heard: No pude escucharte.
+
   settings:
     show:
       title: Configuración

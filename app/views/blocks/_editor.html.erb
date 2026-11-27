@@ -1,6 +1,6 @@
 <%# A block on the card form. It saves itself as it's typed (autosave). The grip drags it; the × removes it. %>
 <% type = t("blocks.types.#{block.type_key}") %>
-<%= form_with model: block, scope: :block, url: block_path(block), id: dom_id(block), class: "part",
+<%= form_with model: block, scope: :block, url: block_path(block), id: dom_id(block), class: [ "part", ("part-new" if local_assigns[:changed]) ],
   data: { controller: [ "autosave lines", ("reveal" if local_assigns[:fresh]) ].compact.join(" "), reveal_focus_value: local_assigns[:fresh], action: "input->autosave#save change->autosave#save submit->autosave#submit keydown->lines#key input->lines#initials",
           sortable_target: "item", sortable_url: block_path(block), type: block.type_key } do |form| %>
   <button type="button" class="part-grip" aria-label="<%= t("blocks.editor.move", type: type) %>"

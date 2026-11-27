@@ -72,6 +72,29 @@ class Block < ApplicationRecord
     end
   end
 
+  # The block the way the assistant reads it: its type and its content as text, items, todos, rows or files.
+  def to_assistant
+    case shape
+    when :text then { type: type_key, text: content }
+    when :items then { type: type_key, items: content }
+    when :todos then { type: type_key, todos: content.map { |done, text| { text: text, done: done } } }
+    when :rows then { type: type_key, rows: content.map { |first, second| { first: first, second: second } } }
+    when :files then { type: type_key, files: files_with_labels.map { |blob, label| label.presence || blob.filename.to_s } }
+    end
+  end
+
+  # Content the assistant wrote, in the field that matches the shape, tidied up. Files can't be written.
+  def assistant_content=(input)
+    self.content =
+      case shape
+      when :text then input["text"].to_s.strip
+      when :items then Array(input["items"]).map { |item| item.to_s.strip }.compact_blank
+      when :todos then Array(input["todos"]).map { |todo| [ todo["done"] == true, todo["text"].to_s.strip ] }.reject { |_done, text| text.empty? }
+      when :rows then Array(input["rows"]).map { |row| [ row["first"].to_s.strip, row["second"].to_s.strip ] }.reject { |row| row.all?(&:empty?) }
+      else raise ArgumentError, "#{type_key} blocks hold files"
+      end
+  end
+
   # Drops empty lines, before saving a topic.
   def tidy
     return if shape.in?(%i[text files])

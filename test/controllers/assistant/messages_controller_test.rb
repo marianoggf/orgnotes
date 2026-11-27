@@ -1,0 +1,57 @@
+require "test_helper"
+
+class Assistant::MessagesControllerTest < ActionDispatch::IntegrationTest
+  include ActiveJob::TestHelper
+
+  setup { sign_in_as users(:mariano) }
+
+  test "on an organization's page a first message starts a conversation and queues the reply" do
+    assert_difference "Assistant::Conversation.count" do
+      assert_enqueued_with(job: Assistant::ReplyJob) do
+        post assistant_messages_url, params: { organization_id: "aldea", text: "¿Quién firma?" }, as: :turbo_stream
+      end
+    end
+
+    conversation = Assistant::Conversation.last
+    assert_equal [ organizations(:aldea), nil ], [ conversation.organization, conversation.topic ]
+    assert_select "turbo-stream[target=assistant_thread] .ai-me", "¿Quién firma?"
+    assert_select "turbo-stream[target=assistant_conversation] input[value='#{conversation.id}']"
+  end
+
+  test "later messages go on in the same conversation" do
+    conversation = assistant_conversations(:on_aldea)
+
+    assert_no_difference "Assistant::Conversation.count" do
+      post assistant_messages_url, params: { organization_id: "aldea", conversation_id: conversation.id, text: "¿Y el CUIT?" }, as: :turbo_stream
+    end
+    assert_equal "¿Y el CUIT?", conversation.messages.last.text
+  end
+
+  test "on the form it's the draft's conversation" do
+    assert_no_difference "Assistant::Conversation.count" do
+      post assistant_messages_url, params: { organization_id: "aldea", topic_id: topics(:new_draft).id, text: "Una lista" }, as: :turbo_stream
+    end
+    assert_equal "Una lista", assistant_conversations(:on_draft).messages.last.text
+  end
+
+  test "a saved topic has no assistant" do
+    post assistant_messages_url, params: { organization_id: "aldea", topic_id: topics(:about).id, text: "Hola" }, as: :turbo_stream
+
+    assert_response :not_found
+  end
+
+  test "nothing to send sends nothing" do
+    assert_no_enqueued_jobs do
+      post assistant_messages_url, params: { organization_id: "aldea", conversation_id: assistant_conversations(:on_aldea).id, text: " " }, as: :turbo_stream
+    end
+    assert_response :no_content
+  end
+
+  test "the widget is on the form and on the organization's page" do
+    get edit_topic_url(topics(:new_draft))
+    assert_select ".ai textarea[placeholder='#{I18n.t("assistant.form_placeholder")}']"
+
+    get organization_url(organizations(:aldea))
+    assert_select ".ai textarea[placeholder='Preguntame sobre Aldea S.A.']"
+  end
+end

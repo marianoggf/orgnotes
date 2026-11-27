@@ -1,0 +1,41 @@
+# One class per tool. Each has its definition for the API and `call(input)`, which returns what Claude reads
+# back, or raises Error with a message telling Claude what went wrong.
+module Assistant::Tools
+  class Error < StandardError; end
+
+  # The ones that change the card form; only a draft's conversation has them.
+  FORM = %w[ SetTitle AddBlock ReplaceBlock RemoveBlock ].freeze
+  # What it may read, everywhere.
+  READ = %w[ ReadOrganization RequestFile ].freeze
+
+  # Anthropic runs these searches itself and hands back the results with their sources.
+  WEB_SEARCH = {
+    type: "web_search_20260209", name: "web_search", max_uses: 5,
+    user_location: { type: "approximate", country: "AR", timezone: "America/Argentina/Buenos_Aires" }
+  }.freeze
+
+  # The content a block takes from the assistant, by its type.
+  CONTENT = {
+    text: { type: "string", description: "For a text block: the paragraph." },
+    items: { type: "array", items: { type: "string" }, description: "For a list or a link block: one string per bullet or per link." },
+    todos: {
+      type: "array", description: "For a todo block: the tasks, in order.",
+      items: { type: "object", properties: { text: { type: "string" }, done: { type: "boolean" } }, required: %w[ text done ], additionalProperties: false }
+    },
+    rows: {
+      type: "array",
+      description: 'For a people block (first = the name, second = the role or contact), an event block (first = the date, like "15 ene 2027"; ' \
+        "second = what happened or is due), a number block (first = the figure with its unit, like \"$36 M\"; second = what it measures) " \
+        "and a place block (first = an address or coordinates; second = what it is).",
+      items: { type: "object", properties: { first: { type: "string" }, second: { type: "string" } }, required: %w[ first second ], additionalProperties: false }
+    }
+  }.freeze
+
+  # The types it can write: everything but pictures, videos and documents, which are files.
+  WRITABLE = %w[ text list todo people event link number place ].freeze
+
+  def self.for(conversation)
+    names = conversation.on_form? ? READ + FORM : READ
+    names.map { |name| const_get(name).new(conversation) }
+  end
+end

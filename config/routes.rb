@@ -12,6 +12,10 @@ Rails.application.routes.draw do
   end
   resource :settings, only: :show
 
+  namespace :assistant do
+    resources :messages, only: :create
+  end
+
   get "up" => "rails/health#show", as: :rails_health_check
 
   root "organizations#index"

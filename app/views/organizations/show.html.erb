@@ -1,5 +1,6 @@
 <% content_for :title, "#{@organization.name} · #{t("app.name")}" %>
 
+<%= turbo_stream_from Current.user, @organization %>
 <div class="company" style="<%= hue_style(@organization) %>" data-controller="modal">
   <div class="page-top">
     <%= link_to t(".back"), root_path, class: "back" %>
@@ -36,4 +37,5 @@
   <%= render "organizations/details", organization: @organization %>
   <%= render "organizations/image", organization: @organization, kind: :logo %>
   <%= render "organizations/image", organization: @organization, kind: :cover %>
+  <%= render "assistant/widget", placeholder: t("assistant.ask_placeholder", organization: @organization.name), organization: @organization %>
 </div>
