@@ -7,7 +7,6 @@
 # went wrong if it fails; its answer isn't shown, since what it did is on the card (and one undo takes it away). A
 # question (ask, or request_file for a file) shows in a bubble over the card instead, and is answered from the field.
 class Assistant::Conversation < ApplicationRecord
-  MODEL = "claude-opus-5-5"
   TURNS = 10
   IMAGE_TYPES = %w[ image/jpeg image/png image/gif image/webp ].freeze
   LIMITS = { "image" => 5.megabytes, "document" => 20.megabytes }.freeze
@@ -64,8 +63,6 @@ class Assistant::Conversation < ApplicationRecord
   # TURNS times. It stops early when it asks for a file. A run that fails drops what it added after `instruction`,
   # so the conversation stays valid, and says what happened.
   def reply_to(instruction)
-    return fail_since(instruction, :ai_off) if AiCalls.off?
-
     update!(instructions_digest: current_instructions_digest)
     TURNS.times do
       started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
@@ -160,7 +157,7 @@ class Assistant::Conversation < ApplicationRecord
 
   # What Claude is given besides the messages, as it is now: the model, the system prompt and the tools.
   def instructions
-    { model: MODEL, system: system_prompt, tools: tool_definitions }
+    { model: AiModel.id, system: system_prompt, tools: tool_definitions }
   end
 
   private
@@ -178,14 +175,12 @@ class Assistant::Conversation < ApplicationRecord
 
     def request
       {
-        model: MODEL, max_tokens: 16_000, output_config: { effort: :low },
+        model: AiModel.id, max_tokens: 16_000, output_config: { effort: :low },
         system_: [ { type: "text", text: system_prompt, cache_control: { type: "ephemeral" } } ],
         cache_control: { type: "ephemeral" },
         tools: tool_definitions,
-        messages: messages.for_claude.map(&:to_api),
-        # A request Claude declines is tried again on the model Anthropic picks for it.
-        betas: [ "server-side-fallback-2026-07-01" ], fallbacks: :default
-      }
+        messages: messages.for_claude.map(&:to_api)
+      }.merge(AiModel.fallbacks)
     end
 
     def system_prompt
@@ -193,7 +188,7 @@ class Assistant::Conversation < ApplicationRecord
     end
 
     def tool_definitions
-      Assistant::Tools.for(self).map(&:definition) + [ Assistant::Tools::WEB_SEARCH ]
+      Assistant::Tools.for(self).map(&:definition) + (AiModel.web_search? ? [ Assistant::Tools::WEB_SEARCH ] : [])
     end
 
     # Claude's instructions (the system prompt and the tools) as they are now, as a digest. Each run keeps the one it

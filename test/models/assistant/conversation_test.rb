@@ -42,13 +42,13 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
         { type: "tool_use", id: "t2", name: "set_title", input: { title: "Pendientes" } }),
       claude_message(:end_turn, { type: "text", text: "Listo." }))
 
-    @form.reply_to(instruction)
+    with_ai_model("opus") { @form.reply_to(instruction) }
 
     assert_equal "Pendientes", topics(:new_draft).reload.title
     assert_equal [ [ [ false, "Llamar" ] ] ], topics(:new_draft).blocks.map(&:content)
     assert_equal "Listo.", @form.messages.last.text
     call = @form.messages.last.api_call
-    assert_equal [ "msg_test", Assistant::Conversation::MODEL, "end_turn" ], call.values_at("id", "model", "stop_reason")
+    assert_equal [ "msg_test", "claude-haiku-5-5", "end_turn" ], call.values_at("id", "model", "stop_reason")
     assert_equal 1, call.dig("usage", "output_tokens")
     assert_kind_of Numeric, call["seconds"]
     results = @form.messages.where(role: "user").last.content
@@ -56,11 +56,12 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
     assert_match "Added. Its id is", results.first["content"]
 
     request = fake.requests.last
-    assert_equal Assistant::Conversation::MODEL, request[:model]
+    assert_equal "claude-opus-5-5", request[:model]
     assert_equal :default, request[:fallbacks]
     assert_equal({ type: "ephemeral" }, request[:system_].first[:cache_control])
     assert_includes request[:tools].map { |tool| tool[:name] }, "add_block"
     assert_includes request[:tools].map { |tool| tool[:name] }, "ask"
+    assert_includes request[:tools].map { |tool| tool[:name] }, "web_search"
     assert_equal %w[ user assistant user ], request[:messages].map { |message| message[:role] }
   end
 
@@ -83,7 +84,7 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
       claude_message(:tool_use, { type: "tool_use", id: "t1", name: "read_organization", input: { organization_id: "bosque" } }),
       claude_message(:end_turn, { type: "text", text: "Bosque alquila un galpón." }))
 
-    @questions.reply_to(instruction)
+    with_ai_model("opus") { @questions.reply_to(instruction) }
 
     assert_equal %w[ read_organization request_file web_search ], fake.requests.first[:tools].map { |tool| tool[:name] }
     assert_match "$1.200.000", @questions.messages.where(role: "user").last.content.first["content"]
@@ -213,10 +214,9 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
     @form.reply_to(answer)
     assert_equal :done, @form.state
 
-    with_ai_calls_file do
-      AiCalls.on = false
-      @form.reply_to(@form.ask("Otra"))
-    end
+    failing = @form.ask("Otra")
+    claude_answers(@form, Anthropic::Errors::APIConnectionError.new(url: URI("https://api.anthropic.com")))
+    @form.reply_to(failing)
     assert_equal :failed, @form.state
   end
 
@@ -265,18 +265,17 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
     assert_equal "notice", @questions.messages.last.role
   end
 
-  test "with the AI off it doesn't call Claude, and says so" do
-    with_ai_calls_file do
-      AiCalls.on = false
-      instruction = @questions.ask("Hola")
-      fake = claude_answers(@questions)
+  test "on Haiku it asks without the web search and without the fallback" do
+    instruction = @questions.ask("Hola")
+    fake = claude_answers(@questions, claude_message(:end_turn, { type: "text", text: "Hola." }))
 
-      @questions.reply_to(instruction)
+    with_ai_model("haiku") { @questions.reply_to(instruction) }
 
-      assert_empty fake.requests
-      assert_equal I18n.t("assistant.ai_off"), @questions.messages.last.text
-      assert_equal "notice", @questions.messages.last.role
-    end
+    request = fake.requests.sole
+    assert_equal "claude-haiku-5-5", request[:model]
+    assert_not_includes request[:tools].map { |tool| tool[:name] }, "web_search"
+    assert_nil request[:fallbacks]
+    assert_nil request[:betas]
   end
 
   test "a refusal says it can't help" do

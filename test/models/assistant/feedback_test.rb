@@ -20,7 +20,7 @@ class Assistant::FeedbackTest < ActiveSupport::TestCase
     assert_equal [ "user", "assistant" ], feedback.transcript.map { |message| message["role"] }
     assert_equal instruction.text, feedback.transcript.first["text"]
     assert_equal "msg_1", feedback.transcript.last.dig("api_call", "id")
-    assert_equal Assistant::Conversation::MODEL, feedback.instructions["model"]
+    assert_equal AiModel.id, feedback.instructions["model"]
     assert_match "You help the user fill in a card", feedback.instructions["system"]
     assert_includes feedback.instructions["tools"].map { |tool| tool["name"] }, "add_picture"
     assert_equal "Hola", feedback.card.dig("blocks", 0, "text")

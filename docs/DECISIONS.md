@@ -559,16 +559,16 @@ How it works:
   widget's, so its answers don't open the widget and its messages don't show there. The widget stays as it was.
 - **The bar**: nothing when it's sent, then one step per tool the assistant runs ("Le pongo título…",
   "Armo una lista de tareas…"), then its one-line answer with Descartar (a question goes over the card instead,
-  decision 35). It used to start with "Leo la tarjeta…", but
+  decision 36). It used to start with "Leo la tarjeta…", but
   there's no reading apart from the reply: the card goes to Claude with each instruction, and Claude keeps nothing
   between calls, so reading it ahead can't save the wait. > "Entonces la UI está mal. No debería mostrar nada. Solo
   quizá un loader": while it works, the field's badge shows a spinner in place of its sparkle (in every AI field,
   since they share the component). A request for a file is a question too
-  (decision 35); an error shows what went wrong.
+  (decision 36); an error shows what went wrong.
 - **Typed out**: each title or block that arrives while it works is typed into the card, fast (8 ms a letter, 14
   for the title); the answer waits until the typing is done.
 - **Descartar** put the card back as it was before the instruction, and its answer was asked to be a dozen words so
-  it fit the bar. Both went with decision 37: the answer isn't shown, and undo (decision 34) takes back what it did.
+  it fit the bar. Both went with decision 38: the answer isn't shown, and undo (decision 35) takes back what it did.
 
 ## 27. The home page's header: "The sky greets you"
 
@@ -687,11 +687,13 @@ How it works:
   Haiku 5.5 was measured on the same six searches: faster (1 to 2 seconds) and about 35 times cheaper, but it added
   cards that didn't have it ("luz" brought the gas bill and the alarm). > "Usá Opus entonces."
 - No send arrow: the microphone sits at the field's end and Enter sends, as in the widget (decision 28).
-- **Haiku 5.5 in development** (`config.x.search_model`), to spend less of the API credit while trying things; Opus
+- (Replaced by decision 35's slider.) **Haiku 5.5 in development** (`config.x.search_model`), to spend less of the API credit while trying things; Opus
   everywhere else. Only the search: the assistant stays on Opus in development too, since Haiku lacks its web
   search tool and would fill cards worse than production does.
 
 ## 31. "Usar IA": a switch in the avatar menu that stops the AI's calls, locally
+
+Replaced by decision 35: there is no "off" any more.
 
 > "Add a toggle here to allow/prevent real AI calls. When off bypass the calls." It's for local development only.
 
@@ -741,7 +743,26 @@ The arrows to the cards before and after, with "N de M" (decision 14), are gone 
 directamente". A card is reached from its company. Only the arrows moved between cards, so the slide between
 cards (decision 32) went with them.
 
-## 34. The card saves itself, with undo and redo over its last 20 versions
+## 34. A slider beside the assistant's button picks the model, locally
+
+> "Me está matando el crédito las pruebas locales. Quiero que me dejes elegir entre tres modelos. Opus, el que sigue
+> en calidad y uno berreta, y que use el seleccionado en cualquier situación."
+
+- **Opus 5.5, Sonnet 5.5 and Haiku 5.5**, the best, the next and the cheapest. Nothing is cheaper than Haiku 5.5
+  ($0.10 / $0.50 per million tokens; Sonnet is 20 times that, Opus 40).
+- **One pick for every call**: the cards' search, the widget and the field under a card (`AiModel`). Haiku until one
+  is picked, so a fresh checkout spends little. Production has no slider and no route: always Opus.
+- **A slider left of the round button**, as tall as it and centred with it: the three names over three notches and
+  the knob in the AI's gradient. Click a name or drag the knob; let go, it snaps to the nearest notch and the pick is
+  saved at once. "Slider", picked from 10 proposals (`~/general/model-picker-alternatives`). Where there's no
+  widget (the card form) the last pick still holds.
+- **A file in tmp/**, like decision 31's switch was: the machine's setting, not the user's.
+- **No "off"**: "eso nunca va a ser una opción". The "Usar IA" switch (decision 31) is gone with its route and its
+  "La IA está apagada" message, and so is decision 30's Haiku for the search in development.
+- **On Haiku the assistant has no web search** (it lacks the tool with dynamic filtering) and a request Claude
+  declines just stops: Haiku has no fallback. Opus and Sonnet keep both.
+
+## 35. The card saves itself, with undo and redo over its last 20 versions
 
 > "Que se guarde automáticamente cada X cantidad de tiempo, y que haya un volver atrás hasta las últimas 20 versiones
 > autoguardadas." Then: "Elimiá el botón azul. Cambiarlo por uno así [el "Editar" de la tarjeta] que diga algo cómo
@@ -774,7 +795,7 @@ into the card. Now it does:
 This changes decision 17's "the user is the one who saves": what the assistant writes reaches the card without anyone
 confirming it. Undo is what makes that safe. While a card is being edited, its page shows what was last saved.
 
-## 35. The assistant's question floats over the card, and is answered from the field
+## 36. The assistant's question floats over the card, and is answered from the field
 
 > "Esto tampoco lo quiero [the question in the bar, with Descartar]. Para una burbuja o similar arriba del textfield
 > con la pregunta. La respuesta se tiene que hacer desde el mismo textfield, así que el placeholder tiene que cambiar."
@@ -795,7 +816,7 @@ How it works:
 - **× puts the bubble away** on the page only; what's written next still answers the question, since Claude is
   waiting for an answer.
 
-## 36. The card is locked while the assistant is on it, and its own card stays out of its instructions
+## 37. The card is locked while the assistant is on it, and its own card stays out of its instructions
 
 > "Si no hay nada nuevo que guardar, que no mande a guardar. Si yo le mando algo a Claude, que la tarjeta no se pueda
 > editar hasta que termine. Si la respuesta es una pregunta, entonces el formulario tiene que seguir bloqueado. Así
@@ -825,17 +846,17 @@ API to drop it instead was added and taken back: see the standing rule on API se
   seguir lo escrito dentro del textfield, en un tono más muted hasta que el agente responda. Por supuesto, no se
   puede editar hasta ese entonces."
 
-## 37. The assistant's answer isn't shown, and Descartar is gone
+## 38. The assistant's answer isn't shown, and Descartar is gone
 
 > "No quiero que esto aparezca más, en ningún contexto" [the bar's "Le puse el título «Tarjeta de prueba» y agregué
 > un párrafo de lorem ipsum." with Descartar].
 
-What it did is on the card, typed in as it happens, and one undo in the top row takes it away (decision 34), so the
+What it did is on the card, typed in as it happens, and one undo in the top row takes it away (decision 35), so the
 line saying what it did and Descartar went. The bar under the field only says the step it's on, or what went
 wrong; when it's done it empties. Claude still ends with a few words saying what it did, which nobody sees. What
 only Descartar used went with it: the instruction's copy of the card (`card_before`) and putting it back.
 
-## 38. A form that lost its stream asks where it stands; an answer that changed nothing shows in the bubble
+## 39. A form that lost its stream asks where it stands; an answer that changed nothing shows in the bubble
 
 > "Seems this is stuck" [the field spinning and the card locked after "Agregá una imagen de Perón"].
 
@@ -848,10 +869,10 @@ page stayed locked. Two things, picked from options:
   card drawn again), or what went wrong. A form opened while the assistant works or asks starts out that way too.
   Picked over making the instruction's own request wait for Claude to finish.
 - **An answer that changed nothing shows in the bubble** over the card, with ×, and unlocks it; when it changed the
-  card, nothing shows (decision 37). It covers what it can't do, like making a picture. Picked over always making it
+  card, nothing shows (decision 38). It covers what it can't do, like making a picture. Picked over always making it
   ask.
 
-## 39. The assistant can put a picture from the web on the card
+## 40. The assistant can put a picture from the web on the card
 
 > [asked for a picture of San Martín, it added a link to Wikimedia Commons; asked again, it said it can't add
 > pictures] "Cosas así van a pasar y está bien, pero cómo podemos ir mejorando el modelo?" … "Dale" [to letting it
@@ -869,7 +890,7 @@ Two changes:
 - **The prompt says not to put a stand-in**: when they ask for something it can't add (a video, a document), it
   says so instead of putting something else in its place.
 
-## 40. Thumbs for the assistant under its field, and a card to say more
+## 41. Thumbs for the assistant under its field, and a card to say more
 
 > "Que sea como […] la 9 pero con thumbs up and down. Al apretarlos, que permita enviar un comentario." Then, of
 > the second round: "Este […] la 2 pero que la pregunta solo esté como placeholder […] Que se agrande el height

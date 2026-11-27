@@ -56,13 +56,12 @@ class Assistant::Feedback::IssueTest < ActiveSupport::TestCase
     assert_match "Comentario #{@feedback.id} · Aldea S.A.", sent[:body]
   end
 
-  test "without a token nothing is filed, and with the AI off the comment is the title" do
+  test "without a token nothing is filed, and when Claude drafts nothing the comment is the title" do
     @issue.define_singleton_method(:token) { nil }
     @issue.define_singleton_method(:deliver) { |_payload| flunk "GitHub was called" }
     assert_nil @issue.create
 
-    with_ai_calls_file do
-      AiCalls.on = false
+    with_claude_answering(claude_message(:end_turn, { type: "text", text: "No sé." })) do
       assert_equal({ "type" => "Bug", "title" => "👎 Le pedí una foto y puso un link" }, @issue.draft)
     end
   end

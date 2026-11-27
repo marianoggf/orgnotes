@@ -38,11 +38,9 @@ class Assistant::Feedback::Issue
     JSON.parse(response.body)["html_url"]
   end
 
-  # What Claude makes of it; without the AI, the comment as the title.
+  # What Claude makes of it; when it drafts nothing, the comment as the title.
   def draft
-    return fallback if AiCalls.off?
-
-    response = client.messages.create(model: Assistant::Conversation::MODEL, max_tokens: 2_000, system_: PROMPT,
+    response = client.messages.create(model: AiModel.id, max_tokens: 2_000, system_: PROMPT,
       tools: [ TOOL ], messages: [ { role: :user, content: story } ])
     call = response.content.map { |block| block.deep_to_h.deep_stringify_keys }.find { |block| block["type"].to_s == "tool_use" }
     call&.dig("input")&.slice("type", "title", "what_happened", "expected").presence || fallback

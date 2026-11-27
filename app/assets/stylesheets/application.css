@@ -130,17 +130,6 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
 }
 .me-item .t-ico { color: var(--muted); }
 .me-item:hover, .me-item:focus-visible { background: var(--hover); }
-/* "Usar IA": a small switch at the item's end, in the AI's gradient when on. */
-.me-switch-track {
-  position: relative; flex: none; margin-left: auto; width: 32px; height: 18px; border-radius: 999px; background: #dcdcd4;
-  transition: background .15s;
-}
-.me-switch-track::after {
-  content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff;
-  box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: transform .15s;
-}
-.me-switch[aria-checked="true"] .me-switch-track { background: var(--ai-mix); }
-.me-switch[aria-checked="true"] .me-switch-track::after { transform: translateX(14px); }
 /* the settings page: who you are, changing your picture, and Log out */
 .settings { --h-fg: var(--accent); --h-bg: var(--accent-soft); }
 .settings h1 { margin-bottom: 24px; }
@@ -596,12 +585,12 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
    topics' search box, without its sheen (decision 23). */
 .builder-col { min-width: 0; }
 /* Instructions for the assistant under the card, and the bar under them: the step it's on while it works, or what
-   went wrong, until the card is edited. Its answer isn't shown (decision 37). */
+   went wrong, until the card is edited. Its answer isn't shown (decision 38). */
 .instruction { position: relative; margin-top: 16px; }
 /* While the assistant works or waits for an answer, the card can't be edited: the parts to add and undo and redo
    fade, and the card itself stays as it is, since what the assistant writes is typed into it. */
 .company.locked .types, .company.locked .history { opacity: .45; pointer-events: none; transition: opacity .2s; }
-/* The assistant's question ("Over the card", picked from two rounds of proposals, decision 35): a bubble in the AI's
+/* The assistant's question ("Over the card", picked from two rounds of proposals, decision 36): a bubble in the AI's
    gradient floating over the bottom of the card, its tail at the field's badge, so the field doesn't move. Hovering
    it lets the card show through, but not over its ×. */
 .instruction-question.waiting { visibility: hidden; }
@@ -638,7 +627,7 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .instruction-bar.leaving { opacity: 0; transform: translateY(-4px); transition: opacity .4s, transform .4s; }
 @keyframes instruction-in { from { opacity: 0; transform: translateY(-4px); } }
 /* Thumbs for the assistant under its field, and the card a thumb opens to say more ("¿Te sirvió? + tarjeta", picked
-   from 10 proposals, decision 40). The text grows as it's typed, up to about ten lines. */
+   from 10 proposals, decision 41). The text grows as it's typed, up to about ten lines. */
 .feedback { margin-top: 8px; }
 .feedback-row { display: flex; align-items: center; justify-content: flex-end; gap: 2px; font-size: 13px; color: var(--faint); }
 .feedback-q { margin-right: 4px; }
@@ -677,6 +666,28 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
   position: fixed; right: 24px; bottom: 24px; z-index: 40;
   --h-fg: var(--ai-violet); --h-bg: #e6e1fb; --h-tint: #f3f0fe;
 }
+/* The model's slider, left of the button and as tall as it, on a local machine ("Slider", picked from 10 proposals,
+   `~/general/model-picker-alternatives`, decision 34): the names over three notches, the knob in the AI's
+   gradient on the picked one. It follows the pointer while dragged and slides to its notch when let go. */
+.slider {
+  position: absolute; right: 70px; bottom: 0; box-sizing: border-box; width: 186px; height: 56px; padding: 0 18px;
+  display: flex; justify-content: space-between; background: var(--surface); border-radius: 18px;
+  box-shadow: var(--shadow), 0 0 0 1px var(--line); touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.slider-stop { position: relative; width: 50px; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+.slider-radio { position: absolute; opacity: 0; pointer-events: none; }
+.slider-name { margin-top: 12px; font-size: 11px; color: var(--faint); white-space: nowrap; transition: color .15s; }
+.slider-stop:hover .slider-name { color: var(--muted); }
+.slider-stop:has(:checked) .slider-name { color: var(--text); font-weight: 600; }
+.slider-stop::after { content: ""; position: absolute; top: 35px; width: 8px; height: 8px; border-radius: 50%; background: #cfcfc8; }
+.slider-track { position: absolute; left: 43px; right: 43px; top: 37px; height: 4px; border-radius: 2px; background: var(--line); }
+.slider-knob {
+  position: absolute; z-index: 1; top: 50%; left: calc(var(--at, 1) * 100%); width: 20px; height: 20px; border-radius: 50%;
+  background: var(--ai-mix); box-shadow: 0 2px 6px rgba(99,90,200,.35); transform: translate(-50%, -50%);
+  cursor: grab; transition: left .2s ease-out;
+}
+.slider.dragging .slider-knob { cursor: grabbing; transition: none; }
+.slider:has(.slider-radio:focus-visible) .slider-knob { outline: 3px solid var(--h-bg); outline-offset: 2px; }
 .ai-launcher {
   all: unset; box-sizing: border-box; cursor: pointer; width: 56px; height: 56px; border-radius: 999px;
   display: grid; place-items: center; background: var(--ai-mix); color: #fff;

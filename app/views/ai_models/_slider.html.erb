@@ -1,0 +1,12 @@
+<%# The model's slider, beside the assistant's button on a local machine (decision 34): Opus, Sonnet and Haiku as
+    notches on a short track. Click a name or drag the knob to it; the form sends the pick as soon as it changes. %>
+<%= form_with url: ai_model_path, method: :patch, class: "slider", html: { role: "radiogroup", aria: { label: t("ai_model.label") } },
+      data: { controller: "slider", action: "change->slider#pick pointerdown->slider#grab pointermove->slider#drag pointerup->slider#drop pointercancel->slider#drop click->slider#click" } do %>
+  <span class="slider-track" data-slider-target="track"><span class="slider-knob" data-slider-target="knob"></span></span>
+  <% AiModel::IDS.each_key do |name| %>
+    <label class="slider-stop">
+      <%= radio_button_tag :model, name, name == AiModel.picked, class: "slider-radio", data: { slider_target: "radio" } %>
+      <span class="slider-name"><%= t("ai_model.names.#{name}") %></span>
+    </label>
+  <% end %>
+<% end %>
