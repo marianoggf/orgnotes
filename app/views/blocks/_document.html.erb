@@ -1,0 +1,11 @@
+<%# A document opens in a new tab, as in the prototype. %>
+<ul class="card-docs">
+  <% block.files_with_labels.each do |blob, name| %>
+    <li>
+      <%= link_to rails_blob_path(blob, disposition: "inline"), target: "_blank", rel: "noopener" do %>
+        <span class="doc-tile"><%= blob.filename.extension.upcase.presence || icon(:document) %></span>
+        <span><div class="doc-name"><%= name.presence || blob.filename %></div></span>
+      <% end %>
+    </li>
+  <% end %>
+</ul>

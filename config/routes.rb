@@ -1,14 +1,22 @@
 Rails.application.routes.draw do
-  # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
+  resource :session, only: %i[ new destroy ]
+  match "auth/:provider/callback", to: "sessions#create", via: %i[ get post ], as: :omniauth_callback
+  get "auth/failure", to: "sessions#new"
 
-  # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
-  # Can be used by load balancers and uptime monitors to verify that the app is live.
+  # A topic is created as a draft (from scratch, or as a copy of a saved one to edit it) and saved by update,
+  # which also reorders it. Blocks are made, changed, moved and removed on a draft's form.
+  resources :organizations, only: %i[ index show update ] do
+    resources :topics, only: %i[ create show edit update ], shallow: true do
+      resources :blocks, only: %i[ create update destroy ], shallow: true
+    end
+  end
+  resource :settings, only: :show
+
+  namespace :assistant do
+    resources :messages, only: :create
+  end
+
   get "up" => "rails/health#show", as: :rails_health_check
 
-  # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
-  # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
-  # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
-
-  # Defines the root path route ("/")
-  # root "posts#index"
+  root "organizations#index"
 end

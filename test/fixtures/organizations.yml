@@ -1,0 +1,18 @@
+aldea:
+  slug: aldea
+  name: Aldea S.A.
+  initials: AL
+  tagline: Un campo en Mendoza
+  subtitle: Una sociedad de la familia.
+  badge: CUIT 30-11111111-1
+  industry: Agropecuaria
+  city: Mendoza
+  hue: 0
+
+bosque:
+  slug: bosque
+  name: Bosque SAS
+  tagline: Alquila un galpón
+  industry: Inmobiliaria
+  city: Córdoba
+  hue: 1

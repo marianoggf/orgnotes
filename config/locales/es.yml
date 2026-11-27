@@ -1,0 +1,150 @@
+# Everything the app shows, in Argentine Spanish ("vos"), friendly and quiet.
+es:
+  app:
+    name: Empresas
+  untitled: Sin título
+  close: Cerrar
+
+  ago:
+    today: hoy
+    yesterday: ayer
+    days:
+      one: hace un día
+      other: hace %{count} días
+    weeks:
+      one: hace una semana
+      other: hace %{count} semanas
+    months:
+      one: hace un mes
+      other: hace %{count} meses
+    years: hace más de un año
+
+  date:
+    abbr_month_names: [~, ene, feb, mar, abr, may, jun, jul, ago, sep, oct, nov, dic]
+    formats:
+      short: "%-d %b %Y"
+
+  me:
+    account: Cuenta
+    settings: Configuración
+    sign_out: Cerrar sesión
+
+  sessions:
+    new:
+      title: Entrar
+      hello: Hola 👋
+      google: Entrar con Google
+      not_configured: Todavía no se puede entrar con Google. Falta configurarlo.
+      failed: No se pudo entrar con Google. Probá de nuevo.
+      developer: Entrar como %{email} (desarrollo)
+    create:
+      not_allowed: Esa cuenta no tiene acceso.
+
+  organizations:
+    index:
+      hello: Hola 👋
+      question: ¿Qué empresa vamos a ver?
+      search: Buscar por nombre, rubro o ciudad
+      none: Ninguna empresa coincide con “%{query}”.
+    show:
+      back: ← Todas las empresas
+      add_topic: + Agregar tarjeta
+      change_cover: Cambiar portada
+      change_logo: Cambiar logo
+      edit_details: Editar datos
+      updated: Actualizado %{ago}
+    details:
+      title: Datos
+      initials: Iniciales
+      name: Nombre
+      tagline: Título
+      subtitle: Subtítulo
+      badge: Texto de la etiqueta
+      save: Guardar
+    image:
+      logo: Logo
+      cover: Portada
+      remove: Quitar
+      upload: Subir imagen
+      change: Cambiar imagen
+
+  topics:
+    list:
+      find: Buscar una entrada
+      none: Ninguna entrada coincide con “%{query}”.
+      move: Mover %{title} (arrastrá o usá las flechas)
+    show:
+      count: "%{position} de %{total}"
+      previous: Anterior
+      next: Siguiente
+      updated: Actualizada %{ago}
+      edit: Editar %{title}
+      see_picture: Ver la imagen
+    edit:
+      new_title: Nueva tarjeta · %{organization}
+      edit_title: Editar · %{title}
+      save: Guardar tarjeta
+      name: Nombre de la tarjeta
+
+  blocks:
+    types:
+      text: Texto
+      list: Lista
+      todo: Tareas
+      people: Personas
+      event: Fechas
+      link: Enlaces
+      number: Números
+      picture: Imágenes
+      video: Videos
+      document: Documentos
+      place: Lugares
+    editor:
+      move: Mover la parte %{type} (arrastrá o usá las flechas)
+      remove: Quitar la parte %{type}
+      text: Texto
+      write: Escribí algo…
+      add_picture: Agregar una imagen
+      add_video: Agregar un video
+      add_document: Agregar un documento
+    line:
+      item: Ítem
+      item_label: Ítem de la lista
+      done: Hecha
+      task: Tarea
+      name: Nombre
+      role: Rol
+      date: Fecha
+      what_happened: Qué pasó
+      link: Pegá un enlace
+      link_label: Enlace
+      number: Número
+      of_what: de qué
+      address: Dirección
+      what_it_is: Qué es
+
+  assistant:
+    name: Asistente
+    typing: Escribiendo
+    speak: Hablar
+    message: Mensaje para el asistente
+    send: Enviar
+    form_placeholder: Decime qué agregar o cambiar
+    ask_placeholder: Preguntame sobre %{organization}
+    upload_image: Subir imagen
+    upload_pdf: Subir PDF
+    done: Listo.
+    refused: Con eso no puedo ayudar.
+    cut: La respuesta se cortó. Probá de nuevo.
+    halfway: Me quedé a mitad de camino. Decime cómo sigo.
+    bad_key: La clave de la API de Claude no es válida.
+    busy: Hay demasiados pedidos en este momento. Probá de nuevo en un rato.
+    unreachable: No pude conectarme con Claude.
+    failed: Algo falló. Probá de nuevo.
+    no_microphone: No tengo permiso para usar el micrófono.
+    not_heard: No pude escucharte.
+
+  settings:
+    show:
+      title: Configuración
+      back: ← Todas las empresas

@@ -1,0 +1,5 @@
+<ul class="people">
+  <% block.content.each do |name, role| %>
+    <li><span class="monogram"><%= initials_for(name) %></span><span><div><%= name %></div><div class="person-role"><%= role %></div></span></li>
+  <% end %>
+</ul>

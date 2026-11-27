@@ -64,3 +64,10 @@ group :test do
   gem "capybara"
   gem "selenium-webdriver"
 end
+
+# Sign-in with Google only [https://github.com/zquestz/omniauth-google-oauth2]
+gem "omniauth-google-oauth2"
+gem "omniauth-rails_csrf_protection"
+
+# The assistant: Claude, called from a job on the server [https://github.com/anthropics/anthropic-sdk-ruby]
+gem "anthropic"

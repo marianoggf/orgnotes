@@ -16,6 +16,20 @@ module Orgnotes
     # Common ones are `templates`, `generators`, or `middleware`, for example.
     config.autoload_lib(ignore: %w[assets tasks])
 
+    # The app is in Argentine Spanish; the code stays in English.
+    config.i18n.default_locale = :es
+    config.i18n.available_locales = [ :es ]
+    config.time_zone = "Buenos Aires"
+
+    # Who may sign in. Everyone in the list has the same permissions.
+    config.x.allowed_emails = %w[ marianoggf@gmail.com ]
+
+    # Where the nightly backups go (Backup). Outside the app, since they hold the real data.
+    config.x.backup_folder = ENV.fetch("ORGNOTES_BACKUP_DIR") { File.expand_path("~/orgnotes-backups") }
+
+    # A new logo or file isn't an edit: "Actualizado" only moves when the details or the content change.
+    config.active_storage.touch_attachment_records = false
+
     # Configuration for the application, engines, and railties goes here.
     #
     # These settings can be overridden in specific environments using the files

@@ -1,0 +1,4 @@
+papers_picture_photo:
+  name: files
+  record: papers_picture (Block)
+  blob: photo

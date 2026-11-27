@@ -1,0 +1,126 @@
+# Loads organizations from a folder in the prototype's seed format:
+#
+#   <folder>/empresas/<slug>/<slug>.md
+#
+# Each md has a json block under "## Empresa" (the organization) and one json block per entry under
+# "## Entradas", in order. File paths in them are relative to the md ("archivos/…").
+#
+# It's safe to run again: an organization already there (by slug) keeps its details, and an entry already
+# there (by title) is left as it is; only what's missing is added, at the end. A file that's named but
+# missing stops everything before anything is loaded.
+class Organization::Import
+  class MissingFile < StandardError; end
+
+  JSON_BLOCK = /```json\n(.*?)\n```/m
+  PART_TYPES = { "date" => "event", "doc" => "document" }
+
+  Result = Struct.new(:organizations, :topics, :blocks, :files, :skipped) do
+    def to_s
+      "#{organizations} organizations, #{topics} topics, #{blocks} blocks and #{files} files loaded; " \
+        "#{skipped} topics were already there"
+    end
+  end
+
+  def initialize(folder)
+    @folder = Pathname(folder).expand_path
+  end
+
+  def run
+    sources = Pathname.glob(@folder.join("empresas/*/*.md")).select { |md| md.basename(".md").to_s == md.dirname.basename.to_s }
+    companies = sources.sort.map { |md| read(md) }
+    companies.each { |company| check_files(company) }
+
+    Result.new(0, 0, 0, 0, 0).tap do |result|
+      companies.sort_by { |company| company["name"].downcase }.each { |company| load_company(company, result) }
+    end
+  end
+
+  private
+    def read(md)
+      head, _, rest = md.read.partition("\n## Entradas")
+      company = JSON.parse(head.split("\n## Empresa", 2).last[JSON_BLOCK, 1])
+      raise ArgumentError, "#{md}: its id is #{company["id"]}, its folder #{md.dirname.basename}" unless company["id"] == md.dirname.basename.to_s
+
+      company.merge("folder" => md.dirname, "entries" => rest.scan(JSON_BLOCK).map { |(json)| JSON.parse(json) })
+    end
+
+    def check_files(company)
+      paths = [ company["cover"], company["logo"] ] + company["entries"].flat_map { |entry| entry["parts"].flat_map { |part| file_paths(part) } }
+      paths.compact.each do |path|
+        raise MissingFile, "#{company["folder"].join(path)} is missing" unless company["folder"].join(path).file?
+      end
+    end
+
+    def file_paths(part)
+      case part["t"]
+      when "picture", "video", "doc" then part["v"].map { |file| Array(file).first }
+      else []
+      end
+    end
+
+    def load_company(company, result)
+      Organization.transaction do
+        organization = Organization.find_by(slug: company["id"]) || create_organization(company, result)
+
+        company["entries"].each do |entry|
+          if organization.topics.exists?(title: entry["name"])
+            result.skipped += 1
+          else
+            load_entry(organization, entry, company["folder"], result)
+          end
+        end
+      end
+    end
+
+    def create_organization(company, result)
+      updated = noon_of(company["updated"])
+      organization = Organization.new(
+        slug: company["id"], name: company["name"], initials: company["initials"].to_s,
+        tagline: company["tagline"].to_s, subtitle: company["subtitle"].to_s, badge: company["badge"].to_s,
+        industry: company["industry"].to_s, city: company["hq"].to_s, founded: company["founded"],
+        employees: company["employees"], stage: company["stage"].to_s, website: company["website"].to_s,
+        tags: Array(company["tags"]), cuit: company["cuit"].to_s, legal_name: company["legalName"].to_s,
+        address: company["address"].to_s, created_at: updated, updated_at: updated
+      )
+      organization.cover.attach(upload(company["folder"].join(company["cover"]))) if company["cover"]
+      organization.logo.attach(upload(company["folder"].join(company["logo"]))) if company["logo"]
+      organization.save!
+      result.organizations += 1
+      result.files += [ company["cover"], company["logo"] ].compact.size
+      organization
+    end
+
+    def load_entry(organization, entry, folder, result)
+      updated = noon_of(entry["updated"])
+      topic = organization.topics.create!(
+        title: entry["name"].to_s, draft: false, position: organization.topics.saved.maximum(:position).to_i + 1,
+        created_at: updated, updated_at: updated
+      )
+      entry["parts"].each.with_index(1) do |part, position|
+        block = Block.class_for(PART_TYPES.fetch(part["t"], part["t"])).new(topic: topic, position: position)
+        if block.shape == :files
+          block.content = part["v"].map do |file|
+            path, label = Array(file)
+            blob = ActiveStorage::Blob.create_and_upload!(**upload(folder.join(path)))
+            block.files.attach(blob)
+            result.files += 1
+            [ blob.id, label.to_s ]
+          end
+        else
+          block.content = part["v"]
+        end
+        block.save!
+        result.blocks += 1
+      end
+      result.topics += 1
+    end
+
+    def upload(path)
+      { io: path.open, filename: path.basename.to_s }
+    end
+
+    # The seed has days; they're kept as noon in the app's time zone, so the day never shifts.
+    def noon_of(day)
+      day.present? ? Date.parse(day).in_time_zone.change(hour: 12) : Time.current
+    end
+end

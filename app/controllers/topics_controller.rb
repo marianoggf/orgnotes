@@ -1,0 +1,52 @@
+class TopicsController < ApplicationController
+  before_action :set_topic, only: %i[ show edit update ]
+
+  # "+ Agregar tarjeta" and the pencil: a draft to fill in, new or a copy of the topic to edit.
+  def create
+    organization = Organization.find_by!(slug: params[:organization_id])
+    draft = params[:original_id] ? organization.topics.saved.find(params[:original_id]).edit_draft : organization.new_draft
+    redirect_to edit_topic_path(draft)
+  end
+
+  def show
+    return redirect_to edit_topic_path(@topic) if @topic.draft?
+
+    @organization = @topic.organization
+    @siblings = @organization.topics.saved.ordered.select(:id, :title).to_a
+  end
+
+  def edit
+    redirect_to @topic unless @topic.draft?
+  end
+
+  # Three things: a new position (dragging it in the organization's list), "Guardar tarjeta" (publish), or
+  # the draft's title as it's typed.
+  def update
+    if params[:position]
+      @topic.move_to(params[:position]) unless @topic.draft?
+      head :no_content
+    elsif params[:publish]
+      publish
+    elsif @topic.draft?
+      @topic.update!(params.expect(topic: [ :title ]))
+      head :no_content
+    else
+      head :unprocessable_entity
+    end
+  end
+
+  private
+    def set_topic
+      @topic = Topic.find(params[:id])
+    end
+
+    def publish
+      original = @topic.original
+      if topic = @topic.publish
+        flash[:fresh] = topic.id
+        redirect_to original ? topic : topic.organization
+      else
+        redirect_to original || @topic.organization
+      end
+    end
+end

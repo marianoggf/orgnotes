@@ -1,0 +1,41 @@
+<% content_for :title, "#{@organization.name} · #{t("app.name")}" %>
+
+<%= turbo_stream_from Current.user, @organization %>
+<div class="company" style="<%= hue_style(@organization) %>" data-controller="modal">
+  <div class="page-top">
+    <%= link_to t(".back"), root_path, class: "back" %>
+    <%= button_to t(".add_topic"), organization_topics_path(@organization), class: "add-card" %>
+    <%= render "shared/me" %>
+  </div>
+
+  <section class="profile">
+    <button class="cover <%= "has-image" if @organization.cover.attached? %>" style="<%= image_style(@organization.cover) %>" type="button"
+      aria-label="<%= t(".change_cover") %>" data-action="modal#open" data-modal-id-param="cover-modal">
+      <span class="edit-badge"><%= edit_icon %></span>
+    </button>
+    <div class="profile-body">
+      <div class="co-head">
+        <button class="monogram avatar <%= "has-image" if @organization.logo.attached? %>" style="<%= image_style(@organization.logo) %>" type="button"
+          aria-label="<%= t(".change_logo") %>" data-action="modal#open" data-modal-id-param="logo-modal">
+          <%= monogram_for(@organization) %><span class="edit-badge"><%= edit_icon %></span>
+        </button>
+        <div>
+          <h1><%= @organization.name %></h1>
+          <p class="updated"><%= t(".updated", ago: ago(@organization.updated_at)) %></p>
+        </div>
+      </div>
+      <% if @organization.tagline.present? %><p class="tagline"><%= @organization.tagline %></p><% end %>
+      <% if @organization.subtitle.present? %><p class="summary"><%= @organization.subtitle %></p><% end %>
+      <% if @organization.badge.present? %><span class="site badge"><%= @organization.badge %></span><% end %>
+      <button class="section-edit profile-edit" type="button" aria-label="<%= t(".edit_details") %>"
+        data-action="modal#open" data-modal-id-param="details-modal"><%= edit_icon %></button>
+    </div>
+  </section>
+
+  <%= render "topics/list", topics: @topics %>
+
+  <%= render "organizations/details", organization: @organization %>
+  <%= render "organizations/image", organization: @organization, kind: :logo %>
+  <%= render "organizations/image", organization: @organization, kind: :cover %>
+  <%= render "assistant/widget", placeholder: t("assistant.ask_placeholder", organization: @organization.name), organization: @organization %>
+</div>

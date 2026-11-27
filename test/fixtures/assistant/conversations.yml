@@ -1,0 +1,8 @@
+on_draft:
+  user: mariano
+  organization: aldea
+  topic: new_draft
+
+on_aldea:
+  user: mariano
+  organization: aldea

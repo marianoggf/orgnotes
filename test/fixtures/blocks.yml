@@ -1,0 +1,35 @@
+about_text:
+  topic: about
+  type: Block::Text
+  position: 1
+  content: Engorde de ganado en un campo de Mendoza.
+
+about_places:
+  topic: about
+  type: Block::Place
+  position: 2
+  content: [["Uspallata 1988, Guaymallén", "El inmueble alquilado"]]
+
+people_list:
+  topic: people
+  type: Block::People
+  position: 1
+  content: [["Cristina Ferrari", "Firma por la sociedad"], ["Omar Lucero", "Empleado rural"]]
+
+papers_todo:
+  topic: papers
+  type: Block::Todo
+  position: 1
+  content: [[false, "Firmar el acta"], [true, "Pedir la copia"]]
+
+papers_picture:
+  topic: papers
+  type: Block::Picture
+  position: 2
+  content: [[<%= ActiveRecord::FixtureSet.identify(:photo) %>, "El acta firmada"]]
+
+shed_numbers:
+  topic: shed
+  type: Block::Number
+  position: 1
+  content: [["$1.200.000", "el alquiler"]]

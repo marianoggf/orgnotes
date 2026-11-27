@@ -1,0 +1,164 @@
+# A part of a topic. One subclass per type (single-table inheritance), its content in a jsonb column.
+# Each type keeps its content in one of five shapes, the prototype's:
+#   text   a string
+#   items  a list of strings (list, link)
+#   todos  [done, text] pairs
+#   rows   [first, second] pairs of strings (people, event, number, place)
+#   files  [blob_id, label] pairs, for the files attached (picture and its caption, document and its name, video)
+class Block < ApplicationRecord
+  include Positionable
+
+  # In the order the card form offers them.
+  TYPES = %w[text list todo people event link number picture video document place].freeze
+
+  class_attribute :shape
+
+  belongs_to :topic
+  # Only pictures, videos and documents have files.
+  has_many_attached :files
+
+  validates :type, inclusion: { in: TYPES.map { |key| "Block::#{key.camelize}" } }
+  validate :content_has_its_shape
+
+  after_initialize :start_empty, if: :new_record?
+  before_create :place_last, unless: :position?
+
+  def self.class_for(key)
+    "Block::#{key.to_s.camelize}".constantize if TYPES.include?(key.to_s)
+  end
+
+  def type_key
+    self.class.name.demodulize.underscore
+  end
+
+  # A file block's files with their labels, in order: [blob, label] pairs.
+  def files_with_labels
+    blobs = files.blobs.index_by(&:id)
+    content.filter_map { |blob_id, label| [ blobs[blob_id], label ] if blobs[blob_id] }
+  end
+
+  def plain_text
+    case shape
+    when :text then content
+    when :items then content.join("\n")
+    when :todos then content.map(&:last).join("\n")
+    when :rows then content.map { |row| line_of(*row) }.join("\n")
+    when :files then content.map(&:last).compact_blank.join("\n")
+    end
+  end
+
+  # What the card form sends for a block with lines: one hash per line, with its text (and done, for a todo),
+  # or its first and second values.
+  def lines=(lines)
+    lines = lines.respond_to?(:values) ? lines.values : Array(lines)
+    self.content = lines.map do |line|
+      case shape
+      when :items then line[:text].to_s
+      when :todos then [ ActiveModel::Type::Boolean.new.cast(line[:done]) || false, line[:text].to_s ]
+      when :rows then [ line[:first].to_s, line[:second].to_s ]
+      end
+    end
+  end
+
+  # Files uploaded on the card form, added after the ones it has. A document is labelled with its file name;
+  # files of the wrong kind (a PDF in pictures) are skipped.
+  def new_files=(uploads)
+    Array(uploads).compact_blank.each do |upload|
+      next unless accepts?(upload.content_type)
+
+      blob = ActiveStorage::Blob.create_and_upload!(io: upload, filename: upload.original_filename, content_type: upload.content_type)
+      files.attach(blob)
+      self.content = content + [ [ blob.id, is_a?(Block::Document) ? upload.original_filename.to_s : "" ] ]
+    end
+  end
+
+  # The block the way the assistant reads it: its type and its content as text, items, todos, rows or files.
+  def to_assistant
+    case shape
+    when :text then { type: type_key, text: content }
+    when :items then { type: type_key, items: content }
+    when :todos then { type: type_key, todos: content.map { |done, text| { text: text, done: done } } }
+    when :rows then { type: type_key, rows: content.map { |first, second| { first: first, second: second } } }
+    when :files then { type: type_key, files: files_with_labels.map { |blob, label| label.presence || blob.filename.to_s } }
+    end
+  end
+
+  # Content the assistant wrote, in the field that matches the shape, tidied up. Files can't be written.
+  def assistant_content=(input)
+    self.content =
+      case shape
+      when :text then input["text"].to_s.strip
+      when :items then Array(input["items"]).map { |item| item.to_s.strip }.compact_blank
+      when :todos then Array(input["todos"]).map { |todo| [ todo["done"] == true, todo["text"].to_s.strip ] }.reject { |_done, text| text.empty? }
+      when :rows then Array(input["rows"]).map { |row| [ row["first"].to_s.strip, row["second"].to_s.strip ] }.reject { |row| row.all?(&:empty?) }
+      else raise ArgumentError, "#{type_key} blocks hold files"
+      end
+  end
+
+  # Drops empty lines, before saving a topic.
+  def tidy
+    return if shape.in?(%i[text files])
+
+    update!(content: content.reject { |line| Array(line).none? { |value| value.is_a?(String) && value.strip.present? } })
+  end
+
+  # A copy in another topic, for editing a saved one. It shares the files: a blob is only purged once nothing
+  # is attached to it.
+  def copy_to(topic)
+    topic.blocks.create!(type: type, position: position, content: content, files: files.blobs)
+  end
+
+  # Its lines on one line, for the organization's list.
+  def peek
+    plain_text.lines.map(&:chomp).compact_blank.join(" · ")
+  end
+
+  def empty?
+    case shape
+    when :text then content.strip.empty?
+    when :files then content.empty?
+    else content.none? { |line| Array(line).any? { |value| value.is_a?(String) && value.strip.present? } }
+    end
+  end
+
+  private
+    # Which uploads a file block takes. Blocks without files take none.
+    def accepts?(content_type)
+      false
+    end
+
+    def siblings
+      Block.where(topic_id: topic_id)
+    end
+
+    def start_empty
+      self.content = shape == :text ? "" : [] if content.nil?
+    end
+
+    # How a row reads as text: the two values with a comma between them. Each row type may say otherwise.
+    def line_of(first, second)
+      [ first, second ].compact_blank.join(", ")
+    end
+
+    def content_has_its_shape
+      errors.add(:content, :invalid) unless shape && content_valid?
+    end
+
+    def content_valid?
+      case shape
+      when :text then content.is_a?(String)
+      when :items then content.is_a?(Array) && content.all?(String)
+      when :todos then pairs?(content) { |done, text| [ true, false ].include?(done) && text.is_a?(String) }
+      when :rows then pairs?(content) { |first, second| first.is_a?(String) && second.is_a?(String) }
+      when :files then pairs?(content) { |blob_id, label| attached_blob_ids.include?(blob_id) && label.is_a?(String) }
+      end
+    end
+
+    def pairs?(value, &valid)
+      value.is_a?(Array) && value.all? { |pair| pair.is_a?(Array) && pair.size == 2 && valid.call(*pair) }
+    end
+
+    def attached_blob_ids
+      files.attachments.map(&:blob_id)
+    end
+end

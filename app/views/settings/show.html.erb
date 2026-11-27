@@ -1,0 +1,12 @@
+<% content_for :title, "#{t(".title")} · #{t("app.name")}" %>
+
+<div class="company settings">
+  <div class="page-top"><%= link_to t(".back"), root_path, class: "back" %><%= render "shared/me" %></div>
+  <h1><%= t(".title") %></h1>
+  <section class="card section">
+    <%= render "shared/me_who" %>
+    <div class="settings-foot">
+      <%= button_to session_path, method: :delete, class: "btn" do %><%= icon(:logout) %><%= t("me.sign_out") %><% end %>
+    </div>
+  </section>
+</div>

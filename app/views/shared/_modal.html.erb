@@ -1,0 +1,12 @@
+<%# The app's one modal ("Footer band" with the "Soft & round" backdrop): a native <dialog>, opened by the modal
+    controller. What's inside comes from the caller: a .modal-body and, when it has buttons, a .modal-foot. %>
+<dialog class="modal" id="<%= id %>" tabindex="-1" aria-labelledby="<%= id %>-title" style="<%= local_assigns[:style] %>"
+  data-action="pointerdown->modal#press click->modal#clickOutside">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 class="modal-title" id="<%= id %>-title"><%= title %></h2>
+      <button class="modal-close" type="button" aria-label="<%= t("close") %>" data-action="modal#close"><%= close_icon %></button>
+    </div>
+    <%= yield %>
+  </div>
+</dialog>

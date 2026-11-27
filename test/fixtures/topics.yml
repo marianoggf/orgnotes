@@ -1,0 +1,29 @@
+about:
+  organization: aldea
+  title: A qué se dedican
+  draft: false
+  position: 1
+  updated_at: <%= 3.days.ago %>
+
+people:
+  organization: aldea
+  title: Con quién hablar
+  draft: false
+  position: 2
+
+papers:
+  organization: aldea
+  title: Papeles
+  draft: false
+  position: 3
+
+new_draft:
+  organization: aldea
+  title: ""
+  draft: true
+
+shed:
+  organization: bosque
+  title: El galpón
+  draft: false
+  position: 1

@@ -361,6 +361,98 @@ structure (2026-11-26):
 - **Minitest**, a new folder under `~/Projects/personal` and a new GitHub repo. The assistant's tools are six:
   `read_organization`, `request_file`, `set_title`, `add_block`, `replace_block`, `remove_block`.
 
+## 20. Building the Rails app: decisions made along the way
+
+Made while building the app from `docs/PLAN.md` (2026-11-27), with nobody to ask: in each case the option closest
+to the prototype and to the sections above.
+
+**Data and import (step 1)**
+
+- **A picture, video or document block holds several files**, as the prototype's parts do (the seed has parts with
+  up to six pictures). Its content is rows of `[blob_id, label]`: the label is a picture's caption, a document's
+  name, and empty for a video. The rows give the order; the files are the block's `has_many_attached :files`.
+- **An organization's colour is stored** (`hue`, 0 to 5) and given in the order organizations are added, so the
+  four real ones get the prototype's colours (it picked them by position in the alphabetical list).
+- **"Actualizado" moves only when something is edited**: attaching a logo, a cover or a file doesn't touch the
+  record (`touch_attachment_records = false`), and reordering renumbers positions without touching `updated_at`.
+  The prototype behaved the same way.
+- **Dates from the seed are kept as noon** in Buenos Aires time, so a day never slides to the one before.
+- **Running the import again** leaves an organization that's already there (by slug) as it is, and an entry that's
+  already there (by title within its organization) too; anything new is added after the rest. So it never
+  duplicates and never overwrites what was edited in the app.
+- **Ruby 4.0.10** instead of 4.0.9: Brakeman fails CI on a critical CVE in 4.0.9.
+
+**Signing in (step 2)**
+
+- **The allowed emails live in `config/application.rb`** (`config.x.allowed_emails`): the list isn't a secret, and
+  it reads better there than in the credentials. Only `marianoggf@gmail.com` for now.
+- **Google's email must be verified**, and Google always asks which account to use (`prompt: select_account`).
+- **The sign-in page** is one quiet card like the settings page: "Hola 👋", "Empresas", and the dark rounded
+  "Entrar con Google" button with the Google "G". Until the Google client is in the credentials it says so in one
+  muted line instead of showing the button.
+- **Signing in locally** uses OmniAuth's own developer strategy, registered in development only: the sign-in page
+  shows a second button, "Entrar como marianoggf@gmail.com (desarrollo)", which goes through the same callback and
+  the same allow list as Google.
+- **`config/master.key` is no longer tracked.** It had been committed with the app; it's ignored now (see the
+  handoff for rotating it).
+
+**Screens (step 3)**
+
+- **The card form saves as you type.** Each block is its own small form, saved in the background half a second
+  after the last change (files right away), so the draft in the database is always what's on screen: that's what
+  the assistant reads and edits. "Guardar tarjeta" waits for anything still being saved, then saves the topic.
+- **"+ Agregar tarjeta" and the pencil create the draft** (a POST, then the form), and a draft left untouched is
+  used again next time, so opening the form and going back leaves nothing behind. Editing a topic reuses the copy
+  left from a previous unsaved edit, if any.
+- **Saving an empty draft throws it away**, and saving an emptied copy leaves the original as it was (the
+  prototype's "emptied out, it stays as it was").
+- **A new topic, once saved, goes back to the organization's page**, scrolled to it with the pastel ring; an edited
+  one goes back to its own page, which flashes. As in the prototype.
+- **The organization's colour on its cover, logo and modals** works as in the prototype. After uploading a logo
+  or cover the page reloads with it, and the modal closes (the prototype kept it open on the new image).
+- **Pictures, videos and documents keep their original files**, with no thumbnails: Active Storage variants need
+  libvips, which isn't installed here (the Dockerfile has it). Fine for a handful of pictures per topic.
+- **Settings** is the prototype's stand-in minus the API key field (the key is on the server now): who you are and
+  "Cerrar sesión".
+- **Dragging rows** follows the pointer on the whole window, not only on the row: moving the row in the page drops
+  its pointer capture, which in the prototype could lose a drop.
+- **Sortable, autosave, upload and the rest are small Stimulus controllers** written for the app; no JavaScript
+  library was added.
+
+**The assistant (step 4)**
+
+- **The loop is written out, not the SDK's tool runner.** `request_file` has to stop the run until the user
+  uploads a file in a later request, and the conversation has to be stored message by message; the runner runs
+  everything in one call. Each tool is still one class (`app/models/assistant/tools/`), and the loop lives in
+  `Assistant::Conversation#reply_to`, run by `Assistant::ReplyJob`.
+- **The six tools of the plan**, no more: `read_organization` and `request_file` everywhere, plus `set_title`,
+  `add_block`, `replace_block` and `remove_block` on a draft. The prototype's `move_part` and `attach_file` are
+  not there (`add_block` takes a `before`), so a file the assistant reads isn't attached to the card by it; the
+  user adds it in a Pictures or Documents block.
+- **Each message on the form carries the card as it is** (`<card>…</card>`), as in the prototype, since the user
+  also edits by hand; everything still being saved on the form is sent first.
+- **Requests:** Claude Opus 5.5 at `low` effort (as the prototype), adaptive thinking (the default), the system
+  prompt cached and the conversation cached after it, web search located in Argentina, and the server-side
+  fallback for a refused request (`fallbacks: "default"`).
+- **A draft has one conversation per user**, kept with it and moved to the topic when the copy is saved; reopening
+  the form shows it. **On an organization's page every visit starts a new one** (the prototype's "it ends when you
+  leave"), all stored.
+- **Uploaded files are kept as attachments** of the message and sent as base64 each time; pictures go as JPEG,
+  2000px at most, converted in the browser as in the prototype.
+- **When a run fails** (an API error, a refusal, an answer cut off), what it added is kept but no longer sent, and a
+  bubble says what happened; what the user said stays on screen.
+- **One message at a time**: the box doesn't send while the assistant is working (the prototype queued them).
+
+**Backups (step 5)**
+
+- **Where:** `~/orgnotes-backups` by default (outside the app, since they hold the real data), or
+  `ORGNOTES_BACKUP_DIR`. One folder per backup, named by its time, with `database.dump` (`pg_dump`, custom format,
+  primary database only) and `storage/`.
+- **Files are hard-linked to the previous backup** when it already has them (stored files never change), so each
+  backup is complete on its own without thirty full copies of every picture and video.
+- **Nightly at 3am** through Solid Queue's recurring tasks, in production only; in development it runs by hand.
+- GitHub CI's PostgreSQL is pinned to 14, the version used here, so `pg_dump` in the tests matches the server.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

@@ -2,6 +2,8 @@ ENV["RAILS_ENV"] ||= "test"
 require_relative "../config/environment"
 require "rails/test_help"
 
+OmniAuth.config.test_mode = true
+
 module ActiveSupport
   class TestCase
     # Run tests in parallel with specified workers
@@ -10,6 +12,57 @@ module ActiveSupport
     # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
     fixtures :all
 
-    # Add more helper methods to be used by all tests here...
+    # What Google sends back when someone signs in.
+    def google_auth(email:, name: "Mariano Gonzalez", verified: true)
+      OmniAuth::AuthHash.new(
+        provider: "google_oauth2", uid: "1234",
+        info: { email: email, name: name },
+        extra: { raw_info: { email_verified: verified } }
+      )
+    end
+  end
+end
+
+# Stands in for the Claude client in tests: hands back the given responses in order (or raises them) and keeps the
+# requests. The suite never calls the API.
+class FakeClaude
+  attr_reader :requests
+
+  def initialize(responses)
+    @responses = responses
+    @requests = []
+  end
+
+  def beta = self
+  def messages = self
+
+  def create(**params)
+    @requests << params
+    response = @responses.shift
+    response.is_a?(Exception) ? raise(response) : response
+  end
+end
+
+module ActiveSupport
+  class TestCase
+    # Makes `conversation` talk to a FakeClaude with these responses.
+    def claude_answers(conversation, *responses)
+      FakeClaude.new(responses).tap { |fake| conversation.define_singleton_method(:client) { fake } }
+    end
+
+    def claude_message(stop_reason, *content)
+      Anthropic::Beta::BetaMessage.new(
+        id: "msg_test", type: :message, role: :assistant, model: Assistant::Conversation::MODEL, content: content,
+        stop_reason: stop_reason, stop_sequence: nil, usage: { input_tokens: 1, output_tokens: 1 }
+      )
+    end
+  end
+end
+
+class ActionDispatch::IntegrationTest
+  # Signs in through the Google callback, the only way in.
+  def sign_in_as(user)
+    OmniAuth.config.mock_auth[:google_oauth2] = google_auth(email: user.email, name: user.name)
+    get omniauth_callback_path(:google_oauth2)
   end
 end

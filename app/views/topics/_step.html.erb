@@ -1,0 +1,5 @@
+<% if topic %>
+  <%= link_to arrow, topic, class: "back show-step", aria: { label: "#{label}: #{topic.title.presence || t("untitled")}" } %>
+<% else %>
+  <span class="back show-step" aria-hidden="true"><%= arrow %></span>
+<% end %>

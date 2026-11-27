@@ -1,0 +1,185 @@
+# A conversation with Claude, on a draft's form (it fills the draft in through its tools and never saves) or on an
+# organization's page (it only answers). Claude is called from Assistant::ReplyJob, never from the browser; what
+# it says and what it changes on the form reach the page over Turbo Streams.
+class Assistant::Conversation < ApplicationRecord
+  MODEL = "claude-opus-5-5"
+  TURNS = 10
+  IMAGE_TYPES = %w[ image/jpeg image/png image/gif image/webp ].freeze
+  LIMITS = { "image" => 5.megabytes, "document" => 20.megabytes }.freeze
+
+  belongs_to :user
+  belongs_to :organization
+  belongs_to :topic, optional: true
+  has_many :messages, -> { order(:id) }, class_name: "Assistant::Message", dependent: :destroy
+
+  def on_form?
+    topic.present?
+  end
+
+  # Where its updates go: this user's page for the draft, or for the organization.
+  def stream
+    [ user, topic || organization ]
+  end
+
+  def draft
+    topic.tap { |draft| raise Assistant::Tools::Error, "The card was saved and closed: it can't be changed any more." unless draft&.draft? }
+  end
+
+  def block(id)
+    draft.blocks.find_by(id: id.to_s) || raise(Assistant::Tools::Error,
+      "There's no block with id \"#{id}\". The card has: #{draft.blocks.map { |block| "#{block.id} (#{block.type_key})" }.join(", ").presence || "no blocks"}.")
+  end
+
+  # What the user says, typed or spoken, with the file they upload when Claude asked for one. A file request
+  # still waiting gets its answer: the file, or word that none came. On the form, the card as it is goes along,
+  # since the user also edits it by hand. Returns the new message, or nil when there's nothing to send.
+  def ask(text, file: nil)
+    text = text.to_s.strip
+    return if text.empty? && file.nil?
+
+    transaction do
+      waiting = waiting_for_file
+      content = []
+      if waiting
+        content += waiting.pending_results + [ file_result(waiting.file_request, file) ]
+        waiting.update!(pending_results: [])
+      elsif file
+        content << attached_block(file)
+      end
+      content << { type: "text", text: on_form? ? "<card>\n#{card.to_json}\n</card>\n\n#{text.presence || "(a file)"}" : text.presence || "(a file)" } if text.present? || !waiting
+
+      messages.create!(role: "user", content: content, text: text.presence || "📎 #{file.original_filename}", file: file)
+    end
+  end
+
+  # Runs Claude on the conversation until it answers: it calls tools, gets their results and goes on, up to
+  # TURNS times. It stops early when it asks for a file. A run that fails drops what it added after `instruction`,
+  # so the conversation stays valid, and says what happened.
+  def reply_to(instruction)
+    TURNS.times do
+      response = client.beta.messages.create(**request)
+      answer = messages.create!(role: "assistant", content: response.content.map(&:deep_to_h))
+
+      case response.stop_reason
+      when :pause_turn
+        next
+      when :refusal
+        return fail_since(instruction, :refused)
+      when :tool_use
+        calls = answer.content.select { |block| block["type"] == "tool_use" }
+        results = calls.reject { |call| call["name"] == "request_file" }.map { |call| run(call) }
+        if (request = answer.file_request)
+          answer.update!(pending_results: results, text: request.dig("input", "ask").presence || I18n.t("assistant.upload_#{request.dig("input", "kind")}"))
+          return show(answer)
+        end
+        messages.create!(role: "user", content: results)
+      else
+        return fail_since(instruction, :cut) if answer.content.any? { |block| block["type"] == "tool_use" }
+
+        answer.update!(text: answer.content.filter_map { |block| block["text"] if block["type"] == "text" }.join.strip.presence || I18n.t("assistant.done"))
+        return show(answer)
+      end
+    end
+    fail_since(instruction, :halfway)
+  rescue Anthropic::Errors::AuthenticationError
+    fail_since(instruction, :bad_key)
+  rescue Anthropic::Errors::RateLimitError
+    fail_since(instruction, :busy)
+  rescue Anthropic::Errors::APIConnectionError
+    fail_since(instruction, :unreachable)
+  rescue Anthropic::Errors::APIError => error
+    Rails.logger.error("Claude: #{error.message}")
+    fail_since(instruction, :failed)
+  end
+
+  def waiting_for_file
+    last = messages.for_claude.last
+    last if last&.file_request
+  end
+
+  # The card as the user has it now, in each message they send from the form.
+  def card
+    { title: draft.title, blocks: draft.blocks.map { |block| { block_id: block.id.to_s, **block.to_assistant } } }
+  end
+
+  # What a tool changed, shown on the form as it happens.
+  def show_title
+    broadcast(:replace, target: "topic_title", partial: "topics/title", locals: { topic: draft })
+  end
+
+  def show_block(block, before: nil, added: false)
+    locals = { block: block, changed: true }
+    if before
+      broadcast(:before, target: ActionView::RecordIdentifier.dom_id(before), partial: "blocks/editor", locals: locals)
+    elsif added
+      broadcast(:append, target: "blocks", partial: "blocks/editor", locals: locals)
+    else
+      broadcast(:replace, target: ActionView::RecordIdentifier.dom_id(block), partial: "blocks/editor", locals: locals)
+    end
+  end
+
+  def hide_block(block)
+    Turbo::StreamsChannel.broadcast_remove_to(stream, target: ActionView::RecordIdentifier.dom_id(block))
+  end
+
+  private
+    def client
+      Anthropic::Client.new(api_key: Rails.application.credentials.dig(:anthropic, :api_key))
+    end
+
+    def request
+      {
+        model: MODEL, max_tokens: 16_000, output_config: { effort: :low },
+        system_: [ { type: "text", text: Assistant::Prompt.new(self).to_s, cache_control: { type: "ephemeral" } } ],
+        cache_control: { type: "ephemeral" },
+        tools: Assistant::Tools.for(self).map(&:definition) + [ Assistant::Tools::WEB_SEARCH ],
+        messages: messages.for_claude.map(&:to_api),
+        # A request Claude declines is tried again on the model Anthropic picks for it.
+        betas: [ "server-side-fallback-2026-07-01" ], fallbacks: :default
+      }
+    end
+
+    def run(call)
+      tool = Assistant::Tools.for(self).find { |candidate| candidate.definition[:name] == call["name"] }
+      raise Assistant::Tools::Error, "There's no tool called \"#{call["name"]}\"." unless tool
+
+      { type: "tool_result", tool_use_id: call["id"], content: tool.call(call["input"]) }
+    rescue Assistant::Tools::Error => error
+      { type: "tool_result", tool_use_id: call["id"], content: error.message, is_error: true }
+    end
+
+    def file_result(request, file)
+      return { type: "tool_result", tool_use_id: request["id"], content: "The user didn't upload a file." } unless file
+
+      block = attached_block(file)
+      if block[:type] == "unsupported"
+        { type: "tool_result", tool_use_id: request["id"], content: "\"#{file.original_filename}\" isn't a picture or a PDF.", is_error: true }
+      elsif file.size > LIMITS.fetch(block[:type])
+        { type: "tool_result", tool_use_id: request["id"], content: "\"#{file.original_filename}\" is too big to read.", is_error: true }
+      else
+        { type: "tool_result", tool_use_id: request["id"], content: [ { type: "text", text: "The user uploaded \"#{file.original_filename}\"." }, block ] }
+      end
+    end
+
+    # The file goes to Claude from the message's attachment (Assistant::Message#to_api).
+    def attached_block(file)
+      type = if IMAGE_TYPES.include?(file.content_type) then "image"
+      elsif file.content_type == "application/pdf" then "document"
+      else "unsupported"
+      end
+      { type: type, attached: true }
+    end
+
+    def fail_since(instruction, reason)
+      messages.where(id: (instruction.id + 1)..).update_all(dropped: true)
+      show(messages.create!(role: "notice", text: I18n.t("assistant.#{reason}")))
+    end
+
+    def show(message)
+      broadcast(:append, target: "assistant_thread", partial: "assistant/messages/message", locals: { message: message })
+    end
+
+    def broadcast(action, **options)
+      Turbo::StreamsChannel.public_send("broadcast_#{action}_to", stream, **options)
+    end
+end
