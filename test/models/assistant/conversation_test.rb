@@ -1,4 +1,5 @@
 require "test_helper"
+require "turbo/broadcastable/test_helper"
 
 class Assistant::ConversationTest < ActiveSupport::TestCase
   include ActionDispatch::TestProcess::FixtureFile
