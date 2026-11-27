@@ -851,6 +851,24 @@ page stayed locked. Two things, picked from options:
   card, nothing shows (decision 37). It covers what it can't do, like making a picture. Picked over always making it
   ask.
 
+## 39. The assistant can put a picture from the web on the card
+
+> [asked for a picture of San Martín, it added a link to Wikimedia Commons; asked again, it said it can't add
+> pictures] "Cosas así van a pasar y está bien, pero cómo podemos ir mejorando el modelo?" … "Dale" [to letting it
+> add the picture itself].
+
+It had found the picture with its web search but had no way to put it on the card, so it put a link in its place.
+Two changes:
+
+- **`add_picture`**: a tool on the form that takes an address and makes a picture block, with an optional caption.
+  The address can be the image's, or a page's, and then it takes the page's main picture (its `og:image`, which
+  Wikipedia, Commons, even a Commons category, and most news sites have). The app downloads it (JPEG, PNG, GIF or
+  WebP, up to 5 MB, three redirects) and keeps it like an upload, so the card doesn't break when the site changes.
+  It only fetches from the public web, never from the app's own machine or network, since an address can come from
+  a page Claude read.
+- **The prompt says not to put a stand-in**: when they ask for something it can't add (a video, a document), it
+  says so instead of putting something else in its place.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

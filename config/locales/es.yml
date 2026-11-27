@@ -176,6 +176,7 @@ es:
         link: Agrego los enlaces
         number: Anoto los números
         place: Anoto los lugares
+      add_picture: Agrego una foto
       replace_block: Cambio una parte
       remove_block: Saco una parte
       read_organization: Miro otra empresa

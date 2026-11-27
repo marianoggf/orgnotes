@@ -4,9 +4,9 @@ module Assistant::Tools
   class Error < StandardError; end
 
   # The ones that change the card form, and its question; only a draft's conversation has them.
-  FORM = %w[ SetTitle AddBlock ReplaceBlock RemoveBlock Ask ].freeze
+  FORM = %w[ SetTitle AddBlock AddPicture ReplaceBlock RemoveBlock Ask ].freeze
   # The tools that change the card, by name.
-  CHANGING = %w[ set_title add_block replace_block remove_block ].freeze
+  CHANGING = %w[ set_title add_block add_picture replace_block remove_block ].freeze
   # What it may read, everywhere.
   READ = %w[ ReadOrganization RequestFile ].freeze
 
@@ -33,7 +33,8 @@ module Assistant::Tools
     }
   }.freeze
 
-  # The types it can write: everything but pictures, videos and documents, which are files.
+  # The types it can write: everything but pictures, videos and documents, which are files (a picture from the web
+  # goes in with add_picture).
   WRITABLE = %w[ text list todo people event link number place ].freeze
 
   def self.for(conversation)
