@@ -77,9 +77,6 @@ es:
       none: Ninguna tarjeta coincide con “%{query}”.
       move: Mover %{title} (arrastrá o usá las flechas)
     show:
-      count: "%{position} de %{total}"
-      previous: Anterior
-      next: Siguiente
       updated: Actualizada %{ago}
       edit: Editar %{title}
       edit_button: Editar

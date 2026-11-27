@@ -12,7 +12,6 @@ class TopicsController < ApplicationController
     return redirect_to edit_topic_path(@topic) if @topic.draft?
 
     @organization = @topic.organization
-    @siblings = @organization.topics.saved.ordered.select(:id, :title).to_a
   end
 
   def edit

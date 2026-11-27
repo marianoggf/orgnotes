@@ -3,16 +3,13 @@ require "test_helper"
 class TopicsControllerTest < ActionDispatch::IntegrationTest
   setup { sign_in_as users(:mariano) }
 
-  test "a topic's page shows it in full, with the ones around it" do
+  test "a topic's page shows it in full, with Editar at the top" do
     get topic_url(topics(:people))
 
     assert_response :success
     assert_select ".show h2", "Con quién hablar"
-    assert_select ".show-top > .show-nav > .show-count", "2 de 3"
-    assert_select ".show-top > .show-end form[action='#{organization_topics_path(organizations(:aldea))}'] button.show-edit[aria-label='Editar Con quién hablar']", "Editar"
+    assert_select ".page-top form[action='#{organization_topics_path(organizations(:aldea))}'] button.show-edit[aria-label='Editar Con quién hablar']", "Editar"
     assert_select ".card .section-edit", 0
-    assert_select "a.show-step[href='#{topic_path(topics(:about))}']"
-    assert_select "a.show-step[href='#{topic_path(topics(:papers))}']"
     assert_select ".people li", 2
     assert_select ".ai-bar .ai-field[data-controller=microphone] textarea[placeholder='Preguntame sobre esta tarjeta']"
     assert_select ".ai input[name=open_topic_id][value='#{topics(:people).id}']"
@@ -126,18 +123,17 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ topics(:papers), topics(:about), topics(:people) ], organizations(:aldea).topics.saved.ordered.to_a
   end
 
-  test "a card's page is a step deeper than its company, in its place among the others" do
+  test "a card's page is a step deeper than its company" do
     get topic_url(topics(:people))
 
-    assert_select "body[data-depth='2'][data-order='1']"
-    assert_select "section.card.slide-item", 1
+    assert_select "body[data-depth='2']"
   end
 
   test "a new card's form is as deep as a card, and editing one goes a step into it" do
     get edit_topic_url(topics(:new_draft))
-    assert_select "body[data-depth='2']:not([data-order])"
+    assert_select "body[data-depth='2']"
 
     get edit_topic_url(topics(:people).edit_draft)
-    assert_select "body[data-depth='3']:not([data-order])"
+    assert_select "body[data-depth='3']"
   end
 end

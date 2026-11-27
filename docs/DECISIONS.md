@@ -664,16 +664,10 @@ How it works:
 - **The general is to the left, the particular to the right.** Opening a company, a card, or a new card's form
   slides the page out to the left and the new one in from the right, like a phone app. Going back, by the link or
   the browser, slides the other way.
-- **Between cards only the card slides**, following the arrows: › brings the next one in from the right, ‹ the
-  previous one from the left. The top (the way back, "3 de 9", the arrows) stays put.
-  > "Para el caso de [the arrows], que solo las cards hagan en slide"
-
-  A page marks what slides among its siblings with `.slide-item`.
 - **The assistant's widget never slides**: "El widged debería ser siempre estático".
 - **A page says where it is, not where it goes.** Each one says how deep it is (the list 0, a company 1, a card or a
-  new card's form 2, the form editing a card 3) and, among pages as deep, its place (a card's position). Comparing
-  the page you leave with the one you reach gives the way, so the browser's back and forward slide right too, and a
-  new section only has to say its depth. A page that says nothing (settings, sign-in) changes as before, and so does
+  new card's form 2, the form editing a card 3). Comparing the page you leave with the one you reach gives the way,
+  so the browser's back and forward slide right too, and a new section only has to say its depth. A page that says nothing (settings, sign-in) changes as before, and so does
   coming back to the same page, like saving a company's details.
 - **No widget on the card form**: "El widget no debería aparecen en la página de edición de una card". The
   field under the card (decision 26) is how you ask for changes there.
@@ -682,15 +676,18 @@ How it works:
   asking anyone to switch browsers.
 - With reduced motion turned on, Turbo leaves the slide out.
 
-## 31. A card's top row: back, ‹ 2 de 9 ›, Editar
+## 31. A card's top row: back, and Editar
 
-> "Que en el header tenga el "back" igual que ahora, en el medio esto pero < X de Y > y al lado izquierdo del
-> usuario, un "Editar" con el ícono"
+> "Que en el header tenga el "back" igual que ahora, […] y al lado izquierdo del usuario, un "Editar" con el
+> ícono"
 
-A direct ask, so no options round. On a card's page the top row is the way back to the company on the left, the
-arrows around the count in the middle (‹ 2 de 9 ›), and a pill with the pencil and "Editar" just before you on the
-right. The pencil in the card's corner is gone: one way to edit, where the page's other actions are. On narrow
-phones the count hides, as before, and "Editar" keeps only its pencil.
+A direct ask, so no options round. On a card's page the top row is the way back to the company on the left, and a
+pill with the pencil and "Editar" just before you on the right. The pencil in the card's corner is gone: one way to
+edit, where the page's other actions are.
+
+The arrows to the cards before and after, with "N de M" (decision 14), are gone too: "Mejor sacá esto
+directamente". A card is reached from its company. Only the arrows moved between cards, so the slide between
+cards (decision 30) went with them.
 
 ## Standing rules that came out of all this
 
