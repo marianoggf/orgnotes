@@ -24,6 +24,7 @@ class Topics::InstructionsControllerTest < ActionDispatch::IntegrationTest
     get topic_instruction_url(@draft), as: :turbo_stream
 
     assert_select "turbo-stream[target=instruction_question] .ask[data-asking=true] .ask-text", "¿Qué cosa?"
+    assert_select "turbo-stream[target=instruction_bar] .instruction-bar[data-state='']"
     assert_select "turbo-stream[target=blocks]"
     assert_select "turbo-stream[target=topic_title]"
   end
