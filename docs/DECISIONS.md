@@ -252,7 +252,8 @@ Asked for directly, with no options round.
 A direct ask, so no options round. The pencil on an entry's page opens the same page as "+ Agregar tarjeta", at
 `…/entry/<id>/edit`, with the entry's name and parts filled in. Parts can be changed, added, moved and removed as
 when creating one. Saving replaces the entry, marks it updated today and goes back to its page, which flashes like
-a new card. The back pill goes to the entry.
+a new card. The back pill goes to the entry's company, as on a new card's form: pointing to the entry repeated the
+title just under it. > "Que cambie para que sea para volver a ver la empresa"
 
 ## 16. The real companies, and what came with them
 

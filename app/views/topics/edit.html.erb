@@ -6,11 +6,7 @@
 <%= turbo_stream_from Current.user, @topic %>
 <div class="company">
   <div class="page-top">
-    <% if @topic.original %>
-      <%= link_to "← #{@topic.original.title.presence || t("untitled")}", @topic.original, class: "back" %>
-    <% else %>
-      <%= link_to "← #{organization.name}", organization, class: "back" %>
-    <% end %>
+    <%= link_to "← #{organization.name}", organization, class: "back" %>
     <%= button_to topic_path(@topic), method: :patch, params: { publish: true }, class: "btn primary save-card",
       title: t(".save"), aria: { label: t(".save") }, data: { controller: "publish", action: "publish#save" } do %>
       <%= icon(:save) %>

@@ -67,7 +67,7 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_select "input.card-name[value='Papeles']"
     assert_select "form.part", 2
-    assert_select "a.back", "← Papeles"
+    assert_select "a.back[href='#{organization_path(organizations(:aldea))}']", "← Aldea S.A."
   end
 
   test "a saved topic has no form" do
