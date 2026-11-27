@@ -1,0 +1,15 @@
+# Everything the app shows, in Argentine Spanish ("vos"), friendly and quiet.
+es:
+  app:
+    name: Empresas
+
+  sessions:
+    new:
+      title: Entrar
+      hello: Hola 👋
+      google: Entrar con Google
+      not_configured: Todavía no se puede entrar con Google. Falta configurarlo.
+      failed: No se pudo entrar con Google. Probá de nuevo.
+      developer: Entrar como %{email} (desarrollo)
+    create:
+      not_allowed: Esa cuenta no tiene acceso.

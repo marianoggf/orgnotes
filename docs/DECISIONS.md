@@ -382,6 +382,20 @@ to the prototype and to the sections above.
   duplicates and never overwrites what was edited in the app.
 - **Ruby 4.0.10** instead of 4.0.9: Brakeman fails CI on a critical CVE in 4.0.9.
 
+**Signing in (step 2)**
+
+- **The allowed emails live in `config/application.rb`** (`config.x.allowed_emails`): the list isn't a secret, and
+  it reads better there than in the credentials. Only `marianoggf@gmail.com` for now.
+- **Google's email must be verified**, and Google always asks which account to use (`prompt: select_account`).
+- **The sign-in page** is one quiet card like the settings page: "Hola 👋", "Empresas", and the dark rounded
+  "Entrar con Google" button with the Google "G". Until the Google client is in the credentials it says so in one
+  muted line instead of showing the button.
+- **Signing in locally** uses OmniAuth's own developer strategy, registered in development only: the sign-in page
+  shows a second button, "Entrar como marianoggf@gmail.com (desarrollo)", which goes through the same callback and
+  the same allow list as Google.
+- **`config/master.key` is no longer tracked.** It had been committed with the app; it's ignored now (see the
+  handoff for rotating it).
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

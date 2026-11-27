@@ -64,3 +64,7 @@ group :test do
   gem "capybara"
   gem "selenium-webdriver"
 end
+
+# Sign-in with Google only [https://github.com/zquestz/omniauth-google-oauth2]
+gem "omniauth-google-oauth2"
+gem "omniauth-rails_csrf_protection"

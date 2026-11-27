@@ -1,0 +1,27 @@
+<% content_for :title, t(".title") %>
+
+<section class="card sign-in">
+  <p class="hello"><%= t(".hello") %></p>
+  <h1><%= t("app.name") %></h1>
+
+  <% if alert %>
+    <p class="note alert"><%= alert %></p>
+  <% elsif params[:message] %>
+    <p class="note alert"><%= t(".failed") %></p>
+  <% end %>
+
+  <% if Rails.configuration.x.google_sign_in %>
+    <%= button_to "/auth/google_oauth2", class: "btn btn-google", data: { turbo: false } do %>
+      <%= render "sessions/google_logo" %><%= t(".google") %>
+    <% end %>
+  <% else %>
+    <p class="note"><%= t(".not_configured") %></p>
+  <% end %>
+
+  <% if Rails.env.development? %>
+    <% email = Rails.configuration.x.allowed_emails.first %>
+    <%= button_to omniauth_callback_path(:developer), params: { email: email, name: email.split("@").first.capitalize }, class: "btn", data: { turbo: false } do %>
+      <%= t(".developer", email: email) %>
+    <% end %>
+  <% end %>
+</section>

@@ -21,6 +21,9 @@ module Orgnotes
     config.i18n.available_locales = [ :es ]
     config.time_zone = "Buenos Aires"
 
+    # Who may sign in. Everyone in the list has the same permissions.
+    config.x.allowed_emails = %w[ marianoggf@gmail.com ]
+
     # A new logo or file isn't an edit: "Actualizado" only moves when the details or the content change.
     config.active_storage.touch_attachment_records = false
 
