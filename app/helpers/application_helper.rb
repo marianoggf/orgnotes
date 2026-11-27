@@ -34,6 +34,16 @@ module ApplicationHelper
     end
   end
 
+  # The part of the day in Buenos Aires, for the home page's greeting: "day" from 6 am, "evening" from 1 pm, "night"
+  # from 8 pm.
+  def part_of_day(time = Time.current)
+    case time.hour
+    when 6...13 then "day"
+    when 13...20 then "evening"
+    else "night"
+    end
+  end
+
   # An image shown on an element as its background (a logo in a monogram, a cover), the prototype's way.
   def image_style(attachment)
     "--img: url('#{url_for(attachment)}')" if attachment.attached?

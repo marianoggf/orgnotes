@@ -26,7 +26,7 @@ because they hold the real data; the prototype's `app/` is `prototype/` there.
 - **Round 2** (`explorations/companies-alternatives-2`, 11 options): "Use it as base, keep the heaeder".
   **Picked 11, "Big & airy"**: larger rounded-square avatars (56px), bigger names, more space, in one soft shadowed
   panel.
-- Result: "Hi there 👋 / Which company are we looking at?", a round search, then rows with a monogram (or the logo
+- Result: "Hi there 👋 / Which company are we looking at?" (the greeting is now the sky's, decision 27), a round search, then rows with a monogram (or the logo
   if the company has one), name, tagline, industry pill and chevron.
 
 ## 2. Company page: "Cover" profile
@@ -565,6 +565,24 @@ How it works:
   and that instruction and what came after it no longer go to Claude. A picture, video or document block the
   assistant removed can't come back, since its files went with it.
 - Its answer is asked to be a dozen words or so, so it fits the bar.
+
+## 27. The home page's header: "The sky greets you"
+
+> "Ponele onda"
+
+Three rounds of options on the real home page (`~/general/home-header-alternatives*`):
+- **Round 1** (10 options): **picked 4, "La Cordillera"**: a thin silhouette of mountains with a sun behind the
+  greeting, a nod to Mendoza. > "la parte del Hola! no me cierra".
+- **Round 2** (10 greetings on the Cordillera): **10, "Day and night"** (the scene changes with the time of day)
+  with **9, "The sun greets you"** (the greeting in a handwritten italic next to the sun).
+- **Round 3** (3 options mixing them): **picked 1, "The sky greets you"**.
+
+How it works:
+- No greeting line above the question any more: "¡Buen día!", "¡Buenas tardes!" or "¡Buenas noches!" sits next to
+  the sun, in a handwritten italic, and the question is the only heading.
+- The part of the day is Buenos Aires time, worked out on the server (`part_of_day`): day from 6 am, evening from
+  1 pm, night from 8 pm. Evening brings the sun down and turns it orange, and the mountains rosy; night is a moon
+  and bluer mountains. The page comes with its scene drawn; nothing changes while it's open.
 
 ## Standing rules that came out of all this
 
