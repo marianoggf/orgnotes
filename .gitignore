@@ -29,3 +29,6 @@
 !/tmp/storage/.keep
 
 /public/assets
+
+# The key that decrypts config/credentials.yml.enc. Never in git.
+/config/master.key
