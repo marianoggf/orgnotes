@@ -314,10 +314,10 @@ Follow-ups after the first real run (2026-11-26):
   the bottom-right corner (the company's colour, a sparkle icon) opens a panel headed "Asistente" with the
   conversation and, at its foot, the microphone, the text box and send. Your messages on the right in the company's
   colour, its answers on the left, a typing indicator while it works, the upload button inside its bubble. The
-  panel opens by itself when it answers; the round button (an × while open) or Esc closes it. On phones the panel
-  takes the width of the screen. > "Que la
-  conversación sea como en widget de Intercom. Cosa de que se pueda ver como un ida y vuelta." Saving the
-  conversation is for later; today it ends when you leave the form.
+  panel opens by itself when it answers; the round button (an × while open), Esc or a click outside it closes it,
+  and the conversation is still there when it opens again. On phones the panel takes the width of the
+  screen. > "Que la conversación sea como en widget de Intercom. Cosa de que se pueda ver como un ida y vuelta."
+  Saving the conversation is for later; today it ends when you leave the form.
 
 - It searches the web (Anthropic's server-side `web_search`, up to 5 searches per instruction, located in Argentina)
   for anything current or uncertain: prices, regulations, public data. > "Y cómo que no tiene acceso a Internet?
