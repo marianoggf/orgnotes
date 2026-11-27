@@ -4,6 +4,9 @@ Every design decision so far, in order, with what was rejected along the way. Qu
 typos included. The options pages behind each pick are in `explorations/` (open one, `?o=N` selects option N).
 All of this happened on 2026-11-26.
 
+Paths like `explorations/`, `seed/` and `app/` below are in `~/Projects/personal/orgnotes-data/`, outside the repo
+because they hold the real data; the prototype's `app/` is `prototype/` there.
+
 ## 0. The brief
 
 > "I want to create a new app. Nothing related to snel. I'm thinking about something to store information about a
@@ -452,6 +455,17 @@ to the prototype and to the sections above.
   backup is complete on its own without thirty full copies of every picture and video.
 - **Nightly at 3am** through Solid Queue's recurring tasks, in production only; in development it runs by hand.
 - GitHub CI's PostgreSQL is pinned to 14, the version used here, so `pg_dump` in the tests matches the server.
+
+## 21. The Rails app is started: orgnotes
+
+- Name: **orgnotes**, in `~/Projects/personal/orgnotes`, private repo `marianoggf/orgnotes`. The first commit on
+  `main` is the bare Rails 8.1 app (PostgreSQL) plus `CLAUDE.md`, `docs/DECISIONS.md` (a copy of the planning
+  folder's decisions) and `docs/PLAN.md`; the rest is built by an agent on the `build-app` branch, in a Herdr worktree
+  (`~/.herdr/worktrees/orgnotes/build-app`).
+- The real data is loaded by a rake task (`import:organizations[<folder>]`), not by seeds: seeds are for setting up
+  any environment. For now the seeds call the same importer on `~/Projects/personal/orgnotes-data/seed`, and do
+  nothing when it isn't there. > "make the seeds create the same data as that rake task, I will change that later"
+- The Claude key is in the Rails credentials. Google sign-in waits for an OAuth client in Google Cloud Console.
 
 ## Standing rules that came out of all this
 

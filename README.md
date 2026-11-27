@@ -10,8 +10,8 @@ PostgreSQL, Hotwire with importmap. `CLAUDE.md` has the conventions, `docs/PLAN.
 - Sign-in is Google only, for the emails in `config.x.allowed_emails` (`config/application.rb`). Until the Google
   client is in the credentials, development offers a developer sign-in for the allowed email.
 - The real organizations load from the seed folder outside the repo: `bin/rails db:seed` reads
-  `ORGNOTES_SEED_DIR` (default `~/Projects/companies/seed`), or `bin/rails "import:organizations[/path/to/seed]"`.
-  Running it again adds only what's missing.
+  `ORGNOTES_SEED_DIR` (default `~/Projects/personal/orgnotes-data/seed`), or
+  `bin/rails "import:organizations[/path/to/seed]"`. Running it again adds only what's missing.
 
 ## Credentials
 

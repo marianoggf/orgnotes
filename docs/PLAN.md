@@ -1,8 +1,8 @@
 # Build plan
 
-The app replaces the HTML prototype at `~/Projects/companies/app/index.html` (Spanish UI, vanilla JS). Its screens,
-wording, colours and behaviour are the reference. `docs/DECISIONS.md` has the reasons behind each choice; sections
-17 to 19 cover the AI and this Rails app.
+The app replaces the HTML prototype at `~/Projects/personal/orgnotes-data/prototype/index.html` (Spanish UI, vanilla
+JS). Its screens, wording, colours and behaviour are the reference. `docs/DECISIONS.md` has the reasons behind each
+choice; sections 17 to 19 cover the AI and this Rails app.
 
 Naming: the prototype's company → entry → part are `Organization` → `Topic` → `Block` here. On screen they keep the
 prototype's Spanish words ("empresa", "tarjeta"), from `es.yml`.
@@ -81,11 +81,13 @@ db/seeds.rb
   (`bin/rails "import:organizations[/path/to/seed]"`). The format is the prototype's seed:
   `<folder>/empresas/<slug>/<slug>.md`, with a json block under "## Empresa" (the company) and one json block per
   entry under "## Entradas", in order; file paths are relative to the md (`archivos/…`). See
-  `~/Projects/companies/seed/herramientas/md-a-html.py` for the exact parsing. Files are attached through Active
-  Storage. The task is idempotent (running it twice duplicates nothing), keeps each entry's date and order, counts
-  what it loaded, and fails loudly on a missing file. The import logic lives in a model-side class the task calls.
+  `~/Projects/personal/orgnotes-data/seed/herramientas/md-a-html.py` for the exact parsing. Files are attached through
+  Active Storage. The task is idempotent (running it twice duplicates nothing), keeps each entry's date and order,
+  counts what it loaded, and fails loudly on a missing file. The import logic lives in a model-side class the task
+  calls.
 - **Seeds:** for now `db/seeds.rb` runs the same importer on `ENV.fetch("ORGNOTES_SEED_DIR",
-  "~/Projects/companies/seed")` and does nothing (with a one-line note) when the folder isn't there, so CI passes.
+  "~/Projects/personal/orgnotes-data/seed")` and does nothing (with a one-line note) when the folder isn't there, so CI
+  passes.
 - **Backups:** `BackupJob`, nightly through `config/recurring.yml`: a `pg_dump` and a copy of the storage folder,
   keeping the last 30.
 - **Not yet:** AI search (`Search` comes with that feature), the MCP connector, deployment.

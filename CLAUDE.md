@@ -6,7 +6,8 @@ picture, video, document).
 
 `docs/DECISIONS.md` records every product and design decision with the reasons; read it before changing behaviour,
 and add to it when a decision is made. `docs/PLAN.md` is the build plan. The HTML prototype the app comes from is at
-`~/Projects/companies/app/index.html`: its look, wording and behaviour are the reference for the screens.
+`~/Projects/personal/orgnotes-data/prototype/index.html`: its look, wording and behaviour are the reference for the
+screens.
 
 ## Conventions
 
