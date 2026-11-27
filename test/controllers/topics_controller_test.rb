@@ -113,11 +113,14 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
   test "under the field, thumbs for the assistant open a card to say more, closed at first" do
     get edit_topic_url(topics(:new_draft))
 
-    assert_select ".builder-col .instruction-bar + .feedback[data-controller=feedback]" do
+    assert_select ".builder-col .instruction-bar + form#assistant_feedback.feedback[data-controller=feedback][action='/assistant/feedbacks']" do
+      assert_select "input[type=hidden][name=topic_id][value='#{topics(:new_draft).id}']"
+      assert_select "input[type=hidden][name=vote][data-feedback-target=vote]"
       assert_select ".feedback-q", "¿Te sirvió el asistente?"
       assert_select "button.feedback-vote[type=button][aria-pressed=false][data-feedback-vote-param=up][aria-label='Me sirvió']"
       assert_select "button.feedback-vote[type=button][aria-pressed=false][data-feedback-vote-param=down][aria-label='No me sirvió']"
-      assert_select ".feedback-card[hidden] textarea.feedback-text"
+      assert_select ".feedback-card[hidden] textarea.feedback-text[name=comment]"
+      assert_select ".feedback-card button.btn.primary[type=submit]", "Enviar"
     end
     assert_select ".feedback[data-feedback-down-value='¿Qué esperabas que hiciera?'][data-feedback-up-value='¿Qué te gustó?']"
   end

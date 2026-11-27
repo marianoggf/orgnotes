@@ -885,7 +885,17 @@ To learn where the assistant goes wrong, from the people using it. Picked in two
   que hiciera?" for down, "¿Qué te gustó?" for up), Cancelar and Enviar. The box grows as it's typed, from two
   lines up to about ten, then scrolls. The same thumb again, Cancelar or Esc closes it.
 - Enviar uses the app's primary button, as every modal does.
-- **Not sent yet**: what Enviar saves (the comment, the conversation, Claude's logs) is still being decided.
+- **Enviar keeps it** (`Assistant::Feedback`) with a copy of everything needed to see later what happened, since
+  the conversation goes on and the prompt changes: the conversation as it was, with what each call to Claude
+  returned (its id, model, why it stopped, tokens and seconds, now kept on every message as `api_call`), Claude's
+  instructions (model, prompt, tools), the card, and the code's revision. The form comes back empty, saying thanks.
+- **A thumb down becomes a GitHub issue** of the type that fits, in the background: Claude reads the comment and
+  the conversation and drafts it (Bug when the assistant did something wrong, Feature when it can't do what was
+  asked, Task otherwise), with what happened and what it should have done, written to be checked on a rerun: the
+  draft of a test case, to approve by hand before it becomes one. Only the comment, what was asked and that summary
+  go to GitHub, never the conversation or the card. It needs a GitHub token in the credentials (`github.token`,
+  with Issues write on the repo); without one, nothing is filed. A thumb up is only kept.
+> "Me gusta, hace que agregue una entrada nueva a GH Issue del type que corresponda también."
 
 ## Standing rules that came out of all this
 

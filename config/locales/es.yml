@@ -162,6 +162,14 @@ es:
       comment: Comentario sobre el asistente
       cancel: Cancelar
       send: Enviar
+      thanks: Gracias, lo voy a tener en cuenta.
+      issue:
+        comment: Comentario
+        no_comment: (sin comentario)
+        what_happened: Qué pasó
+        expected: Qué debería haber hecho (borrador del caso de prueba)
+        asked: Lo que pidió
+        footer: "Comentario %{id} · %{organization} · versión %{revision} · %{date}"
     what_now: ¿Qué querés que haga?
     done: Listo.
     refused: Con eso no puedo ayudar.

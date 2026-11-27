@@ -116,7 +116,7 @@ export default class extends Controller {
 
   // An edit of yours on the card takes away what went wrong.
   edited(event) {
-    if (this.formTarget.contains(event.target)) return
+    if (this.formTarget.contains(event.target) || event.target.closest(".feedback")) return
     if (this.hasBarTarget && this.barTarget.dataset.state && this.barTarget.dataset.state !== "working") this.dismiss()
   }
 

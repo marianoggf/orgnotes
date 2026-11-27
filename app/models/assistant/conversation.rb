@@ -68,8 +68,12 @@ class Assistant::Conversation < ApplicationRecord
 
     update!(instructions_digest: current_instructions_digest)
     TURNS.times do
+      started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
       response = client.beta.messages.create(**request)
-      answer = messages.create!(role: "assistant", content: response.content.map(&:deep_to_h))
+      answer = messages.create!(role: "assistant", content: response.content.map(&:deep_to_h), api_call: {
+        id: response.id, model: response.model, stop_reason: response.stop_reason, usage: response.usage.to_h,
+        seconds: (Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).round(2)
+      })
 
       case response.stop_reason
       when :pause_turn
@@ -152,6 +156,11 @@ class Assistant::Conversation < ApplicationRecord
 
   def hide_block(block)
     Turbo::StreamsChannel.broadcast_remove_to(stream, target: ActionView::RecordIdentifier.dom_id(block))
+  end
+
+  # What Claude is given besides the messages, as it is now: the model, the system prompt and the tools.
+  def instructions
+    { model: MODEL, system: system_prompt, tools: tool_definitions }
   end
 
   private

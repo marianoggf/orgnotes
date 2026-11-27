@@ -47,7 +47,7 @@ export default class extends Controller {
   }
 
   edited(event) {
-    if (event.target.closest(".instruction, .history")) return
+    if (event.target.closest(".instruction, .history, .feedback")) return
     this.changed = true
     if (!this.hasHistoryTarget || this.historyTarget.dataset.saved === "0") return
     this.undoTarget.disabled = false

@@ -47,6 +47,10 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
     assert_equal "Pendientes", topics(:new_draft).reload.title
     assert_equal [ [ [ false, "Llamar" ] ] ], topics(:new_draft).blocks.map(&:content)
     assert_equal "Listo.", @form.messages.last.text
+    call = @form.messages.last.api_call
+    assert_equal [ "msg_test", Assistant::Conversation::MODEL, "end_turn" ], call.values_at("id", "model", "stop_reason")
+    assert_equal 1, call.dig("usage", "output_tokens")
+    assert_kind_of Numeric, call["seconds"]
     results = @form.messages.where(role: "user").last.content
     assert_equal [ "t1", "t2" ], results.map { |result| result["tool_use_id"] }
     assert_match "Added. Its id is", results.first["content"]

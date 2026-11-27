@@ -1,20 +1,24 @@
 <%# Under the card's field: thumbs up and down for the assistant, and pressing one opens a card to say more, its
-    question as the placeholder ("¿Te sirvió? + tarjeta", picked from 10 proposals, decision 40). It isn't sent
-    anywhere yet. %>
-<div class="feedback" data-controller="feedback" data-action="keydown.esc->feedback#cancel"
-  data-feedback-up-value="<%= t("assistant.feedback.up_placeholder") %>" data-feedback-down-value="<%= t("assistant.feedback.down_placeholder") %>">
+    question as the placeholder ("¿Te sirvió? + tarjeta", picked from 10 proposals, decision 40). Enviar keeps it
+    with a copy of the conversation (Assistant::Feedback), and the form comes back empty, saying thanks. %>
+<%= form_with url: assistant_feedbacks_path, id: "assistant_feedback", class: "feedback",
+  data: { controller: "feedback", action: "keydown.esc->feedback#cancel", feedback_up_value: t("assistant.feedback.up_placeholder"),
+    feedback_down_value: t("assistant.feedback.down_placeholder") } do |form| %>
+  <%= form.hidden_field :topic_id, value: topic.id, id: nil %>
+  <%= form.hidden_field :vote, id: nil, data: { feedback_target: "vote" } %>
   <div class="feedback-row">
-    <span class="feedback-q"><%= t("assistant.feedback.question") %></span>
+    <span class="feedback-q"><%= t(local_assigns[:sent] ? "assistant.feedback.thanks" : "assistant.feedback.question") %></span>
     <% %w[ up down ].each do |vote| %>
       <%= tag.button icon(:"thumbs_#{vote}"), type: "button", class: "feedback-vote", title: t("assistant.feedback.#{vote}"),
         aria: { label: t("assistant.feedback.#{vote}"), pressed: false }, data: { feedback_target: vote, action: "feedback#vote", feedback_vote_param: vote } %>
     <% end %>
   </div>
   <div class="feedback-card" hidden data-feedback-target="card">
-    <textarea class="feedback-text" rows="2" aria-label="<%= t("assistant.feedback.comment") %>" data-feedback-target="text" data-action="feedback#grow"></textarea>
+    <%= form.text_area :comment, rows: 2, id: nil, class: "feedback-text", aria: { label: t("assistant.feedback.comment") },
+      data: { feedback_target: "text", action: "feedback#grow" } %>
     <div class="feedback-actions">
       <button class="btn" type="button" data-action="feedback#cancel"><%= t("assistant.feedback.cancel") %></button>
-      <button class="btn primary" type="button" data-action="feedback#cancel"><%= t("assistant.feedback.send") %></button>
+      <button class="btn primary" type="submit"><%= t("assistant.feedback.send") %></button>
     </div>
   </div>
-</div>
+<% end %>

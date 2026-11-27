@@ -30,6 +30,11 @@ class Assistant::Message < ApplicationRecord
     question if question&.dig("name") == "request_file"
   end
 
+  # What a feedback keeps of it (Assistant::Feedback): files stay out, marked where they were.
+  def to_transcript
+    { "role" => role, "text" => text, "content" => content, "dropped" => dropped, "api_call" => api_call, "at" => created_at.iso8601 }
+  end
+
   def to_api
     { role: role, content: content.map { |block| with_file(block) } }.deep_symbolize_keys
   end
