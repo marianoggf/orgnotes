@@ -32,8 +32,9 @@ class Assistant::Conversation < ApplicationRecord
 
   # What the user says, typed or spoken, with the file they upload when Claude asked for one. A file request
   # still waiting gets its answer: the file, or word that none came. On the form, the card as it is goes along,
-  # since the user also edits it by hand. Returns the new message, or nil when there's nothing to send.
-  def ask(text, file: nil)
+  # since the user also edits it by hand; on a card's page, which card it is. Returns the new message, or nil when
+  # there's nothing to send.
+  def ask(text, file: nil, open_topic: nil)
     text = text.to_s.strip
     return if text.empty? && file.nil?
 
@@ -46,7 +47,7 @@ class Assistant::Conversation < ApplicationRecord
       elsif file
         content << attached_block(file)
       end
-      content << { type: "text", text: on_form? ? "<card>\n#{card.to_json}\n</card>\n\n#{text.presence || "(a file)"}" : text.presence || "(a file)" } if text.present? || !waiting
+      content << { type: "text", text: "#{context_for(open_topic)}#{text.presence || "(a file)"}" } if text.present? || !waiting
 
       messages.create!(role: "user", content: content, text: text.presence || "📎 #{file.original_filename}", file: file)
     end
@@ -123,6 +124,14 @@ class Assistant::Conversation < ApplicationRecord
   end
 
   private
+    def context_for(open_topic)
+      if on_form?
+        "<card>\n#{card.to_json}\n</card>\n\n"
+      elsif open_topic
+        "<open_card>#{{ topic_id: open_topic.id, title: open_topic.title }.to_json}</open_card>\n\n"
+      end
+    end
+
     def client
       Anthropic::Client.new(api_key: Rails.application.credentials.dig(:anthropic, :api_key))
     end

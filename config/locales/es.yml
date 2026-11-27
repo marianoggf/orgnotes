@@ -132,6 +132,7 @@ es:
     send: Enviar
     form_placeholder: Decime qué agregar o cambiar
     ask_placeholder: Preguntame sobre %{organization}
+    card_placeholder: Preguntame sobre esta tarjeta
     upload_image: Subir imagen
     upload_pdf: Subir PDF
     done: Listo.

@@ -12,7 +12,9 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a.show-step[href='#{topic_path(topics(:about))}']"
     assert_select "a.show-step[href='#{topic_path(topics(:papers))}']"
     assert_select ".people li", 2
-    assert_select ".ai-input[placeholder='Preguntame sobre Aldea S.A.']"
+    assert_select ".ai-input[placeholder='Preguntame sobre esta tarjeta']"
+    assert_select ".ai input[name=open_topic_id][value='#{topics(:people).id}']"
+    assert_select "turbo-cable-stream-source[signed-stream-name='#{Turbo::StreamsChannel.signed_stream_name([ users(:mariano), organizations(:aldea) ])}']"
   end
 
   test "every block type shows" do

@@ -328,7 +328,11 @@ Follow-ups after the first real run (2026-11-26):
   something and says plainly when the entries don't say. > "Que el widget también esté en estas páginas de
   compañías pero para que se hagan consultas sobre la compañía en su conjunto"
 - In the Rails app it is on each card's page too, the same one as the company's: > "El widget debería estar en los
-  show también". It answers about the company as a whole, as on the company's page.
+  show también". There it reads "Preguntame sobre esta tarjeta" and knows which card is open: each message sent
+  from the page starts with the card's id and title in `<open_card>`, the way the form sends `<card>`, so "esta
+  tarjeta" or "esto" means it. It answers about that card first and about the rest of the company when the
+  question goes beyond it. Picked over keeping the card on the conversation (a new column, and a cached prompt per
+  card instead of one per company).
 - On screen a topic is always a *tarjeta*, the same word everywhere: the search's "nothing matches" line said
   "entrada" and now says "Ninguna tarjeta coincide". The code keeps `Topic` (decision 18): it names the concept,
   "tarjeta" names how it looks.
