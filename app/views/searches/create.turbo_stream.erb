@@ -1,0 +1,15 @@
+<%= turbo_stream.update "search_results" do %>
+  <div data-search-target="results">
+    <% if @search.results.any? %>
+      <ol class="entry-list">
+        <% @search.results.each do |result| %>
+          <%= render "topics/entry", topic: result.topic, reason: result.reason %>
+        <% end %>
+      </ol>
+    <% elsif @search.error %>
+      <p class="empty entries-none"><%= t("assistant.#{@search.error}") %></p>
+    <% else %>
+      <p class="empty entries-none"><%= t("topics.list.none", query: @search.query) %></p>
+    <% end %>
+  </div>
+<% end %>

@@ -1,0 +1,19 @@
+<%# A row of the organization's list: it opens its topic. In the list it drags into any order; in a search's results
+    it doesn't, and Claude's reason it matches takes the place of the line from the topic. %>
+<% title = topic.title.presence || t("untitled") %>
+<% if local_assigns.key?(:reason) %>
+  <li class="entry">
+<% else %>
+  <li class="entry <%= "card-new" if flash[:fresh] == topic.id %>" <%= "data-controller=reveal" if flash[:fresh] == topic.id %>
+    data-sortable-target="item" data-sortable-url="<%= topic_path(topic) %>">
+    <button type="button" class="entry-grip" aria-label="<%= t("topics.list.move", title: title) %>"
+      data-action="pointerdown->sortable#grab keydown->sortable#key"><%= icon(:grip) %></button>
+<% end %>
+  <span class="entry-tile"><%= icon(topic.blocks.first&.type_key || :text) %></span>
+  <span class="entry-main">
+    <%= link_to title, topic, class: "entry-link", draggable: "false" %>
+    <span class="entry-peek"><%= local_assigns[:reason].presence || topic.peek %></span>
+  </span>
+  <span class="entry-when"><%= ago(topic.updated_at) %></span>
+  <span class="chev" aria-hidden="true">›</span>
+</li>

@@ -75,6 +75,7 @@ es:
   topics:
     list:
       find: ¿Qué estás buscando?
+      search: Buscar
       none: Ninguna tarjeta coincide con “%{query}”.
       move: Mover %{title} (arrastrá o usá las flechas)
     show:

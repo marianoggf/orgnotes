@@ -584,6 +584,31 @@ How it works:
   1 pm, night from 8 pm. Evening brings the sun down and turns it orange, and the mountains rosy; night is a moon
   and bluer mountains. The page comes with its scene drawn; nothing changes while it's open.
 
+## 28. The box over a company's cards searches with AI
+
+> "This should be a smart filter. Whatever is written there it should result on a filtering of the cards."
+> "The user should send the text always, hand-typed or from mic."
+
+Decision 17's search, built. What was weighed (2026-11-27):
+- **When it runs: only when it's sent**, with Enter or the arrow. Nothing happens while typing: no Claude call per
+  pause (the most tokens, and results that jump around), and no exact-text filter in between either, since it would
+  say "Ninguna tarjeta coincide" for a question Claude would answer.
+- **How: Claude reads the cards and picks.** A company has about ten cards, 5 to 11 KB of text, so one call with all
+  of them (`Organization#to_assistant`, the same the assistant knows) beats an index. Picked over PostgreSQL
+  full-text search (words, not meaning) and embeddings with pgvector (another provider, a gem and an extension, for
+  ten cards).
+
+How it works:
+- `searches#create` (`Organization::Search`) sends the query with the company's saved cards to Claude, which answers
+  in a fixed JSON shape: the cards that have what's asked, most likely first, few, none when no card does. Only the
+  company's saved cards it names are shown, once each.
+- The picks take the list's place, each with Claude's reason (a dozen words at most) where the card's first line
+  goes. The results don't drag. Emptying the box brings the list back.
+- Nothing found says "Ninguna tarjeta coincide con “…”"; a failed call says why, with the assistant's messages.
+- The model is the assistant's (`claude-opus-5-5`) at low effort: about 2 to 3 seconds. The arrow spins and the field
+  breathes meanwhile.
+- The send arrow decision 23 left out comes back: faint until something's written, then the AI's gradient.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

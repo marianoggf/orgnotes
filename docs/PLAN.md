@@ -90,7 +90,8 @@ db/seeds.rb
   passes.
 - **Backups:** `BackupJob`, nightly through `config/recurring.yml`: a `pg_dump` and a copy of the storage folder,
   keeping the last 30.
-- **Not yet:** AI search (`Search` comes with that feature), the MCP connector, deployment.
+- **Search:** `Organization::Search` and `SearchesController` (decision 28).
+- **Not yet:** the MCP connector, deployment.
 
 ## Order of work
 

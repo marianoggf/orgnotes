@@ -50,6 +50,16 @@ module ActiveSupport
       FakeClaude.new(responses).tap { |fake| conversation.define_singleton_method(:client) { fake } }
     end
 
+    # Makes every Claude client made inside the block a FakeClaude with these responses, for code that makes its
+    # own client in a request.
+    def with_claude_answering(*responses)
+      fake = FakeClaude.new(responses)
+      Anthropic::Client.define_singleton_method(:new) { |**| fake }
+      yield fake
+    ensure
+      Anthropic::Client.singleton_class.remove_method(:new)
+    end
+
     def claude_message(stop_reason, *content)
       Anthropic::Beta::BetaMessage.new(
         id: "msg_test", type: :message, role: :assistant, model: Assistant::Conversation::MODEL, content: content,

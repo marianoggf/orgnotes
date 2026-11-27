@@ -391,6 +391,21 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
   color: var(--text);
 }
 .ai-field input::placeholder { color: var(--faint); opacity: 1; }
+/* The search's send arrow: faint until something's written, then the AI's gradient; a spinner while it searches. */
+.ai-field-send {
+  all: unset; box-sizing: border-box; flex: none; cursor: pointer; width: 36px; height: 36px; border-radius: 999px;
+  display: grid; place-items: center; color: var(--faint); transition: background .15s, color .15s;
+}
+.ai-field-send .t-ico { width: 18px; height: 18px; }
+.ai-field:has(input:not(:placeholder-shown)) .ai-field-send { background: var(--ai-mix); color: #fff; }
+.ai-field-send:focus-visible { outline: 3px solid var(--h-bg); outline-offset: 1px; }
+.ai-field.working .ai-field-send { background: none; }
+.ai-field.working .ai-field-send svg { display: none; }
+.ai-field.working .ai-field-send::after {
+  content: ""; width: 16px; height: 16px; border-radius: 50%; border: 2px solid #e4dcfb;
+  border-top-color: var(--ai-violet); animation: ai-spin .8s linear infinite;
+}
+.ai-field input::-webkit-search-cancel-button { cursor: pointer; }
 /* While the assistant works on it, the sheen speeds up and the badge breathes. */
 .ai-field.working { border-color: #d6cff6; box-shadow: 0 0 0 4px rgba(176,153,239,.12); }
 .ai-field.working::before { animation-duration: 1.8s; }
@@ -443,6 +458,7 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
   box-shadow: 0 12px 32px rgba(30,30,20,.14), 0 0 0 2px var(--h-bg);
 }
 .entries-none { background: var(--surface); border-radius: 24px; box-shadow: var(--shadow); margin: 0; }
+.entry-list[hidden] { display: none; }
 
 /* ---------- an entry's show page ---------- */
 .show .section { padding: 30px 40px 36px; }
