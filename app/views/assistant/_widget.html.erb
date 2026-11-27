@@ -1,12 +1,11 @@
 <%# The assistant, like Intercom's widget: a round button in the corner opens a panel with the conversation and, at
-    its foot, the microphone, the text box and send. On the card form it fills the draft in; on an organization's
+    its foot, the AI's text field with its microphone (shared/_ai_field); Enter sends. On the card form it fills the draft in; on an organization's
     page it answers questions about it, and on a card's page about that card first. Claude's answers arrive over
     the page's Turbo Stream. %>
 <% topic = local_assigns[:topic] %>
 <% open_topic = local_assigns[:open_topic] %>
 <% conversation = topic&.conversations&.where(user: Current.user, instructions: false)&.last %>
-<div class="ai" data-controller="assistant" data-action="keydown.esc->assistant#escape pointerdown@document->assistant#outside"
-  data-assistant-no-microphone-value="<%= t("assistant.no_microphone") %>" data-assistant-not-heard-value="<%= t("assistant.not_heard") %>">
+<div class="ai" data-controller="assistant" data-action="keydown.esc->assistant#escape pointerdown@document->assistant#outside">
   <section class="ai-panel" aria-label="<%= t("assistant.name") %>">
     <header class="ai-head"><%= icon(:spark) %><%= t("assistant.name") %></header>
     <div class="ai-thread" aria-live="polite" data-assistant-target="thread">
@@ -22,10 +21,10 @@
       <%= form.hidden_field :topic_id, value: topic&.id %>
       <%= form.hidden_field :open_topic_id, value: open_topic.id if open_topic %>
       <%= render "assistant/messages/conversation", conversation: conversation %>
-      <button type="button" class="ai-mic" aria-label="<%= t("assistant.speak") %>" data-assistant-target="mic" data-action="assistant#listen"><%= icon(:mic) %></button>
-      <%= form.text_area :text, class: "ai-input", rows: 1, placeholder: placeholder, aria: { label: t("assistant.message") },
-        data: { assistant_target: "input", action: "keydown.enter->assistant#enter" } %>
-      <button type="submit" class="ai-send" aria-label="<%= t("assistant.send") %>"><%= icon(:send) %></button>
+      <%= render layout: "shared/ai_field" do %>
+        <%= form.text_area :text, rows: 1, placeholder: placeholder, aria: { label: t("assistant.message") },
+          data: { assistant_target: "input", action: "keydown.enter->assistant#enter" } %>
+      <% end %>
       <input type="file" name="file" hidden data-assistant-target="file" data-action="assistant#attach">
     <% end %>
   </section>

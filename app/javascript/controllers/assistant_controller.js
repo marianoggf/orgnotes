@@ -2,22 +2,19 @@ import { Controller } from "@hotwired/stimulus"
 import AutosaveController from "controllers/autosave_controller"
 
 // The assistant's widget: the round button opens and closes the panel, which also opens by itself when the
-// assistant says something, and closes with Esc or a press outside it. What you type or say is sent to the server (after anything still being saved on the
-// form), and the answer comes back over the page's Turbo Stream. One message at a time.
+// assistant says something, and closes with Esc or a press outside it. What you type, or say into the field's
+// microphone, is sent with Enter (after anything still being saved on the form), and the answer comes back over
+// the page's Turbo Stream. One message at a time.
 export default class extends Controller {
-  static targets = [ "thread", "form", "input", "mic", "file", "launcher" ]
-  static values = { noMicrophone: String, notHeard: String }
+  static targets = [ "thread", "form", "input", "file", "launcher" ]
 
   connect() {
-    this.Recognition = window.SpeechRecognition || window.webkitSpeechRecognition
-    if (!this.Recognition) this.micTarget.hidden = true
     this.observer = new MutationObserver(records => this.arrived(records))
     this.observer.observe(this.threadTarget, { childList: true, subtree: true })
   }
 
   disconnect() {
     this.observer.disconnect()
-    this.recognition?.abort()
   }
 
   toggle() {
@@ -38,12 +35,11 @@ export default class extends Controller {
     if (this.element.classList.contains("open") && !this.element.contains(event.target)) this.open(false)
   }
 
+  // While the microphone listens, Esc is the field's: it drops what was said and the panel stays open.
   escape() {
-    if (this.recognition) this.recognition.abort()
-    else {
-      this.open(false)
-      this.launcherTarget.focus()
-    }
+    if (this.element.querySelector(".ai-field.listening")) return
+    this.open(false)
+    this.launcherTarget.focus()
   }
 
   enter(event) {
@@ -59,6 +55,7 @@ export default class extends Controller {
 
     this.working = true
     this.element.classList.add("working")
+    this.field.classList.add("working")
     this.element.querySelectorAll(".ai-upload").forEach(button => button.remove())
     await AutosaveController.flushAll()
     const body = new FormData(this.formTarget)
@@ -117,48 +114,14 @@ export default class extends Controller {
   done() {
     this.working = false
     this.element.classList.remove("working")
+    this.field.classList.remove("working")
   }
 
   scrollDown() {
     this.threadTarget.scrollTop = this.threadTarget.scrollHeight
   }
 
-  // The microphone: a click starts it, what you say shows in the box, and a pause or a second click sends it.
-  // Chrome does the listening, in Spanish.
-  listen() {
-    if (this.recognition) return this.recognition.stop()
-
-    const typed = this.inputTarget.value.trim()
-    const recognition = this.recognition = new this.Recognition()
-    let quiet, failed = false
-    recognition.lang = "es-AR"
-    recognition.interimResults = true
-    recognition.continuous = true
-    recognition.onresult = event => {
-      this.inputTarget.value = [ typed, ...[ ...event.results ].map(result => result[0].transcript) ].join(" ").replace(/\s+/g, " ").trim()
-      clearTimeout(quiet)
-      quiet = setTimeout(() => recognition.stop(), 2200)
-    }
-    recognition.onerror = event => {
-      failed = event.error !== "no-speech"
-      if (event.error === "not-allowed" || event.error === "service-not-allowed") this.say(this.noMicrophoneValue)
-      else if (failed && event.error !== "aborted") this.say(this.notHeardValue)
-    }
-    recognition.onend = () => {
-      clearTimeout(quiet)
-      if (this.recognition === recognition) this.recognition = null
-      this.element.classList.remove("listening")
-      if (!failed && this.inputTarget.value.trim() !== typed) this.send()
-    }
-    recognition.start()
-    this.element.classList.add("listening")
-  }
-
-  // A bubble from the widget itself, never sent.
-  say(text) {
-    const bubble = document.createElement("div")
-    bubble.className = "ai-msg ai-it"
-    bubble.textContent = text
-    document.getElementById("assistant_thread").append(bubble)
+  get field() {
+    return this.formTarget.querySelector(".ai-field")
   }
 }

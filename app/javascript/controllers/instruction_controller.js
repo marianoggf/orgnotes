@@ -20,6 +20,13 @@ export default class extends Controller {
     clearTimeout(this.timer)
   }
 
+  // Enter sends; Shift+Enter starts a new line.
+  enter(event) {
+    if (event.shiftKey || event.isComposing) return
+    event.preventDefault()
+    this.send()
+  }
+
   async send(event) {
     event?.preventDefault()
     if (this.working) return

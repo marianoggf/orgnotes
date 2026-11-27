@@ -1,7 +1,17 @@
 <%# The AI's text field: the gradient sparkle badge, a pale blue-to-lilac tint fading out from it and a faint sheen
-    crossing it (decision 23). What goes in it (the input) comes from the caller, so a change to its look shows
-    everywhere it's used: the search on an organization's page and the instructions under the card form's card. %>
-<div class="ai-field">
+    crossing it (decision 23), and a microphone at its end that writes what's said into it (decision 27). What goes
+    in it (the input) comes from the caller, so a change to its look shows everywhere it's used: the search on an
+    organization's page and the instructions under the card form's card. %>
+<div class="ai-field" data-controller="microphone"
+  data-action="keydown.esc@document->microphone#escape pointerdown@document->microphone#outside"
+  data-microphone-speak-value="<%= t("ai_field.speak") %>" data-microphone-stop-value="<%= t("ai_field.stop") %>"
+  data-microphone-listening-value="<%= t("ai_field.listening") %>"
+  data-microphone-no-microphone-value="<%= t("ai_field.no_microphone") %>" data-microphone-not-heard-value="<%= t("ai_field.not_heard") %>">
   <span class="ai-field-badge"><%= icon(:spark) %></span>
   <%= yield %>
+  <span class="ai-field-live" aria-hidden="true"><span class="ai-field-words" data-microphone-target="words"></span></span>
+  <span class="ai-field-status" role="status" data-microphone-target="status"></span>
+  <span class="ai-field-mini-wave" aria-hidden="true" data-microphone-target="wave"><i></i><i></i><i></i><i></i><i></i></span>
+  <button type="button" class="ai-field-mic" aria-pressed="false" aria-label="<%= t("ai_field.speak") %>" title="<%= t("ai_field.speak") %>"
+    data-microphone-target="button" data-action="microphone#toggle"><%= icon(:mic) %><%= icon(:stop) %></button>
 </div>

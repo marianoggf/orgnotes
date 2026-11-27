@@ -19,7 +19,9 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".site.badge", "CUIT 30-11111111-1"
     assert_equal [ "A qué se dedican", "Con quién hablar", "Papeles" ], css_select(".entry-link").map(&:text)
     assert_select ".entry-peek", "Engorde de ganado en un campo de Mendoza."
-    assert_select ".entries .ai-field .ai-field-badge + input[type=search][placeholder='¿Qué estás buscando?'][data-filter-target=input]"
+    assert_select ".entries .ai-field .ai-field-badge + textarea[rows='1'][placeholder='¿Qué tarjeta estás buscando?'][data-filter-target=input]"
+    assert_select ".entries .ai-field[data-controller=microphone] button.ai-field-mic[aria-pressed=false][aria-label=Hablar]"
+    assert_select ".entries .ai-field[data-microphone-no-microphone-value='No tengo permiso para usar el micrófono'] .ai-field-words[data-microphone-target=words]"
     assert_select "#details-modal input[name='organization[name]'][value='Aldea S.A.']"
   end
 

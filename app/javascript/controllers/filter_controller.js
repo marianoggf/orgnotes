@@ -16,4 +16,9 @@ export default class extends Controller {
     this.emptyTarget.hidden = Boolean(shown)
     this.emptyTarget.textContent = this.emptyTarget.dataset.message.replace("%{query}", typed)
   }
+
+  // Enter doesn't start a new line in the box: there's nothing to send, it narrows down as you type.
+  stay(event) {
+    event.preventDefault()
+  }
 }

@@ -506,7 +506,7 @@ before it:
 - **Round 5** (10, calmer): **picked 2, "Fainter"**: the same sheen at half the strength, every 6 seconds. It stops
   for people who ask their system for reduced motion.
 
-The placeholder is "¿Qué estás buscando?". The send arrow the options had is left out until AI search exists
+The placeholder is "¿Qué tarjeta estás buscando?" (it was "¿Qué estás buscando?" until the microphone came in). The send arrow the options had is left out until AI search exists
 (decision 17 describes it): today the box only narrows the list as you type, and an arrow with nothing to send
 would be a button that does nothing.
 
@@ -565,6 +565,49 @@ How it works:
   and that instruction and what came after it no longer go to Claude. A picture, video or document block the
   assistant removed can't come back, since its files went with it.
 - Its answer is asked to be a dozen words or so, so it fits the bar.
+
+## 27. A microphone at the end of the AI's text field
+
+> "Agregá icono de micrófono acá, al derecha, con toda la interacción necesaria a nivel UI/UX pero sin que realmente
+> tome audio todavía." Then: "Que realmente tome del micrófono. Qué esté preparado para español argentina
+> (únicamente). Que por ahora no se envíe a Claude."
+
+- **In the component** (`shared/_ai_field`), so the search on an organization's page and the instructions under the
+  card both have it, at their right end: a round button in the widget microphone's colours (pale lilac, violet).
+- **The browser listens** (the Web Speech API, as in the widget), in `es-AR` only. It costs nothing and gives the
+  words as they're said; a paid speech-to-text service would cost by the minute and need a connection held open
+  for the same live text. Chrome and Safari have it (the audio goes to Google or Apple); where there's none, as in
+  Firefox, the microphone isn't shown. Claude never gets audio, only text, so live or not costs no tokens.
+- **What's said shows as it's said** ("Words arrive in colour", picked from 10 proposals on Altair's page,
+  `~/general/orgnotes-live-transcript-alternatives`): the input gives way to the words, each new or changed one
+  arriving in the AI's gradient and settling into plain text, so the browser's corrections show; a five-bar wave
+  sits by the stop button, which pulses on the gradient. Screen readers hear "Escuchando", and the button is
+  named "Dejar de escuchar" and pressed.
+- **A long dictation** ("The field grows", picked from 5 proposals, `~/general/orgnotes-long-transcript-alternatives`):
+  instead of the line sliding left once it's full, the words wrap and the field grows a line at a time, up to five;
+  past that the oldest line goes up out of view. The badge, the wave and the stop stay on the first line. When it
+  ends, the field keeps that size: the text is a one-row textarea that grows with what's in it, up to five lines
+  (`field-sizing: content`, as in the widget's box), in the search and in the instructions alike. Enter still
+  sends the instructions (Shift+Enter starts a new line) and does nothing in the search, which loses the native
+  clear cross of a search input.
+- **The wave follows the voice**: each of its five bars is one band of the voice's range (the lowest in the middle),
+  read from the microphone with the Web Audio API while it listens. Without access to the sound, or with reduced
+  motion, the bars keep moving on their own.
+- **Stopping**: twenty seconds without a word (it was a little over two, too short to think between phrases;
+  the browser stops by itself after a few quiet seconds, so it's started again, keeping what was said), a second click or a press outside the field. The words go
+  into the input after what was typed, as if typed (the search narrows down), with the cursor at the end. Esc
+  drops what was said and keeps what was typed (and doesn't empty the search).
+- **The assistant's widget uses it too**, at the panel's foot, in place of its own bar (a microphone on the left,
+  the box, a send arrow): the badge, the box and the microphone at the right, as on the page. Enter sends; the
+  arrow is gone, and so is the widget's own listening, which sent what was said as soon as it stopped: now the
+  words wait in the box like everywhere else. While a message is out, the field breathes as under the card. Esc
+  while it listens drops what was said and leaves the panel open.
+- **Nothing is sent.** In the instructions field the words wait in the input; Enter sends them, as typed text.
+- **No permission, or it didn't hear**: the field's placeholder says so ("No tengo permiso para usar el
+  micrófono", "No pude escucharte") until the next try.
+- **While the assistant works on an instruction**, the microphone is faded and can't be pressed.
+- **Same round**: the search says "¿Qué tarjeta estás buscando?", and on a card's page the pencil is always
+  shown, not only on hover.
 
 ## Standing rules that came out of all this
 

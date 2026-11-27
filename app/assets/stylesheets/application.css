@@ -203,6 +203,8 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
 .section-edit:hover { background: var(--h-bg); color: var(--h-fg); }
 .section-edit:focus-visible { outline: 3px solid var(--h-bg); }
 @media (hover: none) { .section-edit { opacity: 1; } }
+/* On a card's page the pencil is always there, not only on hover. */
+.show .section-edit { opacity: 1; }
 .section h2 { font-size: 16px; color: var(--text); margin: 0 0 10px; }
 .section p { margin: 0; line-height: 1.6; }
 
@@ -345,8 +347,8 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
    The gradient sparkle badge, a pale blue-to-lilac tint fading out from it, and a faint sheen crossing it every
    6 seconds. The organization's search and the card form's instructions both use it. */
 .ai-field {
-  position: relative; overflow: hidden; isolation: isolate; display: flex; align-items: center; gap: 6px;
-  padding: 6px; border: 1px solid #e1e1da; border-radius: 999px; box-shadow: 0 1px 2px rgba(0,0,0,.03);
+  position: relative; overflow: hidden; isolation: isolate; display: flex; align-items: flex-start; gap: 6px;
+  padding: 6px; border: 1px solid #e1e1da; border-radius: 24px; box-shadow: 0 1px 2px rgba(0,0,0,.03);
   background: linear-gradient(90deg, #edf1fc 0%, #f5f0fe 28%, var(--surface) 60%); transition: border-color .15s, box-shadow .3s;
 }
 .ai-field:focus-within { border-color: var(--ai-violet); }
@@ -360,17 +362,78 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
   flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; background: var(--ai-mix);
 }
 .ai-field-badge .t-ico { width: 18px; height: 18px; stroke: #fff; fill: #fff; }
-.ai-field input {
-  all: unset; box-sizing: border-box; flex: 1; min-width: 0; padding: 6px 14px 6px 6px; font-size: 15px; line-height: 1.5;
-  color: var(--text);
+/* The text is a one-row textarea that grows with what's in it, up to five lines, like the words while the
+   microphone listens, so a long dictation keeps its size when it ends. */
+.ai-field textarea {
+  all: unset; box-sizing: border-box; display: block; flex: 1; min-width: 0; padding: 6px; font-size: 15px; line-height: 1.5;
+  color: var(--text); field-sizing: content; max-height: calc(7.5em + 12px); overflow-y: auto; resize: none;
+  white-space: pre-wrap; overflow-wrap: anywhere;
 }
-.ai-field input::placeholder { color: var(--faint); opacity: 1; }
+.ai-field textarea::placeholder { color: var(--faint); opacity: 1; }
 /* While the assistant works on it, the sheen speeds up and the badge breathes. */
 .ai-field.working { border-color: #d6cff6; box-shadow: 0 0 0 4px rgba(176,153,239,.12); }
 .ai-field.working::before { animation-duration: 1.8s; }
 .ai-field.working .ai-field-badge { animation: ai-field-breathe 1.2s ease-in-out infinite; }
 @keyframes ai-field-breathe { 50% { box-shadow: 0 0 0 6px rgba(176,153,239,.22); } }
 @media (prefers-reduced-motion: reduce) { .ai-field::before, .ai-field-badge { animation: none !important; } }
+/* The microphone at its end ("Words arrive in colour", picked from 10 proposals, decision 27): a click turns it into a
+   stop with a small wave beside it, and what's heard is written in the field as it's said, each word arriving in
+   the AI's gradient and settling into plain text. */
+.ai-field-mic {
+  all: unset; box-sizing: border-box; flex: none; cursor: pointer; display: grid; place-items: center;
+  width: 36px; height: 36px; border-radius: 999px; background: #f3f0fe; color: var(--ai-violet);
+  transition: background .15s, color .15s, opacity .15s;
+}
+.ai-field-mic[hidden] { display: none; }
+.ai-field-mic:hover { background: #e6e1fb; }
+.ai-field-mic:focus-visible { outline: 3px solid #e6e1fb; outline-offset: 1px; }
+.ai-field-mic .t-ico { width: 18px; height: 18px; }
+.ai-field-mic .t-ico:last-child { display: none; }
+.ai-field.working .ai-field-mic { opacity: .45; pointer-events: none; }
+.ai-field-live {
+  display: none; flex: 1; min-width: 0; flex-direction: column; justify-content: flex-end; overflow: hidden;
+  max-height: 7.5em; margin: 6px 0; padding: 0 6px; font-size: 15px; line-height: 1.5; color: var(--text);
+}
+/* A long dictation wraps and the field grows a line at a time, up to five; past that the oldest line goes up out of
+   view ("The field grows", picked from 5 proposals). The badge, the wave and the stop stay on the first line. */
+.ai-field-words { display: flex; flex: none; flex-wrap: wrap; }
+.ai-field-words i {
+  flex: none; margin-right: .28em; font-style: normal;
+  background: var(--ai-mix); -webkit-background-clip: text; background-clip: text;
+}
+.ai-field-words i:last-child { margin-right: 0; }
+.ai-field-words i.new { animation: ai-field-word 1.4s ease-out; }
+@keyframes ai-field-word {
+  0% { color: transparent; opacity: 0; transform: translateY(3px); }
+  20% { color: transparent; opacity: 1; transform: none; }
+  60% { color: transparent; }
+  100% { color: var(--text); }
+}
+.ai-field-mini-wave { display: none; flex: none; align-items: center; gap: 3px; height: 36px; padding: 8px 0; margin-right: 4px; }
+.ai-field-mini-wave i {
+  width: 3px; height: 100%; border-radius: 3px; background: var(--ai-mix); transform: scaleY(.3);
+  animation: ai-field-wave 1s ease-in-out infinite;
+}
+.ai-field-mini-wave i:nth-child(2) { animation-delay: -.3s; animation-duration: .8s; }
+.ai-field-mini-wave i:nth-child(3) { animation-delay: -.6s; }
+.ai-field-mini-wave i:nth-child(4) { animation-delay: -.15s; animation-duration: 1.3s; }
+.ai-field-mini-wave i:nth-child(5) { animation-delay: -.45s; animation-duration: .9s; }
+@keyframes ai-field-wave { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
+/* Once the microphone's sound comes in, the bars follow it instead of the animation. */
+.ai-field-mini-wave.metered i { animation: none; transition: transform 70ms linear; }
+.ai-field-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.ai-field.listening { border-color: var(--ai-violet); }
+.ai-field.listening textarea { display: none; }
+.ai-field.listening .ai-field-live, .ai-field.listening .ai-field-mini-wave { display: flex; }
+.ai-field.listening .ai-field-mic { background: var(--ai-mix); color: #fff; animation: ai-field-pulse 1.4s ease-out infinite; }
+.ai-field.listening .ai-field-mic .t-ico:first-child { display: none; }
+.ai-field.listening .ai-field-mic .t-ico:last-child { display: block; }
+@keyframes ai-field-pulse { from { box-shadow: 0 0 0 0 rgba(124,116,217,.4); } to { box-shadow: 0 0 0 10px transparent; } }
+@media (prefers-reduced-motion: reduce) {
+  .ai-field-mini-wave i { animation: none; transform: scaleY(.6); }
+  .ai-field-words i.new { animation: none; }
+  .ai-field.listening .ai-field-mic { animation: none; }
+}
 
 /* ---------- entries on the company page: "Find", picked from 10 proposals ----------
    Every card on a company is an entry. They're rows (an icon for the first part's type, the name, a line of it,
@@ -518,38 +581,8 @@ span.show-step { opacity: .45; cursor: default; box-shadow: none; }
   .ai { right: 16px; bottom: 16px; }
   .ai-panel { position: fixed; left: 12px; right: 12px; bottom: 84px; width: auto; height: min(600px, 100vh - 110px); }
 }
-.ai-bar {
-  display: flex; align-items: flex-end; gap: 8px; margin: 0 10px 10px; padding: 6px; background: var(--surface);
-  border: 1px solid #e1e1da; border-radius: 22px;
-}
-.ai-bar:focus-within { border-color: var(--h-fg); }
-.ai-input {
-  all: unset; box-sizing: border-box; flex: 1; min-width: 0; align-self: center; padding: 6px 4px 6px 10px;
-  field-sizing: content; max-height: 7.5em; overflow-y: auto; font-size: 15px; line-height: 1.5; color: var(--text);
-  white-space: pre-wrap; overflow-wrap: anywhere;
-}
-.ai-mic + .ai-input { padding-left: 4px; }
-.ai-input::placeholder { color: var(--faint); opacity: 1; }
-.ai-mic, .ai-send {
-  all: unset; box-sizing: border-box; flex: none; cursor: pointer; width: 36px; height: 36px; border-radius: 999px;
-  display: grid; place-items: center; transition: background .15s, color .15s;
-}
-.ai-mic { background: var(--h-tint); color: var(--h-fg); }
-.ai-mic:hover { background: var(--h-bg); }
-.ai-send { color: var(--faint); }
-.ai-bar:has(.ai-input:not(:placeholder-shown)) .ai-send { background: var(--ai-mix); color: #fff; }
-.ai-mic:focus-visible, .ai-send:focus-visible { outline: 3px solid var(--h-bg); outline-offset: 1px; }
-.ai.listening .ai-mic { background: var(--ai-mix); color: #fff; animation: ai-pulse 1.4s ease-out infinite; }
-@keyframes ai-pulse {
-  from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--h-fg) 45%, transparent); }
-  to { box-shadow: 0 0 0 12px transparent; }
-}
-.ai.working .ai-send { background: none !important; }
-.ai.working .ai-send svg { display: none; }
-.ai.working .ai-send::after {
-  content: ""; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--h-bg);
-  border-top-color: var(--h-fg); animation: ai-spin .8s linear infinite;
-}
+/* At the panel's foot, the AI's text field (shared/_ai_field), as on the page. */
+.ai-bar { margin: 0 10px 10px; }
 @keyframes ai-spin { to { transform: rotate(360deg); } }
 /* A part the assistant just wrote or moved. */
 .part-new { animation: part-new 1.8s ease-out; }
