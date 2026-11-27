@@ -60,19 +60,21 @@ module ActiveSupport
       Anthropic::Client.singleton_class.remove_method(:new)
     end
 
-    # Gives AiCalls a file of its own for the block, so tests that turn the AI off don't share tmp/ai-off-test.txt.
-    def with_ai_calls_file
+    # Gives AiModel a file of its own for the block, so tests that pick a model don't share tmp/ai-model-test.txt,
+    # and picks `name` in it when given.
+    def with_ai_model(name = nil)
       Dir.mktmpdir do |dir|
-        AiCalls.define_singleton_method(:file) { Pathname(dir).join("ai-off.txt") }
+        AiModel.define_singleton_method(:file) { Pathname(dir).join("ai-model.txt") }
+        AiModel.pick(name) if name
         yield
       ensure
-        AiCalls.singleton_class.remove_method(:file)
+        AiModel.singleton_class.remove_method(:file)
       end
     end
 
     def claude_message(stop_reason, *content)
       Anthropic::Beta::BetaMessage.new(
-        id: "msg_test", type: :message, role: :assistant, model: Assistant::Conversation::MODEL, content: content,
+        id: "msg_test", type: :message, role: :assistant, model: "claude-haiku-5-5", content: content,
         stop_reason: stop_reason, stop_sequence: nil, usage: { input_tokens: 1, output_tokens: 1 }
       )
     end

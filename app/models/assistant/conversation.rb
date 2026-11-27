@@ -6,7 +6,6 @@
 # On the form it shows in the bar under the field instead of in bubbles: the step it's on, then its answer with
 # Descartar, which puts the card back as it was before the instruction (each one keeps it, `card_before`).
 class Assistant::Conversation < ApplicationRecord
-  MODEL = "claude-opus-5-5"
   TURNS = 10
   IMAGE_TYPES = %w[ image/jpeg image/png image/gif image/webp ].freeze
   LIMITS = { "image" => 5.megabytes, "document" => 20.megabytes }.freeze
@@ -62,8 +61,6 @@ class Assistant::Conversation < ApplicationRecord
   # TURNS times. It stops early when it asks for a file. A run that fails drops what it added after `instruction`,
   # so the conversation stays valid, and says what happened.
   def reply_to(instruction)
-    return fail_since(instruction, :ai_off) if AiCalls.off?
-
     TURNS.times do
       response = client.beta.messages.create(**request)
       answer = messages.create!(role: "assistant", content: response.content.map(&:deep_to_h))
@@ -159,14 +156,12 @@ class Assistant::Conversation < ApplicationRecord
 
     def request
       {
-        model: MODEL, max_tokens: 16_000, output_config: { effort: :low },
+        model: AiModel.id, max_tokens: 16_000, output_config: { effort: :low },
         system_: [ { type: "text", text: Assistant::Prompt.new(self).to_s, cache_control: { type: "ephemeral" } } ],
         cache_control: { type: "ephemeral" },
-        tools: Assistant::Tools.for(self).map(&:definition) + [ Assistant::Tools::WEB_SEARCH ],
-        messages: messages.for_claude.map(&:to_api),
-        # A request Claude declines is tried again on the model Anthropic picks for it.
-        betas: [ "server-side-fallback-2026-07-01" ], fallbacks: :default
-      }
+        tools: Assistant::Tools.for(self).map(&:definition) + (AiModel.web_search? ? [ Assistant::Tools::WEB_SEARCH ] : []),
+        messages: messages.for_claude.map(&:to_api)
+      }.merge(AiModel.fallbacks)
     end
 
     def run(call)

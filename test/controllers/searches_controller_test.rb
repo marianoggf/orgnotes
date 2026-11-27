@@ -25,19 +25,6 @@ class SearchesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".entries-none", "En Aldea S.A., ninguna tarjeta coincide con “hipopótamo”."
   end
 
-  test "with the AI off, it says so" do
-    with_ai_calls_file do
-      AiCalls.on = false
-
-      with_claude_answering do |fake|
-        post organization_searches_url(organizations(:aldea)), params: { query: "luz" }, as: :turbo_stream
-        assert_empty fake.requests
-      end
-    end
-
-    assert_select ".entries-none", I18n.t("assistant.ai_off")
-  end
-
   test "when Claude can't be reached, it says so" do
     with_claude_answering(Anthropic::Errors::APIConnectionError.new(url: URI("https://api.anthropic.com"), request: nil)) do
       post organization_searches_url(organizations(:aldea)), params: { query: "luz" }, as: :turbo_stream

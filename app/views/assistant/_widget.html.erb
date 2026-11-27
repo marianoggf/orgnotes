@@ -21,6 +21,7 @@
       <input type="file" name="file" hidden data-assistant-target="file" data-action="assistant#attach">
     <% end %>
   </section>
+  <%= render "ai_models/slider" if Rails.env.local? %>
   <button type="button" class="ai-launcher" aria-label="<%= t("assistant.name") %>" aria-expanded="false" data-assistant-target="launcher" data-action="assistant#toggle">
     <span class="ai-chat"><%= icon(:spark) %></span><span class="ai-x"><%= icon(:remove) %></span>
   </button>

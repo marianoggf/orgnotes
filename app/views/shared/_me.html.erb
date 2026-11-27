@@ -8,13 +8,6 @@
     <%= render "shared/me_who" %>
     <hr class="me-hr">
     <%= link_to settings_path, class: "me-item", role: "menuitem" do %><%= icon(:settings) %><%= t("me.settings") %><% end %>
-    <% if Rails.env.local? %>
-      <%# Off, nothing calls Claude: the search and the assistant say so (AiCalls). Never in production. %>
-      <%= button_to ai_calls_path, method: :patch, params: { on: AiCalls.off? }, class: "me-item me-switch",
-            role: "menuitemcheckbox", aria: { checked: !AiCalls.off? } do %>
-        <%= icon(:spark) %><%= t("me.ai") %><span class="me-switch-track" aria-hidden="true"></span>
-      <% end %>
-    <% end %>
     <hr class="me-hr">
     <%= button_to session_path, method: :delete, class: "me-item", role: "menuitem" do %><%= icon(:logout) %><%= t("me.sign_out") %><% end %>
   </div>

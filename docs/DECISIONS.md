@@ -684,11 +684,13 @@ How it works:
   Haiku 5.5 was measured on the same six searches: faster (1 to 2 seconds) and about 35 times cheaper, but it added
   cards that didn't have it ("luz" brought the gas bill and the alarm). > "Usá Opus entonces."
 - No send arrow: the microphone sits at the field's end and Enter sends, as in the widget (decision 28).
-- **Haiku 5.5 in development** (`config.x.search_model`), to spend less of the API credit while trying things; Opus
+- (Replaced by decision 34's slider.) **Haiku 5.5 in development** (`config.x.search_model`), to spend less of the API credit while trying things; Opus
   everywhere else. Only the search: the assistant stays on Opus in development too, since Haiku lacks its web
   search tool and would fill cards worse than production does.
 
 ## 31. "Usar IA": a switch in the avatar menu that stops the AI's calls, locally
+
+Replaced by decision 34: there is no "off" any more.
 
 > "Add a toggle here to allow/prevent real AI calls. When off bypass the calls." It's for local development only.
 
@@ -737,6 +739,25 @@ edit, where the page's other actions are.
 The arrows to the cards before and after, with "N de M" (decision 14), are gone too: "Mejor sacá esto
 directamente". A card is reached from its company. Only the arrows moved between cards, so the slide between
 cards (decision 32) went with them.
+
+## 34. A slider beside the assistant's button picks the model, locally
+
+> "Me está matando el crédito las pruebas locales. Quiero que me dejes elegir entre tres modelos. Opus, el que sigue
+> en calidad y uno berreta, y que use el seleccionado en cualquier situación."
+
+- **Opus 5.5, Sonnet 5.5 and Haiku 5.5**, the best, the next and the cheapest. Nothing is cheaper than Haiku 5.5
+  ($0.10 / $0.50 per million tokens; Sonnet is 20 times that, Opus 40).
+- **One pick for every call**: the cards' search, the widget and the field under a card (`AiModel`). Haiku until one
+  is picked, so a fresh checkout spends little. Production has no slider and no route: always Opus.
+- **A slider left of the round button**, as tall as it and centred with it: the three names over three notches and
+  the knob in the AI's gradient. Click a name or drag the knob; let go, it snaps to the nearest notch and the pick is
+  saved at once. "Slider", picked from 10 proposals (`~/general/model-picker-alternatives`). Where there's no
+  widget (the card form) the last pick still holds.
+- **A file in tmp/**, like decision 31's switch was: the machine's setting, not the user's.
+- **No "off"**: "eso nunca va a ser una opción". The "Usar IA" switch (decision 31) is gone with its route and its
+  "La IA está apagada" message, and so is decision 30's Haiku for the search in development.
+- **On Haiku the assistant has no web search** (it lacks the tool with dynamic filtering) and a request Claude
+  declines just stops: Haiku has no fallback. Opus and Sonnet keep both.
 
 ## Standing rules that came out of all this
 
