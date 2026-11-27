@@ -1,14 +1,16 @@
 module ApplicationHelper
-  # The prototype's soft colours: background, foreground and tint. An organization's cover blends its own
-  # background into the next one's.
-  HUES = [
-    %w[#e2ebfa #2f5aa8 #f3f7fd], %w[#fde5d8 #b0532c #fef5f0], %w[#dcf1e6 #2d7652 #f2faf6],
-    %w[#ebe5fa #6248ad #f8f5fd], %w[#faefcf #87631a #fdf9ec], %w[#fae2e9 #a63e5f #fdf4f6]
-  ].freeze
+  # The colours a logo or a cover can take (Organization::HUES of them): background, foreground and tint. Blue,
+  # the first, is every company page's own. A cover blends its colour's background into the one before it.
+  HUES = [ %w[#e2ebfa #2f5aa8 #f3f7fd], %w[#ebe5fa #6248ad #f8f5fd], %w[#dcf1e6 #2d7652 #f2faf6], %w[#fde5d8 #b0532c #fef5f0] ].freeze
 
-  def hue_style(organization)
-    bg, fg, tint = HUES[organization.hue % HUES.size]
-    "--h-bg:#{bg};--h-fg:#{fg};--h-tint:#{tint};--h-bg2:#{HUES[(organization.hue + 1) % HUES.size].first}"
+  def hue_style(hue)
+    bg, fg, tint = HUES[hue]
+    "--h-bg:#{bg};--h-fg:#{fg};--h-tint:#{tint};--h-bg2:#{HUES[hue - 1].first}"
+  end
+
+  # How an organization's logo or cover looks: its colour, and its image when it has one.
+  def look_style(organization, kind)
+    [ hue_style(organization.public_send("#{kind}_hue")), image_style(organization.public_send(kind)) ].compact.join(";")
   end
 
   # Up to two letters from a name: "Cristina Ferrari" is "CF".

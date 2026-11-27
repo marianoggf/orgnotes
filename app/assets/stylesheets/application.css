@@ -32,7 +32,7 @@ a { color: inherit; text-decoration: none; }
 /* ---------- shared ---------- */
 h1 { font-size: 28px; font-weight: 600; letter-spacing: -.01em; margin: 0; }
 h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; letter-spacing: .02em; }
-/* Each company has its own soft colour (--h-*), set inline from HUES. */
+/* Every company page has the same soft blue (--h-*); a logo and a cover can take another of HUES, set inline. */
 .monogram {
   flex: none; display: grid; place-items: center;
   width: 36px; height: 36px; border-radius: 8px;
@@ -116,7 +116,7 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
 .settings-foot .btn .t-ico { width: 16px; height: 16px; color: var(--muted); }
 
 /* ---------- company page: "Cover" profile, picked from 10 proposals ---------- */
-.company { display: flex; flex-direction: column; }
+.company { display: flex; flex-direction: column; --h-bg: #e2ebfa; --h-fg: #2f5aa8; --h-tint: #f3f7fd; }
 /* Top row: back link, and "+ Add a card" across from it ("Top right", picked from 10 proposals). */
 .page-top { display: flex; justify-content: flex-start; align-items: center; gap: 12px; margin-bottom: 32px; }
 .back, .add-card {
@@ -581,6 +581,22 @@ html:has(.modal[open]) { overflow: hidden; }
   background-image: var(--img); background-size: cover; background-position: center; color: transparent;
 }
 .image-edit.dragging > div { outline: 2px dashed var(--h-fg); outline-offset: 6px; }
+/* The choices under the preview: a swatch per colour, then the image (its own picture once it has one). */
+.looks { display: flex; justify-content: center; gap: 12px; margin-top: 22px; }
+.look {
+  position: relative; flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px;
+  background: var(--h-bg); color: var(--muted); cursor: pointer; transition: box-shadow .15s;
+}
+.looks-cover .look { width: 56px; border-radius: 12px; background: linear-gradient(120deg, var(--h-bg) 10%, var(--h-bg2) 90%); }
+.look input { all: unset; position: absolute; inset: 0; border-radius: inherit; cursor: pointer; }
+.look:has(:checked) { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--h-fg); }
+.look:has(:focus-visible) { outline: 3px solid var(--h-bg); outline-offset: 5px; }
+.look-image, .looks-cover .look-image {
+  background: var(--surface) center / cover; background-image: var(--img, none); box-shadow: inset 0 0 0 1.5px var(--line);
+}
+.look-image:has(:checked) { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--h-fg); }
+.look-image .t-ico { width: 20px; height: 20px; }
+.look-image[style*="--img"] .t-ico { display: none; }
 
 @media (max-width: 560px) {
   .modal { width: 100vw; max-width: 100vw; margin: auto 0 0; border-radius: 24px 24px 0 0; }

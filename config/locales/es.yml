@@ -64,9 +64,10 @@ es:
     image:
       logo: Logo
       cover: Portada
-      remove: Quitar
-      upload: Subir imagen
-      change: Cambiar imagen
+      colours: [ Azul, Lila, Verde, Durazno ]
+      image: Imagen
+      choices: Color o imagen
+      save: Guardar
 
   topics:
     list:

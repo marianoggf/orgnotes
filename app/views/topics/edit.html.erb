@@ -2,7 +2,7 @@
 <% content_for :title, @topic.original ? t(".edit_title", title: @topic.original.title.presence || t("untitled")) : t(".new_title", organization: organization.name) %>
 
 <%= turbo_stream_from Current.user, @topic %>
-<div class="company" style="<%= hue_style(organization) %>">
+<div class="company">
   <div class="page-top">
     <% if @topic.original %>
       <%= link_to "← #{@topic.original.title.presence || t("untitled")}", @topic.original, class: "back" %>

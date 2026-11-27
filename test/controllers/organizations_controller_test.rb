@@ -43,4 +43,23 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     patch organization_url(organizations(:aldea)), params: { organization: { logo: "" } }
     assert_not organizations(:aldea).reload.logo.attached?
   end
+
+  test "a colour picked for the logo lets go of its image, and the cover keeps its own" do
+    organizations(:aldea).logo.attach(io: file_fixture("photo.jpg").open, filename: "photo.jpg")
+
+    patch organization_url(organizations(:aldea)), params: { organization: { logo: "", logo_hue: 3, cover_hue: 2 } }
+
+    assert_not organizations(:aldea).reload.logo.attached?
+    assert_equal [ 3, 2 ], organizations(:aldea).values_at(:logo_hue, :cover_hue)
+  end
+
+  test "the logo and cover editors offer the colours and an image, with the saved one picked" do
+    get organization_url(organizations(:bosque))
+
+    assert_select "#logo-modal .looks .look input[type=radio]", Organization::HUES + 1
+    assert_select "#logo-modal input[name='organization[logo_hue]'][value='2'][checked]"
+    assert_select "#cover-modal input[name='organization[cover_hue]'][value='1'][checked]"
+    assert_select "#logo-modal input[type=submit][value='Guardar']"
+    assert_select ".avatar[style*='--h-bg:#dcf1e6']"
+  end
 end

@@ -502,8 +502,26 @@ The placeholder is "¿Qué estás buscando?". The send arrow the options had is 
 would be a button that does nothing.
 
 **The AI has its own colours**, the same blue-violet-lilac on every company, an exception to the company pastel
-rule below. The assistant's round button still uses the company's colour; whether it moves to the AI's colours is
+rule below. The assistant's round button still uses the company page's colour; whether it moves to the AI's colours is
 open.
+
+## 24. One colour for every company; the logo and the cover pick their own
+
+> "quiero que este color violáceo sea el mismo para todos. Excepto para el círculo. Y que hayan 5 opciones acá para
+> el color del círculo como con radio button y la última que sea para subir una imagen. El botón tiene que ser para
+> guardar. Lo mismo para el portrait, pero todos tienen que defaultear al mismo color"
+
+A direct ask, so no options round.
+- **Every company page has the same soft blue** (Aldebaran's: `#e2ebfa`, `#2f5aa8`, `#f3f7fd`): the entry tiles, the
+  badge, the buttons, the assistant's round button. Each company no longer gets its own colour by the order it was
+  added.
+- **The logo and the cover keep a colour of their own.** Their editor shows the preview, then five choices like
+  radio buttons: four colours (blue, lilac, green, peach) and, last, an image. Picking the image opens the file
+  picker, and a dropped image is picked too. Nothing is saved until **Guardar**. Saving a colour removes the image
+  there was, so "Quitar" is gone.
+- A cover's colour blends into the one before it in that list, so blue, the default, is blue into peach.
+- Every company starts again from blue, for both: the migration drops the old `hue` and adds `logo_hue` and
+  `cover_hue`, both defaulting to the first colour. Uploaded logos and covers stay.
 
 ## Standing rules that came out of all this
 
@@ -516,8 +534,9 @@ open.
 - No labelled fact grids, no formal section headings, as few borders and boxes as possible.
 - No edit hints or helper text; inline buttons only.
 - One modal for everything (`openModal`).
-- Every new surface uses the company's own pastel (`--h-*`) for its accent, except what is the AI's, which uses the
-  AI's blue-violet-lilac (decision 23).
+- Every new surface uses the company page's soft blue (`--h-*`, the same on every company) for its accent, except
+  what is the AI's, which uses the AI's blue-violet-lilac (decision 23). Only a logo and a cover pick their own
+  colour (decision 24).
 - Design changes go through an options page on the real page first, unless the user asks for a direct change.
   Small direct asks (stack the cards, add a pencil) are just done.
 - Options pages are never published (no snel, no hosting): local HTML, opened in Chrome.
