@@ -1,4 +1,0 @@
-<%= turbo_stream.replace "topic_title", partial: "topics/title", locals: { topic: @topic } %>
-<%= turbo_stream.update "blocks", partial: "blocks/editor", collection: @topic.blocks, as: :block %>
-<%= turbo_stream.replace "instruction_bar", partial: "assistant/messages/bar" %>
-<%= turbo_stream.replace "card_history", partial: "topics/history", locals: { topic: @topic } %>

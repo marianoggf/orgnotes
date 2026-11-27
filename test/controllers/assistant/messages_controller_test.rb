@@ -68,25 +68,4 @@ class Assistant::MessagesControllerTest < ActionDispatch::IntegrationTest
     get organization_url(organizations(:aldea))
     assert_select ".ai textarea[placeholder='Preguntame sobre Aldea S.A.']"
   end
-
-  test "Descartar puts the card back and empties the bar" do
-    conversation = assistant_conversations(:on_draft)
-    instruction = conversation.ask("Un título")
-    topics(:new_draft).update!(title: "Vacas")
-
-    delete assistant_message_url(instruction), as: :turbo_stream
-
-    assert_equal "", topics(:new_draft).reload.title
-    assert_select "turbo-stream[action=replace][target=topic_title]"
-    assert_select "turbo-stream[action=update][target=blocks]"
-    assert_select "turbo-stream[target=instruction_bar] .instruction-bar[data-state='']"
-  end
-
-  test "only an instruction from the field can be discarded" do
-    message = assistant_conversations(:on_aldea).ask("¿Quién firma?")
-
-    delete assistant_message_url(message), as: :turbo_stream
-
-    assert_response :not_found
-  end
 end

@@ -3,8 +3,8 @@
 # Assistant::ReplyJob, never from the browser; what it says and what it changes on the form reach the page over
 # Turbo Streams.
 #
-# On the form it shows in the bar under the field instead of in bubbles: the step it's on, then its answer with
-# Descartar, which puts the card back as it was before the instruction (each one keeps it, `card_before`). A
+# On the form it shows in the bar under the field instead of in bubbles: the step it's on while it works, and what
+# went wrong if it fails; its answer isn't shown, since what it did is on the card (and one undo takes it away). A
 # question (ask, or request_file for a file) shows in a bubble over the card instead, and is answered from the field.
 class Assistant::Conversation < ApplicationRecord
   MODEL = "claude-opus-5-5"
@@ -56,8 +56,7 @@ class Assistant::Conversation < ApplicationRecord
       end
       content << { type: "text", text: "#{context_for(open_topic)}#{text.presence || "(a file)"}" } if !waiting || (waiting.file_request && text.present?)
 
-      messages.create!(role: "user", content: content, text: text.presence || "📎 #{file.original_filename}", file: file,
-        card_before: (draft.snapshot if on_form? && !waiting))
+      messages.create!(role: "user", content: content, text: text.presence || "📎 #{file.original_filename}", file: file)
     end
   end
 
@@ -108,21 +107,6 @@ class Assistant::Conversation < ApplicationRecord
   def waiting
     last = messages.for_claude.last
     last if last&.question
-  end
-
-  # Undoes an instruction from the field: the card goes back as it was, and the instruction and what came after
-  # it no longer go to Claude, so it doesn't count on those changes.
-  def discard(instruction)
-    transaction do
-      draft.restore(instruction.card_before)
-      draft.save_card
-      messages.where(id: instruction.id..).update_all(dropped: true)
-    end
-  end
-
-  # The field's last instruction, the one Descartar undoes.
-  def last_instruction
-    messages.where.not(card_before: nil).last
   end
 
   # The card as the user has it now, in each message they send from the form.
@@ -277,7 +261,7 @@ class Assistant::Conversation < ApplicationRecord
 
     def show_bar(state, text)
       broadcast(:replace, target: "instruction_bar", partial: "assistant/messages/bar",
-        locals: { state: state, text: text, instruction: last_instruction })
+        locals: { state: state, text: text })
     end
 
     # What the instruction changed goes into the card as one version, unless the form was closed meanwhile. The

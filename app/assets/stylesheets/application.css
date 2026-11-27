@@ -593,9 +593,8 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
    button. You say what to add or change, it fills in the form, and you save. It wears the AI's colours, like the
    topics' search box, without its sheen (decision 23). */
 .builder-col { min-width: 0; }
-/* Instructions for the assistant under the card, and the bar that answers under them ("Descartar fades away",
-   picked from 6 rounds of proposals): the step it's on, then its answer with Descartar, which leaves on its own
-   after 6 seconds (the line under it runs out) or as soon as the card is edited. */
+/* Instructions for the assistant under the card, and the bar under them: the step it's on while it works, or what
+   went wrong, until the card is edited. Its answer isn't shown (decision 37). */
 .instruction { position: relative; margin-top: 16px; }
 /* While the assistant works or waits for an answer, the card can't be edited: the parts to add and undo and redo
    fade, and the card itself stays as it is, since what the assistant writes is typed into it. */
@@ -632,7 +631,7 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
   padding: 7px 7px 7px 16px; border-radius: 22px; background: var(--surface); box-shadow: var(--shadow); font-size: 14px;
   animation: instruction-in .35s ease-out;
 }
-.instruction-bar[data-state=""] { display: none; }
+.instruction-bar[data-state=""], .instruction-bar[data-state="done"] { display: none; }
 .instruction-bar.waiting { visibility: hidden; }
 .instruction-bar.leaving { opacity: 0; transform: translateY(-4px); transition: opacity .4s, transform .4s; }
 @keyframes instruction-in { from { opacity: 0; transform: translateY(-4px); } }
@@ -644,12 +643,6 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
   flex: none; width: 13px; height: 13px; border-radius: 50%; border: 2px solid #e4ddfb; border-top-color: var(--ai-violet);
   animation: ai-spin .8s linear infinite;
 }
-.instruction-bar .btn { padding: 8px 16px; }
-.instruction-bar[data-state="done"]:not(.waiting)::after {
-  content: ""; position: absolute; left: 0; bottom: 0; width: 100%; height: 2px; background: var(--ai-mix);
-  transform-origin: left; animation: instruction-timer 6s linear forwards;
-}
-@keyframes instruction-timer { to { transform: scaleX(0); } }
 /* What the assistant is writing into the card, typed out as it arrives. */
 .part.writing { background: #fbfaff; box-shadow: 0 0 0 1.5px #e4ddfb; }
 .card-name.writing { box-shadow: 0 2px 0 #c9bff4; }

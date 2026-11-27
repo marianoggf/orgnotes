@@ -163,7 +163,6 @@ es:
     unreachable: No pude conectarme con Claude.
     failed: Algo falló. Probá de nuevo.
     ai_off: La IA está apagada. Prendela desde tu menú, arriba a la derecha.
-    discard: Descartar
     # What the bar under the card form's field says while the assistant works: the tool it's running.
     steps:
       working: Trabajo en la tarjeta

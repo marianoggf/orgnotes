@@ -2,15 +2,14 @@ import { Controller } from "@hotwired/stimulus"
 import AutosaveController from "controllers/autosave_controller"
 
 // Instructions for the assistant from the field under the card form's card. What you write is sent (after anything
-// still being saved) and the bar under the field takes over: the server replaces it with the step it's on, then
-// with its answer and Descartar. Meanwhile what it changes on the card arrives over the page's Turbo Stream and is
-// typed out, fast. The answer leaves after a few seconds, or as soon as you edit the card. A question comes in the
-// bubble over the card instead, and the field says to answer it there. From the moment it's sent until the assistant
+// still being saved) and the bar under the field takes over: the server replaces it with the step it's on, and
+// empties it when it's done (or says what went wrong, until you edit the card). Meanwhile what it changes on the
+// card arrives over the page's Turbo Stream and is typed out, fast. A question comes in the bubble over the card
+// instead, and the field says to answer it there. From the moment it's sent until the assistant
 // ends without a question, the card and the parts to add are locked: only the field takes the answer.
 export default class extends Controller {
   static targets = [ "card", "form", "input", "file", "bar", "question" ]
   static values = { placeholder: String, answer: String }
-  static SHOWN = 6000
 
   connect() {
     this.typing = Promise.resolve()
@@ -20,7 +19,6 @@ export default class extends Controller {
 
   disconnect() {
     this.observer.disconnect()
-    clearTimeout(this.timer)
   }
 
   // Enter sends; Shift+Enter starts a new line.
@@ -63,7 +61,6 @@ export default class extends Controller {
   // The bar the server just put in: the step it's on, or how it ended. The card unlocks once what the assistant
   // wrote has been typed out.
   async barTargetConnected(bar) {
-    clearTimeout(this.timer)
     const state = bar.dataset.state
     if (!state || state === "working") return
 
@@ -72,7 +69,6 @@ export default class extends Controller {
     await this.typing
     this.lock(false)
     bar.classList.remove("waiting")
-    if (state === "done") this.timer = setTimeout(() => this.dismiss(), this.constructor.SHOWN)
   }
 
   // The assistant's question, once what it wrote before it has been typed out. The field waits for its answer.
@@ -94,7 +90,7 @@ export default class extends Controller {
     if (!this.working) this.lock(false)
   }
 
-  // An edit of yours on the card keeps what the assistant wrote: its answer leaves.
+  // An edit of yours on the card takes away what went wrong.
   edited(event) {
     if (this.formTarget.contains(event.target)) return
     if (this.hasBarTarget && this.barTarget.dataset.state && this.barTarget.dataset.state !== "working") this.dismiss()
@@ -107,7 +103,6 @@ export default class extends Controller {
   }
 
   dismiss({ now = false } = {}) {
-    clearTimeout(this.timer)
     const bar = this.hasBarTarget && this.barTarget
     if (!bar || !bar.dataset.state || bar.dataset.state === "working") return
     const clear = () => { bar.replaceChildren(); bar.dataset.state = ""; bar.classList.remove("leaving") }

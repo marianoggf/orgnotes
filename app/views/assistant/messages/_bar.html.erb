@@ -1,16 +1,13 @@
 <%# The line under the card's field (Assistant::Conversation#show_bar): the step the assistant is on while it works,
-    then its answer with Descartar, or what went wrong. Empty in between, and while it asks something (that goes in
-    the bubble over the card, assistant/messages/_question). The instruction controller types the changes into the
-    card and takes the answer away after a few seconds, or as soon as the card is edited. %>
+    or what went wrong. Empty otherwise: when it's done its answer isn't shown (what it did is on the card), and a
+    question goes in the bubble over the card (assistant/messages/_question). The instruction controller types the
+    changes into the card, and takes what went wrong away as soon as the card is edited. %>
 <% state = local_assigns[:state] %>
 <div id="instruction_bar" class="instruction-bar" data-state="<%= state %>" data-instruction-target="bar">
-  <% if state %>
+  <% if state == :working || state == :failed %>
     <span class="instruction-say">
-      <% if state == :working %><i class="instruction-spin"></i><% else %><%= icon(state == :done ? :check : :spark) %><% end %>
+      <% if state == :working %><i class="instruction-spin"></i><% else %><%= icon(:spark) %><% end %>
       <em><%= state == :working ? "#{text}…" : text %></em>
     </span>
-    <% if state != :working && local_assigns[:instruction] %>
-      <%= button_to t("assistant.discard"), assistant_message_path(instruction), method: :delete, class: "btn" %>
-    <% end %>
   <% end %>
 </div>

@@ -567,10 +567,8 @@ How it works:
   (decision 35); an error shows what went wrong.
 - **Typed out**: each title or block that arrives while it works is typed into the card, fast (8 ms a letter, 14
   for the title); the answer waits until the typing is done.
-- **Descartar** puts the card back as it was before the instruction (each instruction keeps the card as it was),
-  and that instruction and what came after it no longer go to Claude. A picture, video or document block the
-  assistant removed can't come back, since its files went with it.
-- Its answer is asked to be a dozen words or so, so it fits the bar.
+- **Descartar** put the card back as it was before the instruction, and its answer was asked to be a dozen words so
+  it fit the bar. Both went with decision 37: the answer isn't shown, and undo (decision 34) takes back what it did.
 
 ## 27. The home page's header: "The sky greets you"
 
@@ -771,7 +769,7 @@ into the card. Now it does:
   in grey before it. Both move the card and the draft between versions. Undo first saves what isn't saved yet, so it
   can be redone; an edit not saved yet wakes undo at once. The next save after an undo drops what was undone.
 - **The assistant's changes are one version.** The card is saved before an instruction and after it, so one undo
-  takes away what it wrote. Descartar still works, and its result is saved too.
+  takes away what it wrote.
 
 This changes decision 17's "the user is the one who saves": what the assistant writes reaches the card without anyone
 confirming it. Undo is what makes that safe. While a card is being edited, its page shows what was last saved.
@@ -793,7 +791,7 @@ How it works:
   Like `request_file`, the run stops on it; what's written next in the field goes back as its result, with the
   card as it is then. The field's placeholder says "Respondele acá" while the question is up.
 - **A file request is a question too**: the same bubble, with "Subir imagen" or "Subir PDF" in it. The bar under
-  the field only says the steps, the answer with Descartar, or what went wrong.
+  the field only says the steps, or what went wrong.
 - **× puts the bubble away** on the page only; what's written next still answers the question, since Claude is
   waiting for an answer.
 
@@ -822,6 +820,16 @@ API to drop it instead was added and taken back: see the standing rule on API se
   error), and once what it wrote has been typed out: the card and the parts to add can't be touched, and undo and
   redo fade. A question keeps it locked; the field stays open for the answer. × on the question unlocks it, since
   it puts the question away.
+
+## 37. The assistant's answer isn't shown, and Descartar is gone
+
+> "No quiero que esto aparezca más, en ningún contexto" [the bar's "Le puse el título «Tarjeta de prueba» y agregué
+> un párrafo de lorem ipsum." with Descartar].
+
+What it did is on the card, typed in as it happens, and one undo in the top row takes it away (decision 34), so the
+line saying what it did and Descartar went. The bar under the field only says the step it's on, or what went
+wrong; when it's done it empties. Claude still ends with a few words saying what it did, which nobody sees. What
+only Descartar used went with it: the instruction's copy of the card (`card_before`) and putting it back.
 
 ## Standing rules that came out of all this
 

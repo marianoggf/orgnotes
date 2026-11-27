@@ -23,7 +23,7 @@ Rails.application.routes.draw do
   resource :ai_calls, only: :update if Rails.env.local?
 
   namespace :assistant do
-    resources :messages, only: %i[ create destroy ]
+    resources :messages, only: :create
   end
 
   get "up" => "rails/health#show", as: :rails_health_check

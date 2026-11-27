@@ -43,7 +43,7 @@
         </div>
       </section>
       <%# Instructions for the assistant, under the card ("Writes, then asks" without asking, picked from 6 rounds of
-          proposals): the bar under it says what it's doing while it writes into the card, then offers Descartar. A
+          proposals): the bar under it says what it's doing while it writes into the card, then empties. A
           question from the assistant floats over the card, just above the field, and is answered in the field. %>
       <%= form_with url: assistant_messages_path, class: "instruction", data: { instruction_target: "form", action: "submit->instruction#send" } do |form| %>
         <%= form.hidden_field :topic_id, value: @topic.id, id: nil %>
