@@ -12,7 +12,7 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a.show-step[href='#{topic_path(topics(:about))}']"
     assert_select "a.show-step[href='#{topic_path(topics(:papers))}']"
     assert_select ".people li", 2
-    assert_select ".ai-input[placeholder='Preguntame sobre esta tarjeta']"
+    assert_select ".ai-bar .ai-field[data-controller=microphone] textarea[placeholder='Preguntame sobre esta tarjeta']"
     assert_select ".ai input[name=open_topic_id][value='#{topics(:people).id}']"
     assert_select "turbo-cable-stream-source[signed-stream-name='#{Turbo::StreamsChannel.signed_stream_name([ users(:mariano), organizations(:aldea) ])}']"
   end
@@ -37,11 +37,12 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_select "button.save-card", text: ""
   end
 
-  test "the form has the field for instructions under the card, and an empty bar" do
+  test "the form has the field for instructions under the card, with its microphone, and an empty bar" do
     get edit_topic_url(topics(:new_draft))
 
-    assert_select ".builder-col[data-controller=instruction] .builder + form.instruction .ai-field input[name=text][placeholder='Decime qué agregar o cambiar']"
+    assert_select ".builder-col[data-controller=instruction] .builder + form.instruction .ai-field textarea[name=text][rows='1'][placeholder='Decime qué agregar o cambiar']"
     assert_select "form.instruction input[name=instructions][value=true]"
+    assert_select "form.instruction .ai-field[data-controller=microphone] button.ai-field-mic[type=button][aria-label=Hablar]"
     assert_select ".instruction-bar[data-state='']"
   end
 

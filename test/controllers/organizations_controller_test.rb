@@ -11,6 +11,23 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "li[data-filter-text='aldea s.a. agropecuaria mendoza']"
   end
 
+  test "the greeting and the sky follow the time of day" do
+    travel_to Time.zone.parse("2026-11-27 18:00") do
+      get root_url
+    end
+
+    assert_select ".list-head[data-part=evening] .greeting", "¡Buenas tardes!"
+    assert_select ".cordillera-sun[cy='82']"
+    assert_select ".cordillera-moon-cut", count: 0
+
+    travel_to Time.zone.parse("2026-11-27 22:00") do
+      get root_url
+    end
+
+    assert_select ".list-head[data-part=night] .greeting", "¡Buenas noches!"
+    assert_select ".cordillera-moon-cut"
+  end
+
   test "an organization's page has its profile and its saved topics in order" do
     get organization_url(organizations(:aldea))
 
@@ -19,7 +36,9 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".site.badge", "CUIT 30-11111111-1"
     assert_equal [ "A qué se dedican", "Con quién hablar", "Papeles" ], css_select(".entry-link").map(&:text)
     assert_select ".entry-peek", "Engorde de ganado en un campo de Mendoza."
-    assert_select ".entries .ai-field .ai-field-badge + input[type=search][placeholder='¿Qué estás buscando?'][data-filter-target=input]"
+    assert_select ".entries .ai-field .ai-field-badge + textarea[rows='1'][placeholder='¿Qué tarjeta estás buscando?'][data-filter-target=input]"
+    assert_select ".entries .ai-field[data-controller=microphone] button.ai-field-mic[aria-pressed=false][aria-label=Hablar]"
+    assert_select ".entries .ai-field[data-microphone-no-microphone-value='No tengo permiso para usar el micrófono'] .ai-field-words[data-microphone-target=words]"
     assert_select "#details-modal input[name='organization[name]'][value='Aldea S.A.']"
   end
 

@@ -3,8 +3,8 @@
     topic; rows drag into any order, with the mouse from anywhere on them or by the grip. %>
 <div class="entries" data-controller="filter">
   <%= render layout: "shared/ai_field" do %>
-    <input type="search" placeholder="<%= t("topics.list.find") %>" aria-label="<%= t("topics.list.find") %>"
-      data-filter-target="input" data-action="input->filter#filter">
+    <textarea rows="1" spellcheck="false" placeholder="<%= t("topics.list.find") %>" aria-label="<%= t("topics.list.find") %>"
+      data-filter-target="input" data-action="input->filter#filter keydown.enter->filter#stay"></textarea>
   <% end %>
   <ol class="entry-list" data-filter-target="list" data-controller="sortable" data-sortable-anywhere-value="true">
     <% topics.each do |topic| %>

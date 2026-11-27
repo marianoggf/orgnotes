@@ -1,10 +1,12 @@
 <div data-controller="filter">
-  <div class="list-head">
+  <% part = part_of_day %>
+  <div class="list-head" data-part="<%= part %>">
     <%= render "shared/me" %>
-    <div>
-      <p class="hello"><%= t(".hello") %></p>
-      <h1><%= t(".question") %></h1>
+    <div class="scene">
+      <%= render "organizations/cordillera", part: part %>
+      <p class="greeting"><%= t(".greeting.#{part}") %></p>
     </div>
+    <h1><%= t(".question") %></h1>
     <input class="search" type="search" placeholder="<%= t(".search") %>" aria-label="<%= t(".search") %>"
       data-filter-target="input" data-action="input->filter#filter">
   </div>
