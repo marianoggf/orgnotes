@@ -169,9 +169,25 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
       claude_message(:tool_use, { type: "tool_use", id: "t1", name: "set_title", input: { title: "Vacas" } }),
       claude_message(:end_turn, { type: "text", text: "Listo." }))
 
-    assert_turbo_stream_broadcasts @form.stream, count: 3 do
+    assert_turbo_stream_broadcasts @form.stream, count: 4 do
       @form.reply_to(instruction)
     end
+  end
+
+  test "from the card's field, the card is saved before and after an instruction, so one undo takes it back" do
+    draft = topics(:new_draft)
+    draft.update!(title: "Vacas")
+    instruction = @form.ask("Otro título")
+    claude_answers(@form,
+      claude_message(:tool_use, { type: "tool_use", id: "t1", name: "set_title", input: { title: "Toros" } }),
+      claude_message(:end_turn, { type: "text", text: "Listo." }))
+
+    @form.reply_to(instruction)
+
+    card = draft.reload.original
+    assert_equal [ "Vacas", "Toros" ], card.versions.map(&:title)
+    draft.undo
+    assert_equal "Vacas", card.reload.title
   end
 
   test "the prompt has the organization and its saved topics" do
@@ -206,7 +222,7 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
 
     bars = streams.select { |stream| stream["target"] == "instruction_bar" }.map { |stream| stream.css("em").text }
     assert_equal [ "Le pongo título…", "Armo una lista de tareas…", "Le puse título y armé las tareas." ], bars
-    assert_match "Descartar", streams.last.to_html
+    assert_match "Descartar", streams.reverse.find { |stream| stream["target"] == "instruction_bar" }.to_html
     assert streams.none? { |stream| stream["target"] == "assistant_thread" }
   end
 

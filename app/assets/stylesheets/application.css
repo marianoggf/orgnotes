@@ -266,9 +266,6 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
    grip. */
 .t-ico { width: 18px; height: 18px; flex: none; }
 .page-top .btn { padding: 8px 18px; }
-/* "Guardar tarjeta" is a floppy disk, round like the account button beside it. */
-.page-top .save-card { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border-radius: 999px; }
-.save-card .t-ico { width: 19px; height: 19px; }
 .new-card { display: grid; grid-template-columns: 190px 1fr; gap: 20px; align-items: start; }
 .types {
   position: sticky; top: 16px; display: grid; gap: 2px; padding: 8px;
@@ -549,9 +546,40 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .show .section p.show-updated { margin: 2px 0 24px; }
 .show .card-part + .card-part { margin-top: 24px; }
 .show .pics i { width: 220px; height: 144px; }
-/* A card's "Editar", with its pencil, just before you. */
+/* A card's "Editar", with its pencil, just before you; and the form's "Ver completo", with an eye, in its place. */
 .show-edit { display: inline-flex; align-items: center; gap: 6px; }
 .show-edit svg { width: 15px; height: 15px; }
+/* The form's history, before "Ver completo": when the card was last saved, then undo and redo in one pill. */
+.history { display: flex; align-items: center; gap: 10px; }
+.saved-at { font-size: 13px; color: var(--faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.undo-redo {
+  display: inline-flex; align-items: stretch; height: 36px; border-radius: 999px; overflow: hidden; flex: none;
+  background: var(--surface); box-shadow: 0 1px 2px rgba(30,30,20,.06); transition: box-shadow .15s;
+}
+.undo-redo:not(:has(button:enabled)) { box-shadow: none; }
+.undo-redo form { display: contents; }
+.undo-redo button {
+  all: unset; box-sizing: border-box; display: inline-flex; align-items: center; padding: 0 11px; cursor: pointer;
+  color: var(--muted); transition: color .15s, background .15s, opacity .15s;
+}
+.undo-redo form:first-child button { padding-left: 13px; }
+.undo-redo form + form button { padding-right: 13px; border-left: 1px solid #f0f0eb; }
+.undo-redo button:hover:not(:disabled) { color: var(--text); background: var(--hover); }
+.undo-redo button:focus-visible { outline: 3px solid var(--h-bg); outline-offset: -3px; }
+.undo-redo button:disabled { opacity: .4; cursor: default; }
+.undo-redo .t-ico { width: 16px; height: 16px; }
+/* The form's three dots, a white circle like the pill beside it, opening the card's menu (the avatar's, smaller). */
+.card-menu { position: relative; flex: none; }
+.card-more {
+  all: unset; box-sizing: border-box; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 999px;
+  cursor: pointer; color: var(--muted); background: var(--surface); box-shadow: 0 1px 2px rgba(30,30,20,.06);
+  transition: color .15s, box-shadow .15s;
+}
+.card-more:hover, .card-more[aria-expanded="true"] { color: var(--text); box-shadow: 0 3px 10px rgba(30,30,20,.08); }
+.card-more:focus-visible { outline: 3px solid var(--h-bg); outline-offset: 1px; }
+.card-menu .me-menu { width: 210px; }
+.card-menu form { display: contents; }
+.me-item.danger, .me-item.danger .t-ico { color: #b3261e; }
 
 /* ---------- the assistant on the card form (a proof of concept) ----------
    A chat widget, like Intercom's: a round button in the bottom-right corner opens a panel with the conversation

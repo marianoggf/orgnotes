@@ -39,13 +39,16 @@ export default class extends Controller {
     const body = new FormData(this.formTarget)
     this.inputTarget.value = ""
     this.fileTarget.value = ""
+    const bar = this.barTarget
     try {
       const response = await fetch(this.formTarget.action, {
         method: "POST", body,
         headers: { "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content, Accept: "text/vnd.turbo-stream.html" }
       })
-      if (response.headers.get("Content-Type")?.includes("turbo-stream")) window.Turbo.renderStreamMessage(await response.text())
-      else this.stop()
+      if (!response.headers.get("Content-Type")?.includes("turbo-stream")) return this.stop()
+      const stream = await response.text()
+      // A reply that came back faster than this response (a quick failure) already replaced the bar: keep it.
+      if (this.barTarget === bar) window.Turbo.renderStreamMessage(stream)
     } catch (error) {
       console.error(error)
       this.stop()

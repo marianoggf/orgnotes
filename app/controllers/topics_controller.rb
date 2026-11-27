@@ -1,5 +1,5 @@
 class TopicsController < ApplicationController
-  before_action :set_topic, only: %i[ show edit update ]
+  before_action :set_topic, only: %i[ show edit update destroy ]
 
   # "+ Agregar tarjeta" and the pencil: a draft to fill in, new or a copy of the topic to edit.
   def create
@@ -18,7 +18,7 @@ class TopicsController < ApplicationController
     redirect_to @topic unless @topic.draft?
   end
 
-  # Three things: a new position (dragging it in the organization's list), "Guardar tarjeta" (publish), or
+  # Three things: a new position (dragging it in the organization's list), "Ver completo" (publish), or
   # the draft's title as it's typed.
   def update
     if params[:position]
@@ -34,18 +34,23 @@ class TopicsController < ApplicationController
     end
   end
 
+  # "Eliminar tarjeta", from its form: the card goes, with its draft and its versions. A new card's draft just goes.
+  def destroy
+    (@topic.original || @topic).destroy!
+    redirect_to @topic.organization, status: :see_other
+  end
+
   private
     def set_topic
       @topic = Topic.find(params[:id])
     end
 
     def publish
-      original = @topic.original
       if topic = @topic.publish
         flash[:fresh] = topic.id
-        redirect_to original ? topic : topic.organization
+        redirect_to topic
       else
-        redirect_to original || @topic.organization
+        redirect_to @topic.organization
       end
     end
 end

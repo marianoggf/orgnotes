@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_27_182718) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_27_191333) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -110,6 +110,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_182718) do
     t.index ["user_id"], name: "index_sessions_on_user_id"
   end
 
+  create_table "topic_versions", force: :cascade do |t|
+    t.bigint "topic_id", null: false
+    t.string "title", default: "", null: false
+    t.jsonb "blocks", default: [], null: false
+    t.boolean "undone", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["topic_id"], name: "index_topic_versions_on_topic_id"
+  end
+
   create_table "topics", force: :cascade do |t|
     t.bigint "organization_id", null: false
     t.string "title", default: "", null: false
@@ -139,6 +149,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_182718) do
   add_foreign_key "assistant_messages", "assistant_conversations", column: "conversation_id"
   add_foreign_key "blocks", "topics"
   add_foreign_key "sessions", "users"
+  add_foreign_key "topic_versions", "topics"
   add_foreign_key "topics", "organizations"
   add_foreign_key "topics", "topics", column: "original_id"
 end

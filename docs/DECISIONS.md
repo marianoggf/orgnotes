@@ -738,6 +738,37 @@ The arrows to the cards before and after, with "N de M" (decision 14), are gone 
 directamente". A card is reached from its company. Only the arrows moved between cards, so the slide between
 cards (decision 32) went with them.
 
+## 34. The card saves itself, with undo and redo over its last 20 versions
+
+> "Que se guarde automáticamente cada X cantidad de tiempo, y que haya un volver atrás hasta las últimas 20 versiones
+> autoguardadas." Then: "Elimiá el botón azul. Cambiarlo por uno así [el "Editar" de la tarjeta] que diga algo cómo
+> "Ver completo"", and of 11 options for undo, "Deshacer y rehacer", with the time of "Guardada 15:42".
+
+Issue #7. The draft already saved itself as it was typed (decision 20); what didn't happen on its own was the save
+into the card. Now it does:
+
+- **Every 10 seconds** while the form is open, when the page is hidden, and before leaving by "← Company", the draft
+  goes into its card. The draft stays, to go on editing. Empty lines and blocks stay out of the card but stay in the
+  draft, so a part just added isn't taken away while it's being filled. The first save of a new card makes it, last
+  in its company. A draft with nothing in it leaves the card as it was.
+- **Three dots** in place of the blue floppy disk, a white circle opening a menu like the avatar's: "Ver completo"
+  (with an eye) saves one last time, the draft goes, and the card's page opens, a new card's too; "Eliminar tarjeta"
+  (in red, with a bin) asks first in the modal, then the card goes with its draft and its versions. First it was a
+  "Ver completo" pill like the card's "Editar" (decision 33); then: "cambiá esto por el tipico three dots vertical y
+  que abra un menú contextual para "Ver completo" o "Eliminar" tarjeta. El último tiene que levantar un modal de
+  confirmación".
+- **Versions live in the database**, on the card: each save that changes it is one, the first after the card as it
+  was before editing. The last 20 stay. A version holds on to the files its blocks name, so going back to a picture
+  removed since brings it back.
+- **Undo and redo** in one pill in the top row, before "Ver completo", with "Guardada 15:42" (or "Guardada el 3/11")
+  in grey before it. Both move the card and the draft between versions. Undo first saves what isn't saved yet, so it
+  can be redone; an edit not saved yet wakes undo at once. The next save after an undo drops what was undone.
+- **The assistant's changes are one version.** The card is saved before an instruction and after it, so one undo
+  takes away what it wrote. Descartar still works, and its result is saved too.
+
+This changes decision 17's "the user is the one who saves": what the assistant writes reaches the card without anyone
+confirming it. Undo is what makes that safe. While a card is being edited, its page shows what was last saved.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

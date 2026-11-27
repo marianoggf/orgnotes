@@ -29,11 +29,62 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to edit_topic_url(topics(:new_draft))
   end
 
-  test "the form saves with a floppy disk named \"Guardar tarjeta\"" do
+  test "the form's three dots open a menu with \"Ver completo\" and \"Eliminar tarjeta\", which asks first" do
     get edit_topic_url(topics(:new_draft))
 
-    assert_select "button.save-card[aria-label='Guardar tarjeta'][title='Guardar tarjeta'] svg.t-ico"
-    assert_select "button.save-card", text: ""
+    assert_select ".card-menu[data-controller=menu]" do
+      assert_select "button.card-more[aria-haspopup=menu][aria-label='Más opciones'] svg.t-ico"
+      assert_select "[role=menu][hidden]" do
+        assert_select "form[action='#{topic_path(topics(:new_draft))}'] button[role=menuitem]", text: "Ver completo"
+        assert_select "button[role=menuitem][data-modal-id-param=delete-modal]", text: "Eliminar tarjeta"
+      end
+    end
+    assert_select "dialog#delete-modal" do
+      assert_select ".modal-body p", "“Sin título” se elimina con todas sus versiones. No se puede deshacer."
+      assert_select ".modal-foot button[data-action='modal#close']", "Cancelar"
+      assert_select ".modal-foot form[action='#{topic_path(topics(:new_draft))}'] input[name=_method][value=delete]"
+      assert_select ".modal-foot button.danger", "Eliminar"
+    end
+  end
+
+  test "deleting from the form takes the card, its draft and its versions" do
+    draft = topics(:papers).edit_draft
+    draft.update!(title: "Papeles al día")
+    draft.save_card
+
+    assert_difference -> { Topic.count } => -2, -> { Topic::Version.count } => -2 do
+      delete topic_url(draft)
+    end
+    assert_redirected_to organization_url(organizations(:aldea))
+  end
+
+  test "deleting a new card's form takes only its draft" do
+    assert_difference "Topic.count", -1 do
+      delete topic_url(topics(:new_draft))
+    end
+    assert_not Topic.exists?(topics(:new_draft).id)
+  end
+
+  test "the form's top row has undo and redo, asleep until there's a version to go back to" do
+    get edit_topic_url(topics(:new_draft))
+
+    assert_select ".page-top #card_history[data-saved='0']" do
+      assert_select ".saved-at", count: 0
+      assert_select "form[action='#{topic_undo_path(topics(:new_draft))}'] button[disabled][aria-label=Deshacer]"
+      assert_select "form[action='#{topic_redo_path(topics(:new_draft))}'] button[disabled][aria-label=Rehacer]"
+    end
+  end
+
+  test "the form says when the card was saved, and undo wakes once there's a version before" do
+    draft = topics(:papers).edit_draft
+    draft.update!(title: "Papeles al día")
+    draft.save_card
+
+    get edit_topic_url(draft)
+
+    assert_select "#card_history[data-saved='2'] .saved-at", /\AGuardada \d\d:\d\d\z/
+    assert_select "form[action='#{topic_undo_path(draft)}'] button:not([disabled])"
+    assert_select "form[action='#{topic_redo_path(draft)}'] button[disabled]"
   end
 
   test "the form has the field for instructions under the card, with its microphone, and an empty bar" do
@@ -89,14 +140,16 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "A qué se dedican", topics(:about).reload.title
   end
 
-  test "saving a new draft goes back to the organization, with it last" do
+  test "saving a new draft opens its page, and it goes last in the organization" do
     topics(:new_draft).update!(title: "Vacas")
 
     patch topic_url(topics(:new_draft)), params: { publish: true }
 
-    assert_redirected_to organization_url(organizations(:aldea))
+    card = organizations(:aldea).topics.saved.ordered.last
+    assert_equal "Vacas", card.title
+    assert_redirected_to topic_url(card)
     follow_redirect!
-    assert_select ".entry.card-new .entry-link", "Vacas"
+    assert_select ".card-new h2", "Vacas"
   end
 
   test "saving a copy goes back to the topic" do

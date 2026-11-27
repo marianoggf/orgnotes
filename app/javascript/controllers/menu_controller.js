@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// The small menu under your avatar. A click outside or Esc closes it.
+// A small menu: under your avatar, or under the card form's three dots. A click outside or Esc closes it.
 export default class extends Controller {
   static targets = [ "button", "menu" ]
 

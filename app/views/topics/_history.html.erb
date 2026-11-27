@@ -1,0 +1,20 @@
+<%# The card's history in the form's top row: when it was last saved, then undo and redo in one pill ("Deshacer y
+    rehacer", picked from 11 options, with the time of "Guardada 15:42"). An edit not saved yet can be undone already:
+    the save-card controller wakes undo and puts redo to sleep, and `saved` tells it whether there's a version. %>
+<% card = topic.original %>
+<% active = card ? card.versions.active.count : 0 %>
+<div id="card_history" class="history" data-save-card-target="history" data-saved="<%= active %>">
+  <% if card %>
+    <span class="saved-at"><%= card.updated_at.today? ? t(".saved_at", time: l(card.updated_at, format: "%H:%M")) : t(".saved_on", date: l(card.updated_at.to_date, format: "%-d/%-m")) %></span>
+  <% end %>
+  <span class="undo-redo">
+    <%= button_to topic_undo_path(topic), disabled: active < 2, title: t(".undo"), aria: { label: t(".undo") },
+      data: { save_card_target: "undo", controller: "flush", action: "flush#go" } do %>
+      <%= icon(:undo) %>
+    <% end %>
+    <%= button_to topic_redo_path(topic), disabled: card.nil? || card.versions.undone.none?, title: t(".redo"), aria: { label: t(".redo") },
+      data: { save_card_target: "redo", controller: "flush", action: "flush#go" } do %>
+      <%= icon(:redo) %>
+    <% end %>
+  </span>
+</div>

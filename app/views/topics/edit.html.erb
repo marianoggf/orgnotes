@@ -4,13 +4,25 @@
 <% content_for :title, @topic.original ? t(".edit_title", title: @topic.original.title.presence || t("untitled")) : t(".new_title", organization: organization.name) %>
 
 <%= turbo_stream_from Current.user, @topic %>
-<div class="company">
+<div class="company" data-controller="save-card modal" data-save-card-url-value="<%= topic_versions_path(@topic) %>"
+  data-action="input->save-card#edited change->save-card#edited">
   <div class="page-top">
-    <%= link_to "← #{organization.name}", organization, class: "back" %>
-    <%= button_to topic_path(@topic), method: :patch, params: { publish: true }, class: "btn primary save-card",
-      title: t(".save"), aria: { label: t(".save") }, data: { controller: "publish", action: "publish#save" } do %>
-      <%= icon(:save) %>
-    <% end %>
+    <%= link_to "← #{organization.name}", organization, class: "back", data: { action: "save-card#leave" } %>
+    <%= render "topics/history", topic: @topic %>
+    <%# Three dots open the card's menu: "Ver completo", and "Eliminar tarjeta", which asks first in the modal. %>
+    <div class="card-menu" data-controller="menu" data-action="keydown.esc@document->menu#close click@document->menu#closeOutside">
+      <button class="card-more" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="<%= t(".more") %>"
+        title="<%= t(".more") %>" data-menu-target="button" data-action="menu#toggle"><%= icon(:more) %></button>
+      <div class="me-menu" role="menu" hidden data-menu-target="menu">
+        <%= button_to topic_path(@topic), method: :patch, params: { publish: true }, class: "me-item", role: "menuitem",
+          data: { controller: "flush", action: "flush#go" } do %>
+          <%= icon(:view) %><%= t(".view") %>
+        <% end %>
+        <button class="me-item danger" type="button" role="menuitem" data-action="menu#close modal#open" data-modal-id-param="delete-modal">
+          <%= icon(:trash) %><%= t(".delete") %>
+        </button>
+      </div>
+    </div>
     <%= render "shared/me" %>
   </div>
 
@@ -44,4 +56,14 @@
       <%= render "assistant/messages/bar" %>
     </div>
   </div>
+
+  <%= render layout: "shared/modal", locals: { id: "delete-modal", title: t(".delete") } do %>
+    <div class="modal-body">
+      <p><%= t("topics.edit.delete_confirm", title: @topic.title.presence || t("untitled")) %></p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" type="button" data-action="modal#close"><%= t("topics.edit.cancel") %></button>
+      <%= button_to t("topics.edit.delete_button"), topic_path(@topic), method: :delete, class: "btn primary danger", form: { style: "display: contents" } %>
+    </div>
+  <% end %>
 </div>

@@ -1,10 +1,13 @@
 import { Controller } from "@hotwired/stimulus"
 import AutosaveController from "controllers/autosave_controller"
 
-// "Guardar tarjeta" (the floppy disk): everything still being saved goes first, then the topic is saved.
+// A button that goes only once everything still being saved on the form has been: "Ver completo", undo and redo.
 export default class extends Controller {
-  async save(event) {
-    if (this.flushed) return
+  async go(event) {
+    if (this.flushed) {
+      this.flushed = false
+      return
+    }
     event.preventDefault()
     const button = event.currentTarget
     await AutosaveController.flushAll()

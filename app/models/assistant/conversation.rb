@@ -1,5 +1,5 @@
-# A conversation with Claude, from the field under a draft's card (it fills the draft in through its tools and never
-# saves) or from the widget on an organization's or a card's page (it only answers). Claude is called from
+# A conversation with Claude, from the field under a draft's card (it fills the draft in through its tools, and the
+# card is saved before and after each instruction, so what it wrote is one version to undo) or from the widget on an organization's or a card's page (it only answers). Claude is called from
 # Assistant::ReplyJob, never from the browser; what it says and what it changes on the form reach the page over
 # Turbo Streams.
 #
@@ -44,6 +44,7 @@ class Assistant::Conversation < ApplicationRecord
 
     transaction do
       waiting = waiting_for_file
+      draft.save_card if on_form? && !waiting
       content = []
       if waiting
         content += waiting.pending_results + [ file_result(waiting.file_request, file) ]
@@ -110,6 +111,7 @@ class Assistant::Conversation < ApplicationRecord
   def discard(instruction)
     transaction do
       draft.restore(instruction.card_before)
+      draft.save_card
       messages.where(id: instruction.id..).update_all(dropped: true)
     end
   end
@@ -211,6 +213,7 @@ class Assistant::Conversation < ApplicationRecord
 
       state = if message.role == "notice" then :failed elsif message.file_request then :asking else :done end
       show_bar(state, message.text, file_request: message.file_request)
+      save_card
     end
 
     # What the bar says while it works: the tool it's running.
@@ -222,6 +225,13 @@ class Assistant::Conversation < ApplicationRecord
     def show_bar(state, text, file_request: nil)
       broadcast(:replace, target: "instruction_bar", partial: "assistant/messages/bar",
         locals: { state: state, text: text, instruction: last_instruction, file_request: file_request })
+    end
+
+    # What the instruction changed goes into the card as one version, unless the form was closed meanwhile.
+    def save_card
+      draft = Topic.where(draft: true).find_by(id: topic_id) or return
+      draft.save_card
+      broadcast(:replace, target: "card_history", partial: "topics/history", locals: { topic: draft })
     end
 
     def broadcast(action, **options)

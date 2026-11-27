@@ -85,10 +85,20 @@ es:
     edit:
       new_title: Nueva tarjeta · %{organization}
       edit_title: Editar · %{title}
-      save: Guardar tarjeta
+      view: Ver completo
+      more: Más opciones
+      delete: Eliminar tarjeta
+      delete_confirm: "“%{title}” se elimina con todas sus versiones. No se puede deshacer."
+      delete_button: Eliminar
+      cancel: Cancelar
       name: Nombre de la tarjeta
       instruct: Decime qué agregar o cambiar
       instruction: Indicaciones para el asistente
+    history:
+      saved_at: Guardada %{time}
+      saved_on: Guardada el %{date}
+      undo: Deshacer
+      redo: Rehacer
 
   blocks:
     types:
