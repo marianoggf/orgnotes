@@ -33,6 +33,8 @@ class Organization::Search
 
   private
     def found
+      return failed(:ai_off) unless Current.user.ai_enabled?
+
       response = client.beta.messages.create(**request)
       return failed(:refused) if response.stop_reason == :refusal
 

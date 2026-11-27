@@ -130,6 +130,17 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
 }
 .me-item .t-ico { color: var(--muted); }
 .me-item:hover, .me-item:focus-visible { background: var(--hover); }
+/* "Usar IA": a small switch at the item's end, in the AI's gradient when on. */
+.me-switch-track {
+  position: relative; flex: none; margin-left: auto; width: 32px; height: 18px; border-radius: 999px; background: #dcdcd4;
+  transition: background .15s;
+}
+.me-switch-track::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff;
+  box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: transform .15s;
+}
+.me-switch[aria-checked="true"] .me-switch-track { background: var(--ai-mix); }
+.me-switch[aria-checked="true"] .me-switch-track::after { transform: translateX(14px); }
 /* the settings page: who you are, changing your picture, and Log out */
 .settings { --h-fg: var(--accent); --h-bg: var(--accent-soft); }
 .settings h1 { margin-bottom: 24px; }

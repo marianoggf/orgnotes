@@ -684,6 +684,19 @@ How it works:
   everywhere else. Only the search: the assistant stays on Opus in development too, since Haiku lacks its web
   search tool and would fill cards worse than production does.
 
+## 31. "Usar IA": a switch in your menu that stops the AI's calls
+
+> "Add a toggle here to allow/prevent real AI calls. When off bypass the calls."
+
+- **In the avatar menu**, between Configuración and Cerrar sesión: "Usar IA" with a small switch at its end, in the
+  AI's gradient when on. It's per user (`users.ai_enabled`, on by default) and saved through `settings#update`,
+  back on the page you were on.
+- **Off, nothing calls Claude**: the search and the assistant (widget and the card's field) answer "La IA está
+  apagada. Prendela desde tu menú, arriba a la derecha." where their answer would go. Nothing is made up in its place:
+  no fake cards, no fake changes to a card.
+- For trying things out without spending the API credit, alongside Haiku for the search in development
+  (decision 30).
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

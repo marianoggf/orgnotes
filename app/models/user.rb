@@ -1,5 +1,7 @@
 # Someone who signs in with Google. Everyone has the same permissions; only the allowed emails get in
 # (config.x.allowed_emails). The name and email are Google's; the picture is their own, initials until they upload one.
+# With the AI off (`ai_enabled`, from their menu), their searches and the assistant answer that it's off instead of
+# calling Claude, so trying things out spends nothing.
 class User < ApplicationRecord
   has_many :sessions, dependent: :destroy
   has_many :conversations, class_name: "Assistant::Conversation", dependent: :destroy

@@ -8,6 +8,11 @@
     <%= render "shared/me_who" %>
     <hr class="me-hr">
     <%= link_to settings_path, class: "me-item", role: "menuitem" do %><%= icon(:settings) %><%= t("me.settings") %><% end %>
+    <%# Whether the AI calls Claude for you: off, the search and the assistant say so and spend nothing. %>
+    <%= button_to settings_path, method: :patch, params: { user: { ai_enabled: !Current.user.ai_enabled? } }, class: "me-item me-switch",
+          role: "menuitemcheckbox", aria: { checked: Current.user.ai_enabled? } do %>
+      <%= icon(:spark) %><%= t("me.ai") %><span class="me-switch-track" aria-hidden="true"></span>
+    <% end %>
     <hr class="me-hr">
     <%= button_to session_path, method: :delete, class: "me-item", role: "menuitem" do %><%= icon(:logout) %><%= t("me.sign_out") %><% end %>
   </div>
