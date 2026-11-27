@@ -418,7 +418,7 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
    when it changed) under a box that narrows them down. Clicking a row opens the entry's show page. Rows drag into
    any order: with the mouse from anywhere on the row, on touch by the grip, and with ↑ ↓ on the focused grip. */
 .entries { margin-top: 20px; }
-.entries > .ai-field { margin-bottom: 14px; }
+.entries .search-form { margin-bottom: 14px; }
 .entry-list {
   list-style: none; margin: 0; padding: 10px; position: relative;
   background: var(--surface); border-radius: 24px; box-shadow: var(--shadow);
