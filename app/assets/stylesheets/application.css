@@ -411,6 +411,8 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .ai-field.working { border-color: #d6cff6; box-shadow: 0 0 0 4px rgba(176,153,239,.12); }
 .ai-field.working::before { animation-duration: 1.8s; }
 .ai-field.working .ai-field-badge { animation: ai-field-breathe 1.2s ease-in-out infinite; }
+/* What was sent stays in it, muted, until the answer comes. */
+.ai-field.working textarea { color: var(--muted); }
 .ai-field-spin {
   display: none; width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); border-top-color: #fff;
   animation: ai-spin .8s linear infinite;

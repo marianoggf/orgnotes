@@ -45,7 +45,6 @@ export default class extends Controller {
     this.start()
     await AutosaveController.flushAll()
     const body = new FormData(this.formTarget)
-    this.inputTarget.value = ""
     this.fileTarget.value = ""
     const bar = this.barTarget
     try {
@@ -70,6 +69,7 @@ export default class extends Controller {
     if (state === "working" && !this.working) this.start()
     if (!state || state === "working") return
 
+    if (state === "done") this.inputTarget.value = ""
     this.stop()
     bar.classList.add("waiting")
     await (this.typing || Promise.resolve())
@@ -84,6 +84,7 @@ export default class extends Controller {
     if (!bubble) return
 
     const asking = bubble.dataset.asking === "true"
+    this.inputTarget.value = ""
     this.stop()
     if (asking) {
       this.lock(true)
@@ -134,15 +135,19 @@ export default class extends Controller {
     setTimeout(clear, 400)
   }
 
+  // What was sent stays in the field, muted and read-only, until the assistant answers; then it goes. If it fails,
+  // it stays, to send again.
   start() {
     this.working = true
     this.field.classList.add("working")
+    this.inputTarget.readOnly = true
     this.lock(true)
   }
 
   stop() {
     this.working = false
     this.field.classList.remove("working")
+    this.inputTarget.readOnly = false
   }
 
   // It ended without a question: the card can be edited again.

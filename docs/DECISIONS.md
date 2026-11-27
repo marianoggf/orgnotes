@@ -820,6 +820,10 @@ API to drop it instead was added and taken back: see the standing rule on API se
   error), and once what it wrote has been typed out: the card and the parts to add can't be touched, and undo and
   redo fade. A question keeps it locked; the field stays open for the answer. × on the question unlocks it, since
   it puts the question away.
+- **What was sent stays in the field**, muted and read-only, until the assistant answers (its question, an answer
+  in the bubble, or done); then it goes. If it fails it stays, to send again. > "Cuando se manda el mensaje, debería
+  seguir lo escrito dentro del textfield, en un tono más muted hasta que el agente responda. Por supuesto, no se
+  puede editar hasta ese entonces."
 
 ## 37. The assistant's answer isn't shown, and Descartar is gone
 
