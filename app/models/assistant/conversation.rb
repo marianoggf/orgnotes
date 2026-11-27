@@ -164,12 +164,16 @@ class Assistant::Conversation < ApplicationRecord
     def request
       {
         model: MODEL, max_tokens: 16_000, output_config: { effort: :low },
+        # Its earlier thinking is bound to the system prompt and tools it was made with, and the system prompt holds
+        # every card of the organization, which changes as cards save themselves. When they no longer match, that
+        # thinking is left out instead of the request failing.
+        thinking: { type: :adaptive, block_binding: { prefix_mismatch_behavior: :drop_block } },
         system_: [ { type: "text", text: Assistant::Prompt.new(self).to_s, cache_control: { type: "ephemeral" } } ],
         cache_control: { type: "ephemeral" },
         tools: Assistant::Tools.for(self).map(&:definition) + [ Assistant::Tools::WEB_SEARCH ],
         messages: messages.for_claude.map(&:to_api),
         # A request Claude declines is tried again on the model Anthropic picks for it.
-        betas: [ "server-side-fallback-2026-07-01" ], fallbacks: :default
+        betas: [ "server-side-fallback-2026-07-01", "thinking-binding-controls-2026-08-01" ], fallbacks: :default
       }
     end
 
