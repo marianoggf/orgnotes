@@ -36,7 +36,7 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".site.badge", "CUIT 30-11111111-1"
     assert_equal [ "A qué se dedican", "Con quién hablar", "Papeles" ], css_select(".entry-link").map(&:text)
     assert_select ".entry-peek", "Engorde de ganado en un campo de Mendoza."
-    assert_select ".entries .ai-field .ai-field-badge + input[type=search][name=query][placeholder='¿Qué estás buscando?'][data-search-target=input] + button.ai-field-send"
+    assert_select ".entries .ai-field .ai-field-badge + input[type=search][name=query][placeholder='¿Qué estás buscando?'][data-search-target=input] + button.ai-field-mic[aria-label=Hablar] + button.ai-field-send"
     assert_select "#details-modal input[name='organization[name]'][value='Aldea S.A.']"
   end
 
