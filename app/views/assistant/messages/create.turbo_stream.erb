@@ -1,6 +1,6 @@
-<% if @conversation.on_form? %>
-  <%= turbo_stream.replace "instruction_bar", partial: "assistant/messages/bar", locals: { state: :working, text: t("assistant.steps.reading") } %>
-<% else %>
+<%# On the card's field nothing shows until the assistant takes its first step: the field's badge turns into a
+    spinner while it works. %>
+<% unless @conversation.on_form? %>
   <%= turbo_stream.append "assistant_thread", partial: "assistant/messages/message", locals: { message: @message } %>
   <%= turbo_stream.replace "assistant_conversation", partial: "assistant/messages/conversation", locals: { conversation: @conversation } %>
 <% end %>

@@ -557,8 +557,12 @@ How it works:
   organization's page and this field both render it, so a change to its look shows in both.
 - **Its own conversation.** The field talks to the draft's second conversation (`instructions`), apart from the
   widget's, so its answers don't open the widget and its messages don't show there. The widget stays as it was.
-- **The bar**: "Leo la tarjeta…" when it's sent, then one step per tool the assistant runs ("Le pongo título…",
-  "Armo una lista de tareas…"), then its one-line answer with Descartar. A request for a file shows its question
+- **The bar**: nothing when it's sent, then one step per tool the assistant runs ("Le pongo título…",
+  "Armo una lista de tareas…"), then its one-line answer with Descartar. It used to start with "Leo la tarjeta…", but
+  there's no reading apart from the reply: the card goes to Claude with each instruction, and Claude keeps nothing
+  between calls, so reading it ahead can't save the wait. > "Entonces la UI está mal. No debería mostrar nada. Solo
+  quizá un loader": while it works, the field's badge shows a spinner in place of its sparkle (in every AI field,
+  since they share the component). A request for a file shows its question
   with the upload button there; an error shows what went wrong.
 - **Typed out**: each title or block that arrives while it works is typed into the card, fast (8 ms a letter, 14
   for the title); the answer waits until the typing is done.

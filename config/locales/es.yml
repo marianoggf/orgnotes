@@ -163,7 +163,6 @@ es:
     discard: Descartar
     # What the bar under the card form's field says while the assistant works: the tool it's running.
     steps:
-      reading: Leo la tarjeta
       working: Trabajo en la tarjeta
       set_title: Le pongo título
       add_block:

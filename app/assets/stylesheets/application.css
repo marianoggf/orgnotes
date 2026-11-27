@@ -407,12 +407,18 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
   white-space: pre-wrap; overflow-wrap: anywhere;
 }
 .ai-field textarea::placeholder { color: var(--faint); opacity: 1; }
-/* While the assistant works on it, the sheen speeds up and the badge breathes. */
+/* While the assistant works on it, the sheen speeds up, the badge breathes and its sparkle turns into a spinner. */
 .ai-field.working { border-color: #d6cff6; box-shadow: 0 0 0 4px rgba(176,153,239,.12); }
 .ai-field.working::before { animation-duration: 1.8s; }
 .ai-field.working .ai-field-badge { animation: ai-field-breathe 1.2s ease-in-out infinite; }
+.ai-field-spin {
+  display: none; width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); border-top-color: #fff;
+  animation: ai-spin .8s linear infinite;
+}
+.ai-field.working .ai-field-badge .t-ico { display: none; }
+.ai-field.working .ai-field-spin { display: block; }
 @keyframes ai-field-breathe { 50% { box-shadow: 0 0 0 6px rgba(176,153,239,.22); } }
-@media (prefers-reduced-motion: reduce) { .ai-field::before, .ai-field-badge { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .ai-field::before, .ai-field-badge, .ai-field-spin { animation: none !important; } }
 /* The microphone at its end ("Words arrive in colour", picked from 10 proposals, decision 28): a click turns it into a
    stop with a small wave beside it, and what's heard is written in the field as it's said, each word arriving in
    the AI's gradient and settling into plain text. */
