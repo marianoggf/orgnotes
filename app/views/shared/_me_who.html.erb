@@ -1,5 +1,5 @@
 <div class="me-who">
-  <span class="me-av me-av-lg"><%= initials_for(Current.user.name) %></span>
+  <%= avatar_for(Current.user, class: "me-av-lg") %>
   <div>
     <div class="me-name"><%= Current.user.name %></div>
     <div class="me-mail"><%= Current.user.email %></div>

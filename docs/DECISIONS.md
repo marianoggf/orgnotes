@@ -627,6 +627,32 @@ How it works:
 - **Same round**: the search says "¿Qué tarjeta estás buscando?", and on a card's page the pencil is always
   shown, not only on hover.
 
+## 29. One "Configuración", and your own picture
+
+> "Solo van a poder cambiar la foto y cerrar la sesión actual. Mergealas. Agregá el feature para cambiar la imagen"
+
+- **Account and Settings are one entry.** Both led to the same page, and there's nothing about you to change
+  besides your picture: the name and email are Google's. The menu is now your name and email, *Configuración*, a
+  hairline, *Cerrar sesión*. They split again only if there's more about you to manage (other sessions, leaving)
+  or settings only some can change.
+- **Your picture** takes the place of your initials everywhere they show (the avatar at the top right, the menu,
+  settings). It's yours, not taken from Google.
+  > "que sea algo así [the logo's pencil and modal] lo del cambio de imagen"
+
+  It changes the way a company's logo does: on settings, a pencil on your avatar (on hover, always on touch
+  screens) opens a modal "Tu foto" with a big preview, two choices, your initials and a picture, and "Guardar".
+  Picking the picture opens the file picker, and one dropped on the modal is picked too. Saving the initials lets
+  go of the picture.
+- **The card stays as it is.** Two rounds of options on the settings page (`explorations/settings-alternatives`,
+  ten layouts of the card, and `-2`, ten that take more sections: stacked cards, grouped rows, a side menu, tabs,
+  a profile and a list, tiles, an accordion…) were set aside:
+  > "Olvidate de eso. Usemos el original"
+
+  The way the page grows is decided when there's a second section.
+- **Only this session's *Cerrar sesión***: no list of other devices.
+- The picture is kept as uploaded, like the other images (no libvips here), so a big photo is loaded whole for a
+  36px circle. Fine for a family; shrink it in the browser if it ever shows.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

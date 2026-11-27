@@ -25,7 +25,6 @@ es:
       short: "%-d %b %Y"
 
   me:
-    account: Cuenta
     settings: Configuración
     sign_out: Cerrar sesión
 
@@ -176,3 +175,10 @@ es:
     show:
       title: Configuración
       back: ← Todas las empresas
+      change_avatar: Cambiar foto
+    avatar:
+      title: Tu foto
+      choices: Iniciales o foto
+      initials: Iniciales
+      image: Foto
+      save: Guardar
