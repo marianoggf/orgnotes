@@ -24,6 +24,9 @@ module Orgnotes
     # Who may sign in. Everyone in the list has the same permissions.
     config.x.allowed_emails = %w[ marianoggf@gmail.com ]
 
+    # Where the nightly backups go (Backup). Outside the app, since they hold the real data.
+    config.x.backup_folder = ENV.fetch("ORGNOTES_BACKUP_DIR") { File.expand_path("~/orgnotes-backups") }
+
     # A new logo or file isn't an edit: "Actualizado" only moves when the details or the content change.
     config.active_storage.touch_attachment_records = false
 

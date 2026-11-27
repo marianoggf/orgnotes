@@ -443,6 +443,16 @@ to the prototype and to the sections above.
   bubble says what happened; what the user said stays on screen.
 - **One message at a time**: the box doesn't send while the assistant is working (the prototype queued them).
 
+**Backups (step 5)**
+
+- **Where:** `~/orgnotes-backups` by default (outside the app, since they hold the real data), or
+  `ORGNOTES_BACKUP_DIR`. One folder per backup, named by its time, with `database.dump` (`pg_dump`, custom format,
+  primary database only) and `storage/`.
+- **Files are hard-linked to the previous backup** when it already has them (stored files never change), so each
+  backup is complete on its own without thirty full copies of every picture and video.
+- **Nightly at 3am** through Solid Queue's recurring tasks, in production only; in development it runs by hand.
+- GitHub CI's PostgreSQL is pinned to 14, the version used here, so `pg_dump` in the tests matches the server.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like
