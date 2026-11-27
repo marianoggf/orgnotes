@@ -5,7 +5,7 @@ import { Controller } from "@hotwired/stimulus"
 // still guessing change as it hears more. Twenty seconds without a word, a second click or a press outside end it
 // and leave the words in the input, after what was typed, as if typed (the search narrows down); nothing is sent.
 // Esc drops what was said. The browser does the listening (Chrome and Safari); where it can't, there's no
-// microphone. The wave by the stop button moves with the microphone's sound (decision 27).
+// microphone. The wave by the stop button moves with the microphone's sound (decision 28).
 export default class extends Controller {
   static targets = [ "button", "words", "status", "wave" ]
   static values = { speak: String, stop: String, listening: String, noMicrophone: String, notHeard: String }
