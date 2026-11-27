@@ -756,3 +756,20 @@ html:has(.modal[open]) { overflow: hidden; }
 .btn-google { gap: 12px; padding: 11px 22px 11px 16px; background: #131314; color: #e3e3e3; }
 .btn-google:hover { background: #2a2a2c; }
 .btn-google svg { width: 20px; height: 20px; flex: none; }
+
+/* Between the list and a company the page slides (decision 30): towards the company, to the left; back to the
+   list, to the right. Only those two pages ask Turbo for it, and Turbo leaves it out with reduced motion. */
+@keyframes slide-out-left { to { transform: translateX(-100%); } }
+@keyframes slide-in-from-right { from { transform: translateX(100%); } }
+@keyframes slide-out-right { to { transform: translateX(100%); } }
+@keyframes slide-in-from-left { from { transform: translateX(-100%); } }
+::view-transition-old(root), ::view-transition-new(root) {
+  mix-blend-mode: normal; animation-duration: .35s; animation-timing-function: cubic-bezier(.32,.72,0,1);
+}
+:root:has(.company)::view-transition-old(root) { animation-name: slide-out-left; }
+:root:has(.company)::view-transition-new(root) { animation-name: slide-in-from-right; }
+:root:has(.list-head)::view-transition-old(root) { animation-name: slide-out-right; }
+:root:has(.list-head)::view-transition-new(root) { animation-name: slide-in-from-left; }
+/* Saving a company's details comes back to the same page: no slide. */
+:root[data-turbo-visit-direction=none]::view-transition-old(root),
+:root[data-turbo-visit-direction=none]::view-transition-new(root) { animation: none; }

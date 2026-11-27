@@ -1,4 +1,5 @@
 <% content_for :title, "#{@organization.name} · #{t("app.name")}" %>
+<%= render "slide" %>
 
 <%= turbo_stream_from Current.user, @organization %>
 <div class="company" data-controller="modal">

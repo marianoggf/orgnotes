@@ -653,6 +653,20 @@ How it works:
 - The picture is kept as uploaded, like the other images (no libvips here), so a big photo is loaded whole for a
   36px circle. Fine for a family; shrink it in the browser if it ever shows.
 
+## 30. The page slides between the list and a company
+
+> "I want for the home page to slide to the left and render a biz when a biz is clicked on"
+
+- **Opening a company slides the list out to the left** and the company in from the right, like a phone app.
+  Going back to the list, by the link or the browser, slides the other way.
+- **Only between those two pages.** The browser's View Transitions, through Turbo, and Turbo animates only when
+  both pages ask for it, so a card's page, the form and settings change as before. Which way it slides follows the
+  page arrived at, so the browser's forward button slides the right way too. Saving a company's details, which
+  comes back to the same page, doesn't slide.
+- **No banner for browsers without it.** Every current one has it (Firefox since 144); an older one just changes
+  page as before, and losing an animation isn't worth asking anyone to switch browsers.
+- With reduced motion turned on, Turbo leaves the slide out.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like
