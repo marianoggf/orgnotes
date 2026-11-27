@@ -17,7 +17,7 @@
     <%= render "shared/me" %>
   </div>
 
-  <section class="card section <%= "card-new" if flash[:fresh] == @topic.id %>">
+  <section class="card section slide-item <%= "card-new" if flash[:fresh] == @topic.id %>">
     <h2><%= title %></h2>
     <p class="updated show-updated"><%= t(".updated", ago: ago(@topic.updated_at)) %></p>
     <%= button_to organization_topics_path(@organization), params: { original_id: @topic.id }, class: "section-edit", aria: { label: t(".edit", title: title) } do %>

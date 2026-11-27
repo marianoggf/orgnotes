@@ -663,12 +663,19 @@ How it works:
 - **The general is to the left, the particular to the right.** Opening a company, a card, or a new card's form
   slides the page out to the left and the new one in from the right, like a phone app. Going back, by the link or
   the browser, slides the other way.
-- **Between cards it follows the arrows**: › slides like going in, ‹ like coming back.
+- **Between cards only the card slides**, following the arrows: › brings the next one in from the right, ‹ the
+  previous one from the left. The top (the way back, "3 de 9", the arrows) stays put.
+  > "Para el caso de [the arrows], que solo las cards hagan en slide"
+
+  A page marks what slides among its siblings with `.slide-item`.
+- **The assistant's widget never slides**: "El widged debería ser siempre estático".
 - **A page says where it is, not where it goes.** Each one says how deep it is (the list 0, a company 1, a card or a
   new card's form 2, the form editing a card 3) and, among pages as deep, its place (a card's position). Comparing
   the page you leave with the one you reach gives the way, so the browser's back and forward slide right too, and a
   new section only has to say its depth. A page that says nothing (settings, sign-in) changes as before, and so does
   coming back to the same page, like saving a company's details.
+- **No widget on the card form**: "El widget no debería aparecen en la página de edición de una card". The
+  field under the card (decision 26) is how you ask for changes there.
 - It's the browser's View Transitions, through Turbo. **No banner for browsers without them.** Every current one
   has them (Firefox since 144); an older one just changes page as before, and losing an animation isn't worth
   asking anyone to switch browsers.

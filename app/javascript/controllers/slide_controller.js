@@ -1,22 +1,26 @@
 import { Controller } from "@hotwired/stimulus"
 
 // Which way the page slides (decision 30). A page says how deep it is (data-depth on the body: the list 0, a company
-// 1, a card 2…) and, among pages as deep, its place (data-order). Going deeper or further along slides forward,
-// coming back slides back, and anything else just changes page.
+// 1, a card 2…) and, among pages as deep, its place (data-order). Going deeper or coming back slides the page in or
+// out; moving among pages as deep slides only what they mark as their item (.slide-item), to the next or the
+// previous. Anything else just changes page.
 export default class extends Controller {
   // Kept until the page has loaded: a cached copy and then the fresh page can both render in one visit.
   prepare(event) {
-    const direction = this.#direction(document.body.dataset, event.detail.newBody.dataset)
-    if (direction) this.element.dataset.slide = direction
+    const slide = this.#slide(document.body.dataset, event.detail.newBody.dataset)
+    if (slide) this.element.dataset.slide = slide
   }
 
   finish() {
     delete this.element.dataset.slide
   }
 
-  #direction(from, to) {
-    const step = this.#compare(from.depth, to.depth) || (from.depth === to.depth && this.#compare(from.order, to.order))
-    if (step) return step > 0 ? "forward" : "back"
+  #slide(from, to) {
+    const depth = this.#compare(from.depth, to.depth)
+    if (depth) return depth > 0 ? "in" : "out"
+
+    const order = from.depth === to.depth && this.#compare(from.order, to.order)
+    if (order) return order > 0 ? "next" : "previous"
   }
 
   #compare(from, to) {

@@ -59,9 +59,9 @@ class Assistant::MessagesControllerTest < ActionDispatch::IntegrationTest
     assert_response :no_content
   end
 
-  test "the widget is on the form and on the organization's page" do
+  test "the widget is on the organization's page, not on the form" do
     get edit_topic_url(topics(:new_draft))
-    assert_select ".ai textarea[placeholder='#{I18n.t("assistant.form_placeholder")}']"
+    assert_select ".ai", count: 0
 
     get organization_url(organizations(:aldea))
     assert_select ".ai textarea[placeholder='Preguntame sobre Aldea S.A.']"

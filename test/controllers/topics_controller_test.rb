@@ -128,6 +128,7 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     get topic_url(topics(:people))
 
     assert_select "body[data-depth='2'][data-order='1']"
+    assert_select "section.card.slide-item", 1
   end
 
   test "a new card's form is as deep as a card, and editing one goes a step into it" do

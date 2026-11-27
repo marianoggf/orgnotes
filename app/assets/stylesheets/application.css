@@ -758,16 +758,24 @@ html:has(.modal[open]) { overflow: hidden; }
 .btn-google svg { width: 20px; height: 20px; flex: none; }
 
 /* Pages slide from the general to the particular (decision 30): one more particular comes in from the right, one
-   more general from the left. The slide controller says which way; without it the page changes as before. Turbo
-   leaves it out with reduced motion. */
+   more general from the left, and among pages as deep only their item slides (a card, between cards). The slide
+   controller says which; without it the page changes as before. The assistant's widget never slides. Turbo leaves
+   it all out with reduced motion. */
 @keyframes slide-out-left { to { transform: translateX(-100%); } }
 @keyframes slide-in-from-right { from { transform: translateX(100%); } }
 @keyframes slide-out-right { to { transform: translateX(100%); } }
 @keyframes slide-in-from-left { from { transform: translateX(-100%); } }
-::view-transition-old(root), ::view-transition-new(root) {
+.slide-item { view-transition-name: slide-item; }
+.ai { view-transition-name: assistant; }
+::view-transition-old(root), ::view-transition-new(root),
+::view-transition-old(slide-item), ::view-transition-new(slide-item) {
   animation: none; mix-blend-mode: normal; animation-duration: .35s; animation-timing-function: cubic-bezier(.32,.72,0,1);
 }
-[data-slide=forward]::view-transition-old(root) { animation-name: slide-out-left; }
-[data-slide=forward]::view-transition-new(root) { animation-name: slide-in-from-right; }
-[data-slide=back]::view-transition-old(root) { animation-name: slide-out-right; }
-[data-slide=back]::view-transition-new(root) { animation-name: slide-in-from-left; }
+[data-slide=in]::view-transition-old(root), [data-slide=in]::view-transition-old(slide-item),
+[data-slide=next]::view-transition-old(slide-item) { animation-name: slide-out-left; }
+[data-slide=in]::view-transition-new(root), [data-slide=in]::view-transition-new(slide-item),
+[data-slide=next]::view-transition-new(slide-item) { animation-name: slide-in-from-right; }
+[data-slide=out]::view-transition-old(root), [data-slide=out]::view-transition-old(slide-item),
+[data-slide=previous]::view-transition-old(slide-item) { animation-name: slide-out-right; }
+[data-slide=out]::view-transition-new(root), [data-slide=out]::view-transition-new(slide-item),
+[data-slide=previous]::view-transition-new(slide-item) { animation-name: slide-in-from-left; }
