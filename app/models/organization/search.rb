@@ -59,8 +59,9 @@ class Organization::Search
     end
 
     # The assistant's model, or a cheaper one where the environment says so (Haiku in development, decision 30).
+    # An unset `config.x` key reads as an empty set of options, not nil, hence `presence`.
     def model
-      Rails.configuration.x.search_model || Assistant::Conversation::MODEL
+      Rails.configuration.x.search_model.presence || Assistant::Conversation::MODEL
     end
 
     def client

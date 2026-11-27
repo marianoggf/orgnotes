@@ -674,6 +674,7 @@ How it works:
   company's saved cards it names are shown, once each.
 - The picks take the list's place, each with Claude's reason (a dozen words at most) where the card's first line
   goes. The results don't drag. Emptying the box brings the list back.
+  While it searches the box is read-only, so it can't be emptied or sent again before the answer comes.
 - Nothing found says "En <empresa>, ninguna tarjeta coincide con “…”"; a failed call says why, with the assistant's messages.
 - The model is the assistant's (`claude-opus-5-5`) at low effort: about 2 to 3 seconds; the field breathes meanwhile.
   Haiku 5.5 was measured on the same six searches: faster (1 to 2 seconds) and about 35 times cheaper, but it added
