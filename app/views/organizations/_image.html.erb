@@ -1,21 +1,33 @@
-<%# Changing or removing the logo or the cover: a big preview, "Quitar" on the left and the upload on the right.
-    An image dropped on the modal is uploaded too. %>
+<%# Changing the logo or the cover: a big preview, then a row of choices, the colours and last an image, and
+    "Guardar". Picking the image opens the file picker; an image dropped on the modal is picked too. A colour
+    saved lets go of the image. %>
 <% image = organization.public_send(kind) %>
+<% hue = organization.public_send("#{kind}_hue") %>
 <%= render layout: "shared/modal", locals: { id: "#{kind}-modal", title: t("organizations.image.#{kind}") } do %>
-  <%= form_with model: organization, data: { controller: "upload", upload_over_class: "dragging", action: "dragover->upload#over dragleave->upload#leave drop->upload#drop" } do |form| %>
+  <%= form_with model: organization, data: { controller: "upload look", upload_over_class: "dragging", action: "dragover->upload#over dragleave->upload#leave drop->upload#drop" } do |form| %>
     <div class="modal-body">
       <div class="image-edit" data-upload-target="zone">
-        <div class="preview-<%= kind %> <%= "has-image" if image.attached? %>" style="<%= image_style(image) %>"><%= monogram_for(organization) if kind == :logo %></div>
+        <div class="preview-<%= kind %> <%= "has-image" if image.attached? %>" style="<%= look_style(organization, kind) %>"
+          data-look-target="preview"><%= monogram_for(organization) if kind == :logo %></div>
       </div>
-      <%= form.file_field kind, accept: "image/*", hidden: true, data: { upload_target: "input", action: "change->upload#submit" } %>
+      <div class="looks looks-<%= kind %>" role="radiogroup" aria-label="<%= t("organizations.image.choices") %>">
+        <% Organization::HUES.times do |index| %>
+          <label class="look" style="<%= hue_style(index) %>">
+            <%= form.radio_button "#{kind}_hue", index, checked: !image.attached? && hue == index,
+              aria: { label: t("organizations.image.colours")[index] }, data: { action: "change->look#colour" } %>
+          </label>
+        <% end %>
+        <label class="look look-image" style="<%= image_style(image) %>">
+          <%= form.radio_button "#{kind}_hue", hue, id: "#{kind}_image", checked: image.attached?,
+            aria: { label: t("organizations.image.image") }, data: { look_target: "image", action: "click->look#image click->upload#pick" } %>
+          <%= icon(:picture) %>
+        </label>
+      </div>
+      <%= form.hidden_field kind, value: "", id: nil, disabled: true, data: { look_target: "remove" } %>
+      <%= form.file_field kind, accept: "image/*", hidden: true, data: { upload_target: "input", look_target: "file", action: "change->look#picked" } %>
     </div>
     <div class="modal-foot">
-      <% if image.attached? %>
-        <%= form.button t("organizations.image.remove"), name: "organization[#{kind}]", value: "", class: "btn danger", data: { align: "start" } %>
-      <% end %>
-      <button type="button" class="btn primary" data-action="upload#pick">
-        <%= t(image.attached? ? "organizations.image.change" : "organizations.image.upload") %>
-      </button>
+      <%= form.submit t("organizations.image.save"), class: "btn primary" %>
     </div>
   <% end %>
 <% end %>

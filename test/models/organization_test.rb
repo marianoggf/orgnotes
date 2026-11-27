@@ -8,8 +8,12 @@ class OrganizationTest < ActiveSupport::TestCase
     assert_equal "crisnama-sas", organization.to_param
   end
 
-  test "gets the next colour" do
-    assert_equal Organization.count % Organization::HUES, Organization.create!(name: "Nueva").hue
+  test "starts with the first colour for its logo and its cover, and takes only the ones there are" do
+    organization = Organization.create!(name: "Nueva")
+
+    assert_equal [ 0, 0 ], [ organization.logo_hue, organization.cover_hue ]
+    assert_not organization.update(logo_hue: Organization::HUES)
+    assert_not organization.update(cover_hue: -1)
   end
 
   test "needs a name and a unique slug" do

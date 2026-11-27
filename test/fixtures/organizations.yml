@@ -7,7 +7,6 @@ aldea:
   badge: CUIT 30-11111111-1
   industry: Agropecuaria
   city: Mendoza
-  hue: 0
 
 bosque:
   slug: bosque
@@ -15,4 +14,5 @@ bosque:
   tagline: Alquila un galpón
   industry: Inmobiliaria
   city: Córdoba
-  hue: 1
+  logo_hue: 2
+  cover_hue: 1

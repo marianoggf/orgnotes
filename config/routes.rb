@@ -13,7 +13,7 @@ Rails.application.routes.draw do
   resource :settings, only: :show
 
   namespace :assistant do
-    resources :messages, only: :create
+    resources :messages, only: %i[ create destroy ]
   end
 
   get "up" => "rails/health#show", as: :rails_health_check

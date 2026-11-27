@@ -27,6 +27,12 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
     assert_nil @questions.ask("  ")
   end
 
+  test "on a card's page the question starts with the card that's open" do
+    text = @questions.ask("¿Quién es?", open_topic: topics(:people)).content.last["text"]
+
+    assert_equal %(<open_card>{"topic_id":#{topics(:people).id},"title":"Con quién hablar"}</open_card>\n\n¿Quién es?), text
+  end
+
   test "it runs the tools it calls, then answers" do
     instruction = @form.ask("Una lista de tareas")
     fake = claude_answers(@form,
@@ -161,5 +167,54 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
     assert_match "Engorde de ganado en un campo de Mendoza.", prompt
     assert_match "Bosque SAS (bosque)", prompt
     assert_match "You help the user fill in a card", Assistant::Prompt.new(@form).to_s
+  end
+
+  test "from the card's field, an instruction keeps the card as it was" do
+    topics(:new_draft).blocks.create!(type: "Block::Text", content: "Hola")
+
+    instruction = assistant_conversations(:instructions_on_draft).ask("Una lista")
+
+    assert_equal "", instruction.card_before["title"]
+    assert_equal [ "Hola" ], instruction.card_before["blocks"].pluck("content")
+    assert_nil @form.ask("Una lista").card_before
+  end
+
+  test "from the card's field, the run shows in the bar: each step, then the answer with Descartar" do
+    conversation = assistant_conversations(:instructions_on_draft)
+    instruction = conversation.ask("Una lista de tareas")
+    claude_answers(conversation,
+      claude_message(:tool_use,
+        { type: "tool_use", id: "t1", name: "set_title", input: { title: "Pendientes" } },
+        { type: "tool_use", id: "t2", name: "add_block", input: { type: "todo", todos: [ { text: "Llamar", done: false } ] } }),
+      claude_message(:end_turn, { type: "text", text: "Le puse título y armé las tareas." }))
+
+    streams = capture_turbo_stream_broadcasts(conversation.stream) { conversation.reply_to(instruction) }
+
+    bars = streams.select { |stream| stream["target"] == "instruction_bar" }.map { |stream| stream.css("em").text }
+    assert_equal [ "Le pongo título…", "Armo una lista de tareas…", "Le puse título y armé las tareas." ], bars
+    assert_match "Descartar", streams.last.to_html
+    assert streams.none? { |stream| stream["target"] == "assistant_thread" }
+  end
+
+  test "Descartar puts the card back as it was before the instruction, and Claude no longer counts on it" do
+    draft = topics(:new_draft)
+    hola = draft.blocks.create!(type: "Block::Text", content: "Hola")
+    list = draft.blocks.create!(type: "Block::List", content: [ "uno" ])
+    conversation = assistant_conversations(:instructions_on_draft)
+    instruction = conversation.ask("Cambiá todo")
+    conversation.messages.create!(role: "assistant", content: [ { type: "text", text: "Listo." } ], text: "Listo.")
+
+    draft.update!(title: "Otro")
+    hola.update!(content: "Chau")
+    list.destroy!
+    draft.blocks.create!(type: "Block::Todo", content: [ [ false, "Nueva" ] ])
+
+    conversation.discard(instruction)
+
+    draft.reload
+    assert_equal "", draft.title
+    assert_equal [ "Hola", [ "uno" ] ], draft.blocks.map(&:content)
+    assert_equal [ hola.id, list.id ], draft.blocks.map(&:id)
+    assert_empty conversation.messages.for_claude
   end
 end

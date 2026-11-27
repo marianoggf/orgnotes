@@ -56,6 +56,27 @@ class Topic < ApplicationRecord
     { topic_id: id, title: title, updated: updated_at.to_date.iso8601, blocks: blocks.map(&:to_assistant) }
   end
 
+  # The draft as it is, kept with an instruction to the assistant so Descartar can put it back (`restore`).
+  def snapshot
+    { "title" => title, "blocks" => blocks.map { |block| block.slice("id", "type", "position", "content") } }
+  end
+
+  # Puts the draft back as `snapshot` had it: its title, and its blocks with their content and order. Blocks added
+  # since go. A picture, video or document block removed since can't come back, since its files went with it.
+  def restore(snapshot)
+    transaction do
+      reload.update!(title: snapshot["title"])
+      blocks.where.not(id: snapshot["blocks"].pluck("id")).destroy_all
+      snapshot["blocks"].each do |saved|
+        block = blocks.find_by(id: saved["id"]) || saved["type"].constantize.new(id: saved["id"], topic: self)
+        next if block.new_record? && block.shape == :files
+
+        block.update!(position: saved["position"], content: saved["content"])
+      end
+      blocks.reset
+    end
+  end
+
   # One line of it for the organization's list: its first text, or else its first block's lines.
   def peek
     blocks.find { |block| block.is_a?(Block::Text) }&.content || blocks.first&.peek.to_s
