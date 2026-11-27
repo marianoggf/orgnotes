@@ -50,6 +50,26 @@ module ActiveSupport
       FakeClaude.new(responses).tap { |fake| conversation.define_singleton_method(:client) { fake } }
     end
 
+    # Makes every Claude client made inside the block a FakeClaude with these responses, for code that makes its
+    # own client in a request.
+    def with_claude_answering(*responses)
+      fake = FakeClaude.new(responses)
+      Anthropic::Client.define_singleton_method(:new) { |**| fake }
+      yield fake
+    ensure
+      Anthropic::Client.singleton_class.remove_method(:new)
+    end
+
+    # Gives AiCalls a file of its own for the block, so tests that turn the AI off don't share tmp/ai-off-test.txt.
+    def with_ai_calls_file
+      Dir.mktmpdir do |dir|
+        AiCalls.define_singleton_method(:file) { Pathname(dir).join("ai-off.txt") }
+        yield
+      ensure
+        AiCalls.singleton_class.remove_method(:file)
+      end
+    end
+
     def claude_message(stop_reason, *content)
       Anthropic::Beta::BetaMessage.new(
         id: "msg_test", type: :message, role: :assistant, model: Assistant::Conversation::MODEL, content: content,

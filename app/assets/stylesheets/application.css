@@ -130,6 +130,17 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
 }
 .me-item .t-ico { color: var(--muted); }
 .me-item:hover, .me-item:focus-visible { background: var(--hover); }
+/* "Usar IA": a small switch at the item's end, in the AI's gradient when on. */
+.me-switch-track {
+  position: relative; flex: none; margin-left: auto; width: 32px; height: 18px; border-radius: 999px; background: #dcdcd4;
+  transition: background .15s;
+}
+.me-switch-track::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff;
+  box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: transform .15s;
+}
+.me-switch[aria-checked="true"] .me-switch-track { background: var(--ai-mix); }
+.me-switch[aria-checked="true"] .me-switch-track::after { transform: translateX(14px); }
 /* the settings page: who you are, changing your picture, and Log out */
 .settings { --h-fg: var(--accent); --h-bg: var(--accent-soft); }
 .settings h1 { margin-bottom: 24px; }
@@ -471,7 +482,28 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
    when it changed) under a box that narrows them down. Clicking a row opens the entry's show page. Rows drag into
    any order: with the mouse from anywhere on the row, on touch by the grip, and with ↑ ↓ on the focused grip. */
 .entries { margin-top: 20px; }
-.entries > .ai-field { margin-bottom: 14px; }
+.entries .search-form { margin-bottom: 14px; }
+/* While Claude searches the box is locked, and shows it ("The text shimmers" with "A bar along the edge", picked
+   from 5 proposals, decision 30): what was sent turns grey with the AI's violet sweeping through it, the microphone
+   steps aside, and a thin bar in the AI's gradient runs along the field's bottom edge. */
+.search-form .ai-field.working, .search-form .ai-field.working textarea { cursor: progress; }
+.search-form .ai-field.working .ai-field-mic { display: none; }
+.search-form .ai-field.working textarea {
+  color: transparent; -webkit-text-fill-color: transparent;
+  background: linear-gradient(90deg, #b9b9b0 0%, #b9b9b0 35%, var(--ai-violet) 50%, #b9b9b0 65%, #b9b9b0 100%) 0 0 / 300% 100%;
+  -webkit-background-clip: text; background-clip: text; animation: search-shimmer 1.8s linear infinite;
+}
+@keyframes search-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.search-form .ai-field.working::after {
+  content: ""; position: absolute; left: 24px; right: 24px; bottom: 0; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--ai-blue), var(--ai-violet), var(--ai-lilac)) no-repeat -60% 0 / 35% 100%, #ece8fb;
+  animation: search-bar 1.3s ease-in-out infinite;
+}
+@keyframes search-bar { from { background-position: -60% 0, 0 0; } to { background-position: 160% 0, 0 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .search-form .ai-field.working textarea { animation: none; background-position: 50% 0; }
+  .search-form .ai-field.working::after { animation: none; background-size: 100% 100%; background-position: 0 0; }
+}
 .entry-list {
   list-style: none; margin: 0; padding: 10px; position: relative;
   background: var(--surface); border-radius: 24px; box-shadow: var(--shadow);
@@ -511,6 +543,7 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
   box-shadow: 0 12px 32px rgba(30,30,20,.14), 0 0 0 2px var(--h-bg);
 }
 .entries-none { background: var(--surface); border-radius: 24px; box-shadow: var(--shadow); margin: 0; }
+.entry-list[hidden] { display: none; }
 
 /* ---------- an entry's show page ---------- */
 .show .section { padding: 30px 40px 36px; }

@@ -26,6 +26,7 @@ es:
 
   me:
     settings: Configuración
+    ai: Usar IA
     sign_out: Cerrar sesión
 
   sessions:
@@ -74,7 +75,7 @@ es:
   topics:
     list:
       find: ¿Qué tarjeta estás buscando?
-      none: Ninguna tarjeta coincide con “%{query}”.
+      none: En %{organization}, ninguna tarjeta coincide con “%{query}”.
       move: Mover %{title} (arrastrá o usá las flechas)
     show:
       count: "%{position} de %{total}"
@@ -151,6 +152,7 @@ es:
     busy: Hay demasiados pedidos en este momento. Probá de nuevo en un rato.
     unreachable: No pude conectarme con Claude.
     failed: Algo falló. Probá de nuevo.
+    ai_off: La IA está apagada. Prendela desde tu menú, arriba a la derecha.
     discard: Descartar
     # What the bar under the card form's field says while the assistant works: the tool it's running.
     steps:
