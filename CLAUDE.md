@@ -1,0 +1,31 @@
+# orgnotes
+
+A private app to keep everything about a family's companies, with an AI assistant at its core. An organization has
+topics; a topic is a title plus an ordered list of blocks (text, list, todo, people, event, link, number, place,
+picture, video, document).
+
+`docs/DECISIONS.md` records every product and design decision with the reasons; read it before changing behaviour,
+and add to it when a decision is made. `docs/PLAN.md` is the build plan. The HTML prototype the app comes from is at
+`~/Projects/companies/app/index.html`: its look, wording and behaviour are the reference for the screens.
+
+## Conventions
+
+- Plain Rails 8, the way the framework ships. Known patterns only; nothing invented to save a file.
+- Logic lives in the models. Plain Ruby classes go in `app/models` too, namespaced with the models they serve.
+  No `app/services`, no extra layers.
+- Controllers are REST resources and stay thin. A custom verb becomes a resource or an `update`.
+- Nothing is added before the feature that needs it, and no abstraction with a single use.
+- As few gems as possible: what Rails ships, plus `pg`, `anthropic`, `omniauth-google-oauth2` and
+  `omniauth-rails_csrf_protection`. Ask before adding another.
+- Everything in the code is in English: names, comments, commits, the project's name. Only what the user sees is
+  Spanish, and it lives in `config/locales/es.yml`, never hard-coded in views.
+- Hotwire (Turbo + Stimulus) with importmap. No Node, no build step.
+- Minitest with fixtures. Every model and controller change comes with its tests.
+- `bin/ci` must pass before a commit: RuboCop (omakase), Brakeman, bundler-audit, tests, seeds.
+- Real company data never goes in the repo. It is loaded from a folder outside it (see `docs/PLAN.md`).
+- Secrets (the Claude key, the Google OAuth client) live in Rails credentials, never in code or `.env`.
+
+## Commands
+
+- `bin/setup`: install and prepare the database. `bin/dev`: run the app.
+- `bin/ci`: everything CI runs. `bin/rails test`: the tests alone.

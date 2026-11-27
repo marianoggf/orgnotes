@@ -1,0 +1,378 @@
+# Decisions
+
+Every design decision so far, in order, with what was rejected along the way. Quotes are the user's own words,
+typos included. The options pages behind each pick are in `explorations/` (open one, `?o=N` selects option N).
+All of this happened on 2026-11-26.
+
+## 0. The brief
+
+> "I want to create a new app. Nothing related to snel. I'm thinking about something to store information about a
+> set of companies. It should have a main page with the name of the companies, and when clicked on one I should het
+> a main page of that particular company with some data from the DB. Create an nice but not noicy hardcoded HTML to
+> reflect this idea. We will grow from there"
+
+- Two pages: a list of companies, and a page per company.
+- Hardcoded data shaped like what a DB would return.
+- **Light theme always** (said on the first options round and kept since).
+
+## 1. List page: "Hello" header + "Big & airy" list
+
+- **Round 1** (`explorations/companies-alternatives`, 10 options): asked for "way more friendly, but not noicy".
+  **Picked 2, "Hello list"**: a greeting headline, a round search, a roomy list with round pastel avatars and an
+  industry pill.
+- **Round 2** (`explorations/companies-alternatives-2`, 11 options): "Use it as base, keep the heaeder".
+  **Picked 11, "Big & airy"**: larger rounded-square avatars (56px), bigger names, more space, in one soft shadowed
+  panel.
+- Result: "Hi there 👋 / Which company are we looking at?", a round search, then rows with a monogram (or the logo
+  if the company has one), name, tagline, industry pill and chevron.
+
+## 2. Company page: "Cover" profile
+
+- **Round 1** (`explorations/company-page-alternatives`, 10 options). **All rejected**:
+  > "These are all too formal or serious, and/or noicy."
+
+  What made them "formal": labelled fact grids (Industry / Headquarters / Founded), bordered panels, "About" and
+  "Activity" headings, big-number tiles.
+- **Round 2** (`explorations/company-page-alternatives-2`, 10 options), friendlier.
+  **Picked 9, "Cover"**: a profile card with a soft cover strip and the avatar on its edge.
+- Facts became a plain sentence (`summary(c)`, e.g. "A software company from Toronto, CA. Started in 2016, now
+  about 140 people. Currently at Series B."). Sections got friendly names: *What they do, Lately, Who to talk to,
+  Your notes*.
+
+## 3. Cover: image if there is one, colour if not
+
+> "I like the idea of the light blue part here to be an image if loaded, if not a color or mix of colors. All
+> alternaves must allow me to switch between image and color/s"
+
+- **Cover round** (`explorations/company-cover-alternatives`, 11 options). **Picked 3, "Mesh"** (image shown as
+  is, colour as soft pastel blobs).
+- **Logo position:**
+  > "Make the cirle to: have the top half over the image, and the other half below it."
+
+  The 72px circle sits exactly half on the cover (`margin-top: -36px`), with the name beside it.
+- **Colour fallback round** (`explorations/company-cover-colour-alternatives`, 11 options).
+  **Picked 1, "Blend"**: a plain diagonal blend from the company's pastel to the next hue's
+  (`linear-gradient(120deg, var(--h-bg) 10%, var(--h-bg2) 90%)`). Mesh was dropped.
+- The cover is 130px tall.
+
+## 4. Changing the logo and the cover
+
+> "similar to linkedin, when clicking on the circle it should allow me to change the image. If no image, then the
+> initials (ot two letters, we will figure that out later). Same with the portrait image."
+
+- With no logo the circle shows the initials. With no cover image the cover shows the colour blend.
+- Options round: `explorations/company-image-sheet-alternatives` (11 options). Then:
+  > "Don't show the change icons. The modal should when the image is click, as simple as that"
+
+  So: **no hover hints** (no camera overlay, no "Change cover" pill). Clicking the circle or the cover just opens
+  the modal.
+  *Later reversed by the user in 11:* a small pencil now shows on hover, and the click still opens the same modal.
+- > "For the modals: remove this idiotic texts. The buttons should be normal, like inlike, not full widht"
+
+  So: **no helper sentences** in dialogs, and **inline buttons, never full width**.
+- The modal shows a big preview (168px circle, or a 150px cover), *Remove* on the left (red ghost, only when there's
+  an image) and *Upload image* / *Change image* (primary) on the right. Drag-and-drop works too.
+
+## 5. The modal: one for the whole app
+
+> "It's currently a piece of shit. The uglies modal I've every seen since CSS is a thing. Even the interaction is
+> broken. … Think of this as "the modal" the app will use"
+
+- What was broken: clicking the preview opened the file picker, the modal re-animated whenever its content
+  changed, there was no close animation, the page scrolled behind it, focus went missing, and a drag that ended
+  outside closed it. All of it was fixed by rebuilding on native `<dialog>` (see README, "The modal").
+- **Round** (`explorations/modal-alternatives`, 11 options).
+  > "Use …?o=2 but for the overlay use …?o=1"
+
+  **Picked 2, "Footer band"**: radius 18, width `min(460px, 100vw - 32px)`, a hairline under the title, the buttons
+  on a pale band (`#fafaf7`) at the bottom.
+  **With the backdrop of 1, "Soft & round"**: `rgba(40,35,20,.2)` plus `backdrop-filter: blur(4px)`.
+- It opens with a fade, a small lift (translateY 8px) and a scale from .98. Under 560px it's a bottom sheet.
+
+## 6. Cards stacked in one column
+
+> "the problem with this distribution is that it looks nice and armonic because of the texts inside. Make it one on
+> top of the other instead"
+
+- It was two columns (What they do + Lately on the left, Who to talk to + Your notes on the right), which only
+  balanced because of this particular text. Now it's **one column** (`.stack`, 20px gap).
+- *Replaced by 10:* the company page now lists entries as rows, and a card in full is on its own page.
+- The text inside the cards lines up with the profile text above (32px padding, 20px on phones).
+
+## 7. Edit pencil on each card
+
+> "When hovering each of those cards an edit icon shoud show in the top right side"
+
+- A pencil (34px round button) in each card's top-right corner, shown on hover or keyboard focus, and always shown
+  on touch screens. Hovering it gives a soft pastel circle in the company's colour.
+- **Clicking it does nothing yet**: what editing looks like hasn't been decided.
+- Since 10 it's on the entry's show page, not on the company page.
+
+## 8. Adding a card: "Top right"
+
+> "to add a new card. idk where to put it would adding noice. The idea is to make this flexible. No card is required
+> or added by default. Any card can be edited or removed. The edited menu will be defined later"
+
+- **Round** (`explorations/add-card-alternatives`, 10 options plus "Now"; the page has a Cards: All | Some | None
+  switch, because a company may have no cards at all).
+- The user asked which of 5 (floating +) and 6 (top right) was better. My reasoning, which they accepted:
+  - 6 reuses the page's existing control row, so nothing new is added.
+  - Its label says what it adds.
+  - It never covers content or competes with the card pencils.
+  - A floating button is a mobile, attention-grabbing pattern, so it doesn't fit.
+- **Picked 6, "Top right"**: "+ Add a card" across from "← All companies", in the same white pill (`.page-top` row).
+- **It does nothing yet.** Open: the new card probably lands at the bottom, so scroll to it and open its editor.
+  Also open: a floating + on phones only (under 560px), proposed but not confirmed.
+
+## 9. New card page: "Types on the side", with draggable parts
+
+> "Generate the New Card menu. The idea is to get a generic place to add info as flexible as possible."
+
+- **Menu round** (10 options: a kinds grid, a quick menu, a blank card, name first, search & create, building
+  blocks, ideas, a side drawer, an inline strip, just type). **None picked**:
+  > "It should be a new page. And it should be a "type". U should be able to treat these types as things u can add
+  > it to the card"
+
+- So "+ Add a card" goes to its own page, `#/company/<id>/new`, and a card is a name plus parts, each part of a
+  type: Text, List, To-dos, People, Dates, Links, Numbers, Pictures.
+- **Page round** (`explorations/new-card-alternatives`, 10 layouts of that page; "Example" in the bar switches
+  between a half-built card and an empty one).
+  > "Use …?o=2 but the sections should be arrangeables (dragable)"
+
+  **Picked 2, "Types on the side"**: the types in a white column on the left (icon tile in the company's pastel plus
+  the name), the card being built on the right, as it will look. **Plus dragging**: each part has a grip on its left
+  (shown on hover) to drag it into any order; the others slide out of the way. ↑ ↓ on the grip move it too.
+- *Save card* adds the card at the bottom of the company page and scrolls to it, with a short pastel ring.
+- > "Allow to add videos too"
+
+  A **Videos** type, after Pictures: upload or drop video files; in the editor each shows its first frame with a
+  small play badge, and on the saved card it plays with the browser's controls (up to 560px wide). Dropping files
+  works on Pictures too.
+
+## 10. Entries on the company page: "Find", without the type filters
+
+> "There will be a lot of entries per company (I call entry to each card). So idk how we should display them in the
+> company page. […] once one is click, it should go to a "show" page to see the card with full details. Also, users
+> should be able to order the cards by drag n dropping or similar"
+
+- **Round** (`explorations/entries-alternatives`, 10 options plus "Now", on Northwind with 18 entries): rows, tiles,
+  previews, top three in full, chips, profile on the side, find, table, colour tiles, an arrange mode.
+  > "Let's go with …?o=7 […] without" the row of type filters (Text, List, To-dos…)
+
+  **Picked 7, "Find", minus the type filters**: a search box ("Find an entry") above one white panel of rows, like
+  the companies list. Each row: an icon tile for its first part's type, the name, one line of it (its first text, or
+  its first part's lines), when it changed, ›. Typing narrows the rows to the entries whose name or contents match;
+  none left shows "No entries match “…”."
+- **Every card is an entry**, the four built-in ones included: What they do, Lately, Who to talk to and Your notes
+  are made from the company's fields when the page loads, then come the company's own entries. Northwind got 14
+  made-up ones (Case study, Contract, Funding…) so the page shows what "a lot" looks like.
+- **Clicking a row** opens its show page, `#/company/<id>/entry/<entryId>`: the entry in full in one card, "Updated
+  …" under the name, the pencil, and "3 of 18" with ‹ › to the entries before and after.
+- **Reordering**: drag a row with the mouse from anywhere on it (a click still opens it), or by the grip on its left
+  (shown on hover, and always on touch screens); ↑ ↓ on the focused grip. The order is kept on the company.
+- *Save card* on the new card page adds the card as the last entry and scrolls to it, with the pastel ring.
+
+## 11. Editing the profile: pencils on hover and a details form
+
+> "On hover, make a small edit icon to the circle to it's more claer that is editable on click. Same with the portrait
+> picture. Also, add something to make this part (text part) editable. Generate a modal with a form for those values"
+
+Asked for directly, with no options round.
+
+- **The cover and the logo circle** show a small white round badge with the same pencil as the cards when hovered
+  (or focused with the keyboard). It's a cue, not a new button: clicking anywhere on them opens the image editor as
+  before. This reverses "Don't show the change icons" from 4, at the user's request.
+- **The profile text** (name, tagline, summary, website) gets the cards' pencil in its top-right corner, on hover.
+- **The form** opens in the app's modal, titled "Details": Name and Tagline full width, then Industry · City, Founded ·
+  People, Stage · Website in pairs (one column on phones). Industry and Stage suggest the values other companies
+  already use. Enter or *Save* saves; the summary sentence updates from the fields, and "Updated" becomes today.
+- Then: the circle 72px → 104px ("Make that circle bigger"; 84px on phones).
+- > "Initials, Name, title, subtitle and instead of an URL make it "badge text""
+
+  So the form became exactly what the profile shows: **Initials · Name** on one row, then **Title**, **Subtitle** (a
+  box that grows) and **Badge text**. The subtitle and badge are now free text: they start as the old sentence and
+  the website, and the badge is no longer a link (no ↗). Industry, city, founded, people and stage stay in the data
+  (the list page uses them) but aren't in the form.
+
+## 12. You: "Avatar, top right"
+
+> "this app will handle users. Don't worrie about the login and all that for now. Just focus on /html-alternatives on
+> how to handle the user button to go the settings, logout, etc. […] starting on the home page"
+
+- **Round** (`explorations/user-menu-alternatives`, 10 options plus "Now"; its `source/` has the files to rebuild it):
+  1 avatar top right → menu, 2 your name in the greeting ("Hi Mariano ▾ 👋") → menu, 3 a name pill top right → menu,
+  4 avatar at the end of the search row → menu, 5 a floating avatar in the bottom-left corner → menu opening upward,
+  6 avatar → the app's modal, 7 avatar → a side panel from the right, 8 avatar → straight to a settings page,
+  9 no button, a quiet footer line ("Signed in as … · Settings · Log out"), 10 a thin top bar on every page with the
+  avatar on the right.
+  > "go with 1 […] but save the alterivatives just in case"
+
+  **Picked 1, "Avatar, top right"**: a 36px circle with your initials in the app's soft blue (`--accent-soft` /
+  `--accent`), at the top right of the home page across from "Hi there 👋". It opens a small white menu under it,
+  right-aligned: your name and email, Account, Settings, a hairline, Log out. The others are kept in the exploration.
+- **Settings page** (`#/settings`): a stand-in with you and a *Log out* button, until settings are designed. Account
+  and Settings both go there. Log out does nothing yet. The user is made up (Mariano Gonzalez, mariano@example.com).
+
+## 13. Todo en español
+
+- The user asked for the whole app in Spanish, the UI and the content (the hardcoded companies and their entries).
+  A direct ask, so no options round.
+- The code stays in English: variable names, comments, ids. Company names, people's names, cities and websites stay
+  as they are.
+- Argentine Spanish, using "vos" where the app talks to the user, in the same friendly but quiet tone.
+- Key word choices: a card is a *tarjeta* and an entry is an *entrada*; the home header is "Hola 👋 / ¿Qué empresa
+  vamos a ver?"; the company page's button is "+ Agregar tarjeta"; Log out is "Cerrar sesión". The built-in entries
+  are "A qué se dedican", "Últimamente", "Con quién hablar" and "Tus notas".
+- Dates and numbers use the `es` locale ("15 ene 2027", "1.200 personas"); the summary reads "Una empresa de
+  software de Toronto, CA. Fundada en 2016, hoy con unas 140 personas."
+
+## 14. You on every page: "Far right"
+
+> "the same thing for other pages in general" (on the company page's screenshot)
+
+- **Round** (`explorations/user-menu-pages-alternatives`, 10 options plus "Now", home only; its `source/` rebuilds it):
+  1 the same avatar at the far right of every top row, 2 far left before the back pill, 3 a slim app bar on every
+  page, 4 a small avatar inside the back pill, 5 floating in the bottom-left corner, 6 only on home and settings,
+  7 one pill holding "+ Add a card" and the avatar, 8 like 1 plus a thin bar that slides in on scroll, 9 a footer
+  with your avatar and name, 10 a "MG Mariano ▾" name pill.
+
+  **Picked 1, "Far right"**: the same 36px avatar and the same menu as home, at the end of the top row on the
+  company page (after "+ Agregar tarjeta"), an entry (after "N de M ‹ ›"), the new card page (after "Guardar
+  tarjeta") and settings. The back pill takes the slack, so the rest stay together on the right.
+- On narrow phones the top row stays on one line: the pills don't wrap, the back pill shortens with "…", and below
+  420px an entry's "N de M" is hidden (‹ › stay).
+
+## 15. Editing an entry
+
+> "Está el botón para editar, pero no hace nada"
+
+A direct ask, so no options round. The pencil on an entry's page opens the same page as "+ Agregar tarjeta", at
+`…/entry/<id>/edit`, with the entry's name and parts filled in. Parts can be changed, added, moved and removed as
+when creating one. Saving replaces the entry, marks it updated today and goes back to its page, which flashes like
+a new card. The back pill goes to the entry.
+
+## 16. The real companies, and what came with them
+
+The made-up companies gave way to the user's four real ones: Aldebaran S.A., Altair S.A., Construcenter S.A. and
+Crisnama SAS, 37 entries in all. A separate agent built them from six WhatsApp groups and the user's email, in a
+copy of the app (`seed/`; its brief is `seed/BRIEF.md`, its change log `seed/CAMBIOS.md`). The user then went through
+its changes one by one, mostly with "elegí vos":
+
+- **In:** no more built-in entries made from `about`, `activity`, `people` and `notes` (every entry is stored as
+  one); `cuit`, `legalName` and `address` on the company, as data only; `founded`, `employees` and `hq` may be
+  missing; two new part types, **Documentos** and **Lugares**; the four real companies, with Northwind removed
+  ("Sacá Northwind").
+- **Also in, because the real entries need them** (the user's answers stopped before these four): pictures open big
+  in the modal, a picture can carry a caption (shown only as the modal's title), videos are 320px tall and show
+  their first frame, and Numbers has wider columns so amounts in pesos fit.
+- **Later** ("Vemos luego"): generating the app's data from the MDs. For now the data is a copy of what the seed
+  generated, with the file paths pointing at `../seed/empresas/`.
+- **Asked, not settled:** how a document opens. Today it's a new browser tab.
+- Editing an entry (15) was extended to the new types, and keeps a picture's caption.
+- **Not taken** from the agent's suggestions: people shared between companies and a sources field on each entry,
+  which go against company → entries → parts; and an Audio type, since audio isn't uploaded for now (the audios were
+  transcribed into the entries instead).
+
+## 17. AI is the main feature: the plan, and the first proof of concept
+
+> "Quiero que esto use IA y mucha."
+> "Todo esto de la AI es lo más importante de todo, es un feature que la app va a tener."
+
+AI is designed for the real app (Rails, a server, users), not for this prototype. What the user decided:
+
+- **Users:** every user has the same permissions, for now. The database is backed up every night, keeping the last
+  30 backups.
+- **What the AI may do, for the MVP:** read only (the equivalent of show and index). It never saves, edits or
+  deletes. Its way of writing is the card form: it fills the form in, for a new card or one being edited, and
+  **the user is the one who saves**.
+  > "La idea es que se abra un micrófono y le puedas dar indicaciones como agregá un checklist con <información
+  > hablada>, pero también cosas como agregá una lista de tareas basada en una imagen, y que el agente abra algo
+  > para que el usuario suba un archivo […] El usuario es el que tiene que guardar."
+- **Search:** you write what you're looking for and press Enter or a send button; it shows the likely entries,
+  most likely first, ideally few. It reads the entries' text only, and looks inside documents, pictures and audio
+  only when the text clearly isn't enough.
+- **Order of work:** first a proof of concept of the form assistant in this HTML (below), then the Rails app.
+- Proposed and not confirmed: Hotwire for the front; an MCP connector, so the same read actions work from a Claude
+  session or another AI.
+
+**The proof of concept** (a direct ask, no options round): on the card form, under the card, a bar with a
+microphone, a place to type ("Decime qué agregar o cambiar") and a send button. A click on the microphone listens
+(Chrome's speech recognition, in Spanish); a pause or a second click sends. Claude then fills in the form through
+tools: set the title; add, replace, remove and move parts; ask for a picture or a PDF (its question shows in a
+small bubble with an upload button), read it and attach it; and read the companies' entries. Its one-line answer
+shows in the bubble. The bar stays at the bottom of the window on a long card.
+
+Follow-ups after the first real run (2026-11-26):
+- It knows the whole company: its profile and every entry go in the prompt, so it doesn't ask what the app already
+  has. > "que se cargue con el contexto de todas las tarjetas de la empresa así no pasan estas preguntas"
+  It may also use general knowledge that isn't about the company (the cattle breeds of a region); facts about the
+  company it never makes up.
+- It's a chat widget like Intercom's, "desde el circulito que se abre con el click en adelante": a round button in
+  the bottom-right corner (the company's colour, a sparkle icon) opens a panel headed "Asistente" with the
+  conversation and, at its foot, the microphone, the text box and send. Your messages on the right in the company's
+  colour, its answers on the left, a typing indicator while it works, the upload button inside its bubble. The
+  panel opens by itself when it answers; the round button (an × while open) or Esc closes it. On phones the panel
+  takes the width of the screen. > "Que la
+  conversación sea como en widget de Intercom. Cosa de que se pueda ver como un ida y vuelta." Saving the
+  conversation is for later; today it ends when you leave the form.
+
+- It searches the web (Anthropic's server-side `web_search`, up to 5 searches per instruction, located in Argentina)
+  for anything current or uncertain: prices, regulations, public data. > "Y cómo que no tiene acceso a Internet?
+  Estamos todos locos?" Reading the web is reading, so it stays within the read-only rule.
+- The same widget is on each company's page, to ask about the company as a whole ("¿cuántas vacas tiene?", "¿a
+  cuánto está el novillo?"). There it only answers: it knows the company's profile and every entry, searches the
+  web, reads files you upload when it asks for them, and can read other companies. It names the card where it found
+  something and says plainly when the entries don't say. > "Que el widget también esté en estas páginas de
+  compañías pero para que se hagan consultas sobre la compañía en su conjunto"
+
+It calls the Claude API from the page itself, with a key typed once on the settings page and kept in the browser.
+That's only acceptable here, in a local prototype: in the real app the key and the calls live on the server.
+
+## 18. Names for the three concepts in the Rails app
+
+No DDD layers: plain Rails, logic in the models, Hotwire for the front. The three models are named
+**`Organization` → `Topic` → `Block`** (today's company → entry → part), picked from a table of 10 alternatives for
+each. The user chose "org" over the proposed `Society`: > "Creo que org es mejor. pero estoy de acuerdo con los
+otros dos". These are the names for the Rails code; the prototype's code and the words on screen ("Empresas",
+"tarjeta") haven't been renamed.
+
+## 19. Code structure for the Rails app
+
+Plain Rails 8, logic in the models, REST controllers, Hotwire. What the user decided while reviewing the proposed
+structure (2026-11-26):
+
+- **Known patterns only.** > "Usá patrones conocidos." Nothing invented for the sake of fewer files.
+- **Simple, without losing good practices.** Nothing is added before its feature is built (`Search` and its
+  controller come with the search), and no abstraction with a single use (no `Searchable` concern: `Topic#plain_text`
+  and a `plain_text` per block type).
+- **Blocks are STI subclasses**, one per type (`Block::Text`, `Block::Todo`, …), content in a `jsonb` column.
+  > "Me gustaba lo de las subclases." The date type is `Block::Event`, since `Block::Date` would shadow Ruby's `Date`.
+- **PostgreSQL**, not SQLite. The nightly backup is a `pg_dump`, keeping 30.
+- **As few gems as needed:** what Rails 8 ships, plus `pg` and `anthropic`. Ordering is an own `Positionable`
+  concern (used by `Topic` and `Block`), not a gem.
+- **The assistant** follows the usual shape: `Assistant::Conversation` and `Assistant::Message` as tables, a
+  `Prompt` class, and one class per tool under `assistant/tools/`.
+- "Guardar tarjeta" is `topics#update`; reordering is an `update` with the new position. No extra controllers.
+- **Everything in the code is in English**, the project's name included; only the on-screen texts are Spanish
+  (`es.yml`). > "everything related to the code, even the project name, must be in english"
+- **Sign-in is Google only**, no user/password (`omniauth-google-oauth2` + `omniauth-rails_csrf_protection`), with a
+  list of allowed emails. The Claude key goes in the Rails credentials.
+- **Drafts:** a new topic is a draft in the database that the assistant edits and only the user saves.
+- **Minitest**, a new folder under `~/Projects/personal` and a new GitHub repo. The assistant's tools are six:
+  `read_organization`, `request_file`, `set_title`, `add_block`, `replace_block`, `remove_block`.
+
+## Standing rules that came out of all this
+
+- Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like
+  "people" or "sources" as things of their own: a person is a line in a People part, and where something came from,
+  when it matters, is written in the entry itself. Users are the exception. Keep that simplicity.
+
+- Light theme only.
+- Friendly and informal, but quiet: when in doubt, calmer.
+- No labelled fact grids, no formal section headings, as few borders and boxes as possible.
+- No edit hints or helper text; inline buttons only.
+- One modal for everything (`openModal`).
+- Every new surface uses the company's own pastel (`--h-*`) for its accent.
+- Design changes go through an options page on the real page first, unless the user asks for a direct change.
+  Small direct asks (stack the cards, add a pencil) are just done.
+- Options pages are never published (no snel, no hosting): local HTML, opened in Chrome.
