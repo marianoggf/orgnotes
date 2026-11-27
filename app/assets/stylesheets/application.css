@@ -109,13 +109,13 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
 .settings h1 { margin-bottom: 24px; }
 .settings .section + .section { margin-top: 16px; }
 .settings .section { padding: 26px 32px 28px; }
-.settings .me-who { padding: 0; gap: 20px; }
-.settings .me-av-lg { width: 72px; height: 72px; font-size: 24px; }
-.settings .me-name { font-size: 17px; }
-.settings .me-mail { font-size: 14px; }
-.settings .avatar { flex: none; border-radius: 999px; background: none; }
-.settings .avatar .edit-badge { width: 26px; height: 26px; right: -2px; bottom: -2px; }
-.settings .avatar .edit-badge svg { width: 11px; height: 11px; }
+.settings .section .me-who { padding: 0; gap: 20px; }
+.settings .section .me-av-lg { width: 72px; height: 72px; font-size: 24px; }
+.settings .section .me-name { font-size: 17px; }
+.settings .section .me-mail { font-size: 14px; }
+.settings .section .avatar { flex: none; border-radius: 999px; background: none; }
+.settings .section .avatar .edit-badge { width: 26px; height: 26px; right: -2px; bottom: -2px; }
+.settings .section .avatar .edit-badge svg { width: 11px; height: 11px; }
 .settings .preview-logo { background-color: var(--h-bg); }
 .settings-foot { margin-top: 22px; padding-top: 20px; border-top: 1px solid #f0f0eb; }
 .settings-foot .btn .t-ico { width: 16px; height: 16px; color: var(--muted); }

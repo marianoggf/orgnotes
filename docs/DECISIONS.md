@@ -582,6 +582,12 @@ How it works:
   screens) opens a modal "Tu foto" with a big preview, two choices, your initials and a picture, and "Guardar".
   Picking the picture opens the file picker, and one dropped on the modal is picked too. Saving the initials lets
   go of the picture.
+- **The card stays as it is.** Two rounds of options on the settings page (`explorations/settings-alternatives`,
+  ten layouts of the card, and `-2`, ten that take more sections: stacked cards, grouped rows, a side menu, tabs,
+  a profile and a list, tiles, an accordion…) were set aside:
+  > "Olvidate de eso. Usemos el original"
+
+  The way the page grows is decided when there's a second section.
 - **Only this session's *Cerrar sesión***: no list of other devices.
 - The picture is kept as uploaded, like the other images (no libvips here), so a big photo is loaded whole for a
   36px circle. Fine for a family; shrink it in the browser if it ever shows.
