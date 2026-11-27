@@ -329,6 +329,9 @@ Follow-ups after the first real run (2026-11-26):
   compañías pero para que se hagan consultas sobre la compañía en su conjunto"
 - In the Rails app it is on each card's page too, the same one as the company's: > "El widget debería estar en los
   show también". It answers about the company as a whole, as on the company's page.
+- On screen a topic is always a *tarjeta*, the same word everywhere: the search's "nothing matches" line said
+  "entrada" and now says "Ninguna tarjeta coincide". The code keeps `Topic` (decision 18): it names the concept,
+  "tarjeta" names how it looks.
 
 It calls the Claude API from the page itself, with a key typed once on the settings page and kept in the browser.
 That's only acceptable here, in a local prototype: in the real app the key and the calls live on the server.
