@@ -575,9 +575,13 @@ How it works:
   hairline, *Cerrar sesión*. They split again only if there's more about you to manage (other sessions, leaving)
   or settings only some can change.
 - **Your picture** takes the place of your initials everywhere they show (the avatar at the top right, the menu,
-  settings). On settings, clicking it or *Cambiar foto* opens the file picker, and a picture dropped on it counts
-  too; it's saved as soon as it's picked, with no *Guardar*. *Quitar foto* shows only when there's one, and brings
-  the initials back. It's yours, not taken from Google.
+  settings). It's yours, not taken from Google.
+  > "que sea algo así [the logo's pencil and modal] lo del cambio de imagen"
+
+  It changes the way a company's logo does: on settings, a pencil on your avatar (on hover, always on touch
+  screens) opens a modal "Tu foto" with a big preview, two choices, your initials and a picture, and "Guardar".
+  Picking the picture opens the file picker, and one dropped on the modal is picked too. Saving the initials lets
+  go of the picture.
 - **Only this session's *Cerrar sesión***: no list of other devices.
 - The picture is kept as uploaded, like the other images (no libvips here), so a big photo is loaded whole for a
   36px circle. Fine for a family; shrink it in the browser if it ever shows.

@@ -171,4 +171,9 @@ es:
       title: Configuración
       back: ← Todas las empresas
       change_avatar: Cambiar foto
-      remove_avatar: Quitar foto
+    avatar:
+      title: Tu foto
+      choices: Iniciales o foto
+      initials: Iniciales
+      image: Foto
+      save: Guardar

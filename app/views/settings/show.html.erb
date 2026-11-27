@@ -1,35 +1,22 @@
 <% content_for :title, "#{t(".title")} · #{t("app.name")}" %>
 
-<div class="company settings">
+<div class="company settings" data-controller="modal">
   <div class="page-top"><%= link_to t(".back"), root_path, class: "back" %><%= render "shared/me" %></div>
   <h1><%= t(".title") %></h1>
   <section class="card section">
-    <%# Your picture: clicking it (or "Cambiar foto") opens the file picker, and the one picked, or dropped on it,
-        is saved straight away. %>
-    <%= form_with model: Current.user, url: settings_path, method: :patch, class: "me-who",
-      data: { controller: "upload", upload_over_class: "dragging", action: "dragover->upload#over dragleave->upload#leave drop->upload#drop" } do |form| %>
-      <label class="avatar-edit">
-        <%= avatar_for(Current.user, class: "me-av-lg") %>
-        <%= form.file_field :avatar, accept: "image/*", hidden: true, data: { upload_target: "input", action: "change->upload#submit" } %>
-      </label>
+    <div class="me-who">
+      <button class="avatar" type="button" aria-label="<%= t(".change_avatar") %>" data-action="modal#open" data-modal-id-param="avatar-modal">
+        <%= avatar_for(Current.user, class: "me-av-lg") %><span class="edit-badge"><%= edit_icon %></span>
+      </button>
       <div>
         <div class="me-name"><%= Current.user.name %></div>
         <div class="me-mail"><%= Current.user.email %></div>
-        <div class="avatar-actions">
-          <button type="button" data-action="upload#pick"><%= t(".change_avatar") %></button>
-          <% if Current.user.avatar.attached? %>
-            <button type="submit" form="remove-avatar"><%= t(".remove_avatar") %></button>
-          <% end %>
-        </div>
       </div>
-    <% end %>
-    <% if Current.user.avatar.attached? %>
-      <%= form_with model: Current.user, url: settings_path, method: :patch, id: "remove-avatar" do |form| %>
-        <%= form.hidden_field :avatar, value: "", id: nil %>
-      <% end %>
-    <% end %>
+    </div>
     <div class="settings-foot">
       <%= button_to session_path, method: :delete, class: "btn" do %><%= icon(:logout) %><%= t("me.sign_out") %><% end %>
     </div>
   </section>
+
+  <%= render "settings/avatar", user: Current.user %>
 </div>

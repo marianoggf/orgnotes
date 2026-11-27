@@ -109,17 +109,14 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
 .settings h1 { margin-bottom: 24px; }
 .settings .section + .section { margin-top: 16px; }
 .settings .section { padding: 26px 32px 28px; }
-.settings .me-who { padding: 0; gap: 16px; }
-.settings .me-av-lg { width: 56px; height: 56px; font-size: 18px; }
+.settings .me-who { padding: 0; gap: 20px; }
+.settings .me-av-lg { width: 72px; height: 72px; font-size: 24px; }
 .settings .me-name { font-size: 17px; }
 .settings .me-mail { font-size: 14px; }
-.settings .avatar-edit { flex: none; position: relative; cursor: pointer; border-radius: 999px; }
-.settings .avatar-edit:hover .me-av, .settings .avatar-edit:focus-within .me-av { box-shadow: 0 0 0 4px var(--hover); }
-.avatar-actions { display: flex; gap: 14px; margin-top: 6px; }
-.avatar-actions button { all: unset; cursor: pointer; font-size: 13px; color: var(--h-fg); }
-.avatar-actions button:hover { text-decoration: underline; }
-.avatar-actions button:focus-visible { outline: 2px solid var(--h-bg); outline-offset: 2px; border-radius: 4px; }
-.settings .dragging .me-av { box-shadow: 0 0 0 4px var(--h-bg); }
+.settings .avatar { flex: none; border-radius: 999px; background: none; }
+.settings .avatar .edit-badge { width: 26px; height: 26px; right: -2px; bottom: -2px; }
+.settings .avatar .edit-badge svg { width: 11px; height: 11px; }
+.settings .preview-logo { background-color: var(--h-bg); }
 .settings-foot { margin-top: 22px; padding-top: 20px; border-top: 1px solid #f0f0eb; }
 .settings-foot .btn .t-ico { width: 16px; height: 16px; color: var(--muted); }
 

@@ -1,0 +1,30 @@
+<%# Changing your picture, the way a company's logo changes: a big preview, then the choices, your initials and
+    last a picture, and "Guardar". Picking the picture opens the file picker; one dropped on the modal is picked
+    too. The initials saved let go of the picture. %>
+<% avatar = user.avatar %>
+<%= render layout: "shared/modal", locals: { id: "avatar-modal", title: t("settings.avatar.title") } do %>
+  <%= form_with model: user, url: settings_path, method: :patch, data: { controller: "upload look", upload_over_class: "dragging", action: "dragover->upload#over dragleave->upload#leave drop->upload#drop" } do |form| %>
+    <div class="modal-body">
+      <div class="image-edit" data-upload-target="zone">
+        <div class="preview-logo <%= "has-image" if avatar.attached? %>" style="<%= image_style(avatar) %>"
+          data-look-target="preview"><%= initials_for(user.name) %></div>
+      </div>
+      <div class="looks" role="radiogroup" aria-label="<%= t("settings.avatar.choices") %>">
+        <label class="look">
+          <%= radio_button_tag :look, :initials, !avatar.attached?, id: "avatar_initials",
+            aria: { label: t("settings.avatar.initials") }, data: { action: "change->look#colour" } %>
+        </label>
+        <label class="look look-image" style="<%= image_style(avatar) %>">
+          <%= radio_button_tag :look, :image, avatar.attached?, id: "avatar_image",
+            aria: { label: t("settings.avatar.image") }, data: { look_target: "image", action: "click->look#image click->upload#pick" } %>
+          <%= icon(:picture) %>
+        </label>
+      </div>
+      <%= form.hidden_field :avatar, value: "", id: nil, disabled: avatar.attached?, data: { look_target: "remove" } %>
+      <%= form.file_field :avatar, accept: "image/*", hidden: true, disabled: !avatar.attached?, data: { upload_target: "input", look_target: "file", action: "change->look#picked" } %>
+    </div>
+    <div class="modal-foot">
+      <%= form.submit t("settings.avatar.save"), class: "btn primary" %>
+    </div>
+  <% end %>
+<% end %>
