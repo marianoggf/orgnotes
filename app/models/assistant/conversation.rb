@@ -44,6 +44,7 @@ class Assistant::Conversation < ApplicationRecord
     return if text.empty? && file.nil?
 
     transaction do
+      start_over_if_instructions_changed
       waiting = self.waiting
       draft.save_card if on_form? && !waiting
       content = []
@@ -66,6 +67,7 @@ class Assistant::Conversation < ApplicationRecord
   def reply_to(instruction)
     return fail_since(instruction, :ai_off) if AiCalls.off?
 
+    update!(instructions_digest: current_instructions_digest)
     TURNS.times do
       response = client.beta.messages.create(**request)
       answer = messages.create!(role: "assistant", content: response.content.map(&:deep_to_h))
@@ -164,13 +166,37 @@ class Assistant::Conversation < ApplicationRecord
     def request
       {
         model: MODEL, max_tokens: 16_000, output_config: { effort: :low },
-        system_: [ { type: "text", text: Assistant::Prompt.new(self).to_s, cache_control: { type: "ephemeral" } } ],
+        system_: [ { type: "text", text: system_prompt, cache_control: { type: "ephemeral" } } ],
         cache_control: { type: "ephemeral" },
-        tools: Assistant::Tools.for(self).map(&:definition) + [ Assistant::Tools::WEB_SEARCH ],
+        tools: tool_definitions,
         messages: messages.for_claude.map(&:to_api),
         # A request Claude declines is tried again on the model Anthropic picks for it.
         betas: [ "server-side-fallback-2026-07-01" ], fallbacks: :default
       }
+    end
+
+    def system_prompt
+      Assistant::Prompt.new(self).to_s
+    end
+
+    def tool_definitions
+      Assistant::Tools.for(self).map(&:definition) + [ Assistant::Tools::WEB_SEARCH ]
+    end
+
+    # Claude's instructions (the system prompt and the tools) as they are now, as a digest. Each run keeps the one it
+    # ran with (`instructions_digest`).
+    def current_instructions_digest
+      Digest::SHA256.hexdigest([ system_prompt, tool_definitions ].to_json)
+    end
+
+    # Claude's earlier thinking is bound to the instructions it was made with, and the API refuses it once they
+    # change: the prompt or a tool changed in the code, the day changed, or another card did. Then the conversation
+    # starts over: what was said before stays, but no longer goes to Claude. On the form the card goes with each
+    # message, so it still knows what's in it.
+    def start_over_if_instructions_changed
+      return if instructions_digest == current_instructions_digest || messages.for_claude.none?
+
+      messages.for_claude.update_all(dropped: true)
     end
 
     def run(call)

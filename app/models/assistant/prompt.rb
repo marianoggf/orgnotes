@@ -47,6 +47,11 @@ class Assistant::Prompt
       PROMPT
     end
 
+    # The card the draft on the form saves into, read afresh: a new card's draft gets one at its first save.
+    def editing_card_id
+      Topic.where(id: @conversation.topic_id).pick(:original_id)
+    end
+
     def context
       others = Organization.alphabetically.map { |organization| "#{organization.name} (#{organization.slug})" }.join(", ")
       editing = " The card being edited isn't among them: it comes with each of the user's messages, as it is then." if @conversation.on_form?
@@ -56,7 +61,7 @@ class Assistant::Prompt
 
         What you already know of #{@organization.name}: its profile, then every topic it has, in its order.#{editing}
         <organization>
-        #{@organization.to_assistant(except: editing && @conversation.topic.original_id).to_json}
+        #{@organization.to_assistant(except: (editing_card_id if editing)).to_json}
         </organization>
       PROMPT
     end

@@ -173,6 +173,29 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
     assert_match %("topic_id":#{topics(:papers).id},), Assistant::Prompt.new(@questions).to_s
   end
 
+  test "once Claude's instructions change, the conversation starts over: what was said stays, but no longer goes to Claude" do
+    instruction = @questions.ask("¿Quién firma?")
+    claude_answers(@questions, claude_message(:end_turn, { type: "text", text: "Ana." }))
+    @questions.reply_to(instruction)
+
+    @questions.ask("¿Y el CUIT?")
+    assert_equal 3, @questions.messages.for_claude.count
+
+    organizations(:aldea).topics.saved.first.update!(title: "Otro título")
+    @questions.ask("¿Y la dirección?")
+
+    assert_equal [ "¿Y la dirección?" ], @questions.messages.for_claude.map(&:text)
+    assert_equal 4, @questions.messages.count
+  end
+
+  test "a conversation from before its instructions were kept starts over" do
+    @questions.messages.create!(role: "user", content: [ { type: "text", text: "Hola" } ], text: "Hola")
+
+    @questions.ask("¿Quién firma?")
+
+    assert_equal [ "¿Quién firma?" ], @questions.messages.for_claude.map(&:text)
+  end
+
   test "a failed run drops what it added and says so" do
     instruction = @questions.ask("Hola")
     claude_answers(@questions,

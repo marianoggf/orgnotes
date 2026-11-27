@@ -811,6 +811,11 @@ API to drop it instead was added and taken back: see the standing rule on API se
 - **The card being edited stays out of the system prompt** on its form; it already goes, as it is then, with each
   message. Saving it no longer changes the prompt, so the thinking stays valid and the prompt cache holds. Picked
   over freezing the prompt for the whole conversation, which would hide changes to the other cards.
+- **A conversation starts over when Claude's instructions change** (the prompt or a tool changed in the code, the
+  day, another card), since its earlier thinking would be refused: what was said stays on record but no longer goes
+  to Claude, and the card still goes with each message. Each run keeps a digest of the instructions it ran with.
+  Picked over keeping the earlier messages without their thinking, which needs to know what each answer was made
+  with.
 - **The card saves itself only after a change by hand**: typing, a part added, removed or moved, a file. What the
   assistant writes is saved by the server, and undo and redo save themselves.
 - **Locked from the moment an instruction is sent** until the assistant ends without a question (its answer, or an
