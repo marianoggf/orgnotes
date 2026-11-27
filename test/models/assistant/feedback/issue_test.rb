@@ -57,6 +57,8 @@ class Assistant::Feedback::IssueTest < ActiveSupport::TestCase
   end
 
   test "without a token nothing is filed, and with the AI off the comment is the title" do
+    @issue.define_singleton_method(:token) { nil }
+    @issue.define_singleton_method(:deliver) { |_payload| flunk "GitHub was called" }
     assert_nil @issue.create
 
     with_ai_calls_file do
