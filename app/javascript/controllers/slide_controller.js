@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Which way the page slides (decision 30). A page says how deep it is (data-depth on the body: the list 0, a company
+// Which way the page slides (decision 32). A page says how deep it is (data-depth on the body: the list 0, a company
 // 1, a card 2…): going deeper slides the page in, coming back slides it out. Anything else just changes page.
 export default class extends Controller {
   // Kept until the page has loaded: a cached copy and then the fresh page can both render in one visit.

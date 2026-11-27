@@ -614,7 +614,8 @@ How it works:
   motion, the bars keep moving on their own.
 - **Stopping**: twenty seconds without a word (it was a little over two, too short to think between phrases;
   the browser stops by itself after a few quiet seconds, so it's started again, keeping what was said), a second click or a press outside the field. The words go
-  into the input after what was typed, as if typed (the search narrows down), with the cursor at the end. Esc
+  into the input after what was typed, as if typed, with the cursor at the end; the search waits for Enter, like
+  everything else (decision 30). Esc
   drops what was said and keeps what was typed (and doesn't empty the search).
 - **The assistant's widget uses it too**, at the panel's foot, in place of its own bar (a microphone on the left,
   the box, a send arrow): the badge, the box and the microphone at the right, as on the page. Enter sends; the
@@ -654,7 +655,54 @@ How it works:
 - The picture is kept as uploaded, like the other images (no libvips here), so a big photo is loaded whole for a
   36px circle. Fine for a family; shrink it in the browser if it ever shows.
 
-## 30. Pages slide from the general to the particular
+## 30. The box over a company's cards searches with AI
+
+> "This should be a smart filter. Whatever is written there it should result on a filtering of the cards."
+> "The user should send the text always, hand-typed or from mic."
+
+Decision 17's search, built. What was weighed (2026-11-27):
+- **When it runs: only when it's sent**, with Enter, typed or dictated with the field's microphone (decision 28). Nothing happens while typing: no Claude call per
+  pause (the most tokens, and results that jump around), and no exact-text filter in between either, since it would
+  say "Ninguna tarjeta coincide" for a question Claude would answer.
+- **How: Claude reads the cards and picks.** A company has about ten cards, 5 to 11 KB of text, so one call with all
+  of them (`Organization#to_assistant`, the same the assistant knows) beats an index. Picked over PostgreSQL
+  full-text search (words, not meaning) and embeddings with pgvector (another provider, a gem and an extension, for
+  ten cards).
+
+How it works:
+- `searches#create` (`Organization::Search`) sends the query with the company's saved cards to Claude, which answers
+  in a fixed JSON shape: the cards that have what's asked, most likely first, few, none when no card does. Only the
+  company's saved cards it names are shown, once each.
+- The picks take the list's place, each with Claude's reason (a dozen words at most) where the card's first line
+  goes. The results don't drag. Emptying the box brings the list back.
+  While it searches the box is read-only, so it can't be emptied or sent again before the answer comes, and it shows
+  it: the text turns grey with the AI's violet sweeping through it, the microphone steps aside and a thin bar in the
+  AI's gradient runs along the field's bottom edge (a mix of 2 and 3 of 5 proposals,
+  `~/general/orgnotes-search-locked-alternatives`).
+- Nothing found says "En <empresa>, ninguna tarjeta coincide con “…”"; a failed call says why, with the assistant's messages.
+- The model is the assistant's (`claude-opus-5-5`) at low effort: about 2 to 3 seconds; the field breathes meanwhile.
+  Haiku 5.5 was measured on the same six searches: faster (1 to 2 seconds) and about 35 times cheaper, but it added
+  cards that didn't have it ("luz" brought the gas bill and the alarm). > "Usá Opus entonces."
+- No send arrow: the microphone sits at the field's end and Enter sends, as in the widget (decision 28).
+- **Haiku 5.5 in development** (`config.x.search_model`), to spend less of the API credit while trying things; Opus
+  everywhere else. Only the search: the assistant stays on Opus in development too, since Haiku lacks its web
+  search tool and would fill cards worse than production does.
+
+## 31. "Usar IA": a switch in the avatar menu that stops the AI's calls, locally
+
+> "Add a toggle here to allow/prevent real AI calls. When off bypass the calls." It's for local development only.
+
+- **In the avatar menu, in development only** (and in tests), between Configuración and Cerrar sesión: "Usar IA"
+  with a small switch at its end, in the AI's gradient when on. Production has no switch and no route for it: the
+  AI is always on there.
+- **A file, not the database**: off is `tmp/ai-off-development.txt` (`AiCalls`), the way `bin/rails dev:cache` turns caching on
+  with `tmp/caching-dev.txt`. It's the machine's setting, for whoever uses the app there. A first version kept it
+  per user in a `users` column, shown in production too; that was a misreading and was dropped before merging.
+- **Off, nothing calls Claude**: the search and the assistant (widget and the card's field) answer "La IA está
+  apagada. Prendela desde tu menú, arriba a la derecha." where their answer would go. Nothing is made up in its
+  place: no fake cards, no fake changes to a card.
+
+## 32. Pages slide from the general to the particular
 
 > "I want for the home page to slide to the left and render a biz when a biz is clicked on"
 
@@ -677,7 +725,7 @@ How it works:
   asking anyone to switch browsers.
 - With reduced motion turned on, Turbo leaves the slide out.
 
-## 31. A card's top row: back, and Editar
+## 33. A card's top row: back, and Editar
 
 > "Que en el header tenga el "back" igual que ahora, […] y al lado izquierdo del usuario, un "Editar" con el
 > ícono"
@@ -688,7 +736,7 @@ edit, where the page's other actions are.
 
 The arrows to the cards before and after, with "N de M" (decision 14), are gone too: "Mejor sacá esto
 directamente". A card is reached from its company. Only the arrows moved between cards, so the slide between
-cards (decision 30) went with them.
+cards (decision 32) went with them.
 
 ## Standing rules that came out of all this
 

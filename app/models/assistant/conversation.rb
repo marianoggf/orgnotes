@@ -62,6 +62,8 @@ class Assistant::Conversation < ApplicationRecord
   # TURNS times. It stops early when it asks for a file. A run that fails drops what it added after `instruction`,
   # so the conversation stays valid, and says what happened.
   def reply_to(instruction)
+    return fail_since(instruction, :ai_off) if AiCalls.off?
+
     TURNS.times do
       response = client.beta.messages.create(**request)
       answer = messages.create!(role: "assistant", content: response.content.map(&:deep_to_h))

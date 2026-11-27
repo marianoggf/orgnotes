@@ -31,7 +31,7 @@
     </div>
   </section>
 
-  <%= render "topics/list", topics: @topics %>
+  <%= render "topics/list", topics: @topics, organization: @organization %>
 
   <%= render "organizations/details", organization: @organization %>
   <%= render "organizations/image", organization: @organization, kind: :logo %>
