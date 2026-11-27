@@ -5,7 +5,7 @@
 
 <%= turbo_stream_from Current.user, @topic %>
 <div class="company" data-controller="save-card modal" data-save-card-url-value="<%= topic_versions_path(@topic) %>"
-  data-action="input->save-card#edited change->save-card#edited">
+  data-action="input->save-card#edited change->save-card#edited turbo:submit-start->save-card#edited turbo:before-fetch-request->save-card#edited sortable:moved->save-card#edited">
   <div class="page-top">
     <%= link_to "← #{organization.name}", organization, class: "back", data: { action: "save-card#leave" } %>
     <%= render "topics/history", topic: @topic %>

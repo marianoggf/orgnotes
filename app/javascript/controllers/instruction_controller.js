@@ -5,7 +5,8 @@ import AutosaveController from "controllers/autosave_controller"
 // still being saved) and the bar under the field takes over: the server replaces it with the step it's on, then
 // with its answer and Descartar. Meanwhile what it changes on the card arrives over the page's Turbo Stream and is
 // typed out, fast. The answer leaves after a few seconds, or as soon as you edit the card. A question comes in the
-// bubble over the card instead, and the field says to answer it there.
+// bubble over the card instead, and the field says to answer it there. From the moment it's sent until the assistant
+// ends without a question, the card and the parts to add are locked: only the field takes the answer.
 export default class extends Controller {
   static targets = [ "card", "form", "input", "file", "bar", "question" ]
   static values = { placeholder: String, answer: String }
@@ -36,6 +37,7 @@ export default class extends Controller {
 
     this.dismiss({ now: true })
     this.closeQuestion()
+    this.lock(true)
     this.working = true
     this.field.classList.add("working")
     await AutosaveController.flushAll()
@@ -48,17 +50,18 @@ export default class extends Controller {
         method: "POST", body,
         headers: { "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content, Accept: "text/vnd.turbo-stream.html" }
       })
-      if (!response.headers.get("Content-Type")?.includes("turbo-stream")) return this.stop()
+      if (!response.headers.get("Content-Type")?.includes("turbo-stream")) return this.finish()
       const stream = await response.text()
       // A reply that came back faster than this response (a quick failure) already replaced the bar: keep it.
       if (this.barTarget === bar) window.Turbo.renderStreamMessage(stream)
     } catch (error) {
       console.error(error)
-      this.stop()
+      this.finish()
     }
   }
 
-  // The bar the server just put in: the step it's on, or how it ended.
+  // The bar the server just put in: the step it's on, or how it ended. The card unlocks once what the assistant
+  // wrote has been typed out.
   async barTargetConnected(bar) {
     clearTimeout(this.timer)
     const state = bar.dataset.state
@@ -67,6 +70,7 @@ export default class extends Controller {
     this.stop()
     bar.classList.add("waiting")
     await this.typing
+    this.lock(false)
     bar.classList.remove("waiting")
     if (state === "done") this.timer = setTimeout(() => this.dismiss(), this.constructor.SHOWN)
   }
@@ -82,10 +86,12 @@ export default class extends Controller {
     question.classList.remove("waiting")
   }
 
+  // × on the question: it goes, and so does the lock. What's written next still answers it.
   closeQuestion() {
     if (!this.hasQuestionTarget) return
     this.questionTarget.replaceChildren()
     this.inputTarget.placeholder = this.placeholderValue
+    if (!this.working) this.lock(false)
   }
 
   // An edit of yours on the card keeps what the assistant wrote: its answer leaves.
@@ -113,6 +119,18 @@ export default class extends Controller {
   stop() {
     this.working = false
     this.field.classList.remove("working")
+  }
+
+  // It ended without a question: the card can be edited again.
+  finish() {
+    this.stop()
+    this.lock(false)
+  }
+
+  lock(locked) {
+    const page = this.element.closest(".company")
+    page?.classList.toggle("locked", locked)
+    for (const element of [ this.cardTarget, page?.querySelector(".types") ]) if (element) element.inert = locked
   }
 
   // Changes from the assistant, while it works: each new title or block is typed out after the one before.

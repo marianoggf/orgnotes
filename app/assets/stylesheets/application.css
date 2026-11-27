@@ -597,6 +597,9 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
    picked from 6 rounds of proposals): the step it's on, then its answer with Descartar, which leaves on its own
    after 6 seconds (the line under it runs out) or as soon as the card is edited. */
 .instruction { position: relative; margin-top: 16px; }
+/* While the assistant works or waits for an answer, the card can't be edited: the parts to add and undo and redo
+   fade, and the card itself stays as it is, since what the assistant writes is typed into it. */
+.company.locked .types, .company.locked .history { opacity: .45; pointer-events: none; transition: opacity .2s; }
 /* The assistant's question ("Over the card", picked from two rounds of proposals, decision 35): a bubble in the AI's
    gradient floating over the bottom of the card, its tail at the field's badge, so the field doesn't move. Hovering
    it lets the card show through, but not over its ×. */

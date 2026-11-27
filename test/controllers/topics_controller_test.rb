@@ -76,6 +76,8 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
   test "the form's top row has undo and redo, asleep until there's a version to go back to" do
     get edit_topic_url(topics(:new_draft))
 
+    assert_select ".company[data-controller~=save-card][data-action~='sortable:moved->save-card#edited'][data-action~='turbo:submit-start->save-card#edited']"
+
     assert_select ".page-top #card_history[data-saved='0']" do
       assert_select ".saved-at", count: 0
       assert_select "form[action='#{topic_undo_path(topics(:new_draft))}'] button[disabled][aria-label=Deshacer]"

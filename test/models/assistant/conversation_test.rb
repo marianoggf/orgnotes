@@ -159,6 +159,20 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
     assert_equal "application/pdf", question.css("button.ask-upload").first["data-instruction-accept-param"]
   end
 
+  test "on the form, the card being edited stays out of the system prompt, so the card saving itself doesn't change it" do
+    draft = topics(:papers).edit_draft
+    conversation = Assistant::Conversation.create!(user: users(:mariano), organization: organizations(:aldea), topic: draft)
+    before = Assistant::Prompt.new(conversation).to_s
+    assert_no_match %("topic_id":#{topics(:papers).id},), before
+    assert_match %("topic_id":#{topics(:people).id},), before
+
+    draft.update!(title: "Papeles al día")
+    draft.save_card
+
+    assert_equal before, Assistant::Prompt.new(conversation.reload).to_s
+    assert_match %("topic_id":#{topics(:papers).id},), Assistant::Prompt.new(@questions).to_s
+  end
+
   test "a failed run drops what it added and says so" do
     instruction = @questions.ask("Hola")
     claude_answers(@questions,

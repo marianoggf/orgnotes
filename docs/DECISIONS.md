@@ -797,6 +797,27 @@ How it works:
 - **× puts the bubble away** on the page only; what's written next still answers the question, since Claude is
   waiting for an answer.
 
+## 36. The card is locked while the assistant is on it, and its own card stays out of its instructions
+
+> "Si no hay nada nuevo que guardar, que no mande a guardar. Si yo le mando algo a Claude, que la tarjeta no se pueda
+> editar hasta que termine. Si la respuesta es una pregunta, entonces el formulario tiene que seguir bloqueado. Así
+> sucesivamente hasta que Claude reaccione sin preguntar."
+
+It came from an error: "Algo falló" on the second instruction to a card. Claude's earlier thinking is bound to the
+system prompt and tools it was made with, and the system prompt held every saved card, this one too, which now
+changes every time the card saves itself. The API refuses that thinking once they differ. A setting that told the
+API to drop it instead was added and taken back: see the standing rule on API settings.
+
+- **The card being edited stays out of the system prompt** on its form; it already goes, as it is then, with each
+  message. Saving it no longer changes the prompt, so the thinking stays valid and the prompt cache holds. Picked
+  over freezing the prompt for the whole conversation, which would hide changes to the other cards.
+- **The card saves itself only after a change by hand**: typing, a part added, removed or moved, a file. What the
+  assistant writes is saved by the server, and undo and redo save themselves.
+- **Locked from the moment an instruction is sent** until the assistant ends without a question (its answer, or an
+  error), and once what it wrote has been typed out: the card and the parts to add can't be touched, and undo and
+  redo fade. A question keeps it locked; the field stays open for the answer. × on the question unlocks it, since
+  it puts the question away.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like
@@ -814,3 +835,8 @@ How it works:
 - Design changes go through an options page on the real page first, unless the user asks for a direct change.
   Small direct asks (stack the cards, add a pencil) are just done.
 - Options pages are never published (no snel, no hosting): local HTML, opened in Chrome.
+- API settings that change how a request is handled (beta flags, thinking, fallbacks and the like) aren't changed
+  to make an error go away, unless there's no other way, and never on the agent's own call: the developer has to
+  agree to the change first. Fix what causes the error instead. > "No hay que cambiar configuraciones como esa a
+  menos que no haya otra opción, y asegurarse de que el developer está de acuerdo en cambiarla; no puede ser una
+  decisión del agente solamente."

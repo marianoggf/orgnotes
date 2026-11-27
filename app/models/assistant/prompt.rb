@@ -1,5 +1,7 @@
 # The system prompt: how to work, then everything the assistant knows of the organization (its profile and every
-# saved topic). It changes only when the organization does, or the day, so it's cached.
+# saved topic). It changes only when the organization does, or the day, so it's cached. On the card form the card
+# being edited stays out of it (it goes with each message instead), so the card saving itself doesn't change it:
+# Claude's earlier thinking is bound to the prompt it was made with, and the API refuses it once that changes.
 class Assistant::Prompt
   def initialize(conversation)
     @conversation = conversation
@@ -47,14 +49,14 @@ class Assistant::Prompt
 
     def context
       others = Organization.alphabetically.map { |organization| "#{organization.name} (#{organization.slug})" }.join(", ")
-      editing = " The card being edited is a draft; when it's a change to a saved card, that card is among these as it was before." if @conversation.on_form?
+      editing = " The card being edited isn't among them: it comes with each of the user's messages, as it is then." if @conversation.on_form?
 
       <<~PROMPT.strip
         Today is #{Date.current.iso8601}. Write dates like "15 ene 2027". The organization is #{@organization.name} (organization_id #{@organization.slug}). The organizations in the app: #{others}.
 
         What you already know of #{@organization.name}: its profile, then every topic it has, in its order.#{editing}
         <organization>
-        #{@organization.to_assistant.to_json}
+        #{@organization.to_assistant(except: editing && @conversation.topic.original_id).to_json}
         </organization>
       PROMPT
     end
