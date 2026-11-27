@@ -1,1 +1,2 @@
 <%= turbo_stream.replace "card_history", partial: "topics/history", locals: { topic: @topic } %>
+<%= turbo_stream.replace "card_view", partial: "topics/view", locals: { topic: @topic } %>

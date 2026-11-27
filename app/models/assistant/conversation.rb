@@ -227,11 +227,13 @@ class Assistant::Conversation < ApplicationRecord
         locals: { state: state, text: text, instruction: last_instruction, file_request: file_request })
     end
 
-    # What the instruction changed goes into the card as one version, unless the form was closed meanwhile.
+    # What the instruction changed goes into the card as one version, unless the form was closed meanwhile. The
+    # history and "Ver completo" are redrawn, since a new card's first save makes its card.
     def save_card
       draft = Topic.where(draft: true).find_by(id: topic_id) or return
       draft.save_card
       broadcast(:replace, target: "card_history", partial: "topics/history", locals: { topic: draft })
+      broadcast(:replace, target: "card_view", partial: "topics/view", locals: { topic: draft })
     end
 
     def broadcast(action, **options)

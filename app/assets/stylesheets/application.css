@@ -584,7 +584,7 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .card-more:hover, .card-more[aria-expanded="true"] { color: var(--text); box-shadow: 0 3px 10px rgba(30,30,20,.08); }
 .card-more:focus-visible { outline: 3px solid var(--h-bg); outline-offset: 1px; }
 .card-menu .me-menu { width: 210px; }
-.card-menu form { display: contents; }
+.card-menu form, .card-view { display: contents; }
 .me-item.danger, .me-item.danger .t-ico { color: #b3261e; }
 
 /* ---------- the assistant on the card form (a proof of concept) ----------

@@ -761,6 +761,8 @@ into the card. Now it does:
   "Ver completo" pill like the card's "Editar" (decision 33); then: "cambiá esto por el tipico three dots vertical y
   que abra un menú contextual para "Ver completo" o "Eliminar" tarjeta. El último tiene que levantar un modal de
   confirmación".
+  "Ver completo" only shows once there's a card, after a new card's first save: > "El ver completo no tiene que estar
+  si no se ha guardado todavía".
 - **Versions live in the database**, on the card: each save that changes it is one, the first after the card as it
   was before editing. The last 20 stay. A version holds on to the files its blocks name, so going back to a picture
   removed since brings it back.

@@ -169,7 +169,7 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
       claude_message(:tool_use, { type: "tool_use", id: "t1", name: "set_title", input: { title: "Vacas" } }),
       claude_message(:end_turn, { type: "text", text: "Listo." }))
 
-    assert_turbo_stream_broadcasts @form.stream, count: 4 do
+    assert_turbo_stream_broadcasts @form.stream, count: 5 do
       @form.reply_to(instruction)
     end
   end

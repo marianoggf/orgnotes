@@ -11,6 +11,7 @@ class Topics::VersionsControllerTest < ActionDispatch::IntegrationTest
 
     assert_equal "Papeles al día", topics(:papers).reload.title
     assert_select "turbo-stream[action=replace][target=card_history]"
+    assert_select "turbo-stream[action=replace][target=card_view] template", text: /Ver completo/
   end
 
   test "a saved topic has nothing to save" do

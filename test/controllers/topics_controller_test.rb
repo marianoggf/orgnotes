@@ -29,13 +29,13 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to edit_topic_url(topics(:new_draft))
   end
 
-  test "the form's three dots open a menu with \"Ver completo\" and \"Eliminar tarjeta\", which asks first" do
+  test "the form's three dots open a menu with \"Eliminar tarjeta\", which asks first, and no \"Ver completo\" before a save" do
     get edit_topic_url(topics(:new_draft))
 
     assert_select ".card-menu[data-controller=menu]" do
       assert_select "button.card-more[aria-haspopup=menu][aria-label='Más opciones'] svg.t-ico"
       assert_select "[role=menu][hidden]" do
-        assert_select "form[action='#{topic_path(topics(:new_draft))}'] button[role=menuitem]", text: "Ver completo"
+        assert_select "#card_view button[role=menuitem]", count: 0
         assert_select "button[role=menuitem][data-modal-id-param=delete-modal]", text: "Eliminar tarjeta"
       end
     end
@@ -45,6 +45,14 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
       assert_select ".modal-foot form[action='#{topic_path(topics(:new_draft))}'] input[name=_method][value=delete]"
       assert_select ".modal-foot button.danger", "Eliminar"
     end
+  end
+
+  test "a saved card's menu has \"Ver completo\"" do
+    draft = topics(:papers).edit_draft
+
+    get edit_topic_url(draft)
+
+    assert_select "[role=menu] #card_view form[action='#{topic_path(draft)}'] button[role=menuitem]", text: "Ver completo"
   end
 
   test "deleting from the form takes the card, its draft and its versions" do
