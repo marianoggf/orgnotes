@@ -24,8 +24,8 @@
         <% end %>
       <% end %>
     </div>
-    <div class="builder-col">
-      <section class="card section builder">
+    <div class="builder-col" data-controller="instruction" data-action="input->instruction#edited change->instruction#edited">
+      <section class="card section builder" data-instruction-target="card">
         <%= render "topics/title", topic: @topic %>
         <div class="parts" id="blocks" data-controller="sortable">
           <% @topic.blocks.each do |block| %>
@@ -33,6 +33,18 @@
           <% end %>
         </div>
       </section>
+      <%# Instructions for the assistant, under the card ("Writes, then asks" without asking, picked from 6 rounds of
+          proposals): the bar under it says what it's doing while it writes into the card, then offers Descartar. %>
+      <%= form_with url: assistant_messages_path, class: "instruction", data: { instruction_target: "form", action: "submit->instruction#send" } do |form| %>
+        <%= form.hidden_field :topic_id, value: @topic.id, id: nil %>
+        <%= form.hidden_field :instructions, value: true, id: nil %>
+        <%= render layout: "shared/ai_field" do %>
+          <%= form.text_field :text, placeholder: t("topics.edit.instruct"), autocomplete: "off", id: nil,
+            aria: { label: t("topics.edit.instruction") }, data: { instruction_target: "input" } %>
+        <% end %>
+        <%= form.file_field :file, hidden: true, id: nil, data: { instruction_target: "file", action: "change->instruction#send" } %>
+      <% end %>
+      <%= render "assistant/messages/bar" %>
     </div>
   </div>
   <%= render "assistant/widget", placeholder: t("assistant.form_placeholder"), topic: @topic, organization: organization %>

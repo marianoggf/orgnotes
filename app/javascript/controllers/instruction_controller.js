@@ -1,0 +1,117 @@
+import { Controller } from "@hotwired/stimulus"
+import AutosaveController from "controllers/autosave_controller"
+
+// Instructions for the assistant from the field under the card form's card. What you write is sent (after anything
+// still being saved) and the bar under the field takes over: the server replaces it with the step it's on, then
+// with its answer and Descartar. Meanwhile what it changes on the card arrives over the page's Turbo Stream and is
+// typed out, fast. The answer leaves after a few seconds, or as soon as you edit the card.
+export default class extends Controller {
+  static targets = [ "card", "form", "input", "file", "bar" ]
+  static SHOWN = 6000
+
+  connect() {
+    this.typing = Promise.resolve()
+    this.observer = new MutationObserver(records => this.arrived(records))
+    this.observer.observe(this.cardTarget, { childList: true, subtree: true })
+  }
+
+  disconnect() {
+    this.observer.disconnect()
+    clearTimeout(this.timer)
+  }
+
+  async send(event) {
+    event?.preventDefault()
+    if (this.working) return
+    if (!this.inputTarget.value.trim() && !this.fileTarget.files.length) return
+
+    this.dismiss({ now: true })
+    this.working = true
+    this.field.classList.add("working")
+    await AutosaveController.flushAll()
+    const body = new FormData(this.formTarget)
+    this.inputTarget.value = ""
+    this.fileTarget.value = ""
+    try {
+      const response = await fetch(this.formTarget.action, {
+        method: "POST", body,
+        headers: { "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content, Accept: "text/vnd.turbo-stream.html" }
+      })
+      if (response.headers.get("Content-Type")?.includes("turbo-stream")) window.Turbo.renderStreamMessage(await response.text())
+      else this.stop()
+    } catch (error) {
+      console.error(error)
+      this.stop()
+    }
+  }
+
+  // The bar the server just put in: the step it's on, or how it ended.
+  async barTargetConnected(bar) {
+    clearTimeout(this.timer)
+    const state = bar.dataset.state
+    if (!state || state === "working") return
+
+    this.stop()
+    bar.classList.add("waiting")
+    await this.typing
+    bar.classList.remove("waiting")
+    if (state === "done") this.timer = setTimeout(() => this.dismiss(), this.constructor.SHOWN)
+  }
+
+  // An edit of yours on the card keeps what the assistant wrote: its answer leaves.
+  edited(event) {
+    if (this.formTarget.contains(event.target)) return
+    if (this.hasBarTarget && this.barTarget.dataset.state && this.barTarget.dataset.state !== "working") this.dismiss()
+  }
+
+  // The upload button in the bar, when it asks for a picture or a PDF.
+  upload({ params: { accept } }) {
+    this.fileTarget.accept = accept
+    this.fileTarget.click()
+  }
+
+  dismiss({ now = false } = {}) {
+    clearTimeout(this.timer)
+    const bar = this.hasBarTarget && this.barTarget
+    if (!bar || !bar.dataset.state || bar.dataset.state === "working") return
+    const clear = () => { bar.replaceChildren(); bar.dataset.state = ""; bar.classList.remove("leaving") }
+    if (now) return clear()
+    bar.classList.add("leaving")
+    setTimeout(clear, 400)
+  }
+
+  stop() {
+    this.working = false
+    this.field.classList.remove("working")
+  }
+
+  // Changes from the assistant, while it works: each new title or block is typed out after the one before.
+  arrived(records) {
+    if (!this.working) return
+    for (const record of records) {
+      for (const node of record.addedNodes) {
+        if (node.nodeType === 1 && (node.matches("form.part") || node.id === "topic_title")) this.typing = this.typing.then(() => this.typeOut(node))
+      }
+    }
+  }
+
+  async typeOut(node) {
+    const fields = [ ...node.querySelectorAll("textarea, input[type=text], input:not([type])") ].filter(field => field.value)
+    const texts = fields.map(field => field.value)
+    fields.forEach(field => (field.value = ""))
+    const writing = node.querySelector(".card-name") || node
+    writing.classList.add("writing")
+    for (const [ index, field ] of fields.entries()) {
+      const delay = field.classList.contains("card-name") ? 14 : 8
+      for (let length = 1; length <= texts[index].length; length++) {
+        field.value = texts[index].slice(0, length)
+        await new Promise(resolve => setTimeout(resolve, delay))
+      }
+    }
+    writing.classList.remove("writing")
+  }
+
+  get field() {
+    return this.formTarget.querySelector(".ai-field")
+  }
+}

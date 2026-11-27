@@ -17,6 +17,7 @@ module IconsHelper
     spark: '<path d="M12 3.5c.6 3.9 2.6 5.9 6.5 6.5-3.9.6-5.9 2.6-6.5 6.5-.6-3.9-2.6-5.9-6.5-6.5 3.9-.6 5.9-2.6 6.5-6.5Z"/><path d="M18.5 15.5c.3 1.6 1 2.3 2.5 2.5-1.5.2-2.2.9-2.5 2.5-.3-1.6-1-2.3-2.5-2.5 1.5-.2 2.2-.9 2.5-2.5Z"/>',
     mic: '<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/>',
     send: '<path d="M12 19V5.5M6 11l6-6 6 6"/>',
+    check: '<path d="m6 12.5 4 4 8-9"/>',
     save: '<path d="M6 4.5h10l3.5 3.5v10a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 18V6A1.5 1.5 0 0 1 6 4.5Z"/><path d="M8 4.5v4h7v-4M7.5 19.5v-5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v5"/>',
     grip: %w[6 12 18].map { |y| %(<circle cx="9" cy="#{y}" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="#{y}" r="1.3" fill="currentColor" stroke="none"/>) }.join,
     account: '<circle cx="12" cy="8.5" r="3.6"/><path d="M5 19.5c1.2-3.4 3.9-5.2 7-5.2s5.8 1.8 7 5.2"/>',

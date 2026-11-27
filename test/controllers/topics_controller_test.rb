@@ -37,6 +37,14 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_select "button.save-card", text: ""
   end
 
+  test "the form has the field for instructions under the card, and an empty bar" do
+    get edit_topic_url(topics(:new_draft))
+
+    assert_select ".builder-col[data-controller=instruction] .builder + form.instruction .ai-field input[name=text][placeholder='Decime qué agregar o cambiar']"
+    assert_select "form.instruction input[name=instructions][value=true]"
+    assert_select ".instruction-bar[data-state='']"
+  end
+
   test "adding a topic opens a draft, reusing an untouched one" do
     assert_no_difference "Topic.count" do
       post organization_topics_url(organizations(:aldea))

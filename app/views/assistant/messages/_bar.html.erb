@@ -1,0 +1,20 @@
+<%# The line under the card's field (Assistant::Conversation#show_bar): the step the assistant is on while it works,
+    then its answer with Descartar, a question with its upload button, or what went wrong. Empty in between. The
+    instruction controller types the changes into the card and takes the answer away after a few seconds, or as
+    soon as the card is edited. %>
+<% state = local_assigns[:state] %>
+<div id="instruction_bar" class="instruction-bar" data-state="<%= state %>" data-instruction-target="bar">
+  <% if state %>
+    <span class="instruction-say">
+      <% if state == :working %><i class="instruction-spin"></i><% else %><%= icon(state == :done ? :check : :spark) %><% end %>
+      <em><%= state == :working ? "#{text}…" : text %></em>
+    </span>
+    <% if state == :asking %>
+      <% pdf = local_assigns[:file_request]&.dig("input", "kind") == "pdf" %>
+      <%= tag.button t(pdf ? "assistant.upload_pdf" : "assistant.upload_image"), type: "button", class: "btn",
+        data: { action: "instruction#upload", instruction_accept_param: pdf ? "application/pdf" : "image/*" } %>
+    <% elsif state != :working && local_assigns[:instruction] %>
+      <%= button_to t("assistant.discard"), assistant_message_path(instruction), method: :delete, class: "btn" %>
+    <% end %>
+  <% end %>
+</div>

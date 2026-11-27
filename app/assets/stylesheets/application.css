@@ -341,35 +341,43 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .card-new { animation: card-new 2.4s ease-out; }
 @keyframes card-new { from { box-shadow: var(--shadow), 0 0 0 3px var(--h-bg); } }
 
+/* ---------- the AI's text field (shared/_ai_field): "Fainter shimmer", picked from 5 rounds of proposals ----------
+   The gradient sparkle badge, a pale blue-to-lilac tint fading out from it, and a faint sheen crossing it every
+   6 seconds. The organization's search and the card form's instructions both use it. */
+.ai-field {
+  position: relative; overflow: hidden; isolation: isolate; display: flex; align-items: center; gap: 6px;
+  padding: 6px; border: 1px solid #e1e1da; border-radius: 999px; box-shadow: 0 1px 2px rgba(0,0,0,.03);
+  background: linear-gradient(90deg, #edf1fc 0%, #f5f0fe 28%, var(--surface) 60%); transition: border-color .15s, box-shadow .3s;
+}
+.ai-field:focus-within { border-color: var(--ai-violet); }
+.ai-field::before {
+  content: ""; position: absolute; inset: 0 auto 0 0; z-index: -1; width: 45%; pointer-events: none;
+  background: linear-gradient(100deg, transparent 0%, rgba(176,153,239,.11) 45%, rgba(99,135,217,.07) 60%, transparent 100%);
+  transform: translateX(-110%); animation: ai-field-sheen 6s ease-in-out infinite;
+}
+@keyframes ai-field-sheen { 0% { transform: translateX(-110%); } 40%, 100% { transform: translateX(240%); } }
+.ai-field-badge {
+  flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; background: var(--ai-mix);
+}
+.ai-field-badge .t-ico { width: 18px; height: 18px; stroke: #fff; fill: #fff; }
+.ai-field input {
+  all: unset; box-sizing: border-box; flex: 1; min-width: 0; padding: 6px 14px 6px 6px; font-size: 15px; line-height: 1.5;
+  color: var(--text);
+}
+.ai-field input::placeholder { color: var(--faint); opacity: 1; }
+/* While the assistant works on it, the sheen speeds up and the badge breathes. */
+.ai-field.working { border-color: #d6cff6; box-shadow: 0 0 0 4px rgba(176,153,239,.12); }
+.ai-field.working::before { animation-duration: 1.8s; }
+.ai-field.working .ai-field-badge { animation: ai-field-breathe 1.2s ease-in-out infinite; }
+@keyframes ai-field-breathe { 50% { box-shadow: 0 0 0 6px rgba(176,153,239,.22); } }
+@media (prefers-reduced-motion: reduce) { .ai-field::before, .ai-field-badge { animation: none !important; } }
+
 /* ---------- entries on the company page: "Find", picked from 10 proposals ----------
    Every card on a company is an entry. They're rows (an icon for the first part's type, the name, a line of it,
    when it changed) under a box that narrows them down. Clicking a row opens the entry's show page. Rows drag into
    any order: with the mouse from anywhere on the row, on touch by the grip, and with ↑ ↓ on the focused grip. */
 .entries { margin-top: 20px; }
-/* The box looks like the AI's ("Fainter shimmer", picked from 5 rounds of proposals): the gradient sparkle badge,
-   a pale blue-to-lilac tint fading out from it, and a faint sheen crossing it every 6 seconds. */
-.entries-find {
-  position: relative; overflow: hidden; isolation: isolate; display: flex; align-items: center; gap: 6px;
-  margin-bottom: 14px; padding: 6px; border: 1px solid #e1e1da; border-radius: 999px; box-shadow: 0 1px 2px rgba(0,0,0,.03);
-  background: linear-gradient(90deg, #edf1fc 0%, #f5f0fe 28%, var(--surface) 60%); transition: border-color .15s;
-}
-.entries-find:focus-within { border-color: var(--ai-violet); }
-.entries-find::before {
-  content: ""; position: absolute; inset: 0 auto 0 0; z-index: -1; width: 45%; pointer-events: none;
-  background: linear-gradient(100deg, transparent 0%, rgba(176,153,239,.11) 45%, rgba(99,135,217,.07) 60%, transparent 100%);
-  transform: translateX(-110%); animation: entries-find-sheen 6s ease-in-out infinite;
-}
-@keyframes entries-find-sheen { 0% { transform: translateX(-110%); } 40%, 100% { transform: translateX(240%); } }
-@media (prefers-reduced-motion: reduce) { .entries-find::before { animation: none; } }
-.entries-find-badge {
-  flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; background: var(--ai-mix);
-}
-.entries-find-badge .t-ico { width: 18px; height: 18px; stroke: #fff; fill: #fff; }
-.entries-find input {
-  all: unset; box-sizing: border-box; flex: 1; min-width: 0; padding: 6px 14px 6px 6px; font-size: 15px; line-height: 1.5;
-  color: var(--text);
-}
-.entries-find input::placeholder { color: var(--faint); opacity: 1; }
+.entries > .ai-field { margin-bottom: 14px; }
 .entry-list {
   list-style: none; margin: 0; padding: 10px; position: relative;
   background: var(--surface); border-radius: 24px; box-shadow: var(--shadow);
@@ -427,6 +435,36 @@ span.show-step { opacity: .45; cursor: default; box-shadow: none; }
    button. You say what to add or change, it fills in the form, and you save. It wears the AI's colours, like the
    topics' search box, without its sheen (decision 23). */
 .builder-col { min-width: 0; }
+/* Instructions for the assistant under the card, and the bar that answers under them ("Descartar fades away",
+   picked from 6 rounds of proposals): the step it's on, then its answer with Descartar, which leaves on its own
+   after 6 seconds (the line under it runs out) or as soon as the card is edited. */
+.instruction { margin-top: 16px; }
+.instruction-bar {
+  position: relative; overflow: hidden; display: flex; align-items: center; gap: 8px; margin-top: 10px; min-height: 50px;
+  padding: 7px 7px 7px 16px; border-radius: 22px; background: var(--surface); box-shadow: var(--shadow); font-size: 14px;
+  animation: instruction-in .35s ease-out;
+}
+.instruction-bar[data-state=""] { display: none; }
+.instruction-bar.waiting { visibility: hidden; }
+.instruction-bar.leaving { opacity: 0; transform: translateY(-4px); transition: opacity .4s, transform .4s; }
+@keyframes instruction-in { from { opacity: 0; transform: translateY(-4px); } }
+.instruction-say { display: flex; align-items: center; gap: 8px; min-width: 0; margin-right: auto; }
+.instruction-say em { font-style: normal; }
+.instruction-bar[data-state="working"] .instruction-say em { color: var(--muted); }
+.instruction-say .t-ico { flex: none; width: 17px; height: 17px; color: var(--ai-violet); }
+.instruction-spin {
+  flex: none; width: 13px; height: 13px; border-radius: 50%; border: 2px solid #e4ddfb; border-top-color: var(--ai-violet);
+  animation: ai-spin .8s linear infinite;
+}
+.instruction-bar .btn { padding: 8px 16px; }
+.instruction-bar[data-state="done"]:not(.waiting)::after {
+  content: ""; position: absolute; left: 0; bottom: 0; width: 100%; height: 2px; background: var(--ai-mix);
+  transform-origin: left; animation: instruction-timer 6s linear forwards;
+}
+@keyframes instruction-timer { to { transform: scaleX(0); } }
+/* What the assistant is writing into the card, typed out as it arrives. */
+.part.writing { background: #fbfaff; box-shadow: 0 0 0 1.5px #e4ddfb; }
+.card-name.writing { box-shadow: 0 2px 0 #c9bff4; }
 .ai {
   position: fixed; right: 24px; bottom: 24px; z-index: 40;
   --h-fg: var(--ai-violet); --h-bg: #e6e1fb; --h-tint: #f3f0fe;

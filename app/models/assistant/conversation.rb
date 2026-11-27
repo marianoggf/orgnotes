@@ -1,6 +1,10 @@
 # A conversation with Claude, on a draft's form (it fills the draft in through its tools and never saves) or on an
 # organization's page (it only answers). Claude is called from Assistant::ReplyJob, never from the browser; what
 # it says and what it changes on the form reach the page over Turbo Streams.
+#
+# On the form there are two: the widget's, and the field under the card's (`instructions`). The field's shows
+# in the bar under it instead of in bubbles: the step it's on, then its answer with Descartar, which puts the
+# card back as it was before the instruction (each one keeps it, `card_before`).
 class Assistant::Conversation < ApplicationRecord
   MODEL = "claude-opus-5-5"
   TURNS = 10
@@ -49,7 +53,8 @@ class Assistant::Conversation < ApplicationRecord
       end
       content << { type: "text", text: "#{context_for(open_topic)}#{text.presence || "(a file)"}" } if text.present? || !waiting
 
-      messages.create!(role: "user", content: content, text: text.presence || "📎 #{file.original_filename}", file: file)
+      messages.create!(role: "user", content: content, text: text.presence || "📎 #{file.original_filename}", file: file,
+        card_before: (draft.snapshot if instructions? && !waiting))
     end
   end
 
@@ -96,6 +101,20 @@ class Assistant::Conversation < ApplicationRecord
   def waiting_for_file
     last = messages.for_claude.last
     last if last&.file_request
+  end
+
+  # Undoes an instruction from the field: the card goes back as it was, and the instruction and what came after
+  # it no longer go to Claude, so it doesn't count on those changes.
+  def discard(instruction)
+    transaction do
+      draft.restore(instruction.card_before)
+      messages.where(id: instruction.id..).update_all(dropped: true)
+    end
+  end
+
+  # The field's last instruction, the one Descartar undoes.
+  def last_instruction
+    messages.where.not(card_before: nil).last
   end
 
   # The card as the user has it now, in each message they send from the form.
@@ -149,6 +168,7 @@ class Assistant::Conversation < ApplicationRecord
     end
 
     def run(call)
+      show_step(call) if instructions?
       tool = Assistant::Tools.for(self).find { |candidate| candidate.definition[:name] == call["name"] }
       raise Assistant::Tools::Error, "There's no tool called \"#{call["name"]}\"." unless tool
 
@@ -185,7 +205,21 @@ class Assistant::Conversation < ApplicationRecord
     end
 
     def show(message)
-      broadcast(:append, target: "assistant_thread", partial: "assistant/messages/message", locals: { message: message })
+      return broadcast(:append, target: "assistant_thread", partial: "assistant/messages/message", locals: { message: message }) unless instructions?
+
+      state = if message.role == "notice" then :failed elsif message.file_request then :asking else :done end
+      show_bar(state, message.text, file_request: message.file_request)
+    end
+
+    # What the field's bar says while it works: the tool it's running.
+    def show_step(call)
+      key = call["name"] == "add_block" ? "add_block.#{call.dig("input", "type")}" : call["name"]
+      show_bar(:working, I18n.t("assistant.steps.#{key}", default: I18n.t("assistant.steps.working")))
+    end
+
+    def show_bar(state, text, file_request: nil)
+      broadcast(:replace, target: "instruction_bar", partial: "assistant/messages/bar",
+        locals: { state: state, text: text, instruction: last_instruction, file_request: file_request })
     end
 
     def broadcast(action, **options)

@@ -4,7 +4,7 @@
     the page's Turbo Stream. %>
 <% topic = local_assigns[:topic] %>
 <% open_topic = local_assigns[:open_topic] %>
-<% conversation = topic&.conversations&.where(user: Current.user)&.last %>
+<% conversation = topic&.conversations&.where(user: Current.user, instructions: false)&.last %>
 <div class="ai" data-controller="assistant" data-action="keydown.esc->assistant#escape pointerdown@document->assistant#outside"
   data-assistant-no-microphone-value="<%= t("assistant.no_microphone") %>" data-assistant-not-heard-value="<%= t("assistant.not_heard") %>">
   <section class="ai-panel" aria-label="<%= t("assistant.name") %>">

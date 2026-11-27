@@ -534,6 +534,38 @@ A direct ask, so no options round.
 - Every company starts again from blue, for both: the migration drops the old `hue` and adds `logo_hue` and
   `cover_hue`, both defaulting to the first colour. Uploaded logos and covers stay.
 
+## 26. Instructions for the assistant from a field under the card
+
+> "Quiero que haya un text field del estilo del otro (que ese sea como un componente reusable, así si hago cambios
+> esteticos acá, impacten en la otra página). No se donde ponerlo, pero va a ser donde el usuario le de
+> indicaciones al agente."
+
+Six rounds of options on a new Aldebaran card (`explorations/card-ask-*-alternatives`), each built on the last:
+- **Where** (10 places): **picked 2, under the card**, so it follows the card as it grows.
+- **How it answers** (10 simulated flows): **picked 6, "Steps as it works"**, but ending like 3, with the changes
+  shown first and "¿Lo dejo así?" (Descartar, Aplicar) instead of a "Listo… Ver pasos" line.
+- **That mix** (10): **picked 2, "One line that turns"**: one bar under the field says the step it's on and then
+  asks. Plus 10 of an earlier round, "Writes in front of you", faster: the assistant types its changes into the
+  card. Then: some without Aplicar.
+- **Last round** (10): **picked 3, "Descartar fades away"**: what it writes stays; the bar says what it did with
+  only Descartar, and leaves after 6 seconds (a line under it runs out). > "que se desaparezca (con el efecto ese)
+  apenas el usuario edite el contenido": it also leaves as soon as the card is edited by hand.
+
+How it works:
+- **One component** (`shared/_ai_field`): the badge, the tint and the sheen of decision 23. The search on an
+  organization's page and this field both render it, so a change to its look shows in both.
+- **Its own conversation.** The field talks to the draft's second conversation (`instructions`), apart from the
+  widget's, so its answers don't open the widget and its messages don't show there. The widget stays as it was.
+- **The bar**: "Leo la tarjeta…" when it's sent, then one step per tool the assistant runs ("Le pongo título…",
+  "Armo una lista de tareas…"), then its one-line answer with Descartar. A request for a file shows its question
+  with the upload button there; an error shows what went wrong.
+- **Typed out**: each title or block that arrives while it works is typed into the card, fast (8 ms a letter, 14
+  for the title); the answer waits until the typing is done.
+- **Descartar** puts the card back as it was before the instruction (each instruction keeps the card as it was),
+  and that instruction and what came after it no longer go to Claude. A picture, video or document block the
+  assistant removed can't come back, since its files went with it.
+- Its answer is asked to be a dozen words or so, so it fits the bar.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

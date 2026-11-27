@@ -86,6 +86,8 @@ es:
       edit_title: Editar · %{title}
       save: Guardar tarjeta
       name: Nombre de la tarjeta
+      instruct: Decime qué agregar o cambiar
+      instruction: Indicaciones para el asistente
 
   blocks:
     types:
@@ -144,6 +146,25 @@ es:
     unreachable: No pude conectarme con Claude.
     failed: Algo falló. Probá de nuevo.
     no_microphone: No tengo permiso para usar el micrófono.
+    discard: Descartar
+    # What the bar under the card form's field says while the assistant works: the tool it's running.
+    steps:
+      reading: Leo la tarjeta
+      working: Trabajo en la tarjeta
+      set_title: Le pongo título
+      add_block:
+        text: Escribo un texto
+        list: Armo una lista
+        todo: Armo una lista de tareas
+        people: Anoto a las personas
+        event: Anoto las fechas
+        link: Agrego los enlaces
+        number: Anoto los números
+        place: Anoto los lugares
+      replace_block: Cambio una parte
+      remove_block: Saco una parte
+      read_organization: Miro otra empresa
+      request_file: Te pido un archivo
     not_heard: No pude escucharte.
 
   settings:
