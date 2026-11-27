@@ -11,6 +11,23 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "li[data-filter-text='aldea s.a. agropecuaria mendoza']"
   end
 
+  test "the greeting and the sky follow the time of day" do
+    travel_to Time.zone.parse("2026-11-27 18:00") do
+      get root_url
+    end
+
+    assert_select ".list-head[data-part=evening] .greeting", "¡Buenas tardes!"
+    assert_select ".cordillera-sun[cy='82']"
+    assert_select ".cordillera-moon-cut", count: 0
+
+    travel_to Time.zone.parse("2026-11-27 22:00") do
+      get root_url
+    end
+
+    assert_select ".list-head[data-part=night] .greeting", "¡Buenas noches!"
+    assert_select ".cordillera-moon-cut"
+  end
+
   test "an organization's page has its profile and its saved topics in order" do
     get organization_url(organizations(:aldea))
 

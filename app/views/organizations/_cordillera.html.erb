@@ -1,0 +1,9 @@
+<%# The Andes behind the home page's greeting, with the sun up in the day, low at dusk and a moon at night ("The sky
+    greets you", decision 27). The colours for each part of the day are in the stylesheet. %>
+<svg class="cordillera" viewBox="0 0 900 160" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+  <circle class="cordillera-sun" cx="700" cy="<%= part == "evening" ? 82 : 58 %>" r="26"/>
+  <% if part == "night" %><circle class="cordillera-moon-cut" cx="712" cy="50" r="22"/><% end %>
+  <path class="cordillera-far" d="M380 160 L520 52 L575 92 L640 30 L720 96 L780 62 L900 140 L900 160Z"/>
+  <path class="cordillera-snow" d="M622 44 L640 30 L660 46 L648 44 L640 52 L632 44Z"/>
+  <path class="cordillera-near" d="M300 160 L450 90 L520 120 L610 70 L700 128 L790 100 L900 160Z"/>
+</svg>
