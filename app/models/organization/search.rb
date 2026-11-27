@@ -33,8 +33,6 @@ class Organization::Search
 
   private
     def found
-      return failed(:ai_off) if AiCalls.off?
-
       response = client.beta.messages.create(**request)
       return failed(:refused) if response.stop_reason == :refusal
 
@@ -60,29 +58,17 @@ class Organization::Search
       []
     end
 
-    # The assistant's model, or a cheaper one where the environment says so (Haiku in development, decision 30).
-    # An unset `config.x` key reads as an empty set of options, not nil, hence `presence`.
-    def model
-      Rails.configuration.x.search_model.presence || Assistant::Conversation::MODEL
-    end
-
     def client
       Anthropic::Client.new(api_key: Rails.application.credentials.dig(:anthropic, :api_key))
     end
 
     def request
       {
-        model: model, max_tokens: 4_000,
+        model: AiModel.id, max_tokens: 4_000,
         output_config: { effort: :low, format_: { type: :json_schema, schema: SCHEMA } },
         system_: [ { type: "text", text: prompt, cache_control: { type: "ephemeral" } } ],
         messages: [ { role: "user", content: query } ]
-      }.merge(fallbacks)
-    end
-
-    # On the assistant's model, a request Claude declines is tried again on the model Anthropic picks for it.
-    # Haiku has no such fallback.
-    def fallbacks
-      model == Assistant::Conversation::MODEL ? { betas: [ "server-side-fallback-2026-07-01" ], fallbacks: :default } : {}
+      }.merge(AiModel.fallbacks)
     end
 
     def prompt
