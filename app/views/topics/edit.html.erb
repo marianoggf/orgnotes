@@ -39,8 +39,8 @@
         <%= form.hidden_field :topic_id, value: @topic.id, id: nil %>
         <%= form.hidden_field :instructions, value: true, id: nil %>
         <%= render layout: "shared/ai_field" do %>
-          <%= form.text_field :text, placeholder: t("topics.edit.instruct"), autocomplete: "off", id: nil,
-            aria: { label: t("topics.edit.instruction") }, data: { instruction_target: "input" } %>
+          <%= form.text_area :text, rows: 1, placeholder: t("topics.edit.instruct"), autocomplete: "off", id: nil,
+            aria: { label: t("topics.edit.instruction") }, data: { instruction_target: "input", action: "keydown.enter->instruction#enter" } %>
         <% end %>
         <%= form.file_field :file, hidden: true, id: nil, data: { instruction_target: "file", action: "change->instruction#send" } %>
       <% end %>

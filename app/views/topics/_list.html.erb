@@ -1,14 +1,13 @@
-<%# The organization's topics ("Find"): a box dressed as the AI's (decision 23) over one panel of rows. What's
-    written in the box is sent with Enter or the arrow, and Claude's picks take the list's place until the box is
-    emptied (decision 28). A row opens its topic; rows drag into any order, with the mouse from anywhere on them or
-    by the grip. %>
+<%# The organization's topics ("Find"): a box dressed as the AI's (decision 23), with its microphone (decision 28),
+    over one panel of rows. What's written or said in the box is sent with Enter, and Claude's picks take the list's
+    place until the box is emptied (decision 30). A row opens its topic; rows drag into any order, with the mouse from
+    anywhere on them or by the grip. %>
 <div class="entries" data-controller="search">
   <%= form_with url: organization_searches_path(organization), class: "search-form",
         data: { search_target: "form", action: "submit->search#send turbo:submit-end->search#stop" } do |form| %>
     <%= render layout: "shared/ai_field" do %>
-      <%= form.search_field :query, placeholder: t("topics.list.find"), autocomplete: "off", id: nil, maxlength: Organization::Search::LONGEST,
-            aria: { label: t("topics.list.find") }, data: { search_target: "input", action: "input->search#typed" } %>
-      <button type="submit" class="ai-field-send" aria-label="<%= t("topics.list.search") %>"><%= icon(:send) %></button>
+      <%= form.text_area :query, rows: 1, spellcheck: false, placeholder: t("topics.list.find"), id: nil, maxlength: Organization::Search::LONGEST,
+            aria: { label: t("topics.list.find") }, data: { search_target: "input", action: "input->search#typed keydown.enter->search#enter" } %>
     <% end %>
   <% end %>
   <ol class="entry-list" data-search-target="list" data-controller="sortable" data-sortable-anywhere-value="true">

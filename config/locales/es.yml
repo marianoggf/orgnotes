@@ -25,7 +25,6 @@ es:
       short: "%-d %b %Y"
 
   me:
-    account: Cuenta
     settings: Configuración
     sign_out: Cerrar sesión
 
@@ -74,8 +73,7 @@ es:
 
   topics:
     list:
-      find: ¿Qué estás buscando?
-      search: Buscar
+      find: ¿Qué tarjeta estás buscando?
       none: Ninguna tarjeta coincide con “%{query}”.
       move: Mover %{title} (arrastrá o usá las flechas)
     show:
@@ -130,12 +128,16 @@ es:
       address: Dirección
       what_it_is: Qué es
 
+  ai_field:
+    speak: Hablar
+    stop: Dejar de escuchar
+    listening: Escuchando
+    no_microphone: No tengo permiso para usar el micrófono
+    not_heard: No pude escucharte
   assistant:
     name: Asistente
     typing: Escribiendo
-    speak: Hablar
     message: Mensaje para el asistente
-    send: Enviar
     form_placeholder: Decime qué agregar o cambiar
     ask_placeholder: Preguntame sobre %{organization}
     card_placeholder: Preguntame sobre esta tarjeta
@@ -149,7 +151,6 @@ es:
     busy: Hay demasiados pedidos en este momento. Probá de nuevo en un rato.
     unreachable: No pude conectarme con Claude.
     failed: Algo falló. Probá de nuevo.
-    no_microphone: No tengo permiso para usar el micrófono.
     discard: Descartar
     # What the bar under the card form's field says while the assistant works: the tool it's running.
     steps:
@@ -169,9 +170,15 @@ es:
       remove_block: Saco una parte
       read_organization: Miro otra empresa
       request_file: Te pido un archivo
-    not_heard: No pude escucharte.
 
   settings:
     show:
       title: Configuración
       back: ← Todas las empresas
+      change_avatar: Cambiar foto
+    avatar:
+      title: Tu foto
+      choices: Iniciales o foto
+      initials: Iniciales
+      image: Foto
+      save: Guardar

@@ -506,7 +506,7 @@ before it:
 - **Round 5** (10, calmer): **picked 2, "Fainter"**: the same sheen at half the strength, every 6 seconds. It stops
   for people who ask their system for reduced motion.
 
-The placeholder is "¿Qué estás buscando?". The send arrow the options had is left out until AI search exists
+The placeholder is "¿Qué tarjeta estás buscando?" (it was "¿Qué estás buscando?" until the microphone came in). The send arrow the options had is left out until AI search exists
 (decision 17 describes it): today the box only narrows the list as you type, and an arrow with nothing to send
 would be a button that does nothing.
 
@@ -584,13 +584,82 @@ How it works:
   1 pm, night from 8 pm. Evening brings the sun down and turns it orange, and the mountains rosy; night is a moon
   and bluer mountains. The page comes with its scene drawn; nothing changes while it's open.
 
-## 28. The box over a company's cards searches with AI
+## 28. A microphone at the end of the AI's text field
+
+> "Agregá icono de micrófono acá, al derecha, con toda la interacción necesaria a nivel UI/UX pero sin que realmente
+> tome audio todavía." Then: "Que realmente tome del micrófono. Qué esté preparado para español argentina
+> (únicamente). Que por ahora no se envíe a Claude."
+
+- **In the component** (`shared/_ai_field`), so the search on an organization's page and the instructions under the
+  card both have it, at their right end: a round button in the widget microphone's colours (pale lilac, violet).
+- **The browser listens** (the Web Speech API, as in the widget), in `es-AR` only. It costs nothing and gives the
+  words as they're said; a paid speech-to-text service would cost by the minute and need a connection held open
+  for the same live text. Chrome and Safari have it (the audio goes to Google or Apple); where there's none, as in
+  Firefox, the microphone isn't shown. Claude never gets audio, only text, so live or not costs no tokens.
+- **What's said shows as it's said** ("Words arrive in colour", picked from 10 proposals on Altair's page,
+  `~/general/orgnotes-live-transcript-alternatives`): the input gives way to the words, each new or changed one
+  arriving in the AI's gradient and settling into plain text, so the browser's corrections show; a five-bar wave
+  sits by the stop button, which pulses on the gradient. Screen readers hear "Escuchando", and the button is
+  named "Dejar de escuchar" and pressed.
+- **A long dictation** ("The field grows", picked from 5 proposals, `~/general/orgnotes-long-transcript-alternatives`):
+  instead of the line sliding left once it's full, the words wrap and the field grows a line at a time, up to five;
+  past that the oldest line goes up out of view. The badge, the wave and the stop stay on the first line. When it
+  ends, the field keeps that size: the text is a one-row textarea that grows with what's in it, up to five lines
+  (`field-sizing: content`, as in the widget's box), in the search and in the instructions alike. Enter still
+  sends the instructions (Shift+Enter starts a new line) and does nothing in the search, which loses the native
+  clear cross of a search input.
+- **The wave follows the voice**: each of its five bars is one band of the voice's range (the lowest in the middle),
+  read from the microphone with the Web Audio API while it listens. Without access to the sound, or with reduced
+  motion, the bars keep moving on their own.
+- **Stopping**: twenty seconds without a word (it was a little over two, too short to think between phrases;
+  the browser stops by itself after a few quiet seconds, so it's started again, keeping what was said), a second click or a press outside the field. The words go
+  into the input after what was typed, as if typed (the search narrows down), with the cursor at the end. Esc
+  drops what was said and keeps what was typed (and doesn't empty the search).
+- **The assistant's widget uses it too**, at the panel's foot, in place of its own bar (a microphone on the left,
+  the box, a send arrow): the badge, the box and the microphone at the right, as on the page. Enter sends; the
+  arrow is gone, and so is the widget's own listening, which sent what was said as soon as it stopped: now the
+  words wait in the box like everywhere else. While a message is out, the field breathes as under the card. Esc
+  while it listens drops what was said and leaves the panel open.
+- **Nothing is sent.** In the instructions field the words wait in the input; Enter sends them, as typed text.
+- **No permission, or it didn't hear**: the field's placeholder says so ("No tengo permiso para usar el
+  micrófono", "No pude escucharte") until the next try.
+- **While the assistant works on an instruction**, the microphone is faded and can't be pressed.
+- **Same round**: the search says "¿Qué tarjeta estás buscando?", and on a card's page the pencil is always
+  shown, not only on hover.
+
+## 29. One "Configuración", and your own picture
+
+> "Solo van a poder cambiar la foto y cerrar la sesión actual. Mergealas. Agregá el feature para cambiar la imagen"
+
+- **Account and Settings are one entry.** Both led to the same page, and there's nothing about you to change
+  besides your picture: the name and email are Google's. The menu is now your name and email, *Configuración*, a
+  hairline, *Cerrar sesión*. They split again only if there's more about you to manage (other sessions, leaving)
+  or settings only some can change.
+- **Your picture** takes the place of your initials everywhere they show (the avatar at the top right, the menu,
+  settings). It's yours, not taken from Google.
+  > "que sea algo así [the logo's pencil and modal] lo del cambio de imagen"
+
+  It changes the way a company's logo does: on settings, a pencil on your avatar (on hover, always on touch
+  screens) opens a modal "Tu foto" with a big preview, two choices, your initials and a picture, and "Guardar".
+  Picking the picture opens the file picker, and one dropped on the modal is picked too. Saving the initials lets
+  go of the picture.
+- **The card stays as it is.** Two rounds of options on the settings page (`explorations/settings-alternatives`,
+  ten layouts of the card, and `-2`, ten that take more sections: stacked cards, grouped rows, a side menu, tabs,
+  a profile and a list, tiles, an accordion…) were set aside:
+  > "Olvidate de eso. Usemos el original"
+
+  The way the page grows is decided when there's a second section.
+- **Only this session's *Cerrar sesión***: no list of other devices.
+- The picture is kept as uploaded, like the other images (no libvips here), so a big photo is loaded whole for a
+  36px circle. Fine for a family; shrink it in the browser if it ever shows.
+
+## 30. The box over a company's cards searches with AI
 
 > "This should be a smart filter. Whatever is written there it should result on a filtering of the cards."
 > "The user should send the text always, hand-typed or from mic."
 
 Decision 17's search, built. What was weighed (2026-11-27):
-- **When it runs: only when it's sent**, with Enter or the arrow. Nothing happens while typing: no Claude call per
+- **When it runs: only when it's sent**, with Enter, typed or dictated with the field's microphone (decision 28). Nothing happens while typing: no Claude call per
   pause (the most tokens, and results that jump around), and no exact-text filter in between either, since it would
   say "Ninguna tarjeta coincide" for a question Claude would answer.
 - **How: Claude reads the cards and picks.** A company has about ten cards, 5 to 11 KB of text, so one call with all
@@ -605,9 +674,10 @@ How it works:
 - The picks take the list's place, each with Claude's reason (a dozen words at most) where the card's first line
   goes. The results don't drag. Emptying the box brings the list back.
 - Nothing found says "Ninguna tarjeta coincide con “…”"; a failed call says why, with the assistant's messages.
-- The model is the assistant's (`claude-opus-5-5`) at low effort: about 2 to 3 seconds. The arrow spins and the field
-  breathes meanwhile.
-- The send arrow decision 23 left out comes back: faint until something's written, then the AI's gradient.
+- The model is the assistant's (`claude-opus-5-5`) at low effort: about 2 to 3 seconds; the field breathes meanwhile.
+  Haiku 5.5 was measured on the same six searches: faster (1 to 2 seconds) and about 35 times cheaper, but it added
+  cards that didn't have it ("luz" brought the gas bill and the alarm). > "Usá Opus entonces."
+- No send arrow: the microphone sits at the field's end and Enter sends, as in the widget (decision 28).
 
 ## Standing rules that came out of all this
 

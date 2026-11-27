@@ -12,7 +12,7 @@ Rails.application.routes.draw do
       resources :blocks, only: %i[ create update destroy ], shallow: true
     end
   end
-  resource :settings, only: :show
+  resource :settings, only: %i[ show update ]
 
   namespace :assistant do
     resources :messages, only: %i[ create destroy ]
