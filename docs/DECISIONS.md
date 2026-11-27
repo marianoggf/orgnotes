@@ -682,6 +682,16 @@ How it works:
   asking anyone to switch browsers.
 - With reduced motion turned on, Turbo leaves the slide out.
 
+## 31. A card's top row: back, ‹ 2 de 9 ›, Editar
+
+> "Que en el header tenga el "back" igual que ahora, en el medio esto pero < X de Y > y al lado izquierdo del
+> usuario, un "Editar" con el ícono"
+
+A direct ask, so no options round. On a card's page the top row is the way back to the company on the left, the
+arrows around the count in the middle (‹ 2 de 9 ›), and a pill with the pencil and "Editar" just before you on the
+right. The pencil in the card's corner is gone: one way to edit, where the page's other actions are. On narrow
+phones the count hides, as before, and "Editar" keeps only its pencil.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

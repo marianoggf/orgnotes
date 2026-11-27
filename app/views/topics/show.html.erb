@@ -7,22 +7,24 @@
 <%= turbo_stream_from Current.user, @organization %>
 
 <div class="company show" data-controller="modal">
-  <div class="page-top">
+  <div class="page-top show-top">
     <%= link_to "← #{@organization.name}", @organization, class: "back" %>
     <span class="show-nav">
-      <span class="show-count"><%= t(".count", position: index + 1, total: @siblings.size) %></span>
       <%= render "topics/step", topic: (@siblings[index - 1] if index > 0), label: t(".previous"), arrow: "‹" %>
+      <span class="show-count"><%= t(".count", position: index + 1, total: @siblings.size) %></span>
       <%= render "topics/step", topic: @siblings[index + 1], label: t(".next"), arrow: "›" %>
     </span>
-    <%= render "shared/me" %>
+    <span class="show-end">
+      <%= button_to organization_topics_path(@organization), params: { original_id: @topic.id }, class: "add-card show-edit", aria: { label: t(".edit", title: title) } do %>
+        <%= edit_icon %><span><%= t(".edit_button") %></span>
+      <% end %>
+      <%= render "shared/me" %>
+    </span>
   </div>
 
   <section class="card section slide-item <%= "card-new" if flash[:fresh] == @topic.id %>">
     <h2><%= title %></h2>
     <p class="updated show-updated"><%= t(".updated", ago: ago(@topic.updated_at)) %></p>
-    <%= button_to organization_topics_path(@organization), params: { original_id: @topic.id }, class: "section-edit", aria: { label: t(".edit", title: title) } do %>
-      <%= edit_icon %>
-    <% end %>
     <% @topic.blocks.each do |block| %>
       <div class="card-part"><%= render "blocks/#{block.type_key}", block: block %></div>
     <% end %>

@@ -8,7 +8,9 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select ".show h2", "Con quién hablar"
-    assert_select ".show-count", "2 de 3"
+    assert_select ".show-top > .show-nav > .show-count", "2 de 3"
+    assert_select ".show-top > .show-end form[action='#{organization_topics_path(organizations(:aldea))}'] button.show-edit[aria-label='Editar Con quién hablar']", "Editar"
+    assert_select ".card .section-edit", 0
     assert_select "a.show-step[href='#{topic_path(topics(:about))}']"
     assert_select "a.show-step[href='#{topic_path(topics(:papers))}']"
     assert_select ".people li", 2

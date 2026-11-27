@@ -82,6 +82,7 @@ es:
       next: Siguiente
       updated: Actualizada %{ago}
       edit: Editar %{title}
+      edit_button: Editar
       see_picture: Ver la imagen
     edit:
       new_title: Nueva tarjeta · %{organization}
