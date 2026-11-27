@@ -3,8 +3,8 @@
 module Assistant::Tools
   class Error < StandardError; end
 
-  # The ones that change the card form; only a draft's conversation has them.
-  FORM = %w[ SetTitle AddBlock ReplaceBlock RemoveBlock ].freeze
+  # The ones that change the card form, and its question; only a draft's conversation has them.
+  FORM = %w[ SetTitle AddBlock ReplaceBlock RemoveBlock Ask ].freeze
   # What it may read, everywhere.
   READ = %w[ ReadOrganization RequestFile ].freeze
 

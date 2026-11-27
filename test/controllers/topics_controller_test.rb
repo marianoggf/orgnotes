@@ -95,13 +95,17 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[action='#{topic_redo_path(draft)}'] button[disabled]"
   end
 
-  test "the form has the field for instructions under the card, with its microphone, and an empty bar" do
+  test "the form has the field for instructions under the card, with its microphone, no question and an empty bar" do
     get edit_topic_url(topics(:new_draft))
 
     assert_select ".builder-col[data-controller=instruction] .builder + form.instruction .ai-field textarea[name=text][rows='1'][placeholder='Decime qué agregar o cambiar']"
     assert_select "form.instruction input[name=topic_id][value='#{topics(:new_draft).id}']"
     assert_select "form.instruction .ai-field[data-controller=microphone] button.ai-field-mic[type=button][aria-label=Hablar]"
     assert_select ".instruction-bar[data-state='']"
+    assert_select "form.instruction #instruction_question[data-instruction-target=question]" do
+      assert_select ".ask", count: 0
+    end
+    assert_select ".builder-col[data-instruction-placeholder-value='Decime qué agregar o cambiar'][data-instruction-answer-value='Respondele acá']"
   end
 
   test "adding a topic opens a draft, reusing an untouched one" do

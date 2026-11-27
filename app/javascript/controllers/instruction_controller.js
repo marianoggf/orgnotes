@@ -4,9 +4,11 @@ import AutosaveController from "controllers/autosave_controller"
 // Instructions for the assistant from the field under the card form's card. What you write is sent (after anything
 // still being saved) and the bar under the field takes over: the server replaces it with the step it's on, then
 // with its answer and Descartar. Meanwhile what it changes on the card arrives over the page's Turbo Stream and is
-// typed out, fast. The answer leaves after a few seconds, or as soon as you edit the card.
+// typed out, fast. The answer leaves after a few seconds, or as soon as you edit the card. A question comes in the
+// bubble over the card instead, and the field says to answer it there.
 export default class extends Controller {
-  static targets = [ "card", "form", "input", "file", "bar" ]
+  static targets = [ "card", "form", "input", "file", "bar", "question" ]
+  static values = { placeholder: String, answer: String }
   static SHOWN = 6000
 
   connect() {
@@ -33,6 +35,7 @@ export default class extends Controller {
     if (!this.inputTarget.value.trim() && !this.fileTarget.files.length) return
 
     this.dismiss({ now: true })
+    this.closeQuestion()
     this.working = true
     this.field.classList.add("working")
     await AutosaveController.flushAll()
@@ -68,13 +71,30 @@ export default class extends Controller {
     if (state === "done") this.timer = setTimeout(() => this.dismiss(), this.constructor.SHOWN)
   }
 
+  // The assistant's question, once what it wrote before it has been typed out. The field waits for its answer.
+  async questionTargetConnected(question) {
+    if (!question.childElementCount) return
+
+    this.stop()
+    this.inputTarget.placeholder = this.answerValue
+    question.classList.add("waiting")
+    await this.typing
+    question.classList.remove("waiting")
+  }
+
+  closeQuestion() {
+    if (!this.hasQuestionTarget) return
+    this.questionTarget.replaceChildren()
+    this.inputTarget.placeholder = this.placeholderValue
+  }
+
   // An edit of yours on the card keeps what the assistant wrote: its answer leaves.
   edited(event) {
     if (this.formTarget.contains(event.target)) return
     if (this.hasBarTarget && this.barTarget.dataset.state && this.barTarget.dataset.state !== "working") this.dismiss()
   }
 
-  // The upload button in the bar, when it asks for a picture or a PDF.
+  // The upload button in the question's bubble, when it asks for a picture or a PDF.
   upload({ params: { accept } }) {
     this.fileTarget.accept = accept
     this.fileTarget.click()

@@ -9,6 +9,9 @@ class Assistant::Message < ApplicationRecord
   # A file the user uploaded when Claude asked for one. It goes to Claude from here, not from the content.
   has_one_attached :file
 
+  # The tools that ask the user something: the run stops on them until the answer comes.
+  QUESTIONS = %w[ ask request_file ].freeze
+
   validates :role, inclusion: { in: ROLES }
 
   scope :for_claude, -> { where(dropped: false, role: %w[ user assistant ]) }
@@ -18,9 +21,13 @@ class Assistant::Message < ApplicationRecord
     role == "user"
   end
 
-  # A request_file call still waiting for its file.
+  # The question it asks the user: an ask, or a request_file call for a file.
+  def question
+    content.find { |block| block["type"] == "tool_use" && QUESTIONS.include?(block["name"]) } if role == "assistant"
+  end
+
   def file_request
-    content.find { |block| block["type"] == "tool_use" && block["name"] == "request_file" } if role == "assistant"
+    question if question&.dig("name") == "request_file"
   end
 
   def to_api

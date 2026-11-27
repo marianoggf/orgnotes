@@ -56,6 +56,7 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
     assert_equal :default, request[:fallbacks]
     assert_equal({ type: "ephemeral" }, request[:system_].first[:cache_control])
     assert_includes request[:tools].map { |tool| tool[:name] }, "add_block"
+    assert_includes request[:tools].map { |tool| tool[:name] }, "ask"
     assert_equal %w[ user assistant user ], request[:messages].map { |message| message[:role] }
   end
 
@@ -91,11 +92,11 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
       claude_message(:tool_use, { type: "tool_use", id: "t1", name: "request_file", input: { kind: "image", ask: "Subí la foto." } }))
     @questions.reply_to(instruction)
 
-    asking = @questions.waiting_for_file
+    asking = @questions.waiting
     assert_equal "Subí la foto.", asking.text
 
     upload = @questions.ask("", file: fixture_file_upload("photo.jpg", "image/jpeg"))
-    assert_nil @questions.waiting_for_file
+    assert_nil @questions.waiting
     assert_equal "📎 photo.jpg", upload.text
     result = upload.to_api[:content].first
     assert_equal "t1", result[:tool_use_id]
@@ -112,6 +113,50 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
 
     assert_equal [ "tool_result", "text" ], content.map { |block| block["type"] }
     assert_equal "The user didn't upload a file.", content.first["content"]
+  end
+
+  test "from the card's field, a question stops the run and shows in the bubble over the card, and the bar empties" do
+    instruction = @form.ask("Agregá algo")
+    claude_answers(@form,
+      claude_message(:tool_use, { type: "tool_use", id: "t1", name: "ask", input: { question: "¿Qué querés agregar?" } }))
+
+    streams = capture_turbo_stream_broadcasts(@form.stream) { @form.reply_to(instruction) }
+
+    assert_equal "¿Qué querés agregar?", @form.waiting.text
+    question = streams.find { |stream| stream["target"] == "instruction_question" }
+    assert_equal "¿Qué querés agregar?", question.css(".ask .ask-text").text
+    assert question.css(".ask button.ask-x[aria-label=Cerrar]").any?
+    assert question.css(".ask-upload").none?
+    assert_equal "", streams.find { |stream| stream["target"] == "instruction_bar" }.css(".instruction-bar").first["data-state"]
+  end
+
+  test "what's written next answers the question, with the card as it is then" do
+    instruction = @form.ask("Agregá algo")
+    claude_answers(@form,
+      claude_message(:tool_use,
+        { type: "tool_use", id: "t1", name: "set_title", input: { title: "Vacas" } },
+        { type: "tool_use", id: "t2", name: "ask", input: { question: "¿Cuántas?" } }))
+    @form.reply_to(instruction)
+
+    answer = @form.ask("Cuarenta")
+
+    assert_nil @form.waiting
+    assert_nil answer.card_before
+    assert_equal [ "t1", "t2" ], answer.content.map { |block| block["tool_use_id"] }
+    assert_match %("title":"Vacas"), answer.content.last["content"]
+    assert answer.content.last["content"].end_with?("Cuarenta")
+  end
+
+  test "from the card's field, a file request shows in the bubble with its upload button" do
+    instruction = @form.ask("Mirá el plano")
+    claude_answers(@form,
+      claude_message(:tool_use, { type: "tool_use", id: "t1", name: "request_file", input: { kind: "pdf", ask: "Subí el plano." } }))
+
+    streams = capture_turbo_stream_broadcasts(@form.stream) { @form.reply_to(instruction) }
+
+    question = streams.find { |stream| stream["target"] == "instruction_question" }
+    assert_equal "Subí el plano.", question.css(".ask-text").text
+    assert_equal "application/pdf", question.css("button.ask-upload").first["data-instruction-accept-param"]
   end
 
   test "a failed run drops what it added and says so" do

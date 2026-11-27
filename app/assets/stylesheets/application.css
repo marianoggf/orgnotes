@@ -596,7 +596,34 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 /* Instructions for the assistant under the card, and the bar that answers under them ("Descartar fades away",
    picked from 6 rounds of proposals): the step it's on, then its answer with Descartar, which leaves on its own
    after 6 seconds (the line under it runs out) or as soon as the card is edited. */
-.instruction { margin-top: 16px; }
+.instruction { position: relative; margin-top: 16px; }
+/* The assistant's question ("Over the card", picked from two rounds of proposals, decision 35): a bubble in the AI's
+   gradient floating over the bottom of the card, its tail at the field's badge, so the field doesn't move. Hovering
+   it lets the card show through, but not over its ×. */
+.instruction-question.waiting { visibility: hidden; }
+.ask {
+  position: absolute; z-index: 5; left: 0; bottom: calc(100% + 12px); isolation: isolate; display: flex; align-items: flex-start;
+  gap: 4px; width: fit-content; max-width: 82%; padding: 11px 8px 11px 16px; border-radius: 20px; background: var(--ai-mix);
+  color: #fff; font-size: 15px; line-height: 1.45; box-shadow: 0 6px 20px rgba(124,116,217,.25);
+  transition: opacity .2s; animation: ask-in .3s ease-out;
+}
+.ask:hover:not(:has(.ask-x:hover)) { opacity: .3; }
+.ask::after {
+  content: ""; position: absolute; z-index: -1; left: 18px; bottom: -7px; width: 16px; height: 16px; background: var(--ai-blue);
+  transform: rotate(45deg); border-radius: 0 0 4px 0;
+}
+@keyframes ask-in { from { opacity: 0; transform: translateY(4px); } }
+.ask-text { margin: 0; min-width: 0; }
+.ask .ask-upload { flex: none; margin: -4px 0 -4px 6px; padding: 7px 14px; background: rgba(255,255,255,.2); color: #fff; }
+.ask .ask-upload:hover { background: rgba(255,255,255,.3); }
+.ask-x {
+  all: unset; box-sizing: border-box; cursor: pointer; flex: none; display: grid; place-items: center; width: 28px; height: 28px;
+  margin-top: -3px; border-radius: 999px; color: rgba(255,255,255,.85);
+}
+.ask-x:hover { background: rgba(255,255,255,.16); color: #fff; }
+.ask-x:focus-visible { outline: 2px solid #fff; }
+.ask-x .t-ico { width: 16px; height: 16px; }
+@media (prefers-reduced-motion: reduce) { .ask { animation: none; } }
 .instruction-bar {
   position: relative; overflow: hidden; display: flex; align-items: center; gap: 8px; margin-top: 10px; min-height: 50px;
   padding: 7px 7px 7px 16px; border-radius: 22px; background: var(--surface); box-shadow: var(--shadow); font-size: 14px;

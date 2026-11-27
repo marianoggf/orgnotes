@@ -4,7 +4,8 @@
 # Turbo Streams.
 #
 # On the form it shows in the bar under the field instead of in bubbles: the step it's on, then its answer with
-# Descartar, which puts the card back as it was before the instruction (each one keeps it, `card_before`).
+# Descartar, which puts the card back as it was before the instruction (each one keeps it, `card_before`). A
+# question (ask, or request_file for a file) shows in a bubble over the card instead, and is answered from the field.
 class Assistant::Conversation < ApplicationRecord
   MODEL = "claude-opus-5-5"
   TURNS = 10
@@ -34,25 +35,25 @@ class Assistant::Conversation < ApplicationRecord
       "There's no block with id \"#{id}\". The card has: #{draft.blocks.map { |block| "#{block.id} (#{block.type_key})" }.join(", ").presence || "no blocks"}.")
   end
 
-  # What the user says, typed or spoken, with the file they upload when Claude asked for one. A file request
-  # still waiting gets its answer: the file, or word that none came. On the form, the card as it is goes along,
-  # since the user also edits it by hand; on a card's page, which card it is. Returns the new message, or nil when
-  # there's nothing to send.
+  # What the user says, typed or spoken, with the file they upload when Claude asked for one. A question still
+  # waiting gets its answer: what they wrote for an ask; the file, or word that none came, for a file request. On
+  # the form, the card as it is goes along, since the user also edits it by hand; on a card's page, which card it
+  # is. Returns the new message, or nil when there's nothing to send.
   def ask(text, file: nil, open_topic: nil)
     text = text.to_s.strip
     return if text.empty? && file.nil?
 
     transaction do
-      waiting = waiting_for_file
+      waiting = self.waiting
       draft.save_card if on_form? && !waiting
       content = []
       if waiting
-        content += waiting.pending_results + [ file_result(waiting.file_request, file) ]
+        content += waiting.pending_results + [ answer_to(waiting.question, text, file, open_topic) ]
         waiting.update!(pending_results: [])
       elsif file
         content << attached_block(file)
       end
-      content << { type: "text", text: "#{context_for(open_topic)}#{text.presence || "(a file)"}" } if text.present? || !waiting
+      content << { type: "text", text: "#{context_for(open_topic)}#{text.presence || "(a file)"}" } if !waiting || (waiting.file_request && text.present?)
 
       messages.create!(role: "user", content: content, text: text.presence || "📎 #{file.original_filename}", file: file,
         card_before: (draft.snapshot if on_form? && !waiting))
@@ -76,9 +77,9 @@ class Assistant::Conversation < ApplicationRecord
         return fail_since(instruction, :refused)
       when :tool_use
         calls = answer.content.select { |block| block["type"] == "tool_use" }
-        results = calls.reject { |call| call["name"] == "request_file" }.map { |call| run(call) }
-        if (request = answer.file_request)
-          answer.update!(pending_results: results, text: request.dig("input", "ask").presence || I18n.t("assistant.upload_#{request.dig("input", "kind")}"))
+        results = calls.reject { |call| Assistant::Message::QUESTIONS.include?(call["name"]) }.map { |call| run(call) }
+        if (question = answer.question)
+          answer.update!(pending_results: results, text: question_text(question))
           return show(answer)
         end
         messages.create!(role: "user", content: results)
@@ -101,9 +102,10 @@ class Assistant::Conversation < ApplicationRecord
     fail_since(instruction, :failed)
   end
 
-  def waiting_for_file
+  # Claude's last message, when it's a question still waiting for its answer.
+  def waiting
     last = messages.for_claude.last
-    last if last&.file_request
+    last if last&.question
   end
 
   # Undoes an instruction from the field: the card goes back as it was, and the instruction and what came after
@@ -181,6 +183,21 @@ class Assistant::Conversation < ApplicationRecord
       { type: "tool_result", tool_use_id: call["id"], content: error.message, is_error: true }
     end
 
+    def question_text(question)
+      if question["name"] == "ask"
+        question.dig("input", "question").to_s.strip.presence || I18n.t("assistant.what_now")
+      else
+        question.dig("input", "ask").to_s.strip.presence || I18n.t("assistant.upload_#{question.dig("input", "kind")}")
+      end
+    end
+
+    # The answer to a question: what the user wrote, with the card as it is now, or the file they were asked for.
+    def answer_to(question, text, file, open_topic)
+      return file_result(question, file) if question["name"] == "request_file"
+
+      { type: "tool_result", tool_use_id: question["id"], content: "#{context_for(open_topic)}#{text.presence || "(no answer)"}" }
+    end
+
     def file_result(request, file)
       return { type: "tool_result", tool_use_id: request["id"], content: "The user didn't upload a file." } unless file
 
@@ -211,9 +228,19 @@ class Assistant::Conversation < ApplicationRecord
     def show(message)
       return broadcast(:append, target: "assistant_thread", partial: "assistant/messages/message", locals: { message: message }) unless on_form?
 
-      state = if message.role == "notice" then :failed elsif message.file_request then :asking else :done end
-      show_bar(state, message.text, file_request: message.file_request)
+      if message.question
+        show_bar(nil, nil)
+        show_question(message)
+      else
+        show_bar(message.role == "notice" ? :failed : :done, message.text)
+      end
       save_card
+    end
+
+    # A question goes in the bubble over the card, and the field waits for its answer.
+    def show_question(message)
+      broadcast(:replace, target: "instruction_question", partial: "assistant/messages/question",
+        locals: { text: message.text, file_request: message.file_request })
     end
 
     # What the bar says while it works: the tool it's running.
@@ -222,9 +249,9 @@ class Assistant::Conversation < ApplicationRecord
       show_bar(:working, I18n.t("assistant.steps.#{key}", default: I18n.t("assistant.steps.working")))
     end
 
-    def show_bar(state, text, file_request: nil)
+    def show_bar(state, text)
       broadcast(:replace, target: "instruction_bar", partial: "assistant/messages/bar",
-        locals: { state: state, text: text, instruction: last_instruction, file_request: file_request })
+        locals: { state: state, text: text, instruction: last_instruction })
     end
 
     # What the instruction changed goes into the card as one version, unless the form was closed meanwhile. The

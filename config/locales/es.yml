@@ -93,6 +93,7 @@ es:
       cancel: Cancelar
       name: Nombre de la tarjeta
       instruct: Decime qué agregar o cambiar
+      answer: Respondele acá
       instruction: Indicaciones para el asistente
     history:
       saved_at: Guardada %{time}
@@ -151,6 +152,8 @@ es:
     card_placeholder: Preguntame sobre esta tarjeta
     upload_image: Subir imagen
     upload_pdf: Subir PDF
+    close_question: Cerrar
+    what_now: ¿Qué querés que haga?
     done: Listo.
     refused: Con eso no puedo ayudar.
     cut: La respuesta se cortó. Probá de nuevo.

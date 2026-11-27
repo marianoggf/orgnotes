@@ -558,12 +558,13 @@ How it works:
 - **Its own conversation.** The field talks to the draft's second conversation (`instructions`), apart from the
   widget's, so its answers don't open the widget and its messages don't show there. The widget stays as it was.
 - **The bar**: nothing when it's sent, then one step per tool the assistant runs ("Le pongo título…",
-  "Armo una lista de tareas…"), then its one-line answer with Descartar. It used to start with "Leo la tarjeta…", but
+  "Armo una lista de tareas…"), then its one-line answer with Descartar (a question goes over the card instead,
+  decision 35). It used to start with "Leo la tarjeta…", but
   there's no reading apart from the reply: the card goes to Claude with each instruction, and Claude keeps nothing
   between calls, so reading it ahead can't save the wait. > "Entonces la UI está mal. No debería mostrar nada. Solo
   quizá un loader": while it works, the field's badge shows a spinner in place of its sparkle (in every AI field,
-  since they share the component). A request for a file shows its question
-  with the upload button there; an error shows what went wrong.
+  since they share the component). A request for a file is a question too
+  (decision 35); an error shows what went wrong.
 - **Typed out**: each title or block that arrives while it works is typed into the card, fast (8 ms a letter, 14
   for the title); the answer waits until the typing is done.
 - **Descartar** puts the card back as it was before the instruction (each instruction keeps the card as it was),
@@ -774,6 +775,27 @@ into the card. Now it does:
 
 This changes decision 17's "the user is the one who saves": what the assistant writes reaches the card without anyone
 confirming it. Undo is what makes that safe. While a card is being edited, its page shows what was last saved.
+
+## 35. The assistant's question floats over the card, and is answered from the field
+
+> "Esto tampoco lo quiero [the question in the bar, with Descartar]. Para una burbuja o similar arriba del textfield
+> con la pregunta. La respuesta se tiene que hacer desde el mismo textfield, así que el placeholder tiene que cambiar."
+
+Two rounds of options on the real form (`~/general/card-question-alternatives*`):
+- **Round 1** (5 options): **picked 5, "Gradient bubble"**: a bubble in the AI's gradient coming out of the badge,
+  with a × to let the question go.
+- **Round 2** (10 options built on it): **picked 3, "Over the card"**: it floats over the bottom of the card instead
+  of pushing the field down. Then: "debería ponerse transparente al hacer hover" (to 0.3, "un poco menos
+  transparente"), "y que no se ponga transparente cuando se hace hover sobre la x".
+
+How it works:
+- **Claude asks with a tool**, `ask`, never in its answer's text, so a question can't be mistaken for an answer.
+  Like `request_file`, the run stops on it; what's written next in the field goes back as its result, with the
+  card as it is then. The field's placeholder says "Respondele acá" while the question is up.
+- **A file request is a question too**: the same bubble, with "Subir imagen" or "Subir PDF" in it. The bar under
+  the field only says the steps, the answer with Descartar, or what went wrong.
+- **× puts the bubble away** on the page only; what's written next still answers the question, since Claude is
+  waiting for an answer.
 
 ## Standing rules that came out of all this
 
