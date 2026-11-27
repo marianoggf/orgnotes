@@ -670,7 +670,8 @@ How it works:
   so the browser's back and forward slide right too, and a new section only has to say its depth. A page that says nothing (settings, sign-in) changes as before, and so does
   coming back to the same page, like saving a company's details.
 - **No widget on the card form**: "El widget no debería aparecen en la página de edición de una card". The
-  field under the card (decision 26) is how you ask for changes there.
+  field under the card (decision 26) is how you ask for changes there. The widget's conversation on a draft went
+  with it, and so did the flag that told it from the field's: a draft has one conversation per user, the field's.
 - It's the browser's View Transitions, through Turbo. **No banner for browsers without them.** Every current one
   has them (Firefox since 144); an older one just changes page as before, and losing an animation isn't worth
   asking anyone to switch browsers.

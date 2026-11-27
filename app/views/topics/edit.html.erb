@@ -35,7 +35,6 @@
           proposals): the bar under it says what it's doing while it writes into the card, then offers Descartar. %>
       <%= form_with url: assistant_messages_path, class: "instruction", data: { instruction_target: "form", action: "submit->instruction#send" } do |form| %>
         <%= form.hidden_field :topic_id, value: @topic.id, id: nil %>
-        <%= form.hidden_field :instructions, value: true, id: nil %>
         <%= render layout: "shared/ai_field" do %>
           <%= form.text_area :text, rows: 1, placeholder: t("topics.edit.instruct"), autocomplete: "off", id: nil,
             aria: { label: t("topics.edit.instruction") }, data: { instruction_target: "input", action: "keydown.enter->instruction#enter" } %>

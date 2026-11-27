@@ -1,4 +1,4 @@
-<% if @conversation.instructions? %>
+<% if @conversation.on_form? %>
   <%= turbo_stream.replace "instruction_bar", partial: "assistant/messages/bar", locals: { state: :working, text: t("assistant.steps.reading") } %>
 <% else %>
   <%= turbo_stream.append "assistant_thread", partial: "assistant/messages/message", locals: { message: @message } %>

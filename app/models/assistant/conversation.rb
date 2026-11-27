@@ -1,10 +1,10 @@
-# A conversation with Claude, on a draft's form (it fills the draft in through its tools and never saves) or on an
-# organization's page (it only answers). Claude is called from Assistant::ReplyJob, never from the browser; what
-# it says and what it changes on the form reach the page over Turbo Streams.
+# A conversation with Claude, from the field under a draft's card (it fills the draft in through its tools and never
+# saves) or from the widget on an organization's or a card's page (it only answers). Claude is called from
+# Assistant::ReplyJob, never from the browser; what it says and what it changes on the form reach the page over
+# Turbo Streams.
 #
-# On the form there are two: the widget's, and the field under the card's (`instructions`). The field's shows
-# in the bar under it instead of in bubbles: the step it's on, then its answer with Descartar, which puts the
-# card back as it was before the instruction (each one keeps it, `card_before`).
+# On the form it shows in the bar under the field instead of in bubbles: the step it's on, then its answer with
+# Descartar, which puts the card back as it was before the instruction (each one keeps it, `card_before`).
 class Assistant::Conversation < ApplicationRecord
   MODEL = "claude-opus-5-5"
   TURNS = 10
@@ -54,7 +54,7 @@ class Assistant::Conversation < ApplicationRecord
       content << { type: "text", text: "#{context_for(open_topic)}#{text.presence || "(a file)"}" } if text.present? || !waiting
 
       messages.create!(role: "user", content: content, text: text.presence || "📎 #{file.original_filename}", file: file,
-        card_before: (draft.snapshot if instructions? && !waiting))
+        card_before: (draft.snapshot if on_form? && !waiting))
     end
   end
 
@@ -168,7 +168,7 @@ class Assistant::Conversation < ApplicationRecord
     end
 
     def run(call)
-      show_step(call) if instructions?
+      show_step(call) if on_form?
       tool = Assistant::Tools.for(self).find { |candidate| candidate.definition[:name] == call["name"] }
       raise Assistant::Tools::Error, "There's no tool called \"#{call["name"]}\"." unless tool
 
@@ -205,13 +205,13 @@ class Assistant::Conversation < ApplicationRecord
     end
 
     def show(message)
-      return broadcast(:append, target: "assistant_thread", partial: "assistant/messages/message", locals: { message: message }) unless instructions?
+      return broadcast(:append, target: "assistant_thread", partial: "assistant/messages/message", locals: { message: message }) unless on_form?
 
       state = if message.role == "notice" then :failed elsif message.file_request then :asking else :done end
       show_bar(state, message.text, file_request: message.file_request)
     end
 
-    # What the field's bar says while it works: the tool it's running.
+    # What the bar says while it works: the tool it's running.
     def show_step(call)
       key = call["name"] == "add_block" ? "add_block.#{call.dig("input", "type")}" : call["name"]
       show_bar(:working, I18n.t("assistant.steps.#{key}", default: I18n.t("assistant.steps.working")))
