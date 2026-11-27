@@ -110,6 +110,21 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".builder-col[data-instruction-placeholder-value='Decime qué agregar o cambiar'][data-instruction-answer-value='Respondele acá']"
   end
 
+  test "opened while the assistant works or asks, the form says so" do
+    conversation = assistant_conversations(:on_draft)
+    conversation.messages.create!(role: "user", content: [ { type: "text", text: "Algo" } ], text: "Algo")
+
+    get edit_topic_url(topics(:new_draft))
+    assert_select ".instruction-bar[data-state=working] em", "Trabajo en la tarjeta…"
+    assert_select ".builder-col[data-instruction-state-url-value='#{topic_instruction_path(topics(:new_draft))}']"
+
+    conversation.messages.create!(role: "assistant", text: "¿Qué?", content: [ { type: "tool_use", id: "t1", name: "ask", input: { question: "¿Qué?" } } ])
+
+    get edit_topic_url(topics(:new_draft))
+    assert_select "#instruction_question .ask[data-asking=true] .ask-text", "¿Qué?"
+    assert_select ".instruction-bar[data-state='']"
+  end
+
   test "adding a topic opens a draft, reusing an untouched one" do
     assert_no_difference "Topic.count" do
       post organization_topics_url(organizations(:aldea))

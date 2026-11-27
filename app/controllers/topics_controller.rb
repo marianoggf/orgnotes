@@ -15,7 +15,9 @@ class TopicsController < ApplicationController
   end
 
   def edit
-    redirect_to @topic unless @topic.draft?
+    return redirect_to @topic unless @topic.draft?
+
+    @conversation = @topic.conversations.find_by(user: Current.user)
   end
 
   # Three things: a new position (dragging it in the organization's list), "Ver completo" (publish), or

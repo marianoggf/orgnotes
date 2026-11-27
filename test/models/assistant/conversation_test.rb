@@ -195,6 +195,59 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
     assert_equal [ "¿Quién firma?" ], @questions.messages.for_claude.map(&:text)
   end
 
+  test "where the field stands: working, asking, done or failed" do
+    assert_nil @form.state
+    instruction = @form.ask("Agregá algo")
+    assert_equal :working, @form.state
+
+    claude_answers(@form, claude_message(:tool_use, { type: "tool_use", id: "t1", name: "ask", input: { question: "¿Qué?" } }))
+    @form.reply_to(instruction)
+    assert_equal :asking, @form.state
+
+    answer = @form.ask("Una lista")
+    claude_answers(@form, claude_message(:end_turn, { type: "text", text: "Listo." }))
+    @form.reply_to(answer)
+    assert_equal :done, @form.state
+
+    with_ai_calls_file do
+      AiCalls.on = false
+      @form.reply_to(@form.ask("Otra"))
+    end
+    assert_equal :failed, @form.state
+  end
+
+  test "on the form, an answer that changed nothing shows in the bubble, and one that changed the card doesn't" do
+    instruction = @form.ask("Agregá una foto")
+    claude_answers(@form, claude_message(:end_turn, { type: "text", text: "No puedo crear imágenes." }))
+    streams = capture_turbo_stream_broadcasts(@form.stream) { @form.reply_to(instruction) }
+
+    bubble = streams.find { |stream| stream["target"] == "instruction_question" }
+    assert_equal "No puedo crear imágenes.", bubble.css(".ask-text").text
+    assert_equal "false", bubble.css(".ask").first["data-asking"]
+
+    instruction = @form.ask("Un título")
+    claude_answers(@form,
+      claude_message(:tool_use, { type: "tool_use", id: "t1", name: "set_title", input: { title: "Vacas" } }),
+      claude_message(:end_turn, { type: "text", text: "Le puse título." }))
+    streams = capture_turbo_stream_broadcasts(@form.stream) { @form.reply_to(instruction) }
+
+    assert streams.none? { |stream| stream["target"] == "instruction_question" }
+  end
+
+  test "what it changed before a question counts for the instruction it's on" do
+    instruction = @form.ask("Agregá algo")
+    claude_answers(@form, claude_message(:tool_use,
+      { type: "tool_use", id: "t1", name: "set_title", input: { title: "Vacas" } },
+      { type: "tool_use", id: "t2", name: "ask", input: { question: "¿Cuántas?" } }))
+    @form.reply_to(instruction)
+
+    answer = @form.ask("Cuarenta")
+    claude_answers(@form, claude_message(:end_turn, { type: "text", text: "Listo." }))
+    @form.reply_to(answer)
+
+    assert @form.changed_card?
+  end
+
   test "a failed run drops what it added and says so" do
     instruction = @questions.ask("Hola")
     claude_answers(@questions,

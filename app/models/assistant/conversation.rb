@@ -103,6 +103,26 @@ class Assistant::Conversation < ApplicationRecord
     fail_since(instruction, :failed)
   end
 
+  # Where the field stands, from its last message, for a page that missed what came over its stream or was opened
+  # meanwhile: :working while a reply is on its way, :asking while a question waits, :failed, or :done.
+  def state
+    last = messages.last
+    if last.nil? then nil
+    elsif last.role == "notice" then :failed
+    elsif last.from_user? then :working
+    elsif last == waiting then :asking
+    else :done
+    end
+  end
+
+  # Whether the assistant changed the card since the instruction it's on: answers to its questions are part of it.
+  def changed_card?
+    start = messages.for_claude.where(role: "user").reverse.find { |message| message.content.none? { |block| block["type"] == "tool_result" } }
+    messages.for_claude.where(role: "assistant").where(id: start&.id.to_i..).any? do |message|
+      message.content.any? { |block| block["type"] == "tool_use" && Assistant::Tools::CHANGING.include?(block["name"]) }
+    end
+  end
+
   # Claude's last message, when it's a question still waiting for its answer.
   def waiting
     last = messages.for_claude.last
@@ -240,17 +260,21 @@ class Assistant::Conversation < ApplicationRecord
 
       if message.question
         show_bar(nil, nil)
-        show_question(message)
+        show_bubble(message)
+      elsif message.role == "notice"
+        show_bar(:failed, message.text)
       else
-        show_bar(message.role == "notice" ? :failed : :done, message.text)
+        show_bar(:done, nil)
+        show_bubble(message) unless changed_card?
       end
       save_card
     end
 
-    # A question goes in the bubble over the card, and the field waits for its answer.
-    def show_question(message)
+    # A question goes in the bubble over the card, and the field waits for its answer. So does an answer when the
+    # card didn't change (it couldn't do what was asked, say): when it did, what it did is on the card.
+    def show_bubble(message)
       broadcast(:replace, target: "instruction_question", partial: "assistant/messages/question",
-        locals: { text: message.text, file_request: message.file_request })
+        locals: { text: message.text, file_request: message.file_request, asking: message.question.present? })
     end
 
     # What the bar says while it works: the tool it's running.

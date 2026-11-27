@@ -831,6 +831,22 @@ line saying what it did and Descartar went. The bar under the field only says th
 wrong; when it's done it empties. Claude still ends with a few words saying what it did, which nobody sees. What
 only Descartar used went with it: the instruction's copy of the card (`card_before`) and putting it back.
 
+## 38. A form that lost its stream asks where it stands; an answer that changed nothing shows in the bubble
+
+> "Seems this is stuck" [the field spinning and the card locked after "Agregá una imagen de Perón"].
+
+Claude had answered in two seconds ("No puedo agregar imágenes…"), but the browser's live connection dropped right
+then and came back eight seconds later; what was sent over it meanwhile is lost, so the end never arrived and the
+page stayed locked. Two things, picked from options:
+
+- **Reconnect and ask**: when the page's stream connects again while the card is locked, the page asks the server
+  where the field stands (`topics/:id/instruction`) and draws it: still working, a question waiting, done (with the
+  card drawn again), or what went wrong. A form opened while the assistant works or asks starts out that way too.
+  Picked over making the instruction's own request wait for Claude to finish.
+- **An answer that changed nothing shows in the bubble** over the card, with ×, and unlocks it; when it changed the
+  card, nothing shows (decision 37). It covers what it can't do, like making a picture. Picked over always making it
+  ask.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

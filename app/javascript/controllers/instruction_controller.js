@@ -5,20 +5,27 @@ import AutosaveController from "controllers/autosave_controller"
 // still being saved) and the bar under the field takes over: the server replaces it with the step it's on, and
 // empties it when it's done (or says what went wrong, until you edit the card). Meanwhile what it changes on the
 // card arrives over the page's Turbo Stream and is typed out, fast. A question comes in the bubble over the card
-// instead, and the field says to answer it there. From the moment it's sent until the assistant
-// ends without a question, the card and the parts to add are locked: only the field takes the answer.
+// instead, and the field says to answer it there; so does an answer that changed nothing on the card. From the
+// moment it's sent until the assistant ends without a question, the card and the parts to add are locked: only the
+// field takes the answer. If the page's stream drops meanwhile, what came over it is lost: once it's back, the
+// page asks where the field stands.
 export default class extends Controller {
   static targets = [ "card", "form", "input", "file", "bar", "question" ]
-  static values = { placeholder: String, answer: String }
+  static values = { placeholder: String, answer: String, stateUrl: String }
 
   connect() {
     this.typing = Promise.resolve()
     this.observer = new MutationObserver(records => this.arrived(records))
     this.observer.observe(this.cardTarget, { childList: true, subtree: true })
+    this.streams = new MutationObserver(records => {
+      if (this.locked && records.some(record => record.target.hasAttribute("connected"))) this.resync()
+    })
+    this.streams.observe(document.body, { attributes: true, attributeFilter: [ "connected" ], subtree: true })
   }
 
   disconnect() {
     this.observer.disconnect()
+    this.streams.disconnect()
   }
 
   // Enter sends; Shift+Enter starts a new line.
@@ -35,9 +42,7 @@ export default class extends Controller {
 
     this.dismiss({ now: true })
     this.closeQuestion()
-    this.lock(true)
-    this.working = true
-    this.field.classList.add("working")
+    this.start()
     await AutosaveController.flushAll()
     const body = new FormData(this.formTarget)
     this.inputTarget.value = ""
@@ -59,27 +64,45 @@ export default class extends Controller {
   }
 
   // The bar the server just put in: the step it's on, or how it ended. The card unlocks once what the assistant
-  // wrote has been typed out.
+  // wrote has been typed out. A page opened while it works starts out waiting.
   async barTargetConnected(bar) {
     const state = bar.dataset.state
+    if (state === "working" && !this.working) this.start()
     if (!state || state === "working") return
 
     this.stop()
     bar.classList.add("waiting")
-    await this.typing
+    await (this.typing || Promise.resolve())
     this.lock(false)
     bar.classList.remove("waiting")
   }
 
-  // The assistant's question, once what it wrote before it has been typed out. The field waits for its answer.
+  // The assistant's question, once what it wrote before it has been typed out: the card stays locked and the
+  // field waits for its answer. An answer that changed nothing unlocks it instead.
   async questionTargetConnected(question) {
-    if (!question.childElementCount) return
+    const bubble = question.querySelector(".ask")
+    if (!bubble) return
 
+    const asking = bubble.dataset.asking === "true"
     this.stop()
-    this.inputTarget.placeholder = this.answerValue
+    if (asking) {
+      this.lock(true)
+      this.inputTarget.placeholder = this.answerValue
+    }
     question.classList.add("waiting")
-    await this.typing
+    await (this.typing || Promise.resolve())
     question.classList.remove("waiting")
+    if (!asking) this.lock(false)
+  }
+
+  // Where the field stands, from the server: the bar, the bubble and, once the assistant is done, the card.
+  async resync() {
+    try {
+      const response = await fetch(this.stateUrlValue, { headers: { Accept: "text/vnd.turbo-stream.html" } })
+      if (response.ok && response.headers.get("Content-Type")?.includes("turbo-stream")) window.Turbo.renderStreamMessage(await response.text())
+    } catch (error) {
+      console.error(error)
+    }
   }
 
   // × on the question: it goes, and so does the lock. What's written next still answers it.
@@ -111,6 +134,12 @@ export default class extends Controller {
     setTimeout(clear, 400)
   }
 
+  start() {
+    this.working = true
+    this.field.classList.add("working")
+    this.lock(true)
+  }
+
   stop() {
     this.working = false
     this.field.classList.remove("working")
@@ -120,6 +149,10 @@ export default class extends Controller {
   finish() {
     this.stop()
     this.lock(false)
+  }
+
+  get locked() {
+    return this.element.closest(".company")?.classList.contains("locked")
   }
 
   lock(locked) {

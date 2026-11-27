@@ -29,7 +29,7 @@ class Assistant::Prompt
         - When they mention a photo, a paper, a screenshot or a document you don't have, call request_file and then do what they asked with it.
         - For another organization, use read_organization.
         - Give a new card a short title when it has none and you can tell what it's about.
-        - When you finish, end with a few words in Spanish saying what you did, in plain text: the user doesn't see them, they see the card. If you can't tell what they want, ask one short question with ask instead of guessing, never in your answer's text. Don't read the card back to them.
+        - When you finish, end with one short sentence in Spanish, in plain text: what you did (they only see it when the card didn't change, since they see the card), or why you couldn't do it. If you can't tell what they want, ask one short question with ask instead of guessing, never in your answer's text. Don't read the card back to them.
       PROMPT
     end
 

@@ -33,7 +33,8 @@
       <% end %>
     </div>
     <div class="builder-col" data-controller="instruction" data-action="input->instruction#edited change->instruction#edited"
-      data-instruction-placeholder-value="<%= t(".instruct") %>" data-instruction-answer-value="<%= t(".answer") %>">
+      data-instruction-placeholder-value="<%= t(".instruct") %>" data-instruction-answer-value="<%= t(".answer") %>"
+      data-instruction-state-url-value="<%= topic_instruction_path(@topic) %>">
       <section class="card section builder" data-instruction-target="card">
         <%= render "topics/title", topic: @topic %>
         <div class="parts" id="blocks" data-controller="sortable">
@@ -47,14 +48,23 @@
           question from the assistant floats over the card, just above the field, and is answered in the field. %>
       <%= form_with url: assistant_messages_path, class: "instruction", data: { instruction_target: "form", action: "submit->instruction#send" } do |form| %>
         <%= form.hidden_field :topic_id, value: @topic.id, id: nil %>
-        <%= render "assistant/messages/question" %>
+        <%# Opened while the assistant works or asks, it says so; the end comes over the stream. %>
+        <% if (waiting = @conversation&.waiting) %>
+          <%= render "assistant/messages/question", text: waiting.text, file_request: waiting.file_request %>
+        <% else %>
+          <%= render "assistant/messages/question" %>
+        <% end %>
         <%= render layout: "shared/ai_field" do %>
           <%= form.text_area :text, rows: 1, placeholder: t("topics.edit.instruct"), autocomplete: "off", id: nil,
             aria: { label: t("topics.edit.instruction") }, data: { instruction_target: "input", action: "keydown.enter->instruction#enter" } %>
         <% end %>
         <%= form.file_field :file, hidden: true, id: nil, data: { instruction_target: "file", action: "change->instruction#send" } %>
       <% end %>
-      <%= render "assistant/messages/bar" %>
+      <% if @conversation&.state == :working %>
+        <%= render "assistant/messages/bar", state: :working, text: t("assistant.steps.working") %>
+      <% else %>
+        <%= render "assistant/messages/bar" %>
+      <% end %>
     </div>
   </div>
 
