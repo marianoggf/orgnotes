@@ -2,7 +2,6 @@
 # reads every saved card (the way the assistant knows them) and picks the ones that have what they're looking for,
 # most likely first, each with a line saying why. One call per search, made when the user sends it.
 class Organization::Search
-  MODEL = Assistant::Conversation::MODEL
   LONGEST = 500
 
   Result = Data.define(:topic, :reason)
@@ -59,19 +58,28 @@ class Organization::Search
       []
     end
 
+    # The assistant's model, or a cheaper one where the environment says so (Haiku in development, decision 30).
+    def model
+      Rails.configuration.x.search_model || Assistant::Conversation::MODEL
+    end
+
     def client
       Anthropic::Client.new(api_key: Rails.application.credentials.dig(:anthropic, :api_key))
     end
 
     def request
       {
-        model: MODEL, max_tokens: 4_000,
+        model: model, max_tokens: 4_000,
         output_config: { effort: :low, format_: { type: :json_schema, schema: SCHEMA } },
         system_: [ { type: "text", text: prompt, cache_control: { type: "ephemeral" } } ],
-        messages: [ { role: "user", content: query } ],
-        # A request Claude declines is tried again on the model Anthropic picks for it.
-        betas: [ "server-side-fallback-2026-07-01" ], fallbacks: :default
-      }
+        messages: [ { role: "user", content: query } ]
+      }.merge(fallbacks)
+    end
+
+    # On the assistant's model, a request Claude declines is tried again on the model Anthropic picks for it.
+    # Haiku has no such fallback.
+    def fallbacks
+      model == Assistant::Conversation::MODEL ? { betas: [ "server-side-fallback-2026-07-01" ], fallbacks: :default } : {}
     end
 
     def prompt

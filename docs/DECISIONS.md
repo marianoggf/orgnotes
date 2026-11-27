@@ -613,7 +613,8 @@ How it works:
   motion, the bars keep moving on their own.
 - **Stopping**: twenty seconds without a word (it was a little over two, too short to think between phrases;
   the browser stops by itself after a few quiet seconds, so it's started again, keeping what was said), a second click or a press outside the field. The words go
-  into the input after what was typed, as if typed (the search narrows down), with the cursor at the end. Esc
+  into the input after what was typed, as if typed, with the cursor at the end; the search waits for Enter, like
+  everything else (decision 30). Esc
   drops what was said and keeps what was typed (and doesn't empty the search).
 - **The assistant's widget uses it too**, at the panel's foot, in place of its own bar (a microphone on the left,
   the box, a send arrow): the badge, the box and the microphone at the right, as on the page. Enter sends; the
@@ -678,6 +679,9 @@ How it works:
   Haiku 5.5 was measured on the same six searches: faster (1 to 2 seconds) and about 35 times cheaper, but it added
   cards that didn't have it ("luz" brought the gas bill and the alarm). > "Usá Opus entonces."
 - No send arrow: the microphone sits at the field's end and Enter sends, as in the widget (decision 28).
+- **Haiku 5.5 in development** (`config.x.search_model`), to spend less of the API credit while trying things; Opus
+  everywhere else. Only the search: the assistant stays on Opus in development too, since Haiku lacks its web
+  search tool and would fill cards worse than production does.
 
 ## Standing rules that came out of all this
 

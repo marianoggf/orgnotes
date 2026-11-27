@@ -18,13 +18,27 @@ class Organization::SearchTest < ActiveSupport::TestCase
     assert_nil search.error
 
     request = fake.requests.sole
-    assert_equal Organization::Search::MODEL, request[:model]
+    assert_equal Assistant::Conversation::MODEL, request[:model]
     assert_equal [ { role: "user", content: "¿quién lleva los números?" } ], request[:messages]
     assert_equal :json_schema, request.dig(:output_config, :format_, :type)
     assert_equal :default, request[:fallbacks]
     prompt = request[:system_].sole
     assert_equal({ type: "ephemeral" }, prompt[:cache_control])
     assert_match %("topic_id":#{topics(:papers).id}), prompt[:text]
+  end
+
+  test "where the environment names a cheaper model, it searches with that one, without the fallback" do
+    Rails.configuration.x.search_model = "claude-haiku-5-5"
+    search = Organization::Search.new(@aldea, "luz")
+    fake = claude_answers(search, picks)
+    search.results
+
+    request = fake.requests.sole
+    assert_equal "claude-haiku-5-5", request[:model]
+    assert_nil request[:fallbacks]
+    assert_nil request[:betas]
+  ensure
+    Rails.configuration.x.search_model = nil
   end
 
   test "only the organization's saved cards, once each" do
