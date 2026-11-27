@@ -32,7 +32,7 @@ es:
   sessions:
     new:
       title: Entrar
-      hello: Hola 👋
+      private: Solo para la familia
       google: Entrar con Google
       not_configured: Todavía no se puede entrar con Google. Falta configurarlo.
       failed: No se pudo entrar con Google. Probá de nuevo.

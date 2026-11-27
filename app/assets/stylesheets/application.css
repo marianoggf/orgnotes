@@ -590,12 +590,19 @@ html:has(.modal[open]) { overflow: hidden; }
 }
 
 /* ---------- signing in ----------
-   One quiet card: the greeting, and Google's button (dark and rounded, with its "G"). */
-.sign-in { max-width: 440px; margin: 14vh auto 0; padding: 30px 32px 32px; }
-.sign-in h1 { margin-bottom: 26px; }
+   One quiet centred card: a lock, "Entrar", who it's for, and Google's button (dark and rounded, with its "G"). */
+.sign-in { max-width: 420px; margin: 14vh auto 0; padding: 36px 32px; text-align: center; }
+.sign-in-lock {
+  display: grid; place-items: center; width: 44px; height: 44px; margin: 0 auto 16px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent);
+}
+.sign-in-lock .t-ico { width: 20px; height: 20px; }
+.sign-in-sub { margin: 6px 0 26px; color: var(--muted); }
 .sign-in .note { margin: 0 0 18px; color: var(--muted); }
 .sign-in .note.alert { color: #b3261e; }
-.sign-in form + form { margin-top: 10px; }
+.sign-in .btn { display: flex; width: 100%; height: 46px; padding-top: 0; padding-bottom: 0; }
+.sign-in form + form .btn { margin-top: 10px; }
+.btn-developer { font-size: 13px; color: var(--muted); }
 .btn-google { gap: 12px; padding: 11px 22px 11px 16px; background: #131314; color: #e3e3e3; }
 .btn-google:hover { background: #2a2a2c; }
 .btn-google svg { width: 20px; height: 20px; flex: none; }
