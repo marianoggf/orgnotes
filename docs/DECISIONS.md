@@ -361,6 +361,27 @@ structure (2026-11-26):
 - **Minitest**, a new folder under `~/Projects/personal` and a new GitHub repo. The assistant's tools are six:
   `read_organization`, `request_file`, `set_title`, `add_block`, `replace_block`, `remove_block`.
 
+## 20. Building the Rails app: decisions made along the way
+
+Made while building the app from `docs/PLAN.md` (2026-11-27), with nobody to ask: in each case the option closest
+to the prototype and to the sections above.
+
+**Data and import (step 1)**
+
+- **A picture, video or document block holds several files**, as the prototype's parts do (the seed has parts with
+  up to six pictures). Its content is rows of `[blob_id, label]`: the label is a picture's caption, a document's
+  name, and empty for a video. The rows give the order; the files are the block's `has_many_attached :files`.
+- **An organization's colour is stored** (`hue`, 0 to 5) and given in the order organizations are added, so the
+  four real ones get the prototype's colours (it picked them by position in the alphabetical list).
+- **"Actualizado" moves only when something is edited**: attaching a logo, a cover or a file doesn't touch the
+  record (`touch_attachment_records = false`), and reordering renumbers positions without touching `updated_at`.
+  The prototype behaved the same way.
+- **Dates from the seed are kept as noon** in Buenos Aires time, so a day never slides to the one before.
+- **Running the import again** leaves an organization that's already there (by slug) as it is, and an entry that's
+  already there (by title within its organization) too; anything new is added after the rest. So it never
+  duplicates and never overwrites what was edited in the app.
+- **Ruby 4.0.10** instead of 4.0.9: Brakeman fails CI on a critical CVE in 4.0.9.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

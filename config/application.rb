@@ -16,6 +16,14 @@ module Orgnotes
     # Common ones are `templates`, `generators`, or `middleware`, for example.
     config.autoload_lib(ignore: %w[assets tasks])
 
+    # The app is in Argentine Spanish; the code stays in English.
+    config.i18n.default_locale = :es
+    config.i18n.available_locales = [ :es ]
+    config.time_zone = "Buenos Aires"
+
+    # A new logo or file isn't an edit: "Actualizado" only moves when the details or the content change.
+    config.active_storage.touch_attachment_records = false
+
     # Configuration for the application, engines, and railties goes here.
     #
     # These settings can be overridden in specific environments using the files

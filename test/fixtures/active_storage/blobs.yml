@@ -1,0 +1,1 @@
+photo: <%= ActiveStorage::FixtureSet.blob filename: "photo.jpg", service_name: "test" %>
