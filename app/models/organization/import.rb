@@ -3,13 +3,15 @@
 #   <folder>/empresas/<slug>/<slug>.md
 #
 # Each md has a json block under "## Empresa" (the organization) and one json block per entry under
-# "## Entradas", in order. File paths in them are relative to the md ("archivos/…").
+# "## Entradas", in order. File paths in them are relative to the md ("archivos/…"). An entry's "kind" names its
+# card's kind (General when it names none).
 #
 # It's safe to run again: an organization already there (by slug) keeps its details, and an entry already
 # there (by title) is left as it is; only what's missing is added, at the end. A file that's named but
-# missing stops everything before anything is loaded.
+# missing, or a kind that isn't in the app, stops everything before anything is loaded.
 class Organization::Import
   class MissingFile < StandardError; end
+  class UnknownKind < StandardError; end
 
   JSON_BLOCK = /```json\n(.*?)\n```/m
   PART_TYPES = { "date" => "event", "doc" => "document" }
@@ -29,6 +31,7 @@ class Organization::Import
     sources = Pathname.glob(@folder.join("empresas/*/*.md")).select { |md| md.basename(".md").to_s == md.dirname.basename.to_s }
     companies = sources.sort.map { |md| read(md) }
     companies.each { |company| check_files(company) }
+    companies.each { |company| check_kinds(company) }
 
     Result.new(0, 0, 0, 0, 0).tap do |result|
       companies.sort_by { |company| company["name"].downcase }.each { |company| load_company(company, result) }
@@ -49,6 +52,16 @@ class Organization::Import
       paths.compact.each do |path|
         raise MissingFile, "#{company["folder"].join(path)} is missing" unless company["folder"].join(path).file?
       end
+    end
+
+    def check_kinds(company)
+      company["entries"].filter_map { |entry| entry["kind"] }.uniq.each do |name|
+        raise UnknownKind, "#{company["folder"]}: there's no kind called #{name}" unless kinds[name]
+      end
+    end
+
+    def kinds
+      @kinds ||= Kind.all.index_by(&:name)
     end
 
     def file_paths(part)
@@ -93,7 +106,7 @@ class Organization::Import
     def load_entry(organization, entry, folder, result)
       updated = noon_of(entry["updated"])
       topic = organization.topics.create!(
-        title: entry["name"].to_s, draft: false, position: organization.topics.saved.maximum(:position).to_i + 1,
+        title: entry["name"].to_s, kind: kinds[entry["kind"]] || Kind.ordered.first, draft: false, position: organization.topics.saved.maximum(:position).to_i + 1,
         created_at: updated, updated_at: updated
       )
       blocks_of(entry["parts"]).each.with_index(1) do |(type, value), position|

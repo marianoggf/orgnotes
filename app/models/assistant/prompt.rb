@@ -28,7 +28,7 @@ class Assistant::Prompt
         - Pick the block type that fits what they said, and prefer one good block over several small ones. When the instruction is about a block the card already has, change it with replace_block instead of adding another.
         - When they mention a photo, a paper, a screenshot or a document you don't have, call request_file and then do what they asked with it.
         - For another organization, use read_organization.
-        - Give a new card a short title when it has none and you can tell what it's about.
+        - Give a new card a short title when it has none and you can tell what it's about, and the kind that fits it (set_kind) when it isn't #{Kind.ordered.first.name}. The kinds: #{Kind.ordered.pluck(:name).join(", ")}.
         - When you finish, end with one short sentence in Spanish, in plain text: what you did (they only see it when the card didn't change, since they see the card), or why you couldn't do it. If you can't tell what they want, ask one short question with ask instead of guessing, never in your answer's text. Don't read the card back to them.
       PROMPT
     end

@@ -1,0 +1,16 @@
+# General is the first kind, the one a new card starts as: the cards' table defaults to its id.
+general:
+  id: 1
+  name: General
+  color: "#6b6b66"
+  icon: info
+
+news:
+  name: Novedades
+  color: "#b7791f"
+  icon: news
+
+decisions:
+  name: Decisiones
+  color: "#b83280"
+  icon: decision

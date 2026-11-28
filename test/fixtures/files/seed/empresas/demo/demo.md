@@ -48,6 +48,7 @@ Made up, for the tests.
 ```json
 {
   "name": "Papeles",
+  "kind": "Decisiones",
   "updated": "2026-05-01",
   "parts": [
     { "t": "doc", "v": [["archivos/acta.pdf", "Acta de asamblea"]] },

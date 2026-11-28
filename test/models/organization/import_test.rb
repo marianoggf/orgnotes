@@ -18,6 +18,7 @@ class Organization::ImportTest < ActiveSupport::TestCase
     about, papers = demo.topics.saved.ordered
     assert_equal [ "A qué se dedican", 1, Time.zone.local(2026, 3, 4, 12) ], [ about.title, about.position, about.updated_at ]
     assert_equal [ "Papeles", 2 ], [ papers.title, papers.position ]
+    assert_equal [ kinds(:general), kinds(:decisions) ], [ about.kind, papers.kind ], "an entry without a kind is General"
     assert_equal %w[text event picture picture], about.blocks.map(&:type_key)
     assert_equal [ [ "4 mar 2026", "Primera visita" ] ], about.blocks.second.content
 
@@ -34,6 +35,15 @@ class Organization::ImportTest < ActiveSupport::TestCase
     assert_no_difference [ "Organization.count", "Topic.count", "Block.count", "ActiveStorage::Attachment.count" ] do
       assert_equal 2, Organization::Import.new(@folder).run.skipped
     end
+  end
+
+  test "a kind that isn't in the app stops it before anything is loaded" do
+    kinds(:decisions).update!(name: "Resoluciones")
+
+    error = assert_raises(Organization::Import::UnknownKind) { Organization::Import.new(@folder).run }
+
+    assert_match "there's no kind called Decisiones", error.message
+    assert_nil Organization.find_by(slug: "demo")
   end
 
   test "a missing file stops it before anything is loaded" do

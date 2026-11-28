@@ -35,7 +35,7 @@ class Organization < ApplicationRecord
       organization_id: slug, name: name, initials: initials, tagline: tagline, subtitle: subtitle, badge: badge,
       industry: industry, city: city, founded: founded, employees: employees, stage: stage, website: website,
       tags: tags, cuit: cuit, legal_name: legal_name, address: address, updated: updated_at.to_date.iso8601,
-      topics: topics.saved.where.not(id: except).ordered.includes(blocks: { files_attachments: :blob }).map(&:to_assistant)
+      topics: topics.saved.where.not(id: except).ordered.includes(:kind, blocks: { files_attachments: :blob }).map(&:to_assistant)
     }
   end
 

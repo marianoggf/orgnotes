@@ -113,6 +113,8 @@ es:
       answer: Respondele acá
       instruction: Indicaciones para el asistente
       add_part: Agregar una parte
+    kind:
+      label: "Tipo de tarjeta: %{kind}. Cambiarlo"
     history:
       saved_at: Guardada %{time}
       saved_on: Guardada el %{date}

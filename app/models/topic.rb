@@ -1,4 +1,4 @@
-# A card on an organization: a title plus an ordered list of blocks.
+# A card on an organization: a title plus an ordered list of blocks, and its kind (General, Novedades…).
 #
 # Topics are written as drafts. A new one starts as a draft; editing a saved one works on a draft copy of it
 # (its `original`, the card). Drafts never show in the organization's list and the assistant only ever changes
@@ -8,6 +8,7 @@ class Topic < ApplicationRecord
   include Positionable
 
   belongs_to :organization
+  belongs_to :kind
   belongs_to :original, class_name: "Topic", optional: true
   has_one :draft_copy, class_name: "Topic", foreign_key: :original_id, inverse_of: :original, dependent: :destroy
   has_many :blocks, -> { ordered }, dependent: :destroy
@@ -21,7 +22,7 @@ class Topic < ApplicationRecord
   # The draft to edit this topic in: the copy left from before, if any, or a new copy of it.
   def edit_draft
     draft_copy || transaction do
-      create_draft_copy!(organization: organization, title: title, draft: true).tap do |copy|
+      create_draft_copy!(organization: organization, title: title, kind: kind, draft: true).tap do |copy|
         blocks.each { |block| block.copy_to(copy) }
       end
     end
@@ -38,8 +39,8 @@ class Topic < ApplicationRecord
     transaction do
       card = original || organization.topics.create!(draft: false).tap { |created| update!(original: created) }
       card.keep_version if card.versions.none? && (card.title.present? || card.blocks.any?)
-      unless card.title == title && card.blocks.map(&:to_version) == kept
-        card.fill(title, kept)
+      unless card.title == title && card.kind_id == kind_id && card.blocks.map(&:to_version) == kept
+        card.fill(title, kind, kept)
         card.versions.undone.destroy_all
         card.keep_version
       end
@@ -96,9 +97,9 @@ class Topic < ApplicationRecord
     true
   end
 
-  # Gives the topic `title` and new blocks made from what versions keep of them (Block#to_version).
-  def fill(title, kept)
-    update!(title: title, updated_at: Time.current)
+  # Gives the topic `title`, `kind` and new blocks made from what versions keep of them (Block#to_version).
+  def fill(title, kind, kept)
+    update!(title: title, kind: kind, updated_at: Time.current)
     blocks.destroy_all
     kept.each.with_index(1) { |block, position| Block.rebuild(block, topic: self, position: position) }
     blocks.reset
@@ -106,7 +107,7 @@ class Topic < ApplicationRecord
 
   # A version of the card as it is now. Only the last Version::KEPT stay.
   def keep_version
-    versions.create!(title: title, blocks: blocks.map(&:to_version), files: blocks.flat_map { |block| block.files.blobs })
+    versions.create!(title: title, kind: kind, blocks: blocks.map(&:to_version), files: blocks.flat_map { |block| block.files.blobs })
     versions.reorder(id: :desc).offset(Version::KEPT).destroy_all
   end
 
@@ -117,7 +118,7 @@ class Topic < ApplicationRecord
 
   # The topic the way the assistant reads it.
   def to_assistant
-    { topic_id: id, title: title, updated: updated_at.to_date.iso8601, blocks: blocks.map(&:to_assistant) }
+    { topic_id: id, title: title, kind: kind.name, updated: updated_at.to_date.iso8601, blocks: blocks.map(&:to_assistant) }
   end
 
   # One line of it for the organization's list: its first text, or else its first block's lines.
@@ -131,6 +132,6 @@ class Topic < ApplicationRecord
     end
 
     def go_to(version)
-      [ self, original ].each { |topic| topic.fill(version.title, version.blocks) }
+      [ self, original ].each { |topic| topic.fill(version.title, version.kind || topic.kind, version.blocks) }
     end
 end
