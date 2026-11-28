@@ -1124,6 +1124,28 @@ The initials are part of how the circle looks, like its colour, so they're chang
   forgotten once the worktree is gone. It's written in the repo's `CLAUDE.md`, not in the skill, which serves other
   repos too.
 
+## 53. Anyone can send an idea or a problem from the footer of every page
+
+> "Que los usuarios puedan mandar ideas y problemas desde la app" (MAR-5), "Usá … ?o=6"
+
+- **Every page ends with a quiet line, "¿Una idea o algo que anda mal? Contanos"** ("Page footer", picked from 10
+  proposals that all kept it out of the avatar menu, which decision 29 had kept small on purpose). "Contanos"
+  opens the app's one modal: a title, one box with an example of an idea and of a problem as its placeholder, and
+  Enviar. The window was picked from 10 proposals.
+- **It's filed while the user waits**, not in a background job like a thumb down: the button says "Enviando…" and
+  the modal only says "¡Gracias! Le llegó a Mariano." once the issue is in Linear. When it can't be filed (Claude
+  or Linear fails, or there are no credentials), the form stays with what they wrote and says it couldn't be sent,
+  and the app keeps nothing, so sending again doesn't leave a copy behind. "Le llegó" has to be true.
+- **No type to pick.** Claude reads it and types it Bug, Feature or Polish, with a title, as for a thumb down. No
+  Area label: it can be about anything, and choosing one is for Triage.
+- **It goes to Linear's Triage, not GitHub** as the ticket first said: the backlog moved to Linear (decision 49),
+  and what comes from outside the team goes to Triage (decision 50), filed by App Feedback in the sender's name
+  (decision 51). The thumb down and this share one `Linear` class.
+- **The issue carries what they wrote, as written, and the page they were on** (its path, not its content), so no
+  one has to ask "¿dónde pasó?". The app keeps it too (`feedbacks`), with the code's revision.
+- Not now: sending it through the assistant (decision 17 holds: the assistant never saves), screenshots, and
+  telling the sender what came of it.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

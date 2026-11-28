@@ -35,59 +35,34 @@ class Assistant::Feedback::IssueTest < ActiveSupport::TestCase
     end
   end
 
-  test "it files the issue in Triage in the user's name, with its type's label and the AI area label, and returns its address" do
+  test "it files the issue with its type and the AI area label, with the comment, what was asked and what it should have done" do
     sent = nil
-    answer = linear_answer(Net::HTTPOK, { data: { issueCreate: { success: true, issue: { url: "https://linear.app/marianoggf/issue/MAR-30" } } } })
-    @issue.define_singleton_method(:credentials) { { client_id: "id", client_secret: "secret" } }
-    @issue.define_singleton_method(:deliver) do |input|
-      sent = input
-      answer
-    end
+    linear = fake_linear { |input| sent = input; "https://linear.app/marianoggf/issue/MAR-30" }
 
-    url = with_claude_answering(drafted) { @issue.create }
+    url = with_claude_answering(drafted) { @issue.create(linear) }
 
-    linear = Rails.configuration.x.feedback_linear
     assert_equal "https://linear.app/marianoggf/issue/MAR-30", url
-    assert_equal "Pone un enlace cuando le piden una foto", sent[:title]
-    assert_equal users(:mariano).name, sent[:createAsUser]
-    assert_equal [ linear[:label_ids]["Feature"], linear[:area_label_id] ], sent[:labelIds]
-    assert_equal linear.values_at(:team_id, :project_id, :state_id), sent.values_at(:teamId, :projectId, :stateId)
+    assert_equal [ "Pone un enlace cuando le piden una foto", users(:mariano), "Feature" ], sent.values_at(:title, :user, :type)
+    assert_equal Rails.configuration.x.feedback_linear[:area_label_id], sent[:area_label_id]
     assert_match "> Le pedí una foto y puso un link", sent[:description]
     assert_match "Qué debería haber hecho (borrador del caso de prueba)**\n\nHay un bloque de foto y ningún enlace.", sent[:description]
     assert_match "> Agregá una foto de San Martín", sent[:description]
     assert_match "Comentario #{@feedback.id} · Aldea S.A.", sent[:description]
   end
 
-  test "without the app's credentials nothing is filed, and when Claude drafts nothing the comment is the title" do
-    @issue.define_singleton_method(:credentials) { nil }
-    @issue.define_singleton_method(:deliver) { |_input| flunk "Linear was called" }
-    assert_nil @issue.create
+  test "without Linear's credentials Claude isn't asked, and when Claude drafts nothing the comment is the title" do
+    assert_nil @issue.create(fake_linear(configured: false) { flunk "Linear was called" })
 
     with_claude_answering(claude_message(:end_turn, { type: "text", text: "No sé." })) do
       assert_equal({ "type" => "Bug", "title" => "👎 Le pedí una foto y puso un link" }, @issue.draft)
     end
   end
 
-  test "a Linear error fails the job, so it shows, even when it comes with a 200" do
-    @issue.define_singleton_method(:credentials) { { client_id: "id", client_secret: "secret" } }
-
-    unauthorized = linear_answer(Net::HTTPUnauthorized, { errors: [ { message: "Authentication required" } ] })
-    @issue.define_singleton_method(:deliver) { |_input| unauthorized }
-    error = with_claude_answering(drafted) { assert_raises(RuntimeError) { @issue.create } }
-    assert_match "Linear answered 401", error.message
-
-    not_created = linear_answer(Net::HTTPOK, { data: nil, errors: [ { message: "Entity not found" } ] })
-    @issue.define_singleton_method(:deliver) { |_input| not_created }
-    error = with_claude_answering(drafted) { assert_raises(RuntimeError) { @issue.create } }
-    assert_match "Entity not found", error.message
-  end
-
   private
-    def linear_answer(kind, body)
-      code = { Net::HTTPOK => "200", Net::HTTPUnauthorized => "401" }.fetch(kind)
-      kind.new("1.1", code, "").tap do |response|
-        response.instance_variable_set(:@body, body.to_json)
-        response.instance_variable_set(:@read, true)
+    def fake_linear(configured: true, &filed)
+      Linear.new.tap do |linear|
+        linear.define_singleton_method(:configured?) { configured }
+        linear.define_singleton_method(:file) { |**input| filed.call(input) }
       end
     end
 

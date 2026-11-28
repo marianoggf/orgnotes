@@ -23,6 +23,8 @@ Rails.application.routes.draw do
     end
   end
   resource :settings, only: %i[ show update ]
+  # An idea or a problem, from the footer of every page.
+  resources :feedbacks, only: :create
   # The model's slider beside the assistant's button, to try things out on a cheaper model: never in production.
   resource :ai_model, only: :update if Rails.env.local?
 

@@ -2,6 +2,7 @@
 # (config.x.allowed_emails). The name and email are Google's; the picture is their own, initials until they upload one.
 class User < ApplicationRecord
   has_many :sessions, dependent: :destroy
+  has_many :feedbacks, dependent: :destroy
   has_many :conversations, class_name: "Assistant::Conversation", dependent: :destroy
   has_one_attached :avatar
 

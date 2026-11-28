@@ -1,0 +1,51 @@
+require "test_helper"
+
+class LinearTest < ActiveSupport::TestCase
+  setup do
+    @linear = Linear.new
+    @linear.define_singleton_method(:credentials) { { client_id: "id", client_secret: "secret" } }
+  end
+
+  test "it files in Triage in the user's name, with its type's label and the area's, and returns its address" do
+    sent = nil
+    answer = linear_answer(Net::HTTPOK, { data: { issueCreate: { success: true, issue: { url: "https://linear.app/marianoggf/issue/MAR-30" } } } })
+    @linear.define_singleton_method(:deliver) { |input| sent = input; answer }
+
+    url = @linear.file(title: "Título", description: "Cuerpo", user: users(:mariano), type: "Feature", area_label_id: "area")
+
+    config = Rails.configuration.x.feedback_linear
+    assert_equal "https://linear.app/marianoggf/issue/MAR-30", url
+    assert_equal [ "Título", "Cuerpo", users(:mariano).name ], sent.values_at(:title, :description, :createAsUser)
+    assert_equal [ config[:label_ids]["Feature"], "area" ], sent[:labelIds]
+    assert_equal config.values_at(:team_id, :project_id, :state_id), sent.values_at(:teamId, :projectId, :stateId)
+  end
+
+  test "without the app's credentials nothing is filed" do
+    @linear.define_singleton_method(:credentials) { nil }
+    @linear.define_singleton_method(:deliver) { |_input| flunk "Linear was called" }
+
+    assert_not @linear.configured?
+    assert_nil @linear.file(title: "T", description: "D", user: users(:mariano), type: "Bug")
+  end
+
+  test "a Linear error fails the job, so it shows, even when it comes with a 200" do
+    unauthorized = linear_answer(Net::HTTPUnauthorized, { errors: [ { message: "Authentication required" } ] })
+    @linear.define_singleton_method(:deliver) { |_input| unauthorized }
+    error = assert_raises(RuntimeError) { @linear.file(title: "T", description: "D", user: users(:mariano), type: "Bug") }
+    assert_match "Linear answered 401", error.message
+
+    not_created = linear_answer(Net::HTTPOK, { data: nil, errors: [ { message: "Entity not found" } ] })
+    @linear.define_singleton_method(:deliver) { |_input| not_created }
+    error = assert_raises(RuntimeError) { @linear.file(title: "T", description: "D", user: users(:mariano), type: "Bug") }
+    assert_match "Entity not found", error.message
+  end
+
+  private
+    def linear_answer(kind, body)
+      code = { Net::HTTPOK => "200", Net::HTTPUnauthorized => "401" }.fetch(kind)
+      kind.new("1.1", code, "").tap do |response|
+        response.instance_variable_set(:@body, body.to_json)
+        response.instance_variable_set(:@read, true)
+      end
+    end
+end

@@ -23,7 +23,10 @@ module Orgnotes
 
     # Who may sign in. Everyone in the list has the same permissions.
     config.x.allowed_emails = %w[ marianoggf@gmail.com ]
-    # Where a thumb down for the assistant is filed as an issue (Assistant::Feedback::Issue): the Triage of
+    # The code's revision, kept with what users report: Kamal sets it on the server; in development it's the checkout's.
+    config.x.revision = ENV.fetch("KAMAL_VERSION") { `git rev-parse --short HEAD 2>/dev/null`.strip.presence }
+    # Where a thumb down for the assistant (Assistant::Feedback::Issue) and what a user sends from the footer
+    # (Feedback::Issue) are filed as issues (Linear): the Triage of
     # orgnotes' Linear project, with the label of its type.
     config.x.feedback_linear = {
       team_id: "b65bdd6b-395d-42bd-8c11-eda9f38dda04",

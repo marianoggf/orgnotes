@@ -24,7 +24,7 @@ class Assistant::FeedbackTest < ActiveSupport::TestCase
     assert_match "You help the user fill in a card", feedback.instructions["system"]
     assert_includes feedback.instructions["tools"].map { |tool| tool["name"] }, "add_picture"
     assert_equal "Hola", feedback.card.dig("blocks", 0, "text")
-    assert_equal Assistant::Feedback::REVISION, feedback.revision
+    assert_equal Rails.configuration.x.revision, feedback.revision
   end
 
   test "it keeps what it can when the user never talked to the assistant, and an empty comment is none" do
