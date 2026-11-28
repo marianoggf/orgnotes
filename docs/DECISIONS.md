@@ -1096,7 +1096,35 @@ The initials are part of how the circle looks, like its colour, so they're chang
 - The credentials are `linear.client_id` and `linear.client_secret`; `linear.api_key` is gone. Without them,
   nothing is filed.
 
-## 52. Anyone can send an idea or a problem from the footer of every page
+## 52. The paths to try by hand are checklists in `docs/qa/`
+
+> "Que me recomendás para poder ir recordando caminos que probar manualmente? Por ejemplo, probar el proceso de
+> mandar feedback desde el thumb up/down, desde la app hasta linear?" Then: "que claude al hacer un trabajo se fije
+> de revisar si algo está desactalizado […] Pero no no agregue cada tontera que se le ocurra sino va a terminar
+> siendo muy grande"
+
+- **One Markdown checklist per flow in `docs/qa/`**: what's needed first, then numbered steps, each with what should
+  be seen. In the repo, they change in the same commit as the behaviour, and an agent can read and run them. Kept
+  as Linear issues or in a test management tool, they'd drift away from the code.
+- **Only what the tests can't see goes in them**: the real outside service (Linear, Claude), what the browser shows.
+  What a stubbed test can check stays a test. The first is `feedback-to-linear.md`.
+- **An agent keeps them true**: a change that makes a step wrong fixes it in the same commit. A new step or
+  checklist only for a flow the tests can't reach or a bug that got past them, never for every change, so each
+  stays short enough to run.
+- The pull request's Manual tests section says which checklist was run.
+
+> "Antes de modificar nada en un MD o crear uno, Claude tiene que hacer la prueba VS Chrome. Si por alguna razón no
+> puede, tiene que avisasrle al usuario cuando se corre /merge-and-close. Lo único que puede modificar MD, o crear
+> uno nuevo sin probar es agregar un TODO"
+
+- **A checklist is only written from a run in Chrome**, never from reading the code: the code says what should
+  happen, the run says what does. Without a run, all an agent may add is a `TODO:` line saying what to try and what
+  it would change, add or remove.
+- **`/merge-and-close` warns about those TODOs before merging** and asks whether to go on, so an untried step isn't
+  forgotten once the worktree is gone. It's written in the repo's `CLAUDE.md`, not in the skill, which serves other
+  repos too.
+
+## 53. Anyone can send an idea or a problem from the footer of every page
 
 > "Que los usuarios puedan mandar ideas y problemas desde la app" (MAR-5), "Usá … ?o=6"
 
