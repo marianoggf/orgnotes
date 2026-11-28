@@ -316,11 +316,11 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .line-dot { width: 5px; height: 5px; margin: 0 5px; border-radius: 99px; background: var(--muted); flex: none; }
 .line .line-av { width: 30px; height: 30px; font-size: 12px; border-radius: 999px; }
 .pics.dropping { outline: 2px dashed var(--h-fg); outline-offset: 6px; border-radius: 12px; }
-/* A picture or a video takes the card's whole width, at its own proportions (decision 42). A tall one stops at most
-   of the screen's height, with the tint on its sides. */
-.media { display: grid; gap: 10px; }
-.media img, .media video { display: block; width: 100%; height: auto; max-height: 80vh; object-fit: contain; border-radius: 14px; background: var(--h-tint); }
-.media .pic-open { all: unset; display: block; cursor: zoom-in; border-radius: 14px; }
+/* A picture or a video takes the card's whole width, at its own proportions (decision 42); a smaller one keeps its
+   size, never stretched, centred. A tall one stops at most of the screen's height. */
+.media { display: grid; gap: 10px; justify-items: center; }
+.media img, .media video { display: block; max-width: 100%; height: auto; max-height: 80vh; border-radius: 14px; }
+.media .pic-open { all: unset; display: block; max-width: 100%; cursor: zoom-in; border-radius: 14px; }
 .media .pic-open:focus-visible { outline: 3px solid var(--h-bg); outline-offset: 2px; }
 .pics-add {
   all: unset; box-sizing: border-box; cursor: pointer; width: 84px; height: 84px; border-radius: 12px;

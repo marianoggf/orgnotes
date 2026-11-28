@@ -928,8 +928,10 @@ To learn where the assistant goes wrong, from the people using it. Picked in two
 > no tiene que existir más. Hacé todos los cambios necesarios"
 
 - **One file per picture or video block** (`Block.one_file`), across the card at its own proportions, on the form
-  and on the saved card. A tall one stops at 80% of the screen's height, with the tint on its sides. A picture
-  still opens big in the modal.
+  and on the saved card. One narrower than the card keeps its size, centred, never stretched. A tall one stops at
+  80% of the screen's height. A picture still opens big in the modal.
+- **The assistant never searches the web for a video**: asked for one, it says it can't add videos and that they
+  can be uploaded from Videos. > "Que los agentes no puedan buscar video en internet, eso sí"
 - **No more +**: "Imágenes" and "Videos" in the types column open the file picker, and each file picked comes in as
   a block of its own, in order. Picking nothing adds nothing, so there's no empty picture block. To change a
   picture, remove the block and add another. Documents keep their + and their list of files.
