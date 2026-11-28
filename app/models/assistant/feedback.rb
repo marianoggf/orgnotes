@@ -4,8 +4,6 @@
 # revision. A thumb down also becomes a Linear issue (Assistant::Feedback::Issue), to read and turn into a test case.
 class Assistant::Feedback < ApplicationRecord
   VOTES = %w[ up down ].freeze
-  # Kamal sets it on the server; in development it's the checkout's.
-  REVISION = ENV.fetch("KAMAL_VERSION") { `git rev-parse --short HEAD 2>/dev/null`.strip.presence }
 
   belongs_to :user
   belongs_to :organization
@@ -21,7 +19,7 @@ class Assistant::Feedback < ApplicationRecord
     conversation = topic.conversations.find_by(user: user)
     create!(user: user, organization: topic.organization, conversation: conversation, vote: vote, comment: comment,
       card: topic.to_assistant, transcript: conversation&.messages&.map(&:to_transcript) || [],
-      instructions: conversation&.instructions || {}, revision: REVISION)
+      instructions: conversation&.instructions || {}, revision: Rails.configuration.x.revision)
   end
 
   def down?

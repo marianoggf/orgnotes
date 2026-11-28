@@ -1096,6 +1096,24 @@ The initials are part of how the circle looks, like its colour, so they're chang
 - The credentials are `linear.client_id` and `linear.client_secret`; `linear.api_key` is gone. Without them,
   nothing is filed.
 
+## 52. Anyone can send an idea or a problem from the footer of every page
+
+> "Que los usuarios puedan mandar ideas y problemas desde la app" (MAR-5), "Usá … ?o=6"
+
+- **Every page ends with a quiet line, "¿Una idea o algo que anda mal? Contanos"** ("Page footer", picked from 10
+  proposals that all kept it out of the avatar menu, which decision 29 had kept small on purpose). "Contanos"
+  opens the app's one modal: a title, one box with an example of an idea and of a problem as its placeholder, and
+  Enviar. Once sent, the modal says "¡Gracias! Le llegó a Mariano." (the window was picked from 10 proposals).
+- **No type to pick.** Claude reads it and types it Bug, Feature or Polish, with a title, as for a thumb down. No
+  Area label: it can be about anything, and choosing one is for Triage.
+- **It goes to Linear's Triage, not GitHub** as the ticket first said: the backlog moved to Linear (decision 49),
+  and what comes from outside the team goes to Triage (decision 50), filed by App Feedback in the sender's name
+  (decision 51). The thumb down and this share one `Linear` class.
+- **The issue carries what they wrote, as written, and the page they were on** (its path, not its content), so no
+  one has to ask "¿dónde pasó?". The app keeps it too (`feedbacks`), with the code's revision.
+- Not now: sending it through the assistant (decision 17 holds: the assistant never saves), screenshots, and
+  telling the sender what came of it.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

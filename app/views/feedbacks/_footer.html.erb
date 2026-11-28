@@ -1,0 +1,19 @@
+<%# Below every page: a quiet line that opens the modal to send an idea or a problem ("Page footer", picked from 10
+    proposals, decision 52). Enviar files it (Feedback) and the modal says thanks. %>
+<footer class="site-foot" data-controller="modal">
+  <%= t("feedbacks.footer.question") %>
+  <button class="site-foot-link" type="button" data-action="modal#open" data-modal-id-param="feedback-modal"><%= t("feedbacks.footer.link") %></button>
+  <%= render layout: "shared/modal", locals: { id: "feedback-modal", title: t("feedbacks.form.title") } do %>
+    <%= form_with url: feedbacks_path, id: "feedback_form" do |form| %>
+      <%= form.hidden_field :page, value: request.path, id: nil %>
+      <div class="modal-body form">
+        <%= form.text_area :comment, rows: 4, required: true, autofocus: true, id: nil, class: "feedback-comment",
+          placeholder: t("feedbacks.form.placeholder"), aria: { label: t("feedbacks.form.title") } %>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" type="button" data-action="modal#close"><%= t("feedbacks.form.cancel") %></button>
+        <%= form.button t("feedbacks.form.send"), class: "btn primary" %>
+      </div>
+    <% end %>
+  <% end %>
+</footer>
