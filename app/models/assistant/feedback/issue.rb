@@ -1,11 +1,12 @@
 # The Linear issue for a thumb down. Claude reads what happened and drafts it: its type (Bug when the assistant did
-# something wrong, Feature when it was asked for something it can't do, Improvement when it did it but could have
-# done it better), a title, what happened, and what it should have done, as the draft of a test case. It goes to
-# Triage in config.x.feedback_linear, labelled with its type, with the API key in the credentials
-# (linear.api_key); without one nothing is filed. Only the comment, what was asked and Claude's summary go in it,
+# something wrong, Feature when it was asked for something it can't do, Polish when it did it but could have done
+# it better), a title, what happened, and what it should have done, as the draft of a test case. It goes to Triage in
+# config.x.feedback_linear, labelled with its type and the Area label AI. The App Feedback OAuth app files it
+# (linear.client_id and client_secret in the credentials), asking Linear for a token each time, in the user's name,
+# so Linear shows "Ana (via App Feedback)"; without the credentials nothing is filed. Only the comment, what was asked and Claude's summary go in it,
 # never the conversation or the card, which stay in the app.
 class Assistant::Feedback::Issue
-  TYPES = %w[ Bug Feature Improvement ].freeze
+  TYPES = %w[ Bug Feature Polish ].freeze
   TOOL = {
     name: "file_issue",
     description: "File the issue.",
@@ -21,7 +22,7 @@ class Assistant::Feedback::Issue
     }
   }.freeze
   PROMPT = <<~PROMPT.strip
-    A user of Empresas, a small private app where a family keeps its companies' notes as cards, gave a thumb down to the app's AI assistant, which fills in a card from what the user tells it. Below are their comment and the conversation. Write the issue for the developer: always answer by calling file_issue, never in text. The type is Bug when the assistant did something wrong, Feature when they asked for something it has no way to do, Improvement when it did what was asked but could have done it better. Be concrete and short, and don't copy figures or personal details from the card that the issue doesn't need.
+    A user of Empresas, a small private app where a family keeps its companies' notes as cards, gave a thumb down to the app's AI assistant, which fills in a card from what the user tells it. Below are their comment and the conversation. Write the issue for the developer: always answer by calling file_issue, never in text. The type is Bug when the assistant did something wrong, Feature when they asked for something it has no way to do, Polish when it did what was asked but could have done it better. Be concrete and short, and don't copy figures or personal details from the card that the issue doesn't need.
   PROMPT
 
   def initialize(feedback)
@@ -32,12 +33,12 @@ class Assistant::Feedback::Issue
     mutation($input: IssueCreateInput!) { issueCreate(input: $input) { success issue { url } } }
   GRAPHQL
 
-  # Files it and returns its URL, or nil when there's no API key.
+  # Files it and returns its URL, or nil without the app's credentials.
   def create
-    return unless api_key
+    return unless credentials
 
     draft = self.draft
-    response = deliver(title: draft["title"], description: body(draft), labelIds: [ label_id(draft["type"]) ].compact,
+    response = deliver(title: draft["title"], description: body(draft), createAsUser: @feedback.user.name, labelIds: [ label_id(draft["type"]), config[:area_label_id] ].compact,
       **config.slice(:team_id, :project_id, :state_id).transform_keys { |key| key.to_s.camelize(:lower).to_sym })
     url = (JSON.parse(response.body).dig("data", "issueCreate", "issue", "url") if response.is_a?(Net::HTTPSuccess))
     raise "Linear answered #{response.code}: #{response.body}" unless url
@@ -92,7 +93,16 @@ class Assistant::Feedback::Issue
     # Linear's GraphQL API, which answers 200 with "errors" when the issue isn't created.
     def deliver(input)
       Net::HTTP.post(URI("https://api.linear.app/graphql"), { query: CREATE, variables: { input: input } }.to_json,
-        "Authorization" => api_key, "Content-Type" => "application/json")
+        "Authorization" => "Bearer #{access_token}", "Content-Type" => "application/json")
+    end
+
+    # A token for the app itself (client credentials), so the issue is the app's and not a person's.
+    def access_token
+      response = Net::HTTP.post_form(URI("https://api.linear.app/oauth/token"),
+        grant_type: "client_credentials", scope: "read,write", **credentials.slice(:client_id, :client_secret))
+      raise "Linear refused the token: #{response.code} #{response.body}" unless response.is_a?(Net::HTTPSuccess)
+
+      JSON.parse(response.body).fetch("access_token")
     end
 
     def label_id(type)
@@ -103,8 +113,8 @@ class Assistant::Feedback::Issue
       Rails.configuration.x.feedback_linear
     end
 
-    def api_key
-      Rails.application.credentials.dig(:linear, :api_key)
+    def credentials
+      Rails.application.credentials.linear&.slice(:client_id, :client_secret)&.compact_blank.then { |found| found if found&.size == 2 }
     end
 
     def client

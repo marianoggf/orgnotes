@@ -1080,6 +1080,21 @@ The initials are part of how the circle looks, like its colour, so they're chang
   Every way the app reports something later (a menu, the assistant) goes there too.
 - **Mariano's own notes skip Triage** and go straight to the Backlog, so whatever sits in Triage was not written
   by him. No label is needed to tell them apart.
+- **Its type is now Bug, Feature or Polish**, the workspace's Type labels; Polish replaces Improvement with the same
+  meaning. **Every one also carries the Area label AI**, always, since a thumb down is only ever about the
+  assistant: Claude doesn't choose it.
+
+## 51. The app files in Linear as App Feedback, in the user's name
+
+> "Usá a" (a Linear OAuth app), "Nombre de la persona (App Feedback)"
+
+- **A thumb down's issue is filed by a Linear OAuth app called App Feedback**, not with Mariano's personal key, so
+  Linear no longer shows him as its creator. The app asks Linear for its own token (client credentials) before
+  each issue; a thumb down is rare, so keeping the token around isn't worth it.
+- **It files in the name of who gave the thumb** (`createAsUser`, their Google name): Linear shows "Ana González
+  (via App Feedback)". The "via" is Linear's and can't be removed.
+- The credentials are `linear.client_id` and `linear.client_secret`; `linear.api_key` is gone. Without them,
+  nothing is filed.
 
 ## Standing rules that came out of all this
 

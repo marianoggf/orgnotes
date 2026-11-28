@@ -24,6 +24,8 @@ screens.
 - Minitest with fixtures. Every model and controller change comes with its tests.
 - Pull request descriptions follow `.github/pull_request_template.md` (decision 22).
 - `bin/ci` must pass before a commit: RuboCop (omakase), Brakeman, bundler-audit, tests, seeds.
+- Once `bin/ci` passes, commit and push without asking, on any branch (plain pushes, no force-push or rebase).
+  Opening, merging or closing a pull request still needs an explicit ask.
 - Real company data never goes in the repo. It is loaded from a folder outside it (see `docs/PLAN.md`).
 - Secrets (the Claude key, the Google OAuth client) live in Rails credentials, never in code or `.env`.
 

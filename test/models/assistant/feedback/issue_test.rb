@@ -35,10 +35,10 @@ class Assistant::Feedback::IssueTest < ActiveSupport::TestCase
     end
   end
 
-  test "it files the issue in Triage with its type's label and returns its address" do
+  test "it files the issue in Triage in the user's name, with its type's label and the AI area label, and returns its address" do
     sent = nil
     answer = linear_answer(Net::HTTPOK, { data: { issueCreate: { success: true, issue: { url: "https://linear.app/marianoggf/issue/MAR-30" } } } })
-    @issue.define_singleton_method(:api_key) { "test-key" }
+    @issue.define_singleton_method(:credentials) { { client_id: "id", client_secret: "secret" } }
     @issue.define_singleton_method(:deliver) do |input|
       sent = input
       answer
@@ -49,7 +49,8 @@ class Assistant::Feedback::IssueTest < ActiveSupport::TestCase
     linear = Rails.configuration.x.feedback_linear
     assert_equal "https://linear.app/marianoggf/issue/MAR-30", url
     assert_equal "Pone un enlace cuando le piden una foto", sent[:title]
-    assert_equal [ linear[:label_ids]["Feature"] ], sent[:labelIds]
+    assert_equal users(:mariano).name, sent[:createAsUser]
+    assert_equal [ linear[:label_ids]["Feature"], linear[:area_label_id] ], sent[:labelIds]
     assert_equal linear.values_at(:team_id, :project_id, :state_id), sent.values_at(:teamId, :projectId, :stateId)
     assert_match "> Le pedí una foto y puso un link", sent[:description]
     assert_match "Qué debería haber hecho (borrador del caso de prueba)**\n\nHay un bloque de foto y ningún enlace.", sent[:description]
@@ -57,8 +58,8 @@ class Assistant::Feedback::IssueTest < ActiveSupport::TestCase
     assert_match "Comentario #{@feedback.id} · Aldea S.A.", sent[:description]
   end
 
-  test "without an API key nothing is filed, and when Claude drafts nothing the comment is the title" do
-    @issue.define_singleton_method(:api_key) { nil }
+  test "without the app's credentials nothing is filed, and when Claude drafts nothing the comment is the title" do
+    @issue.define_singleton_method(:credentials) { nil }
     @issue.define_singleton_method(:deliver) { |_input| flunk "Linear was called" }
     assert_nil @issue.create
 
@@ -68,7 +69,7 @@ class Assistant::Feedback::IssueTest < ActiveSupport::TestCase
   end
 
   test "a Linear error fails the job, so it shows, even when it comes with a 200" do
-    @issue.define_singleton_method(:api_key) { "test-key" }
+    @issue.define_singleton_method(:credentials) { { client_id: "id", client_secret: "secret" } }
 
     unauthorized = linear_answer(Net::HTTPUnauthorized, { errors: [ { message: "Authentication required" } ] })
     @issue.define_singleton_method(:deliver) { |_input| unauthorized }
