@@ -27,6 +27,11 @@ screens.
   A change that makes one wrong fixes it in the same commit. Add a step or a checklist only for what the tests
   can't reach (a real outside service, what the browser shows) or for a bug that got past them, never for every
   change: each has to stay short enough to actually run (decision 52).
+- **No checklist in `docs/qa/` is changed or created without first running that flow in Chrome** (Claude in Chrome,
+  against the app running from the checkout). When it can't be run then, the only change allowed is a line
+  `TODO: try … — would …` in the checklist, saying what to try and what it would change, add or remove. When
+  `/merge-and-close` runs, before merging, tell the user about every such TODO (`grep -rn TODO docs/qa`), marking
+  the ones this branch added, and ask whether to merge anyway.
 - `bin/ci` must pass before a commit: RuboCop (omakase), Brakeman, bundler-audit, tests, seeds.
 - Once `bin/ci` passes, commit and push without asking, on any branch (plain pushes, no force-push or rebase).
   Opening, merging or closing a pull request still needs an explicit ask.

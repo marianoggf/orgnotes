@@ -1113,6 +1113,17 @@ The initials are part of how the circle looks, like its colour, so they're chang
   stays short enough to run.
 - The pull request's Manual tests section says which checklist was run.
 
+> "Antes de modificar nada en un MD o crear uno, Claude tiene que hacer la prueba VS Chrome. Si por alguna razón no
+> puede, tiene que avisasrle al usuario cuando se corre /merge-and-close. Lo único que puede modificar MD, o crear
+> uno nuevo sin probar es agregar un TODO"
+
+- **A checklist is only written from a run in Chrome**, never from reading the code: the code says what should
+  happen, the run says what does. Without a run, all an agent may add is a `TODO:` line saying what to try and what
+  it would change, add or remove.
+- **`/merge-and-close` warns about those TODOs before merging** and asks whether to go on, so an untried step isn't
+  forgotten once the worktree is gone. It's written in the repo's `CLAUDE.md`, not in the skill, which serves other
+  repos too.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like
