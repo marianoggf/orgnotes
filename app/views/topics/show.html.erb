@@ -7,6 +7,10 @@
 <div class="company show" data-controller="modal">
   <div class="page-top">
     <%= link_to "← #{@organization.name}", @organization, class: "back" %>
+    <% if @topic.versions.many? %>
+      <button class="card-more" type="button" title="<%= t(".history") %>" aria-label="<%= t(".history") %>"
+        data-action="modal#open" data-modal-id-param="versions-modal"><%= icon(:history) %></button>
+    <% end %>
     <%= button_to organization_topics_path(@organization), params: { original_id: @topic.id }, class: "add-card show-edit", aria: { label: t(".edit", title: title) } do %>
       <%= edit_icon %><span><%= t(".edit_button") %></span>
     <% end %>
@@ -24,5 +28,6 @@
   <%= render layout: "shared/modal", locals: { id: "picture-modal", title: "", style: "width: min(980px, 100vw - 32px)" } do %>
     <div class="modal-body"><img class="pic-big" alt="" data-modal-target="picture"></div>
   <% end %>
+  <%= render "versions", topic: @topic if @topic.versions.many? %>
   <%= render "assistant/widget", placeholder: t("assistant.card_placeholder"), organization: @organization, open_topic: @topic %>
 </div>

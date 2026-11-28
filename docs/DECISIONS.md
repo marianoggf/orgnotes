@@ -918,6 +918,23 @@ To learn where the assistant goes wrong, from the people using it. Picked in two
   with Issues write on the repo); without one, nothing is filed. A thumb up is only kept.
 > "Me gusta, hace que agregue una entrada nueva a GH Issue del type que corresponda también."
 
+## 42. A card's history, from a clock before Editar
+
+Issue #28: the card's versions (decision 35) could only be walked from its form, one undo at a time and blind. Of
+the issue's open questions, the answers picked:
+
+- **A clock in a white circle** in the card's top row, before "Editar" (decision 33: the page's actions go there).
+  It only shows when the card has more than one version: with one there's nothing to go back to.
+- **"Historial" opens in the modal** (decision 5), wider than the usual one: the versions on the left, newest first,
+  each with when it was saved ("Hoy 15:42", "Ayer 15:42", "3/11 15:42") and its title, the card's own marked
+  "Actual"; the one picked on the right, as it was. The one before the card's own is picked at first. Nothing more
+  is kept on a version to show it: who made it would need a new column, and versions from before wouldn't have it.
+- **"Volver a esta versión" opens the form there**, through the card's draft (the one left open, or a new one): the
+  card and the draft go to that version, the versions after it are undone and the ones before aren't, so the form's
+  undo and redo go on from it, and the next save drops what's undone, as undo does. What an open draft hadn't saved
+  yet is saved first, so it can be redone. Going through the draft is also the answer for a card being edited: it's
+  the same draft. The card's own version can be seen but not gone back to.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

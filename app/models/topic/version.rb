@@ -9,4 +9,9 @@ class Topic::Version < ApplicationRecord
 
   scope :active, -> { where(undone: false) }
   scope :undone, -> { where(undone: true) }
+
+  # Its blocks made again without saving them, to show the card as it was.
+  def shown_blocks
+    blocks.map { |kept| Block.from_version(kept, topic: topic) }
+  end
 end

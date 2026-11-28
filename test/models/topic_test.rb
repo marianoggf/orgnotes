@@ -118,6 +118,49 @@ class TopicTest < ActiveSupport::TestCase
     assert_nil draft.redo
   end
 
+  test "going back to a version from the card's history undoes the ones after it, and going forward redoes them" do
+    draft = topics(:papers).edit_draft
+    %w[ Uno Dos Tres ].each { |title| draft.update!(title: title) && draft.save_card }
+    first, uno = topics(:papers).versions.first(2)
+
+    assert draft.go_back_to(first)
+
+    assert_equal [ "Papeles", "Papeles" ], [ draft.reload.title, topics(:papers).reload.title ]
+    assert_equal [ "Papeles" ], topics(:papers).versions.active.map(&:title)
+
+    assert draft.go_back_to(uno)
+
+    assert_equal "Uno", topics(:papers).reload.title
+    assert_equal [ "Dos", "Tres" ], topics(:papers).versions.undone.map(&:title)
+    draft.redo
+    assert_equal "Dos", topics(:papers).reload.title
+  end
+
+  test "going back saves what the draft hasn't saved yet, so it can be redone" do
+    draft = topics(:papers).edit_draft
+    draft.update!(title: "Uno")
+    draft.save_card
+    draft.update!(title: "Sin guardar")
+
+    draft.go_back_to(topics(:papers).versions.first)
+
+    assert_equal [ "Uno", "Sin guardar" ], topics(:papers).versions.undone.map(&:title)
+  end
+
+  test "a version shows its blocks as they were, with their files, without saving them" do
+    draft = topics(:papers).edit_draft
+    draft.blocks.find_by(type: "Block::Picture").destroy!
+    draft.save_card
+
+    blocks = topics(:papers).versions.first.shown_blocks
+
+    assert blocks.none?(&:persisted?)
+    assert blocks.find { |block| block.is_a?(Block::Picture) }.files_with_labels.any?
+    assert_no_difference -> { Block.count } do
+      topics(:papers).versions.last.shown_blocks
+    end
+  end
+
   test "there's nothing to undo before the first change" do
     draft = topics(:papers).edit_draft
 

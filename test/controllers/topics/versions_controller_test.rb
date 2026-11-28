@@ -14,6 +14,19 @@ class Topics::VersionsControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-stream[action=replace][target=card_view] template", text: /Ver completo/
   end
 
+  test "going back to a version from the card's history opens the form there" do
+    draft = topics(:papers).edit_draft
+    draft.update!(title: "Papeles al día")
+    draft.publish
+
+    patch version_url(topics(:papers).versions.first)
+
+    draft = topics(:papers).reload.draft_copy
+    assert_redirected_to edit_topic_url(draft)
+    assert_equal [ "Papeles", "Papeles" ], [ draft.title, topics(:papers).title ]
+    assert_equal [ "Papeles al día" ], topics(:papers).versions.undone.map(&:title)
+  end
+
   test "a saved topic has nothing to save" do
     post topic_versions_url(topics(:papers)), as: :turbo_stream
 
