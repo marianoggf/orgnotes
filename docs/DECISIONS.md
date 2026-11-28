@@ -1103,7 +1103,11 @@ The initials are part of how the circle looks, like its colour, so they're chang
 - **Every page ends with a quiet line, "¿Una idea o algo que anda mal? Contanos"** ("Page footer", picked from 10
   proposals that all kept it out of the avatar menu, which decision 29 had kept small on purpose). "Contanos"
   opens the app's one modal: a title, one box with an example of an idea and of a problem as its placeholder, and
-  Enviar. Once sent, the modal says "¡Gracias! Le llegó a Mariano." (the window was picked from 10 proposals).
+  Enviar. The window was picked from 10 proposals.
+- **It's filed while the user waits**, not in a background job like a thumb down: the button says "Enviando…" and
+  the modal only says "¡Gracias! Le llegó a Mariano." once the issue is in Linear. When it can't be filed (Claude
+  or Linear fails, or there are no credentials), the form stays with what they wrote and says it couldn't be sent,
+  and the app keeps nothing, so sending again doesn't leave a copy behind. "Le llegó" has to be true.
 - **No type to pick.** Claude reads it and types it Bug, Feature or Polish, with a title, as for a thumb down. No
   Area label: it can be about anything, and choosing one is for Triage.
 - **It goes to Linear's Triage, not GitHub** as the ticket first said: the backlog moved to Linear (decision 49),

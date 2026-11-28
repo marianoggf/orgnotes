@@ -1,0 +1,16 @@
+<%# The footer modal's form. While it's sent the button says so; when it couldn't be sent, it comes back with what
+    they wrote and a line saying so. %>
+<%= form_with url: feedbacks_path, id: "feedback_form" do |form| %>
+  <%= form.hidden_field :page, value: feedback.page, id: nil %>
+  <div class="modal-body form">
+    <%= form.text_area :comment, value: feedback.comment, rows: 4, required: true, autofocus: true, id: nil, class: "feedback-comment",
+      placeholder: t("feedbacks.form.placeholder"), aria: { label: t("feedbacks.form.title") } %>
+    <% if local_assigns[:failed] %>
+      <p class="feedback-failed" role="alert"><%= t("feedbacks.form.failed") %></p>
+    <% end %>
+  </div>
+  <div class="modal-foot">
+    <button class="btn" type="button" data-action="modal#close"><%= t("feedbacks.form.cancel") %></button>
+    <%= form.button t("feedbacks.form.send"), class: "btn primary", data: { turbo_submits_with: t("feedbacks.form.sending") } %>
+  </div>
+<% end %>

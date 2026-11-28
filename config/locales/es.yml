@@ -43,6 +43,8 @@ es:
       placeholder: "Por ejemplo: “Estaría bueno poder ordenar las tarjetas por fecha” o “No me deja subir un PDF”"
       cancel: Cancelar
       send: Enviar
+      sending: Enviando…
+      failed: No se pudo enviar. Probá de nuevo en un rato.
     thanks:
       title: ¡Gracias!
       body: Le llegó a Mariano.

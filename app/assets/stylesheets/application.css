@@ -992,6 +992,8 @@ html:has(.modal[open]) { overflow: hidden; }
 .site-foot .modal { font-size: 15px; color: var(--text); text-align: left; }
 .feedback-comment { grid-column: 1 / -1; min-height: 7.5em !important; }
 .feedback-comment::placeholder { color: var(--faint); opacity: 1; }
+.feedback-failed { grid-column: 1 / -1; color: #b3261e !important; font-size: 14px; }
+#feedback_form[aria-busy] .feedback-comment { color: var(--muted); pointer-events: none; }
 .feedback-thanks { text-align: center; padding: 28px 24px 20px; }
 .feedback-thanks-emoji { font-size: 34px; line-height: 1; }
 .feedback-thanks h3 { margin: 10px 0 4px; font-size: 17px; font-weight: 600; }
