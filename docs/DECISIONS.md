@@ -1054,6 +1054,23 @@ The initials are part of how the circle looks, like its colour, so they're chang
 - The files every checkout had were copied there. The two whose worktree was already gone came back too: the
   assistant's picture from the web it came from, and a GIF from an identical copy.
 
+## 49. A thumb down goes to Linear, not GitHub
+
+> "Hay una parte del sistema que reporta a github issues cuando hay un thumbs down. Que vaya a Linear, al backlog de
+> https://linear.app/marianoggf/project/orgnotes-ee98d0ec7c54/overview"
+
+- **The issue decision 41 files now goes to the backlog of orgnotes' Linear project** (team Marian, `MAR`), through
+  Linear's GraphQL API. Claude still drafts it the same way; only where it lands changes. The ideas and bugs that
+  were GitHub issues moved to that project too.
+- **Its type is one of the team's labels**: Bug when the assistant did something wrong, Feature when it was asked
+  for something it can't do, Improvement when it did what was asked but could have done it better. GitHub's Task
+  had no label to go to, and Improvement says more about an assistant that got it half right.
+- **The team, project, Backlog state and labels are fixed ids** in `config.x.feedback_linear`, not looked up by
+  name on every thumb: one query instead of three, and a renamed label doesn't send issues astray.
+- It needs a Linear API key in the credentials (`linear.api_key`); without one, nothing is filed. Linear answers
+  200 with `errors` when it refuses, so a missing issue URL fails the job like an HTTP error does. The GitHub token
+  (`github.token`) had no other use and was removed.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

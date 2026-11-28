@@ -23,8 +23,18 @@ module Orgnotes
 
     # Who may sign in. Everyone in the list has the same permissions.
     config.x.allowed_emails = %w[ marianoggf@gmail.com ]
-    # Where a thumb down for the assistant is filed as an issue (Assistant::Feedback::Issue).
-    config.x.feedback_repo = "marianoggf/orgnotes"
+    # Where a thumb down for the assistant is filed as an issue (Assistant::Feedback::Issue): the backlog of
+    # orgnotes' Linear project, with the label of its type.
+    config.x.feedback_linear = {
+      team_id: "b65bdd6b-395d-42bd-8c11-eda9f38dda04",
+      project_id: "c969a928-f62c-41ab-adef-ae7044f58e1b",
+      state_id: "0f31c109-d7b4-4ede-b33d-9eefdc916c4b",
+      label_ids: {
+        "Bug" => "ee9c0afc-edce-42c3-a0eb-e137f4973577",
+        "Feature" => "249b04f4-f62e-4894-aa95-9c267e3bd558",
+        "Improvement" => "3e1e7435-45b4-4baa-8343-988b2d48e2d5"
+      }
+    }
 
     # Where the nightly backups go (Backup). Outside the app, since they hold the real data.
     config.x.backup_folder = ENV.fetch("ORGNOTES_BACKUP_DIR") { File.expand_path("~/orgnotes-backups") }

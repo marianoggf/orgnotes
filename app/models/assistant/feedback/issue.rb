@@ -1,10 +1,11 @@
-# The GitHub issue for a thumb down. Claude reads what happened and drafts it: its type (Bug when the assistant did
-# something wrong, Feature when it was asked for something it can't do, Task otherwise), a title, what happened,
-# and what it should have done, as the draft of a test case. It goes to config.x.feedback_repo with the token in
-# the credentials (github.token); without one nothing is filed. Only the comment, what was asked and Claude's
-# summary go in it, never the conversation or the card, which stay in the app.
+# The Linear issue for a thumb down. Claude reads what happened and drafts it: its type (Bug when the assistant did
+# something wrong, Feature when it was asked for something it can't do, Improvement when it did it but could have
+# done it better), a title, what happened, and what it should have done, as the draft of a test case. It goes to
+# the backlog in config.x.feedback_linear, labelled with its type, with the API key in the credentials
+# (linear.api_key); without one nothing is filed. Only the comment, what was asked and Claude's summary go in it,
+# never the conversation or the card, which stay in the app.
 class Assistant::Feedback::Issue
-  TYPES = %w[ Bug Feature Task ].freeze
+  TYPES = %w[ Bug Feature Improvement ].freeze
   TOOL = {
     name: "file_issue",
     description: "File the issue.",
@@ -20,22 +21,28 @@ class Assistant::Feedback::Issue
     }
   }.freeze
   PROMPT = <<~PROMPT.strip
-    A user of Empresas, a small private app where a family keeps its companies' notes as cards, gave a thumb down to the app's AI assistant, which fills in a card from what the user tells it. Below are their comment and the conversation. Write the GitHub issue for the developer: always answer by calling file_issue, never in text. The type is Bug when the assistant did something wrong or worse than it could, Feature when they asked for something it has no way to do, Task otherwise. Be concrete and short, and don't copy figures or personal details from the card that the issue doesn't need.
+    A user of Empresas, a small private app where a family keeps its companies' notes as cards, gave a thumb down to the app's AI assistant, which fills in a card from what the user tells it. Below are their comment and the conversation. Write the issue for the developer: always answer by calling file_issue, never in text. The type is Bug when the assistant did something wrong, Feature when they asked for something it has no way to do, Improvement when it did what was asked but could have done it better. Be concrete and short, and don't copy figures or personal details from the card that the issue doesn't need.
   PROMPT
 
   def initialize(feedback)
     @feedback = feedback
   end
 
-  # Files it and returns its URL, or nil when there's no token.
+  CREATE = <<~GRAPHQL.squish
+    mutation($input: IssueCreateInput!) { issueCreate(input: $input) { success issue { url } } }
+  GRAPHQL
+
+  # Files it and returns its URL, or nil when there's no API key.
   def create
-    return unless token
+    return unless api_key
 
     draft = self.draft
-    response = deliver(title: draft["title"], body: body(draft), type: draft["type"])
-    raise "GitHub answered #{response.code}: #{response.body}" unless response.is_a?(Net::HTTPSuccess)
+    response = deliver(title: draft["title"], description: body(draft), labelIds: [ label_id(draft["type"]) ].compact,
+      **config.slice(:team_id, :project_id, :state_id).transform_keys { |key| key.to_s.camelize(:lower).to_sym })
+    url = (JSON.parse(response.body).dig("data", "issueCreate", "issue", "url") if response.is_a?(Net::HTTPSuccess))
+    raise "Linear answered #{response.code}: #{response.body}" unless url
 
-    JSON.parse(response.body)["html_url"]
+    url
   end
 
   # What Claude makes of it; when it drafts nothing, the comment as the title.
@@ -82,14 +89,22 @@ class Assistant::Feedback::Issue
       { "type" => "Bug", "title" => "👎 #{@feedback.comment&.truncate(70) || I18n.t("assistant.feedback.issue.no_comment")}" }
     end
 
-    def deliver(payload)
-      Net::HTTP.post(URI("https://api.github.com/repos/#{Rails.configuration.x.feedback_repo}/issues"), payload.to_json,
-        "Authorization" => "Bearer #{token}", "Accept" => "application/vnd.github+json", "X-GitHub-Api-Version" => "2022-11-28",
-        "Content-Type" => "application/json")
+    # Linear's GraphQL API, which answers 200 with "errors" when the issue isn't created.
+    def deliver(input)
+      Net::HTTP.post(URI("https://api.linear.app/graphql"), { query: CREATE, variables: { input: input } }.to_json,
+        "Authorization" => api_key, "Content-Type" => "application/json")
     end
 
-    def token
-      Rails.application.credentials.dig(:github, :token)
+    def label_id(type)
+      config[:label_ids][type]
+    end
+
+    def config
+      Rails.configuration.x.feedback_linear
+    end
+
+    def api_key
+      Rails.application.credentials.dig(:linear, :api_key)
     end
 
     def client

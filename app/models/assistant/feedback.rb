@@ -1,7 +1,7 @@
 # A thumb up or down for the assistant, from under the card's field, with what the user wrote. It keeps a copy of
 # what's needed to see later what happened, since the conversation goes on and the prompt changes: the
 # conversation as it was (with what each call to Claude returned), Claude's instructions, the card and the code's
-# revision. A thumb down also becomes a GitHub issue (Assistant::Feedback::Issue), to read and turn into a test case.
+# revision. A thumb down also becomes a Linear issue (Assistant::Feedback::Issue), to read and turn into a test case.
 class Assistant::Feedback < ApplicationRecord
   VOTES = %w[ up down ].freeze
   # Kamal sets it on the server; in development it's the checkout's.
@@ -28,7 +28,7 @@ class Assistant::Feedback < ApplicationRecord
     vote == "down"
   end
 
-  # Files its GitHub issue, once.
+  # Files its Linear issue, once.
   def file_issue
     update!(issue_url: Issue.new(self).create) unless issue_url
   end
