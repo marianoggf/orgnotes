@@ -85,7 +85,7 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
   test "the initials are changed in the logo editor, with the name's as a placeholder, and nowhere else" do
     get organization_url(organizations(:aldea))
 
-    assert_select "#logo-modal input[name='organization[initials]'][value='AL'][maxlength='3'][placeholder='AS'][data-action='input->look#initials']"
+    assert_select "#logo-modal input[name='organization[initials]'][value='AL'][maxlength='3'][placeholder='AS'][data-look-target=initials][data-action='input->look#letters']"
     assert_select "#cover-modal input[name='organization[initials]']", count: 0
     assert_select "#details-modal input[name='organization[initials]']", count: 0
   end
@@ -98,6 +98,17 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     patch organization_url(organizations(:aldea)), params: { organization: { logo_hue: 1, logo: "", initials: "" } }
     follow_redirect!
     assert_select ".avatar", "AS"
+  end
+
+  test "a logo shows the initials written over it, and none of the name's" do
+    organizations(:aldea).logo.attach(io: file_fixture("photo.jpg").open, filename: "photo.jpg")
+    get organization_url(organizations(:aldea))
+    assert_select ".avatar.has-image", "AL"
+
+    organizations(:aldea).update!(initials: "")
+    get organization_url(organizations(:aldea))
+    assert_select ".avatar.has-image", ""
+    assert_select "#logo-modal .preview-logo.has-image", ""
   end
 
   test "the list and a company's page say how deep they are, for the slide between pages" do

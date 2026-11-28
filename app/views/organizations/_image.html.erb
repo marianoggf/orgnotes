@@ -1,6 +1,6 @@
 <%# Changing the logo or the cover: a big preview, then a row of choices, the colours and last an image, then for
     the logo its initials, and "Guardar". Picking the image opens the file picker; an image dropped on the modal is
-    picked too. A colour saved lets go of the image. Blank initials show the name's, as the circle does. %>
+    picked too. A colour saved lets go of the image. The initials show over the image too; blank, the name's, unless there's an image, as the circle does. %>
 <% image = organization.public_send(kind) %>
 <% hue = organization.public_send("#{kind}_hue") %>
 <%= render layout: "shared/modal", locals: { id: "#{kind}-modal", title: t("organizations.image.#{kind}") } do %>
@@ -26,7 +26,7 @@
       <% if kind == :logo %>
         <div class="form looks-initials">
           <label class="f-initials"><%= t("organizations.image.initials") %><%= form.text_field :initials, maxlength: 3,
-            autocomplete: "off", placeholder: initials_for(organization.name), data: { action: "input->look#initials" } %></label>
+            autocomplete: "off", placeholder: initials_for(organization.name), data: { look_target: "initials", action: "input->look#letters" } %></label>
         </div>
       <% end %>
       <%= form.hidden_field kind, value: "", id: nil, disabled: true, data: { look_target: "remove" } %>

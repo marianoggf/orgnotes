@@ -964,8 +964,11 @@ The initials are part of how the circle looks, like its colour, so they're chang
 - **A short field of its own**, centred, up to 3 letters, saved with the same **Guardar** as the colour.
 - **The preview changes as they're written**, the way it does with a colour.
 - **Blank, the field shows the name's initials as its placeholder**, which is what the circle shows then.
-- **With an image picked the field stays as it is**: the image covers the letters, but they're still what shows the
-  day the image goes. The cover's modal has no initials.
+- **Initials written show over the logo too**, in white with a soft shadow so they read on any picture, on the
+  company's page, in the list and in the preview. Blank, a logo shows no letters: the name's are only for a circle
+  with a colour. So the field stays as it is with an image picked. The cover's modal has no initials.
+
+  > "Si el usuario pone iniciales, se tienen que ver a pesar de que haya una imagen"
 
 ## Standing rules that came out of all this
 

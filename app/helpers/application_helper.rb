@@ -24,8 +24,10 @@ module ApplicationHelper
       style: image_style(user.avatar)
   end
 
+  # The letters in a company's circle: its initials, over its logo too; without any, the name's, unless the logo
+  # fills the circle.
   def monogram_for(organization)
-    organization.initials.presence || initials_for(organization.name)
+    organization.initials.presence || (initials_for(organization.name) unless organization.logo.attached?)
   end
 
   # How long ago, the prototype's way: "hoy", "ayer", "hace 3 días", "hace una semana", "hace 2 meses"…
