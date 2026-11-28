@@ -1080,6 +1080,9 @@ The initials are part of how the circle looks, like its colour, so they're chang
   Every way the app reports something later (a menu, the assistant) goes there too.
 - **Mariano's own notes skip Triage** and go straight to the Backlog, so whatever sits in Triage was not written
   by him. No label is needed to tell them apart.
+- **Its type is now Bug, Feature or Polish**, the workspace's Type labels; Polish replaces Improvement with the same
+  meaning. **Every one also carries the Area label AI**, always, since a thumb down is only ever about the
+  assistant: Claude doesn't choose it.
 
 ## Standing rules that came out of all this
 

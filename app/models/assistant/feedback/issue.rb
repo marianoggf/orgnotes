@@ -1,11 +1,11 @@
 # The Linear issue for a thumb down. Claude reads what happened and drafts it: its type (Bug when the assistant did
-# something wrong, Feature when it was asked for something it can't do, Improvement when it did it but could have
-# done it better), a title, what happened, and what it should have done, as the draft of a test case. It goes to
-# Triage in config.x.feedback_linear, labelled with its type, with the API key in the credentials
+# something wrong, Feature when it was asked for something it can't do, Polish when it did it but could have done
+# it better), a title, what happened, and what it should have done, as the draft of a test case. It goes to Triage in
+# config.x.feedback_linear, labelled with its type and the Area label AI, with the API key in the credentials
 # (linear.api_key); without one nothing is filed. Only the comment, what was asked and Claude's summary go in it,
 # never the conversation or the card, which stay in the app.
 class Assistant::Feedback::Issue
-  TYPES = %w[ Bug Feature Improvement ].freeze
+  TYPES = %w[ Bug Feature Polish ].freeze
   TOOL = {
     name: "file_issue",
     description: "File the issue.",
@@ -21,7 +21,7 @@ class Assistant::Feedback::Issue
     }
   }.freeze
   PROMPT = <<~PROMPT.strip
-    A user of Empresas, a small private app where a family keeps its companies' notes as cards, gave a thumb down to the app's AI assistant, which fills in a card from what the user tells it. Below are their comment and the conversation. Write the issue for the developer: always answer by calling file_issue, never in text. The type is Bug when the assistant did something wrong, Feature when they asked for something it has no way to do, Improvement when it did what was asked but could have done it better. Be concrete and short, and don't copy figures or personal details from the card that the issue doesn't need.
+    A user of Empresas, a small private app where a family keeps its companies' notes as cards, gave a thumb down to the app's AI assistant, which fills in a card from what the user tells it. Below are their comment and the conversation. Write the issue for the developer: always answer by calling file_issue, never in text. The type is Bug when the assistant did something wrong, Feature when they asked for something it has no way to do, Polish when it did what was asked but could have done it better. Be concrete and short, and don't copy figures or personal details from the card that the issue doesn't need.
   PROMPT
 
   def initialize(feedback)
@@ -37,7 +37,7 @@ class Assistant::Feedback::Issue
     return unless api_key
 
     draft = self.draft
-    response = deliver(title: draft["title"], description: body(draft), labelIds: [ label_id(draft["type"]) ].compact,
+    response = deliver(title: draft["title"], description: body(draft), labelIds: [ label_id(draft["type"]), config[:area_label_id] ].compact,
       **config.slice(:team_id, :project_id, :state_id).transform_keys { |key| key.to_s.camelize(:lower).to_sym })
     url = (JSON.parse(response.body).dig("data", "issueCreate", "issue", "url") if response.is_a?(Net::HTTPSuccess))
     raise "Linear answered #{response.code}: #{response.body}" unless url
