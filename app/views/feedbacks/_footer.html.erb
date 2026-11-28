@@ -1,6 +1,6 @@
 <%# Below every page: a quiet line that opens the modal to send an idea or a problem ("Page footer", picked from 10
-    proposals, decision 52). Enviar files it (Feedback) and the modal says thanks. %>
-<footer class="site-foot" data-controller="modal">
+    proposals, decision 52). Enviar files it (Feedback) and the modal says thanks; closing it brings the empty form back. %>
+<footer class="site-foot" data-controller="modal feedback-reset">
   <%= t("feedbacks.footer.question") %>
   <button class="site-foot-link" type="button" data-action="modal#open" data-modal-id-param="feedback-modal"><%= t("feedbacks.footer.link") %></button>
   <%= render layout: "shared/modal", locals: { id: "feedback-modal", title: t("feedbacks.form.title") } do %>
