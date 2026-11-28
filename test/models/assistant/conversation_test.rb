@@ -305,7 +305,7 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
     end
   end
 
-  test "on Haiku it asks without the web search and without the fallback" do
+  test "on Haiku it asks with the web search but without the fallback" do
     instruction = @questions.ask("Hola")
     fake = claude_answers(@questions, claude_message(:end_turn, { type: "text", text: "Hola." }))
 
@@ -313,7 +313,7 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
 
     request = fake.requests.sole
     assert_equal "claude-haiku-5-5", request[:model]
-    assert_not_includes request[:tools].map { |tool| tool[:name] }, "web_search"
+    assert_includes request[:tools].map { |tool| tool[:name] }, "web_search"
     assert_nil request[:fallbacks]
     assert_nil request[:betas]
   end

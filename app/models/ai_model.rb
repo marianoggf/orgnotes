@@ -28,11 +28,6 @@ module AiModel
     haiku? ? {} : { betas: [ "server-side-fallback-2026-07-01" ], fallbacks: :default }
   end
 
-  # Haiku lacks the web search the assistant uses (the one with dynamic filtering).
-  def web_search?
-    !haiku?
-  end
-
   def file
     Rails.root.join("tmp", "ai-model-#{Rails.env}.txt")
   end

@@ -382,7 +382,7 @@ to the prototype and to the sections above.
 **Data and import (step 1)**
 
 - **A picture, video or document block holds several files**, as the prototype's parts do (the seed has parts with
-  up to six pictures). Its content is rows of `[blob_id, label]`: the label is a picture's caption, a document's
+  up to six pictures). (Pictures and videos changed with decision 44: one file each.) Its content is rows of `[blob_id, label]`: the label is a picture's caption, a document's
   name, and empty for a video. The rows give the order; the files are the block's `has_many_attached :files`.
 - **An organization's colour is stored** (`hue`, 0 to 5) and given in the order organizations are added, so the
   four real ones get the prototype's colours (it picked them by position in the alphabetical list).
@@ -754,13 +754,16 @@ cards (decision 32) went with them.
   is picked, so a fresh checkout spends little. Production has no slider and no route: always Opus.
 - **A slider left of the round button**, as tall as it and centred with it: the three names over three notches and
   the knob in the AI's gradient. Click a name or drag the knob; let go, it snaps to the nearest notch and the pick is
-  saved at once. "Slider", picked from 10 proposals (`~/general/model-picker-alternatives`). Where there's no
-  widget (the card form) the last pick still holds.
+  saved at once. "Slider", picked from 10 proposals (`~/general/model-picker-alternatives`). On every page,
+  once signed in: in the bottom-right corner where there's no widget (the card form, the list of organizations).
+  > "que sea vea siempre y en toda página, a pesar de que no esté el widget (siempre que sea dev environment)"
 - **A file in tmp/**, like decision 31's switch was: the machine's setting, not the user's.
 - **No "off"**: "eso nunca va a ser una opción". The "Usar IA" switch (decision 31) is gone with its route and its
   "La IA está apagada" message, and so is decision 30's Haiku for the search in development.
-- **On Haiku the assistant has no web search** (it lacks the tool with dynamic filtering) and a request Claude
-  declines just stops: Haiku has no fallback. Opus and Sonnet keep both.
+- **On Haiku a request Claude declines just stops**: Haiku has no fallback. Opus and Sonnet keep it.
+- **Every model searches the web.** At first Haiku went without it, on the belief that it lacked the tool with
+  dynamic filtering; it doesn't, and without it, asked for a picture of Perón, it said it couldn't search the
+  internet. > "pensé que esto estaba solucionado, pero revisá"
 
 ## 35. The card saves itself, with undo and redo over its last 20 versions
 
@@ -805,7 +808,8 @@ Two rounds of options on the real form (`~/general/card-question-alternatives*`)
   with a × to let the question go.
 - **Round 2** (10 options built on it): **picked 3, "Over the card"**: it floats over the bottom of the card instead
   of pushing the field down. Then: "debería ponerse transparente al hacer hover" (to 0.3, "un poco menos
-  transparente"), "y que no se ponga transparente cuando se hace hover sobre la x".
+  transparente"), "y que no se ponga transparente cuando se hace hover sobre la x". Later, the same for its other
+  buttons: "Para botones cómo el de subir imagen, el buble no debería hacerse transparente".
 
 How it works:
 - **Claude asks with a tool**, `ask`, never in its answer's text, so a question can't be mistaken for an answer.
@@ -951,6 +955,22 @@ A direct ask, so no options round.
   ended, in case a step of it arrived after the stop's answer.
 - **What it already wrote stays on the card**, saved as one version, so one undo takes it away. What the run added
   to the conversation no longer goes to Claude, and neither does the instruction, unless it answered a question.
+
+## 44. A picture or a video takes the card's whole width, one per block
+
+> "cuando se agrega una imagen o video, la misma tiene que ocupar su width o el largo total de la tarjeta. Esto del +
+> no tiene que existir más. Hacé todos los cambios necesarios"
+
+- **One file per picture or video block** (`Block.one_file`), across the card at its own proportions, on the form
+  and on the saved card. One narrower than the card keeps its size, centred, never stretched. A tall one stops at
+  80% of the screen's height. A picture still opens big in the modal.
+- **The assistant never searches the web for a video**: asked for one, it says it can't add videos and that they
+  can be uploaded from Videos. > "Que los agentes no puedan buscar video en internet, eso sí"
+- **No more +**: "Imágenes" and "Videos" in the types column open the file picker, and each file picked comes in as
+  a block of its own, in order. Picking nothing adds nothing, so there's no empty picture block. To change a
+  picture, remove the block and add another. Documents keep their + and their list of files.
+- **The import splits** a part with several pictures or videos into one block for each. Blocks saved before with
+  several files show them one under the other, each across the card.
 
 ## Standing rules that came out of all this
 

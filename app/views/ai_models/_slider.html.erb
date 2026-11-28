@@ -1,5 +1,5 @@
-<%# The model's slider, beside the assistant's button on a local machine (decision 34): Opus, Sonnet and Haiku as
-    notches on a short track. Click a name or drag the knob to it; the form sends the pick as soon as it changes. %>
+<%# The model's slider, on every page in the bottom-right corner on a local machine, left of the assistant's button
+    where there is one (decision 34): Opus, Sonnet and Haiku as notches on a short track. Click a name or drag the knob to it; the form sends the pick as soon as it changes. %>
 <%= form_with url: ai_model_path, method: :patch, class: "slider", html: { role: "radiogroup", aria: { label: t("ai_model.label") } },
       data: { controller: "slider", action: "change->slider#pick pointerdown->slider#grab pointermove->slider#drag pointerup->slider#drop pointercancel->slider#drop click->slider#click" } do %>
   <span class="slider-track" data-slider-target="track"><span class="slider-knob" data-slider-target="knob"></span></span>

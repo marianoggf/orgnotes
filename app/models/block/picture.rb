@@ -1,6 +1,7 @@
-# Pictures, each with an optional caption.
+# A picture, with an optional caption, across the card.
 class Block::Picture < Block
   self.shape = :files
+  self.one_file = true
 
   def peek
     ""

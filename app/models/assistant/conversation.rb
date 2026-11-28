@@ -213,7 +213,7 @@ class Assistant::Conversation < ApplicationRecord
     end
 
     def tool_definitions
-      Assistant::Tools.for(self).map(&:definition) + (AiModel.web_search? ? [ Assistant::Tools::WEB_SEARCH ] : [])
+      Assistant::Tools.for(self).map(&:definition) + [ Assistant::Tools::WEB_SEARCH ]
     end
 
     # Claude's instructions (the system prompt and the tools) as they are now, as a digest. Each run keeps the one it

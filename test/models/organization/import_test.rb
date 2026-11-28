@@ -8,7 +8,7 @@ class Organization::ImportTest < ActiveSupport::TestCase
   test "loads the organizations, their entries in order, and their files" do
     result = Organization::Import.new(@folder).run
 
-    assert_equal [ 1, 2, 5, 4, 0 ], result.to_a
+    assert_equal [ 1, 2, 6, 4, 0 ], result.to_a
     demo = Organization.find_by!(slug: "demo")
     assert_equal [ "Demo S.A.", "DE", "Mendoza", 1980, [ "Prueba" ], "DEMO S.A." ],
       [ demo.name, demo.initials, demo.city, demo.founded, demo.tags, demo.legal_name ]
@@ -18,12 +18,12 @@ class Organization::ImportTest < ActiveSupport::TestCase
     about, papers = demo.topics.saved.ordered
     assert_equal [ "A qué se dedican", 1, Time.zone.local(2026, 3, 4, 12) ], [ about.title, about.position, about.updated_at ]
     assert_equal [ "Papeles", 2 ], [ papers.title, papers.position ]
-    assert_equal %w[text event picture], about.blocks.map(&:type_key)
+    assert_equal %w[text event picture picture], about.blocks.map(&:type_key)
     assert_equal [ [ "4 mar 2026", "Primera visita" ] ], about.blocks.second.content
 
-    picture = about.blocks.third
-    assert_equal [ "El campo", "" ], picture.content.map(&:last)
-    assert_equal picture.files.blobs.ids.sort, picture.content.map(&:first).sort
+    pictures = about.blocks.last(2)
+    assert_equal [ [ "El campo" ], [ "" ] ], pictures.map { |picture| picture.content.map(&:last) }
+    assert_equal pictures.map { |picture| picture.files.blobs.ids }, pictures.map { |picture| picture.content.map(&:first) }
     document = papers.blocks.first
     assert_equal [ "Block::Document", "Acta de asamblea", "acta.pdf" ], [ document.type, document.content.first.last, document.files.first.filename.to_s ]
   end

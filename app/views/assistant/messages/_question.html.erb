@@ -1,7 +1,7 @@
 <%# The assistant's question on the card form (Assistant::Conversation#show_bubble): a bubble in the AI's gradient
     floating over the bottom of the card, just above the field, so the field stays where it is ("Over the card",
     picked from two rounds of proposals, decision 36). It's answered from the field, whose placeholder says so.
-    Hovering it lets the card show through; × puts it away. A file request carries its upload button. An answer that
+    Hovering it lets the card show through, but not over its buttons; × puts it away. A file request carries its upload button. An answer that
     changed nothing on the card comes in it too, not `asking`: the field doesn't wait for it. Empty otherwise. %>
 <div id="instruction_question" class="instruction-question" data-instruction-target="question">
   <% if local_assigns[:text] %>

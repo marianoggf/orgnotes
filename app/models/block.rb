@@ -12,6 +12,8 @@ class Block < ApplicationRecord
   TYPES = %w[text list todo people event link number picture video document place].freeze
 
   class_attribute :shape
+  # A picture or a video block holds one file, shown across the card (decision 44).
+  class_attribute :one_file, default: false
 
   belongs_to :topic
   # Only pictures, videos and documents have files.
@@ -25,6 +27,15 @@ class Block < ApplicationRecord
 
   def self.class_for(key)
     "Block::#{key.to_s.camelize}".constantize if TYPES.include?(key.to_s)
+  end
+
+  # A block for each of the uploads, in order, for a type that holds one file; files of the wrong kind are skipped.
+  def self.create_one_per_file(topic, uploads)
+    Array(uploads).compact_blank.filter_map do |upload|
+      block = new(topic: topic)
+      block.new_files = [ upload ]
+      block.tap(&:save!) if block.files.attached?
+    end
   end
 
   def type_key

@@ -1,18 +1,23 @@
-<%# Pictures, videos or documents: the + picks files, and files dropped on the block are uploaded too. %>
+<%# A picture or a video, across the card. Documents: the + picks files, and files dropped on the block are
+    uploaded too. %>
 <% kind = block.type_key %>
-<div class="pics <%= "docs" if kind == "document" %>" data-controller="upload" data-upload-over-class="dropping"
-  data-action="dragover->upload#over dragleave->upload#leave drop->upload#drop">
-  <% block.files_with_labels.each do |blob, label| %>
-    <% case kind %>
-    <% when "picture" %>
-      <i style="background-image: url('<%= rails_blob_path(blob) %>')" title="<%= label %>"></i>
-    <% when "video" %>
-      <span class="pics-video"><video src="<%= rails_blob_path(blob) %>#t=0.1" muted playsinline preload="metadata"></video></span>
-    <% else %>
+<% if block.one_file? %>
+  <div class="media">
+    <% block.files_with_labels.each do |blob, label| %>
+      <% if kind == "picture" %>
+        <%= image_tag rails_blob_path(blob), alt: label, title: label.presence %>
+      <% else %>
+        <video src="<%= rails_blob_path(blob) %>#t=0.1" controls playsinline preload="metadata"></video>
+      <% end %>
+    <% end %>
+  </div>
+<% else %>
+  <div class="pics docs" data-controller="upload" data-upload-over-class="dropping"
+    data-action="dragover->upload#over dragleave->upload#leave drop->upload#drop">
+    <% block.files_with_labels.each do |blob, label| %>
       <span class="doc-row"><span class="doc-tile"><%= blob.filename.extension.upcase.presence || icon(:document) %></span><%= label.presence || blob.filename %></span>
     <% end %>
-  <% end %>
-  <button type="button" class="pics-add" aria-label="<%= t("blocks.editor.add_#{kind}") %>" data-action="upload#pick"><%= icon(:plus) %></button>
-  <%= form.file_field :new_files, multiple: true, hidden: true, accept: { "picture" => "image/*", "video" => "video/*" }[kind],
-    data: { upload_target: "input", action: "change->autosave#upload" } %>
-</div>
+    <button type="button" class="pics-add" aria-label="<%= t("blocks.editor.add_#{kind}") %>" data-action="upload#pick"><%= icon(:plus) %></button>
+    <%= form.file_field :new_files, multiple: true, hidden: true, data: { upload_target: "input", action: "change->autosave#upload" } %>
+  </div>
+<% end %>
