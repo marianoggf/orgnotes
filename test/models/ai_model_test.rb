@@ -27,14 +27,8 @@ class AiModelTest < ActiveSupport::TestCase
     end
   end
 
-  test "Haiku has neither the fallback nor the web search" do
-    with_ai_model("haiku") do
-      assert_equal({}, AiModel.fallbacks)
-      assert_not AiModel.web_search?
-    end
-    with_ai_model("sonnet") do
-      assert_equal :default, AiModel.fallbacks[:fallbacks]
-      assert AiModel.web_search?
-    end
+  test "Haiku has no fallback" do
+    with_ai_model("haiku") { assert_equal({}, AiModel.fallbacks) }
+    with_ai_model("sonnet") { assert_equal :default, AiModel.fallbacks[:fallbacks] }
   end
 end

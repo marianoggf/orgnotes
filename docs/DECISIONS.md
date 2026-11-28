@@ -759,8 +759,10 @@ cards (decision 32) went with them.
 - **A file in tmp/**, like decision 31's switch was: the machine's setting, not the user's.
 - **No "off"**: "eso nunca va a ser una opción". The "Usar IA" switch (decision 31) is gone with its route and its
   "La IA está apagada" message, and so is decision 30's Haiku for the search in development.
-- **On Haiku the assistant has no web search** (it lacks the tool with dynamic filtering) and a request Claude
-  declines just stops: Haiku has no fallback. Opus and Sonnet keep both.
+- **On Haiku a request Claude declines just stops**: Haiku has no fallback. Opus and Sonnet keep it.
+- **Every model searches the web.** At first Haiku went without it, on the belief that it lacked the tool with
+  dynamic filtering; it doesn't, and without it, asked for a picture of Perón, it said it couldn't search the
+  internet. > "pensé que esto estaba solucionado, pero revisá"
 
 ## 35. The card saves itself, with undo and redo over its last 20 versions
 
@@ -805,7 +807,8 @@ Two rounds of options on the real form (`~/general/card-question-alternatives*`)
   with a × to let the question go.
 - **Round 2** (10 options built on it): **picked 3, "Over the card"**: it floats over the bottom of the card instead
   of pushing the field down. Then: "debería ponerse transparente al hacer hover" (to 0.3, "un poco menos
-  transparente"), "y que no se ponga transparente cuando se hace hover sobre la x".
+  transparente"), "y que no se ponga transparente cuando se hace hover sobre la x". Later, the same for its other
+  buttons: "Para botones cómo el de subir imagen, el buble no debería hacerse transparente".
 
 How it works:
 - **Claude asks with a tool**, `ask`, never in its answer's text, so a question can't be mistaken for an answer.
