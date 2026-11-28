@@ -42,7 +42,7 @@ class Assistant::FeedbackTest < ActiveSupport::TestCase
     assert_no_enqueued_jobs(only: Assistant::FeedbackIssueJob) { Assistant::Feedback.give(@draft, user: users(:mariano), vote: "up", comment: "") }
 
     feedback = Assistant::Feedback.last
-    feedback.update!(issue_url: "https://github.com/marianoggf/orgnotes/issues/1")
+    feedback.update!(issue_url: "https://linear.app/marianoggf/issue/MAR-1")
     assert_no_changes(-> { feedback.reload.issue_url }) { feedback.file_issue }
   end
 

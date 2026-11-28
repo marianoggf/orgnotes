@@ -35,30 +35,31 @@ class Assistant::Feedback::IssueTest < ActiveSupport::TestCase
     end
   end
 
-  test "it files the issue with its type and returns its address" do
+  test "it files the issue in the backlog with its type's label and returns its address" do
     sent = nil
-    @issue.define_singleton_method(:token) { "test-token" }
-    @issue.define_singleton_method(:deliver) do |payload|
-      sent = payload
-      Net::HTTPCreated.new("1.1", "201", "Created").tap do |response|
-        response.instance_variable_set(:@body, { html_url: "https://github.com/marianoggf/orgnotes/issues/30" }.to_json)
-        response.instance_variable_set(:@read, true)
-      end
+    answer = linear_answer(Net::HTTPOK, { data: { issueCreate: { success: true, issue: { url: "https://linear.app/marianoggf/issue/MAR-30" } } } })
+    @issue.define_singleton_method(:api_key) { "test-key" }
+    @issue.define_singleton_method(:deliver) do |input|
+      sent = input
+      answer
     end
 
     url = with_claude_answering(drafted) { @issue.create }
 
-    assert_equal "https://github.com/marianoggf/orgnotes/issues/30", url
-    assert_equal [ "Feature", "Pone un enlace cuando le piden una foto" ], sent.values_at(:type, :title)
-    assert_match "> Le pedí una foto y puso un link", sent[:body]
-    assert_match "Qué debería haber hecho (borrador del caso de prueba)**\n\nHay un bloque de foto y ningún enlace.", sent[:body]
-    assert_match "> Agregá una foto de San Martín", sent[:body]
-    assert_match "Comentario #{@feedback.id} · Aldea S.A.", sent[:body]
+    linear = Rails.configuration.x.feedback_linear
+    assert_equal "https://linear.app/marianoggf/issue/MAR-30", url
+    assert_equal "Pone un enlace cuando le piden una foto", sent[:title]
+    assert_equal [ linear[:label_ids]["Feature"] ], sent[:labelIds]
+    assert_equal linear.values_at(:team_id, :project_id, :state_id), sent.values_at(:teamId, :projectId, :stateId)
+    assert_match "> Le pedí una foto y puso un link", sent[:description]
+    assert_match "Qué debería haber hecho (borrador del caso de prueba)**\n\nHay un bloque de foto y ningún enlace.", sent[:description]
+    assert_match "> Agregá una foto de San Martín", sent[:description]
+    assert_match "Comentario #{@feedback.id} · Aldea S.A.", sent[:description]
   end
 
-  test "without a token nothing is filed, and when Claude drafts nothing the comment is the title" do
-    @issue.define_singleton_method(:token) { nil }
-    @issue.define_singleton_method(:deliver) { |_payload| flunk "GitHub was called" }
+  test "without an API key nothing is filed, and when Claude drafts nothing the comment is the title" do
+    @issue.define_singleton_method(:api_key) { nil }
+    @issue.define_singleton_method(:deliver) { |_input| flunk "Linear was called" }
     assert_nil @issue.create
 
     with_claude_answering(claude_message(:end_turn, { type: "text", text: "No sé." })) do
@@ -66,15 +67,29 @@ class Assistant::Feedback::IssueTest < ActiveSupport::TestCase
     end
   end
 
-  test "a GitHub error fails the job, so it shows" do
-    @issue.define_singleton_method(:token) { "test-token" }
-    @issue.define_singleton_method(:deliver) { |_payload| Net::HTTPUnauthorized.new("1.1", "401", "Unauthorized").tap { |r| r.instance_variable_set(:@body, "Bad credentials"); r.instance_variable_set(:@read, true) } }
+  test "a Linear error fails the job, so it shows, even when it comes with a 200" do
+    @issue.define_singleton_method(:api_key) { "test-key" }
 
+    unauthorized = linear_answer(Net::HTTPUnauthorized, { errors: [ { message: "Authentication required" } ] })
+    @issue.define_singleton_method(:deliver) { |_input| unauthorized }
     error = with_claude_answering(drafted) { assert_raises(RuntimeError) { @issue.create } }
-    assert_match "GitHub answered 401", error.message
+    assert_match "Linear answered 401", error.message
+
+    not_created = linear_answer(Net::HTTPOK, { data: nil, errors: [ { message: "Entity not found" } ] })
+    @issue.define_singleton_method(:deliver) { |_input| not_created }
+    error = with_claude_answering(drafted) { assert_raises(RuntimeError) { @issue.create } }
+    assert_match "Entity not found", error.message
   end
 
   private
+    def linear_answer(kind, body)
+      code = { Net::HTTPOK => "200", Net::HTTPUnauthorized => "401" }.fetch(kind)
+      kind.new("1.1", code, "").tap do |response|
+        response.instance_variable_set(:@body, body.to_json)
+        response.instance_variable_set(:@read, true)
+      end
+    end
+
     def drafted
       claude_message(:tool_use, { type: "tool_use", id: "d1", name: "file_issue", input: {
         type: "Feature", title: "Pone un enlace cuando le piden una foto",
