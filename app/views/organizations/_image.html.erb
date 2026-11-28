@@ -1,6 +1,7 @@
-<%# Changing the logo or the cover: a big preview, then a row of choices, the colours and last an image, and
-    "Guardar". Picking the image opens the file picker; an image dropped on the modal is picked too. A colour
-    saved lets go of the image. %>
+<%# Changing the logo or the cover: a big preview, then a row of choices, the colours and last an image, then for
+    the logo its initials and their colour on one row, and "Guardar". Picking the image opens the file picker; an
+    image dropped on the modal is picked too. A colour saved lets go of the image. Blank initials leave the circle
+    without letters. %>
 <% image = organization.public_send(kind) %>
 <% hue = organization.public_send("#{kind}_hue") %>
 <%= render layout: "shared/modal", locals: { id: "#{kind}-modal", title: t("organizations.image.#{kind}") } do %>
@@ -8,7 +9,7 @@
     <div class="modal-body">
       <div class="image-edit" data-upload-target="zone">
         <div class="preview-<%= kind %> <%= "has-image" if image.attached? %>" style="<%= look_style(organization, kind) %>"
-          data-look-target="preview"><%= monogram_for(organization) if kind == :logo %></div>
+          data-look-target="preview"><%= organization.initials if kind == :logo %></div>
       </div>
       <div class="looks looks-<%= kind %>" role="radiogroup" aria-label="<%= t("organizations.image.choices") %>">
         <% Organization::HUES.times do |index| %>
@@ -23,6 +24,24 @@
           <%= icon(:picture) %>
         </label>
       </div>
+      <% if kind == :logo %>
+        <div class="form initials-edit">
+          <%= form.label :initials, t("organizations.image.initials") %>
+          <%= form.text_field :initials, maxlength: 3, autocomplete: "off", data: { action: "input->look#letters" } %>
+          <div class="looks looks-letters" role="radiogroup" aria-label="<%= t("organizations.image.initials_colour") %>">
+            <label class="look look-auto">
+              <%= form.radio_button :initials_colour, "", checked: organization.initials_colour.nil?,
+                aria: { label: t("organizations.image.initials_auto") }, data: { action: "change->look#paint" } %>
+            </label>
+            <% Organization::INITIALS_COLOURS.times do |index| %>
+              <label class="look" style="<%= initials_style(index) %>" data-look-target="letters">
+                <%= form.radio_button :initials_colour, index, checked: organization.initials_colour == index,
+                  aria: { label: t("organizations.image.initials_colours")[index] }, data: { action: "change->look#paint" } %>
+              </label>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
       <%= form.hidden_field kind, value: "", id: nil, disabled: true, data: { look_target: "remove" } %>
       <%= form.file_field kind, accept: "image/*", hidden: true, data: { upload_target: "input", look_target: "file", action: "change->look#picked" } %>
     </div>

@@ -10,7 +10,8 @@ module ApplicationHelper
 
   # How an organization's logo or cover looks: its colour, and its image when it has one.
   def look_style(organization, kind)
-    [ hue_style(organization.public_send("#{kind}_hue")), image_style(organization.public_send(kind)) ].compact.join(";")
+    [ hue_style(organization.public_send("#{kind}_hue")), image_style(organization.public_send(kind)),
+      (initials_style(organization.initials_colour) if kind == :logo) ].compact.join(";")
   end
 
   # Up to two letters from a name: "Cristina Ferrari" is "CF".
@@ -24,8 +25,12 @@ module ApplicationHelper
       style: image_style(user.avatar)
   end
 
-  def monogram_for(organization)
-    organization.initials.presence || initials_for(organization.name)
+  # The colours the initials can take (Organization::INITIALS_COLOURS of them): white, black, then the hues' own.
+  INITIALS_COLOURS = [ "#ffffff", "#1f1f1f", *HUES.map(&:second) ].freeze
+
+  # The initials' colour picked, if any, with no shadow: the shadow is only for the white that a logo gets by itself.
+  def initials_style(colour)
+    "--i-fg:#{INITIALS_COLOURS[colour]};--i-shadow:none" if colour
   end
 
   # How long ago, the prototype's way: "hoy", "ayer", "hace 3 días", "hace una semana", "hace 2 meses"…

@@ -22,6 +22,6 @@ class OrganizationsController < ApplicationController
     end
 
     def organization_params
-      params.expect(organization: %i[ initials name tagline subtitle badge logo logo_hue cover cover_hue ])
+      params.expect(organization: %i[ initials initials_colour name tagline subtitle badge logo logo_hue cover cover_hue ])
     end
 end

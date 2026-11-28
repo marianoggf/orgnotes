@@ -143,7 +143,7 @@ because they hold the real data; the prototype's `app/` is `prototype/` there.
   > "Use …?o=2 but the sections should be arrangeables (dragable)"
 
   **Picked 2, "Types on the side"**: the types in a white column on the left (icon tile in the company's pastel plus
-  the name), the card being built on the right, as it will look (replaced by a + between parts, decision 45). **Plus dragging**: each part has a grip on its left
+  the name), the card being built on the right, as it will look (replaced by a + between parts, decision 46). **Plus dragging**: each part has a grip on its left
   (shown on hover) to drag it into any order; the others slide out of the way. ↑ ↓ on the grip move it too.
 - *Save card* adds the card at the bottom of the company page and scrolls to it, with a short pastel ring.
 - > "Allow to add videos too"
@@ -972,7 +972,36 @@ A direct ask, so no options round.
 - **The import splits** a part with several pictures or videos into one block for each. Blocks saved before with
   several files show them one under the other, each across the card.
 
-## 45. A part is added from a + between parts, and the card takes the page's width
+## 45. The initials move to the logo editor
+
+> "Que las iniciales de la empresa se puedan editar desde el modal de cambio de imagen de la empresa" (issue #10)
+
+The initials are part of how the circle looks, like its colour, so they're changed in the same modal.
+
+- **They move, they don't double up**: the "Logo" modal gets an **Iniciales** field under the colours and the
+  image, and "Datos" loses it, so its first row is the name alone. This narrows 11's "the form is exactly what the
+  profile shows" to the profile's text.
+- **A short field of its own**, up to 3 letters, saved with the same **Guardar** as the colour. The cover's modal
+  has no initials.
+- **The preview changes as they're written**, the way it does with a colour.
+- **Initials written show over the logo too**, on the company's page, in the list and in the preview.
+
+  > "Si el usuario pone iniciales, se tienen que ver a pesar de que haya una imagen"
+
+- **The initials pick their colour**, on the same row as the field, in smaller swatches: **Automático**, then white,
+  black and the four hues' own dark colours (the ones the letters already have on each colour). Automático is what
+  every company had: the circle's dark colour on a colour, white with a soft shadow on a logo, so it reads on any
+  picture. A colour picked is used as it is, without the shadow. Its swatch is half the dark colour, half white.
+
+  > "Que permita elegir los colores de las iniciales, blanco y negro tienen que estar, pero dá 4 opciones más."
+
+- **Blank initials mean no letters**, so the circle shows only its colour or its logo. The name's initials are only
+  where a company starts: a new one gets them, and the companies that had blank initials got theirs saved, which is
+  what their circle showed. So the field has no placeholder and no separate "hide" option.
+
+  > "que permita u ocultar las iniciales o guardar sin iniciales"
+
+## 46. A part is added from a + between parts, and the card takes the page's width
 
 > "Que la tarjeta tenga full width igual que en el show" (and the types column somewhere else)
 

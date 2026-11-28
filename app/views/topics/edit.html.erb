@@ -28,7 +28,7 @@
     data-instruction-placeholder-value="<%= t(".instruct") %>" data-instruction-answer-value="<%= t(".answer") %>"
     data-instruction-state-url-value="<%= topic_instruction_path(@topic) %>">
     <%# Parts are added from a + between two of them, or after the last one ("Insert between parts", picked from 10
-        proposals, decision 45): it opens the types there. %>
+        proposals, decision 46): it opens the types there. %>
     <section class="card section builder" data-instruction-target="card" data-controller="insert"
       data-action="keydown.esc@document->insert#close click@document->insert#closeOutside">
       <%= render "topics/title", topic: @topic %>
