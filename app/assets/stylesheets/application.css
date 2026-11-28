@@ -666,14 +666,16 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
   position: fixed; right: 24px; bottom: 24px; z-index: 40;
   --h-fg: var(--ai-violet); --h-bg: #e6e1fb; --h-tint: #f3f0fe;
 }
-/* The model's slider, left of the button and as tall as it, on a local machine ("Slider", picked from 10 proposals,
-   `~/general/model-picker-alternatives`, decision 34): the names over three notches, the knob in the AI's
-   gradient on the picked one. It follows the pointer while dragged and slides to its notch when let go. */
+/* The model's slider, on every page on a local machine, in the bottom-right corner: left of the assistant's button and
+   as tall as it where there is one ("Slider", picked from 10 proposals, `~/general/model-picker-alternatives`,
+   decision 34): the names over three notches, the knob in the AI's gradient on the picked one. It follows the
+   pointer while dragged and slides to its notch when let go. */
 .slider {
-  position: absolute; right: 70px; bottom: 0; box-sizing: border-box; width: 186px; height: 56px; padding: 0 18px;
+  position: fixed; right: 24px; bottom: 24px; z-index: 40; box-sizing: border-box; width: 186px; height: 56px; padding: 0 18px;
   display: flex; justify-content: space-between; background: var(--surface); border-radius: 18px;
   box-shadow: var(--shadow), 0 0 0 1px var(--line); touch-action: none; user-select: none; -webkit-user-select: none;
 }
+body:has(.ai) .slider { right: 94px; }
 .slider-stop { position: relative; width: 50px; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
 .slider-radio { position: absolute; opacity: 0; pointer-events: none; }
 .slider-name { margin-top: 12px; font-size: 11px; color: var(--faint); white-space: nowrap; transition: color .15s; }
@@ -735,6 +737,8 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 @keyframes ai-dot { 30% { opacity: 1; transform: translateY(-2px); } }
 @media (max-width: 560px) {
   .ai { right: 16px; bottom: 16px; }
+  .slider { right: 16px; bottom: 16px; }
+  body:has(.ai) .slider { right: 86px; }
   .ai-panel { position: fixed; left: 12px; right: 12px; bottom: 84px; width: auto; height: min(600px, 100vh - 110px); }
 }
 /* At the panel's foot, the AI's text field (shared/_ai_field), as on the page. */
@@ -883,12 +887,13 @@ html:has(.modal[open]) { overflow: hidden; }
 
 /* Pages slide from the general to the particular (decision 32): one more particular comes in from the right, one
    more general from the left. The slide controller says which way; without it the page changes as before. The
-   assistant's widget never slides. Turbo leaves it all out with reduced motion. */
+   assistant's widget and the model's slider never slide. Turbo leaves it all out with reduced motion. */
 @keyframes slide-out-left { to { transform: translateX(-100%); } }
 @keyframes slide-in-from-right { from { transform: translateX(100%); } }
 @keyframes slide-out-right { to { transform: translateX(100%); } }
 @keyframes slide-in-from-left { from { transform: translateX(-100%); } }
 .ai { view-transition-name: assistant; }
+.slider { view-transition-name: model-slider; }
 ::view-transition-old(root), ::view-transition-new(root) {
   animation: none; mix-blend-mode: normal; animation-duration: .35s; animation-timing-function: cubic-bezier(.32,.72,0,1);
 }

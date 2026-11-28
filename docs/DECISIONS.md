@@ -754,8 +754,9 @@ cards (decision 32) went with them.
   is picked, so a fresh checkout spends little. Production has no slider and no route: always Opus.
 - **A slider left of the round button**, as tall as it and centred with it: the three names over three notches and
   the knob in the AI's gradient. Click a name or drag the knob; let go, it snaps to the nearest notch and the pick is
-  saved at once. "Slider", picked from 10 proposals (`~/general/model-picker-alternatives`). Where there's no
-  widget (the card form) the last pick still holds.
+  saved at once. "Slider", picked from 10 proposals (`~/general/model-picker-alternatives`). On every page,
+  once signed in: in the bottom-right corner where there's no widget (the card form, the list of organizations).
+  > "que sea vea siempre y en toda página, a pesar de que no esté el widget (siempre que sea dev environment)"
 - **A file in tmp/**, like decision 31's switch was: the machine's setting, not the user's.
 - **No "off"**: "eso nunca va a ser una opción". The "Usar IA" switch (decision 31) is gone with its route and its
   "La IA está apagada" message, and so is decision 30's Haiku for the search in development.
