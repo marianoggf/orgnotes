@@ -1096,6 +1096,23 @@ The initials are part of how the circle looks, like its colour, so they're chang
 - The credentials are `linear.client_id` and `linear.client_secret`; `linear.api_key` is gone. Without them,
   nothing is filed.
 
+## 52. The paths to try by hand are checklists in `docs/qa/`
+
+> "Que me recomendás para poder ir recordando caminos que probar manualmente? Por ejemplo, probar el proceso de
+> mandar feedback desde el thumb up/down, desde la app hasta linear?" Then: "que claude al hacer un trabajo se fije
+> de revisar si algo está desactalizado […] Pero no no agregue cada tontera que se le ocurra sino va a terminar
+> siendo muy grande"
+
+- **One Markdown checklist per flow in `docs/qa/`**: what's needed first, then numbered steps, each with what should
+  be seen. In the repo, they change in the same commit as the behaviour, and an agent can read and run them. Kept
+  as Linear issues or in a test management tool, they'd drift away from the code.
+- **Only what the tests can't see goes in them**: the real outside service (Linear, Claude), what the browser shows.
+  What a stubbed test can check stays a test. The first is `feedback-to-linear.md`.
+- **An agent keeps them true**: a change that makes a step wrong fixes it in the same commit. A new step or
+  checklist only for a flow the tests can't reach or a bug that got past them, never for every change, so each
+  stays short enough to run.
+- The pull request's Manual tests section says which checklist was run.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

@@ -23,6 +23,10 @@ screens.
 - Hotwire (Turbo + Stimulus) with importmap. No Node, no build step.
 - Minitest with fixtures. Every model and controller change comes with its tests.
 - Pull request descriptions follow `.github/pull_request_template.md` (decision 22).
+- `docs/qa/` holds the paths to try by hand, one checklist per flow: numbered steps, each with what should be seen.
+  A change that makes one wrong fixes it in the same commit. Add a step or a checklist only for what the tests
+  can't reach (a real outside service, what the browser shows) or for a bug that got past them, never for every
+  change: each has to stay short enough to actually run (decision 52).
 - `bin/ci` must pass before a commit: RuboCop (omakase), Brakeman, bundler-audit, tests, seeds.
 - Once `bin/ci` passes, commit and push without asking, on any branch (plain pushes, no force-push or rebase).
   Opening, merging or closing a pull request still needs an explicit ask.
