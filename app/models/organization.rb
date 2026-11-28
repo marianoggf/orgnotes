@@ -1,6 +1,8 @@
 class Organization < ApplicationRecord
   # The logo and the cover each take one of four soft colours (the first unless one is picked), or an image.
   HUES = 4
+  # The initials take white, black or one of the hues' own dark colour; none picks the one that goes with the look.
+  INITIALS_COLOURS = 2 + HUES
 
   has_many :topics, dependent: :destroy
   has_many :conversations, class_name: "Assistant::Conversation", dependent: :destroy
@@ -10,8 +12,9 @@ class Organization < ApplicationRecord
   validates :name, presence: true
   validates :slug, presence: true, uniqueness: true, format: { with: /\A[a-z0-9-]+\z/ }
   validates :logo_hue, :cover_hue, inclusion: { in: 0...HUES }
+  validates :initials_colour, inclusion: { in: 0...INITIALS_COLOURS }, allow_nil: true
 
-  before_validation :set_slug, on: :create
+  before_validation :set_slug, :set_initials, on: :create
 
   scope :alphabetically, -> { order(Arel.sql("lower(name)")) }
 
@@ -39,5 +42,10 @@ class Organization < ApplicationRecord
   private
     def set_slug
       self.slug = name.to_s.parameterize if slug.blank?
+    end
+
+    # A new company starts with its name's initials; blank initials, saved later, mean no letters.
+    def set_initials
+      self.initials = name.to_s.delete("&").split.first(2).map { |word| word[0] }.join.upcase if initials.blank?
     end
 end

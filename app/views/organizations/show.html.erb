@@ -17,7 +17,7 @@
     <div class="profile-body">
       <div class="co-head">
         <button class="monogram avatar <%= "has-image" if @organization.logo.attached? %>" style="<%= look_style(@organization, :logo) %>" type="button"
-          aria-label="<%= t(".change_logo") %>" data-action="modal#open" data-modal-id-param="logo-modal"><%= monogram_for(@organization) %><span class="edit-badge"><%= edit_icon %></span></button>
+          aria-label="<%= t(".change_logo") %>" data-action="modal#open" data-modal-id-param="logo-modal"><%= @organization.initials %><span class="edit-badge"><%= edit_icon %></span></button>
         <div>
           <h1><%= @organization.name %></h1>
           <p class="updated"><%= t(".updated", ago: ago(@organization.updated_at)) %></p>

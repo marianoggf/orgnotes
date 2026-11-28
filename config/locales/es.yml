@@ -79,6 +79,9 @@ es:
       image: Imagen
       choices: Color o imagen
       initials: Iniciales
+      initials_colour: Color de las iniciales
+      initials_colours: [ Blanco, Negro, Azul, Lila, Verde, Durazno ]
+      initials_auto: Automático
       save: Guardar
 
   topics:

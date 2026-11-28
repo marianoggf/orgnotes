@@ -36,11 +36,14 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
 .monogram {
   flex: none; display: grid; place-items: center;
   width: 36px; height: 36px; border-radius: 8px;
-  background: var(--h-bg, var(--accent-soft)); color: var(--h-fg, var(--accent));
+  background: var(--h-bg, var(--accent-soft)); color: var(--i-fg, var(--h-fg, var(--accent)));
   font-weight: 600; font-size: 14px;
 }
-/* Over a logo the letters go white with a shadow, to read on any picture. */
-.monogram.has-image { background-image: var(--img); background-size: cover; background-position: center; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.45); }
+/* Over a logo the letters go white with a shadow, to read on any picture, unless their colour was picked. */
+.monogram.has-image {
+  background-image: var(--img); background-size: cover; background-position: center;
+  color: var(--i-fg, #fff); text-shadow: var(--i-shadow, 0 1px 3px rgba(0,0,0,.45));
+}
 
 /* ---------- list page: "Hello" header + "Big & airy" list, picked from 11 proposals each ---------- */
 .list-head { display: flex; flex-direction: column; gap: 20px; margin-bottom: 28px; padding-top: 14px; }
@@ -840,7 +843,7 @@ html:has(.modal[open]) { overflow: hidden; }
 .image-edit { display: grid; place-items: center; padding: 4px 0; }
 .preview-logo {
   width: 168px; height: 168px; border-radius: 999px; display: grid; place-items: center;
-  background-color: var(--h-tint); color: var(--h-fg); font-size: 52px; font-weight: 600;
+  background-color: var(--h-tint); color: var(--i-fg, var(--h-fg)); font-size: 52px; font-weight: 600;
 }
 .preview-cover {
   width: 100%; height: 150px; border-radius: 14px; background-size: cover; background-position: center;
@@ -848,7 +851,7 @@ html:has(.modal[open]) { overflow: hidden; }
 }
 .preview-logo.has-image, .preview-cover.has-image {
   background-image: var(--img); background-size: cover; background-position: center;
-  color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.45);
+  color: var(--i-fg, #fff); text-shadow: var(--i-shadow, 0 2px 8px rgba(0,0,0,.45));
 }
 .settings .preview-logo.has-image { color: transparent; text-shadow: none; }
 .image-edit.dragging > div { outline: 2px dashed var(--h-fg); outline-offset: 6px; }
@@ -867,9 +870,14 @@ html:has(.modal[open]) { overflow: hidden; }
 }
 .look-image:has(:checked) { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--h-fg); }
 .look-image .t-ico { width: 20px; height: 20px; }
-/* The logo's initials, a short field centred under the choices. */
-.looks-initials { grid-template-columns: 96px; justify-content: center; margin-top: 22px; }
-.looks-initials input { text-align: center; }
+/* The logo's initials: their field, and beside it the letters' colours, smaller, the first one following the look
+   (the circle's own dark colour, half white for a logo). */
+.initials-edit { grid-template-columns: 72px auto; justify-content: center; align-items: center; margin-top: 26px; }
+.initials-edit input { text-align: center; }
+.looks-letters { margin: 0; gap: 10px; }
+.looks-letters .look { width: 28px; height: 28px; background: var(--i-fg); box-shadow: inset 0 0 0 1px var(--line); }
+.looks-letters .look-auto { background: linear-gradient(135deg, var(--h-fg) 50%, #fff 50%); }
+.looks-letters .look:has(:checked) { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--h-fg); }
 .look-image[style*="--img"] .t-ico { display: none; }
 
 @media (max-width: 560px) {

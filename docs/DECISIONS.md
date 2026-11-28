@@ -961,14 +961,25 @@ The initials are part of how the circle looks, like its colour, so they're chang
 - **They move, they don't double up**: the "Logo" modal gets an **Iniciales** field under the colours and the
   image, and "Datos" loses it, so its first row is the name alone. This narrows 11's "the form is exactly what the
   profile shows" to the profile's text.
-- **A short field of its own**, centred, up to 3 letters, saved with the same **Guardar** as the colour.
+- **A short field of its own**, up to 3 letters, saved with the same **Guardar** as the colour. The cover's modal
+  has no initials.
 - **The preview changes as they're written**, the way it does with a colour.
-- **Blank, the field shows the name's initials as its placeholder**, which is what the circle shows then.
-- **Initials written show over the logo too**, in white with a soft shadow so they read on any picture, on the
-  company's page, in the list and in the preview. Blank, a logo shows no letters: the name's are only for a circle
-  with a colour. So the field stays as it is with an image picked. The cover's modal has no initials.
+- **Initials written show over the logo too**, on the company's page, in the list and in the preview.
 
   > "Si el usuario pone iniciales, se tienen que ver a pesar de que haya una imagen"
+
+- **The initials pick their colour**, on the same row as the field, in smaller swatches: **Automático**, then white,
+  black and the four hues' own dark colours (the ones the letters already have on each colour). Automático is what
+  every company had: the circle's dark colour on a colour, white with a soft shadow on a logo, so it reads on any
+  picture. A colour picked is used as it is, without the shadow. Its swatch is half the dark colour, half white.
+
+  > "Que permita elegir los colores de las iniciales, blanco y negro tienen que estar, pero dá 4 opciones más."
+
+- **Blank initials mean no letters**, so the circle shows only its colour or its logo. The name's initials are only
+  where a company starts: a new one gets them, and the companies that had blank initials got theirs saved, which is
+  what their circle showed. So the field has no placeholder and no separate "hide" option.
+
+  > "que permita u ocultar las iniciales o guardar sin iniciales"
 
 ## Standing rules that came out of all this
 
