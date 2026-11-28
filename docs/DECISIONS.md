@@ -952,6 +952,21 @@ A direct ask, so no options round.
 - **What it already wrote stays on the card**, saved as one version, so one undo takes it away. What the run added
   to the conversation no longer goes to Claude, and neither does the instruction, unless it answered a question.
 
+## 44. The initials move to the logo editor
+
+> "Que las iniciales de la empresa se puedan editar desde el modal de cambio de imagen de la empresa" (issue #10)
+
+The initials are part of how the circle looks, like its colour, so they're changed in the same modal.
+
+- **They move, they don't double up**: the "Logo" modal gets an **Iniciales** field under the colours and the
+  image, and "Datos" loses it, so its first row is the name alone. This narrows 11's "the form is exactly what the
+  profile shows" to the profile's text.
+- **A short field of its own**, centred, up to 3 letters, saved with the same **Guardar** as the colour.
+- **The preview changes as they're written**, the way it does with a colour.
+- **Blank, the field shows the name's initials as its placeholder**, which is what the circle shows then.
+- **With an image picked the field stays as it is**: the image covers the letters, but they're still what shows the
+  day the image goes. The cover's modal has no initials.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

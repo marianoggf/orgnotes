@@ -43,10 +43,10 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the details form changes what the profile shows" do
-    patch organization_url(organizations(:aldea)), params: { organization: { name: "Aldea SA", tagline: "Otro", subtitle: "Nuevo", badge: "", initials: "AS" } }
+    patch organization_url(organizations(:aldea)), params: { organization: { name: "Aldea SA", tagline: "Otro", subtitle: "Nuevo", badge: "" } }
 
     assert_redirected_to organization_url(organizations(:aldea))
-    assert_equal [ "Aldea SA", "Otro", "Nuevo", "", "AS" ], organizations(:aldea).reload.values_at(:name, :tagline, :subtitle, :badge, :initials)
+    assert_equal [ "Aldea SA", "Otro", "Nuevo", "" ], organizations(:aldea).reload.values_at(:name, :tagline, :subtitle, :badge)
   end
 
   test "a blank name keeps the one it had" do
@@ -80,6 +80,24 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#cover-modal input[name='organization[cover_hue]'][value='1'][checked]"
     assert_select "#logo-modal input[type=submit][value='Guardar']"
     assert_select ".avatar[style*='--h-bg:#dcf1e6']"
+  end
+
+  test "the initials are changed in the logo editor, with the name's as a placeholder, and nowhere else" do
+    get organization_url(organizations(:aldea))
+
+    assert_select "#logo-modal input[name='organization[initials]'][value='AL'][maxlength='3'][placeholder='AS'][data-action='input->look#initials']"
+    assert_select "#cover-modal input[name='organization[initials]']", count: 0
+    assert_select "#details-modal input[name='organization[initials]']", count: 0
+  end
+
+  test "initials saved from the logo editor show in the circle, and blank ones show the name's" do
+    patch organization_url(organizations(:aldea)), params: { organization: { logo_hue: 1, logo: "", initials: "AG" } }
+    follow_redirect!
+    assert_select ".avatar", "AG"
+
+    patch organization_url(organizations(:aldea)), params: { organization: { logo_hue: 1, logo: "", initials: "" } }
+    follow_redirect!
+    assert_select ".avatar", "AS"
   end
 
   test "the list and a company's page say how deep they are, for the slide between pages" do

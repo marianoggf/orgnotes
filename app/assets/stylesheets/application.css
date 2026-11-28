@@ -211,8 +211,6 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
 /* the details form */
 .form { display: grid; grid-template-columns: 96px 1fr; gap: 14px 12px; }
 .form label { display: grid; gap: 6px; font-size: 13px; color: var(--muted); grid-column: 1 / -1; }
-.form .f-initials { grid-column: 1; }
-.form .f-name { grid-column: 2; }
 .form textarea { resize: none; field-sizing: content; min-height: 3.2em; line-height: 1.5; }
 .form :is(input, textarea) {
   font: inherit; font-size: 15px; color: var(--text); background: var(--surface); border: 1px solid #e1e1da;
@@ -866,6 +864,9 @@ html:has(.modal[open]) { overflow: hidden; }
 }
 .look-image:has(:checked) { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--h-fg); }
 .look-image .t-ico { width: 20px; height: 20px; }
+/* The logo's initials, a short field centred under the choices. */
+.looks-initials { grid-template-columns: 96px; justify-content: center; margin-top: 22px; }
+.looks-initials input { text-align: center; }
 .look-image[style*="--img"] .t-ico { display: none; }
 
 @media (max-width: 560px) {

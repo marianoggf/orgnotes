@@ -1,7 +1,8 @@
 import { Controller } from "@hotwired/stimulus"
 
 // The logo or cover editor's choices: a colour, or an image. The preview shows what's picked. A colour sends an
-// empty image, so saving it lets go of the one there was; the image sends the file picked, if any.
+// empty image, so saving it lets go of the one there was; the image sends the file picked, if any. The logo's
+// initials show in the preview as they're written, the name's while they're blank.
 export default class extends Controller {
   static targets = [ "preview", "image", "remove", "file" ]
 
@@ -25,6 +26,10 @@ export default class extends Controller {
     this.imageTarget.checked = true
     this.imageTarget.closest("label").style.setProperty("--img", url)
     this.image()
+  }
+
+  initials({ target }) {
+    this.previewTarget.textContent = target.value.trim() || target.placeholder
   }
 
   show(image) {
