@@ -983,7 +983,9 @@ html:has(.modal[open]) { overflow: hidden; }
 [data-slide=out]::view-transition-new(root) { animation-name: slide-in-from-left; }
 
 /* ---------- the footer: an idea or a problem ("Page footer", picked from 10 proposals, decision 52) ---------- */
-.site-foot { display: flex; justify-content: center; align-items: baseline; gap: 4px; margin: -40px auto 40px; padding: 0 24px; font-size: 13px; color: var(--muted); }
+/* The page's own bottom space shrinks, so the line sits close under the last card. */
+.wrap:has(+ .site-foot) { padding-bottom: 20px; }
+.site-foot { display: flex; justify-content: center; align-items: baseline; gap: 4px; margin: 0 auto 40px; padding: 0 24px; font-size: 13px; color: var(--muted); }
 .site-foot-link { all: unset; cursor: pointer; color: var(--accent); font-weight: 500; border-radius: 6px; }
 .site-foot-link:hover { text-decoration: underline; }
 .site-foot-link:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 2px; }
