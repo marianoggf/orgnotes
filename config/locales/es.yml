@@ -67,7 +67,6 @@ es:
       updated: Actualizado %{ago}
     details:
       title: Datos
-      initials: Iniciales
       name: Nombre
       tagline: Título
       subtitle: Subtítulo
@@ -79,6 +78,10 @@ es:
       colours: [ Azul, Lila, Verde, Durazno ]
       image: Imagen
       choices: Color o imagen
+      initials: Iniciales
+      initials_colour: Color de las iniciales
+      initials_colours: [ Blanco, Negro, Azul, Lila, Verde, Durazno ]
+      initials_auto: Automático
       save: Guardar
 
   topics:

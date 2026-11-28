@@ -43,10 +43,10 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the details form changes what the profile shows" do
-    patch organization_url(organizations(:aldea)), params: { organization: { name: "Aldea SA", tagline: "Otro", subtitle: "Nuevo", badge: "", initials: "AS" } }
+    patch organization_url(organizations(:aldea)), params: { organization: { name: "Aldea SA", tagline: "Otro", subtitle: "Nuevo", badge: "" } }
 
     assert_redirected_to organization_url(organizations(:aldea))
-    assert_equal [ "Aldea SA", "Otro", "Nuevo", "", "AS" ], organizations(:aldea).reload.values_at(:name, :tagline, :subtitle, :badge, :initials)
+    assert_equal [ "Aldea SA", "Otro", "Nuevo", "" ], organizations(:aldea).reload.values_at(:name, :tagline, :subtitle, :badge)
   end
 
   test "a blank name keeps the one it had" do
@@ -75,11 +75,44 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
   test "the logo and cover editors offer the colours and an image, with the saved one picked" do
     get organization_url(organizations(:bosque))
 
-    assert_select "#logo-modal .looks .look input[type=radio]", Organization::HUES + 1
+    assert_select "#logo-modal .looks-logo .look input[type=radio]", Organization::HUES + 1
     assert_select "#logo-modal input[name='organization[logo_hue]'][value='2'][checked]"
     assert_select "#cover-modal input[name='organization[cover_hue]'][value='1'][checked]"
     assert_select "#logo-modal input[type=submit][value='Guardar']"
     assert_select ".avatar[style*='--h-bg:#dcf1e6']"
+  end
+
+  test "the initials and their colour are changed in the logo editor, and nowhere else" do
+    get organization_url(organizations(:aldea))
+
+    assert_select "#logo-modal input[name='organization[initials]'][value='AL'][maxlength='3']:not([placeholder])"
+    assert_select "#logo-modal .looks-letters input[name='organization[initials_colour]']", Organization::INITIALS_COLOURS + 1
+    assert_select "#logo-modal .looks-letters input[value=''][aria-label='Automático'][checked]"
+    assert_select "#logo-modal .looks-letters label[style*='--i-fg:#ffffff'] input[aria-label=Blanco]"
+    assert_select "#logo-modal .looks-letters label[style*='--i-fg:#1f1f1f'] input[aria-label=Negro]"
+    assert_select "#cover-modal input[name='organization[initials]']", count: 0
+    assert_select "#details-modal input[name='organization[initials]']", count: 0
+  end
+
+  test "initials saved from the logo editor show in the circle, in the colour picked, and blank ones leave it without letters" do
+    patch organization_url(organizations(:aldea)), params: { organization: { logo_hue: 1, logo: "", initials: "AG", initials_colour: 1 } }
+    follow_redirect!
+    assert_select ".avatar[style*='--i-fg:#1f1f1f']", "AG"
+    assert_select "#logo-modal .looks-letters input[value='1'][checked]"
+
+    patch organization_url(organizations(:aldea)), params: { organization: { initials: "", initials_colour: "" } }
+    follow_redirect!
+    assert_select ".avatar", ""
+    assert_select ".avatar[style*='--i-fg']", count: 0
+    assert_nil organizations(:aldea).reload.initials_colour
+  end
+
+  test "a logo shows the initials over it" do
+    organizations(:aldea).logo.attach(io: file_fixture("photo.jpg").open, filename: "photo.jpg")
+    get organization_url(organizations(:aldea))
+
+    assert_select ".avatar.has-image", "AL"
+    assert_select "#logo-modal .preview-logo.has-image", "AL"
   end
 
   test "the list and a company's page say how deep they are, for the slide between pages" do

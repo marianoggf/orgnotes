@@ -1,9 +1,9 @@
-<%# The details form: the circle's initials, the name, title, subtitle and badge, exactly as the page shows them. %>
+<%# The details form: the name, title, subtitle and badge, exactly as the page shows them. The
+    circle's initials are changed with its look, in the logo editor. %>
 <%= render layout: "shared/modal", locals: { id: "details-modal", title: t("organizations.details.title") } do %>
   <%= form_with model: organization do |form| %>
     <div class="modal-body">
       <div class="form">
-        <label class="f-initials"><%= t("organizations.details.initials") %><%= form.text_field :initials, maxlength: 3, autocomplete: "off" %></label>
         <label class="f-name"><%= t("organizations.details.name") %><%= form.text_field :name, required: true, autofocus: true %></label>
         <label class="f-tagline"><%= t("organizations.details.tagline") %><%= form.text_field :tagline %></label>
         <label class="f-subtitle"><%= t("organizations.details.subtitle") %><%= form.text_area :subtitle, rows: 2 %></label>
