@@ -24,5 +24,6 @@
     <main class="wrap">
       <%= yield %>
     </main>
+    <%= render "ai_models/slider" if Rails.env.local? && authenticated? %>
   </body>
 </html>

@@ -96,10 +96,10 @@ class Organization::Import
         title: entry["name"].to_s, draft: false, position: organization.topics.saved.maximum(:position).to_i + 1,
         created_at: updated, updated_at: updated
       )
-      entry["parts"].each.with_index(1) do |part, position|
-        block = Block.class_for(PART_TYPES.fetch(part["t"], part["t"])).new(topic: topic, position: position)
+      blocks_of(entry["parts"]).each.with_index(1) do |(type, value), position|
+        block = type.new(topic: topic, position: position)
         if block.shape == :files
-          block.content = part["v"].map do |file|
+          block.content = value.map do |file|
             path, label = Array(file)
             blob = ActiveStorage::Blob.create_and_upload!(**upload(folder.join(path)))
             block.files.attach(blob)
@@ -107,12 +107,21 @@ class Organization::Import
             [ blob.id, label.to_s ]
           end
         else
-          block.content = part["v"]
+          block.content = value
         end
         block.save!
         result.blocks += 1
       end
       result.topics += 1
+    end
+
+    # Each part's block type and content. A part with several pictures or videos becomes one block for each, since
+    # such a block holds one file.
+    def blocks_of(parts)
+      parts.flat_map do |part|
+        type = Block.class_for(PART_TYPES.fetch(part["t"], part["t"]))
+        type.one_file? ? part["v"].map { |file| [ type, [ file ] ] } : [ [ type, part["v"] ] ]
+      end
     end
 
     def upload(path)

@@ -1,8 +1,9 @@
-<%# Pictures open big in the modal, with their caption as its title. %>
-<div class="pics">
+<%# Across the card; it opens big in the modal, with its caption as its title. %>
+<div class="media">
   <% block.files_with_labels.each do |blob, caption| %>
-    <button type="button" class="pic-open" style="background-image: url('<%= rails_blob_path(blob) %>')"
-      aria-label="<%= caption.presence || t("topics.show.see_picture") %>"
-      data-action="modal#picture" data-modal-url-param="<%= rails_blob_path(blob) %>" data-modal-caption-param="<%= caption.presence || block.topic.title %>"></button>
+    <button type="button" class="pic-open" aria-label="<%= caption.presence || t("topics.show.see_picture") %>"
+      data-action="modal#picture" data-modal-url-param="<%= rails_blob_path(blob) %>" data-modal-caption-param="<%= caption.presence || block.topic.title %>">
+      <%= image_tag rails_blob_path(blob), alt: "" %>
+    </button>
   <% end %>
 </div>
