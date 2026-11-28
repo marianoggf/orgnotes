@@ -1,1 +1,3 @@
-<%= turbo_stream.append "blocks", partial: "blocks/editor", locals: { block: @block, fresh: true } %>
+<% @blocks.each do |block| %>
+  <%= turbo_stream.append "blocks", partial: "blocks/editor", locals: { block: block, fresh: block == @blocks.last } %>
+<% end %>

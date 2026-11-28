@@ -124,8 +124,6 @@ es:
       remove: Quitar la parte %{type}
       text: Texto
       write: Escribí algo…
-      add_picture: Agregar una imagen
-      add_video: Agregar un video
       add_document: Agregar un documento
     line:
       item: Ítem

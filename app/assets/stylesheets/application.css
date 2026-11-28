@@ -315,18 +315,13 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .line .t-ico { width: 16px; height: 16px; }
 .line-dot { width: 5px; height: 5px; margin: 0 5px; border-radius: 99px; background: var(--muted); flex: none; }
 .line .line-av { width: 30px; height: 30px; font-size: 12px; border-radius: 999px; }
-.pics { display: flex; flex-wrap: wrap; gap: 8px; }
-.pics i, .pics-video { width: 128px; height: 84px; border-radius: 12px; background-size: cover; background-position: center; background-color: var(--h-tint); }
-/* A video thumbnail: its first frame with a small play badge. */
-.pics-video { position: relative; overflow: hidden; }
-.pics-video video { display: block; width: 100%; height: 100%; object-fit: cover; }
-.pics-video::before, .pics-video::after { content: ""; position: absolute; inset: 0; margin: auto; }
-.pics-video::before { width: 30px; height: 30px; border-radius: 999px; background: rgba(255,255,255,.92); box-shadow: 0 2px 8px rgba(30,30,20,.15); }
-.pics-video::after { width: 9px; height: 11px; transform: translateX(1px); background: var(--text); clip-path: polygon(0 0, 100% 50%, 0 100%); }
 .pics.dropping { outline: 2px dashed var(--h-fg); outline-offset: 6px; border-radius: 12px; }
-.card-videos { display: flex; flex-wrap: wrap; gap: 10px; }
-/* A fixed height keeps portrait phone videos from filling the page; the width follows the video. */
-.card-videos video { display: block; height: 320px; width: auto; max-width: 100%; border-radius: 14px; background: var(--h-tint); }
+/* A picture or a video takes the card's whole width, at its own proportions (decision 42). A tall one stops at most
+   of the screen's height, with the tint on its sides. */
+.media { display: grid; gap: 10px; }
+.media img, .media video { display: block; width: 100%; height: auto; max-height: 80vh; object-fit: contain; border-radius: 14px; background: var(--h-tint); }
+.media .pic-open { all: unset; display: block; cursor: zoom-in; border-radius: 14px; }
+.media .pic-open:focus-visible { outline: 3px solid var(--h-bg); outline-offset: 2px; }
 .pics-add {
   all: unset; box-sizing: border-box; cursor: pointer; width: 84px; height: 84px; border-radius: 12px;
   display: grid; place-items: center; background: var(--bg); color: var(--faint); transition: background .15s, color .15s;
@@ -360,8 +355,6 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .doc-tile .t-ico { width: 17px; height: 17px; }
 .doc-kind, .place-note { font-size: 13px; color: var(--muted); }
 .card-places a { color: inherit; text-decoration: none; }
-.card .pics .pic-open { all: unset; box-sizing: border-box; cursor: zoom-in; width: 128px; height: 84px; border-radius: 12px; background-size: cover; background-position: center; background-color: var(--h-tint); }
-.card .pics .pic-open:focus-visible { outline: 3px solid var(--h-bg); outline-offset: 2px; }
 .pic-big { display: block; max-width: 100%; max-height: calc(100vh - 180px); margin: 0 auto; border-radius: 12px; }
 .docs { display: grid; gap: 6px; }
 .docs .doc-row { display: flex; align-items: center; gap: 12px; font-size: 15px; }
@@ -542,7 +535,6 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .show .section > h2 { font-size: 26px; font-weight: 600; letter-spacing: -.01em; margin: 0; }
 .show .section p.show-updated { margin: 2px 0 24px; }
 .show .card-part + .card-part { margin-top: 24px; }
-.show .pics i { width: 220px; height: 144px; }
 /* A card's "Editar", with its pencil, just before you; and the form's "Ver completo", with an eye, in its place. */
 .show-edit { display: inline-flex; align-items: center; gap: 6px; }
 .show-edit svg { width: 15px; height: 15px; }

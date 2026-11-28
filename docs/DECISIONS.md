@@ -382,7 +382,7 @@ to the prototype and to the sections above.
 **Data and import (step 1)**
 
 - **A picture, video or document block holds several files**, as the prototype's parts do (the seed has parts with
-  up to six pictures). Its content is rows of `[blob_id, label]`: the label is a picture's caption, a document's
+  up to six pictures). (Pictures and videos changed with decision 42: one file each.) Its content is rows of `[blob_id, label]`: the label is a picture's caption, a document's
   name, and empty for a video. The rows give the order; the files are the block's `has_many_attached :files`.
 - **An organization's colour is stored** (`hue`, 0 to 5) and given in the order organizations are added, so the
   four real ones get the prototype's colours (it picked them by position in the alphabetical list).
@@ -921,6 +921,20 @@ To learn where the assistant goes wrong, from the people using it. Picked in two
   go to GitHub, never the conversation or the card. It needs a GitHub token in the credentials (`github.token`,
   with Issues write on the repo); without one, nothing is filed. A thumb up is only kept.
 > "Me gusta, hace que agregue una entrada nueva a GH Issue del type que corresponda también."
+
+## 42. A picture or a video takes the card's whole width, one per block
+
+> "cuando se agrega una imagen o video, la misma tiene que ocupar su width o el largo total de la tarjeta. Esto del +
+> no tiene que existir más. Hacé todos los cambios necesarios"
+
+- **One file per picture or video block** (`Block.one_file`), across the card at its own proportions, on the form
+  and on the saved card. A tall one stops at 80% of the screen's height, with the tint on its sides. A picture
+  still opens big in the modal.
+- **No more +**: "Imágenes" and "Videos" in the types column open the file picker, and each file picked comes in as
+  a block of its own, in order. Picking nothing adds nothing, so there's no empty picture block. To change a
+  picture, remove the block and add another. Documents keep their + and their list of files.
+- **The import splits** a part with several pictures or videos into one block for each. Blocks saved before with
+  several files show them one under the other, each across the card.
 
 ## Standing rules that came out of all this
 

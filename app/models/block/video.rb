@@ -1,6 +1,7 @@
-# Videos. Their labels stay empty.
+# A video, across the card. Its label stays empty.
 class Block::Video < Block
   self.shape = :files
+  self.one_file = true
 
   def peek
     ""

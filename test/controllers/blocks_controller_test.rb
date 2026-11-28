@@ -16,6 +16,24 @@ class BlocksControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Block::People", @draft.blocks.last.type
   end
 
+  test "a picture comes in with its file, one block for each picked, across the card" do
+    files = [ fixture_file_upload("photo.jpg", "image/jpeg"), fixture_file_upload("photo.jpg", "image/jpeg"), fixture_file_upload("acta.pdf", "application/pdf") ]
+
+    assert_difference "@draft.blocks.count", 2 do
+      post topic_blocks_url(@draft), params: { type: "picture", files: files }, as: :turbo_stream
+    end
+
+    assert_select "turbo-stream[action=append][target=blocks] form.part[data-type=picture] .media img", 2
+    assert_select ".pics-add", 0
+    assert_equal [ 1, 1 ], @draft.blocks.last(2).map { |block| block.files.count }
+  end
+
+  test "a picture with no file adds nothing" do
+    assert_no_difference "@draft.blocks.count" do
+      post topic_blocks_url(@draft), params: { type: "picture" }, as: :turbo_stream
+    end
+  end
+
   test "an unknown type adds nothing" do
     post topic_blocks_url(@draft), params: { type: "date" }, as: :turbo_stream
 
@@ -46,11 +64,11 @@ class BlocksControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "an upload comes back with the block redrawn" do
-    picture = @draft.blocks.second
+    document = @draft.blocks.create!(type: "Block::Document")
 
-    patch block_url(picture), params: { block: { new_files: [ fixture_file_upload("photo.jpg", "image/jpeg") ] } }, as: :turbo_stream
+    patch block_url(document), params: { block: { new_files: [ fixture_file_upload("acta.pdf", "application/pdf") ] } }, as: :turbo_stream
 
-    assert_select "turbo-stream[action=replace][target=#{ActionView::RecordIdentifier.dom_id(picture)}] .pics i", 2
+    assert_select "turbo-stream[action=replace][target=#{ActionView::RecordIdentifier.dom_id(document)}] .doc-row", 1
   end
 
   test "a block moves" do
