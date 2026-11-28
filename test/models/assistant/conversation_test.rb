@@ -265,6 +265,46 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
     assert_equal "notice", @questions.messages.last.role
   end
 
+  test "stopping it while it works ends the run at its next step: what it wrote stays on the card, as one version" do
+    instruction = @form.ask("Una lista de tareas")
+    fake = claude_answers(@form,
+      claude_message(:tool_use,
+        { type: "tool_use", id: "t1", name: "set_title", input: { title: "Pendientes" } },
+        { type: "tool_use", id: "t2", name: "add_block", input: { type: "text", text: "No llega" } }),
+      claude_message(:end_turn, { type: "text", text: "Listo." }))
+    @form.define_singleton_method(:run) { |call| super(call).tap { stop } }
+
+    streams = capture_turbo_stream_broadcasts(@form.stream) { @form.reply_to(instruction) }
+
+    assert_equal 1, fake.requests.size
+    assert topics(:new_draft).reload.blocks.none?, "the tool after the stop doesn't run"
+    assert_equal "Interrumpiste al asistente.", streams.select { |stream| stream["target"] == "instruction_question" }.last.css(".ask[data-asking=false] .ask-text").text
+    assert_equal "", streams.select { |stream| stream["target"] == "instruction_bar" }.last.css(".instruction-bar").first["data-state"]
+    assert_equal :stopped, @form.state
+    assert_equal I18n.t("assistant.stopped"), @form.messages.find_by(role: "stop").text
+    assert @form.messages.for_claude.none?, "neither the instruction nor what it added goes to Claude any more"
+    assert_equal "Pendientes", topics(:new_draft).reload.title
+    assert_equal "Pendientes", topics(:new_draft).original.title
+  end
+
+  test "stopped while it answers a question, the answer still goes to Claude, so its question isn't left open" do
+    instruction = @form.ask("Agregá algo")
+    claude_answers(@form, claude_message(:tool_use, { type: "tool_use", id: "t1", name: "ask", input: { question: "¿Qué cosa?" } }))
+    @form.reply_to(instruction)
+    @form.ask("Una lista")
+
+    @form.stop
+
+    assert_equal %w[ user assistant user ], @form.messages.for_claude.pluck(:role)
+    assert_nil @form.waiting
+  end
+
+  test "there's nothing to stop when it isn't working" do
+    assert_no_difference -> { @form.messages.count } do
+      @form.stop
+    end
+  end
+
   test "on Haiku it asks without the web search and without the fallback" do
     instruction = @questions.ask("Hola")
     fake = claude_answers(@questions, claude_message(:end_turn, { type: "text", text: "Hola." }))

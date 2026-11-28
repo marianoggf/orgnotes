@@ -81,6 +81,21 @@ class Topic < ApplicationRecord
     end
   end
 
+  # From the card's history: the card and the draft go to `version`, one of the card's. The versions after it are
+  # undone and the ones up to it aren't, so the form's undo and redo go on from there. What the draft has that isn't
+  # saved yet is saved first, so going back can be redone. Returns false when the version is gone by then.
+  def go_back_to(version)
+    card = save_card or return false
+    version = card.versions.find_by(id: version.id) or return false
+
+    transaction do
+      card.versions.where(id: ..version.id).update_all(undone: false)
+      card.versions.where(id: version.id.succ..).update_all(undone: true)
+      go_to version
+    end
+    true
+  end
+
   # Gives the topic `title` and new blocks made from what versions keep of them (Block#to_version).
   def fill(title, kept)
     update!(title: title, updated_at: Time.current)

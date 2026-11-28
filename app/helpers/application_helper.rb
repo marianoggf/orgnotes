@@ -40,6 +40,13 @@ module ApplicationHelper
     end
   end
 
+  # When a version was saved, for the card's history: "Hoy 15:42", "Ayer 15:42" or "3/11 15:42".
+  def saved_when(time)
+    days = (Date.current - time.to_date).to_i
+    day = days.zero? ? t("saved_when.today") : days == 1 ? t("saved_when.yesterday") : l(time.to_date, format: "%-d/%-m")
+    "#{day} #{l(time, format: "%H:%M")}"
+  end
+
   # The part of the day in Buenos Aires, for the home page's greeting: "day" from 6 am, "evening" from 1 pm, "night"
   # from 8 pm.
   def part_of_day(time = Time.current)

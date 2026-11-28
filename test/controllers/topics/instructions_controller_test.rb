@@ -16,6 +16,17 @@ class Topics::InstructionsControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-stream[target=blocks]", count: 0
   end
 
+  test "the field's × stops the assistant while it works, and the bubble says so" do
+    @conversation.messages.create!(role: "user", content: [ { type: "text", text: "Una lista" } ], text: "Una lista")
+
+    delete topic_instruction_url(@draft), as: :turbo_stream
+
+    assert_equal :stopped, @conversation.state
+    assert_select "turbo-stream[target=instruction_question] .ask[data-asking=false] .ask-text", "Interrumpiste al asistente."
+    assert_select "turbo-stream[target=instruction_bar] .instruction-bar[data-state='']"
+    assert_select "turbo-stream[target=blocks]"
+  end
+
   test "a question waiting comes back in the bubble, with the card drawn again" do
     @conversation.messages.create!(role: "user", content: [ { type: "text", text: "Agregá algo" } ], text: "Agregá algo")
     @conversation.messages.create!(role: "assistant", text: "¿Qué cosa?",

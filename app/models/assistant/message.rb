@@ -1,9 +1,9 @@
 # One message in a conversation with Claude. `content` is what goes to the API, as it went or came back; `text`
 # is what its bubble shows (nil for the tool results the user never sees). A notice is a bubble from the app
-# itself (an error, a refusal) and never goes to Claude. A message dropped from a failed run stays on screen but
+# itself (an error, a refusal) and never goes to Claude; so is a stop, the user interrupting a run. A message dropped from a failed run stays on screen but
 # no longer goes to Claude.
 class Assistant::Message < ApplicationRecord
-  ROLES = %w[ user assistant notice ].freeze
+  ROLES = %w[ user assistant notice stop ].freeze
 
   belongs_to :conversation, class_name: "Assistant::Conversation"
   # A file the user uploaded when Claude asked for one. It goes to Claude from here, not from the content.

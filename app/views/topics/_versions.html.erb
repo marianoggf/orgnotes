@@ -1,0 +1,40 @@
+<%# The card's history, from the clock in its top row: its versions, newest first, each with when it was saved, and
+    the one picked shown as it was, the one before the card's own at first. "Volver a esta versión" opens the form
+    there, where undo and redo go on from it. %>
+<% versions = topic.versions.reverse %>
+<% current = topic.versions.active.last %>
+<% picked = versions[versions.index(current).to_i + 1] || current %>
+<%= render layout: "shared/modal", locals: { id: "versions-modal", title: t("topics.versions.title"), style: "width: min(860px, 100vw - 32px)" } do %>
+  <div class="versions-wrap" data-controller="versions">
+    <div class="modal-body versions">
+      <ul class="version-list" aria-label="<%= t("topics.versions.title") %>">
+        <% versions.each_with_index do |version, index| %>
+          <li>
+            <button type="button" class="version-row" aria-pressed="<%= version == picked %>"
+              data-versions-target="row" data-action="versions#pick" data-versions-index-param="<%= index %>">
+              <span class="version-when"><%= saved_when(version.created_at) %></span>
+              <span class="version-title"><%= version.title.presence || t("untitled") %></span>
+              <% if version == current %><span class="version-now"><%= t("topics.versions.current") %></span><% end %>
+            </button>
+          </li>
+        <% end %>
+      </ul>
+      <div class="version-panes">
+        <% versions.each do |version| %>
+          <section class="card version-pane" data-versions-target="pane" data-url="<%= version_path(version) %>"
+            data-current="<%= version == current %>" <%= "hidden" unless version == picked %>>
+            <h3><%= version.title.presence || t("untitled") %></h3>
+            <% version.shown_blocks.each do |block| %>
+              <div class="card-part"><%= render "blocks/#{block.type_key}", block: block %></div>
+            <% end %>
+          </section>
+        <% end %>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" type="button" data-action="modal#close"><%= t("topics.edit.cancel") %></button>
+      <%= button_to t("topics.versions.restore"), version_path(picked), method: :patch, class: "btn primary", disabled: picked == current,
+        form: { style: "display: contents", data: { versions_target: "form" } }, data: { versions_target: "submit" } %>
+    </div>
+  </div>
+<% end %>

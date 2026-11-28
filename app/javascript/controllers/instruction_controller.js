@@ -7,7 +7,8 @@ import AutosaveController from "controllers/autosave_controller"
 // card arrives over the page's Turbo Stream and is typed out, fast. A question comes in the bubble over the card
 // instead, and the field says to answer it there; so does an answer that changed nothing on the card. From the
 // moment it's sent until the assistant ends without a question, the card and the parts to add are locked: only the
-// field takes the answer. If the page's stream drops meanwhile, what came over it is lost: once it's back, the
+// field takes the answer. While it works, the × at the end of the field or Esc stops it: the server answers like a
+// resync, with word of it in the bubble. If the page's stream drops meanwhile, what came over it is lost: once it's back, the
 // page asks where the field stands.
 export default class extends Controller {
   static targets = [ "card", "form", "input", "file", "bar", "question" ]
@@ -96,10 +97,19 @@ export default class extends Controller {
     if (!asking) this.lock(false)
   }
 
+  // × or Esc while it works. Esc in an open modal is the modal's.
+  interrupt(event) {
+    if (!this.working || document.querySelector("dialog[open]")) return
+    event.preventDefault()
+    this.resync("DELETE")
+  }
+
   // Where the field stands, from the server: the bar, the bubble and, once the assistant is done, the card.
-  async resync() {
+  async resync(method = "GET") {
     try {
-      const response = await fetch(this.stateUrlValue, { headers: { Accept: "text/vnd.turbo-stream.html" } })
+      const response = await fetch(this.stateUrlValue, {
+        method, headers: { Accept: "text/vnd.turbo-stream.html", "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content }
+      })
       if (response.ok && response.headers.get("Content-Type")?.includes("turbo-stream")) window.Turbo.renderStreamMessage(await response.text())
     } catch (error) {
       console.error(error)

@@ -102,8 +102,14 @@ class Block < ApplicationRecord
 
   # Makes a block again in `topic` from what `to_version` kept, with the files it names.
   def self.rebuild(kept, topic:, position:)
-    files = kept["type"].constantize.shape == :files ? ActiveStorage::Blob.where(id: kept["content"].map(&:first)) : []
-    topic.blocks.create!(type: kept["type"], position: position, content: kept["content"], files: files)
+    from_version(kept, topic: topic, position: position).tap(&:save!)
+  end
+
+  # A block, not saved, from what `to_version` kept, with the files it names.
+  def self.from_version(kept, **attributes)
+    type = kept["type"].constantize
+    files = type.shape == :files ? ActiveStorage::Blob.where(id: kept["content"].map(&:first)) : []
+    type.new(content: kept["content"], files: files, **attributes)
   end
 
   # A copy in another topic, for editing a saved one. It shares the files: a blob is only purged once nothing

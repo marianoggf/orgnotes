@@ -408,6 +408,16 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 }
 .ai-field.working .ai-field-badge .t-ico { display: none; }
 .ai-field.working .ai-field-spin { display: block; }
+/* Its × while it works, in the microphone's place: the same round button, to stop it. */
+.ai-field-stop {
+  all: unset; box-sizing: border-box; flex: none; cursor: pointer; display: none; place-items: center;
+  width: 36px; height: 36px; border-radius: 999px; background: #f3f0fe; color: var(--ai-violet); transition: background .15s;
+}
+.ai-field.working .ai-field-stop { display: grid; }
+.ai-field.working .ai-field-mic { display: none; }
+.ai-field-stop:hover { background: #e6e1fb; }
+.ai-field-stop:focus-visible { outline: 3px solid #e6e1fb; outline-offset: 1px; }
+.ai-field-stop .t-ico { width: 18px; height: 18px; stroke-width: 2.2; }
 @keyframes ai-field-breathe { 50% { box-shadow: 0 0 0 6px rgba(176,153,239,.22); } }
 @media (prefers-reduced-motion: reduce) { .ai-field::before, .ai-field-badge, .ai-field-spin { animation: none !important; } }
 /* The microphone at its end ("Words arrive in colour", picked from 10 proposals, decision 28): a click turns it into a
@@ -546,6 +556,29 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 /* A card's "Editar", with its pencil, just before you; and the form's "Ver completo", with an eye, in its place. */
 .show-edit { display: inline-flex; align-items: center; gap: 6px; }
 .show-edit svg { width: 15px; height: 15px; }
+/* A card's history, from the clock before "Editar": its versions on the left, the one picked as it was on the right. */
+.page-top .card-more .t-ico { width: 18px; height: 18px; }
+.versions { display: grid; grid-template-columns: 220px 1fr; gap: 20px; padding: 16px; max-height: min(560px, 100dvh - 200px); }
+.version-list { list-style: none; margin: 0; padding: 0; overflow: auto; }
+.version-row {
+  all: unset; box-sizing: border-box; display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; width: 100%;
+  padding: 9px 12px; border-radius: 12px; cursor: pointer; transition: background .15s;
+}
+.version-row:hover { background: var(--hover); }
+.version-row[aria-pressed="true"] { background: var(--h-tint); }
+.version-row:focus-visible { outline: 3px solid var(--h-bg); outline-offset: -3px; }
+.version-when { font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.version-title { grid-column: 1 / -1; font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.version-now { grid-row: 1; grid-column: 2; font-size: 12px; color: var(--h-fg); }
+.version-panes { overflow: auto; min-width: 0; }
+.version-pane { padding: 22px 26px; box-shadow: none; background: #fafaf7; }
+.version-pane > h3 { margin: 0 0 16px; font-size: 20px; font-weight: 600; letter-spacing: -.01em; }
+.version-pane p { margin: 0; line-height: 1.6; }
+.version-pane .notes { color: var(--text); }
+@media (max-width: 560px) {
+  .versions { grid-template-columns: 1fr; max-height: none; }
+  .version-list { max-height: 180px; }
+}
 /* The form's history, before "Ver completo": when the card was last saved, then undo and redo in one pill. */
 .history { display: flex; align-items: center; gap: 10px; }
 .saved-at { font-size: 13px; color: var(--faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -756,6 +789,7 @@ form.button_to { display: contents; }
 .btn:focus-visible { outline: 3px solid var(--h-bg, var(--accent-soft)); outline-offset: 1px; }
 .btn.primary { background: var(--h-fg, var(--accent)); color: #fff; }
 .btn.primary:hover { filter: brightness(1.08); }
+.btn:disabled, .btn:disabled:hover { opacity: .45; filter: none; cursor: default; }
 .btn.danger { background: none; color: #b3261e; }
 .btn.danger:hover { background: #fdecea; }
 .btn.primary.danger { background: #c4372c; color: #fff; }
