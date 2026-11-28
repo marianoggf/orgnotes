@@ -1069,7 +1069,7 @@ The initials are part of how the circle looks, like its colour, so they're chang
   name on every thumb: one query instead of three, and a renamed label doesn't send issues astray.
 - It needs a Linear API key in the credentials (`linear.api_key`); without one, nothing is filed. Linear answers
   200 with `errors` when it refuses, so a missing issue URL fails the job like an HTTP error does. The GitHub token
-  (`github.token`) has no other use and can go.
+  (`github.token`) had no other use and was removed.
 
 ## Standing rules that came out of all this
 
