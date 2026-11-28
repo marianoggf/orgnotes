@@ -1,10 +1,12 @@
-# The card as it was saved once: its title and what it kept of its blocks (Block#to_version). A card keeps its last
+# The card as it was saved once: its title, its kind and what it kept of its blocks (Block#to_version). A card keeps its last
 # KEPT, to undo and redo. Undoing marks the version left behind as undone, and the next save drops the undone ones.
 # A version holds on to the files its blocks name, so going back to it brings them back.
 class Topic::Version < ApplicationRecord
   KEPT = 20
 
   belongs_to :topic
+  # Versions kept before cards had kinds have none: going back to one leaves the kind as it is.
+  belongs_to :kind, optional: true
   has_many_attached :files
 
   scope :active, -> { where(undone: false) }

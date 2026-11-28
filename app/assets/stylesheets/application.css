@@ -548,6 +548,23 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 /* The link covers the whole row. */
 .entry-link::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
 .entry:has(.entry-link:focus-visible) { outline: 3px solid var(--h-bg); outline-offset: 2px; }
+/* A card's kind (decision 47): its icon in its colour in the row's tile, and its name in a soft pill of its colour,
+   beside the title in the list and above it on the form, where it opens the kinds. */
+.entry-tile { background: color-mix(in srgb, var(--kind) 13%, white); color: var(--kind); }
+.entry-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.entry-title .entry-link { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kind-pill {
+  flex: none; font-size: 12px; font-weight: 500; line-height: 1.3; white-space: nowrap; padding: 3px 10px; border-radius: 999px;
+  color: var(--kind); background: color-mix(in srgb, var(--kind) 13%, white);
+}
+.kind-picker { position: relative; margin-bottom: 8px; }
+.kind-button { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+  font-size: 13px; font-weight: 500; padding: 3px 10px; border-radius: 999px; color: var(--kind); background: color-mix(in srgb, var(--kind) 13%, white); }
+.kind-button:focus-visible { outline: 3px solid color-mix(in srgb, var(--kind) 25%, white); }
+.kind-button .t-ico { width: 13px; height: 13px; margin-right: -3px; opacity: .7; }
+.kind-menu { left: 0; right: auto; width: 200px; }
+.kind-option .t-ico { color: var(--kind); }
+.kind-option[aria-checked="true"] { color: var(--kind); font-weight: 600; background: color-mix(in srgb, var(--kind) 13%, white); }
 .entry-peek { color: var(--muted); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .entry-when { font-size: 13px; color: var(--faint); white-space: nowrap; }
 .entry .chev { font-size: 20px; line-height: 1; }

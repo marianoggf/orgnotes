@@ -42,6 +42,17 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#details-modal input[name='organization[name]'][value='Aldea S.A.']"
   end
 
+  test "each row in the list shows its card's kind: its icon in the tile and its name beside the title" do
+    topics(:papers).update!(kind: kinds(:decisions))
+
+    get organization_url(organizations(:aldea))
+
+    assert_select ".entry .entry-title .kind-pill", count: 3
+    assert_select ".entry:nth-child(3) .entry-title .kind-pill[style='--kind: #b83280']", "Decisiones"
+    assert_select ".entry:nth-child(1) .kind-pill", "General"
+    assert_select ".entry:nth-child(3) .entry-tile[style='--kind: #b83280'] svg path[d^='M12 4v16']"
+  end
+
   test "the details form changes what the profile shows" do
     patch organization_url(organizations(:aldea)), params: { organization: { name: "Aldea SA", tagline: "Otro", subtitle: "Nuevo", badge: "" } }
 

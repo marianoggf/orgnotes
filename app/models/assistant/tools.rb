@@ -4,9 +4,9 @@ module Assistant::Tools
   class Error < StandardError; end
 
   # The ones that change the card form, and its question; only a draft's conversation has them.
-  FORM = %w[ SetTitle AddBlock AddPicture ReplaceBlock RemoveBlock Ask ].freeze
+  FORM = %w[ SetTitle SetKind AddBlock AddPicture ReplaceBlock RemoveBlock Ask ].freeze
   # The tools that change the card, by name.
-  CHANGING = %w[ set_title add_block add_picture replace_block remove_block ].freeze
+  CHANGING = %w[ set_title set_kind add_block add_picture replace_block remove_block ].freeze
   # What it may read, everywhere.
   READ = %w[ ReadOrganization RequestFile ].freeze
 

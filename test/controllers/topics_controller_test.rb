@@ -204,6 +204,29 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Vacas", topics(:new_draft).reload.title
   end
 
+  test "the form has the card's kind in a pill above the title, opening the kinds with its own checked" do
+    get edit_topic_url(topics(:new_draft))
+
+    assert_select ".builder #topic_kind + #topic_title"
+    assert_select "#topic_kind button.kind-button[aria-expanded=false][data-menu-target=button]", text: /General/
+    assert_select "#topic_kind .kind-menu[hidden] form[action='#{topic_path(topics(:new_draft))}'] button.kind-option", 3
+    assert_select "#topic_kind .kind-option[aria-checked=true]", text: "General"
+  end
+
+  test "a kind picked on the form is saved into the draft, and the pill comes back redrawn" do
+    patch topic_url(topics(:new_draft)), params: { topic: { kind_id: kinds(:news).id } }, as: :turbo_stream
+
+    assert_equal kinds(:news), topics(:new_draft).reload.kind
+    assert_select "turbo-stream[action=replace][target=topic_kind] .kind-button", text: /Novedades/
+  end
+
+  test "a saved topic's kind doesn't change outside its form" do
+    patch topic_url(topics(:about)), params: { topic: { kind_id: kinds(:news).id } }
+
+    assert_response :unprocessable_entity
+    assert_equal kinds(:general), topics(:about).reload.kind
+  end
+
   test "a saved topic's title doesn't change outside its form" do
     patch topic_url(topics(:about)), params: { topic: { title: "Otro" } }
 
