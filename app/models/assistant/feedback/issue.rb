@@ -1,7 +1,7 @@
 # The Linear issue for a thumb down. Claude reads what happened and drafts it: its type (Bug when the assistant did
 # something wrong, Feature when it was asked for something it can't do, Improvement when it did it but could have
 # done it better), a title, what happened, and what it should have done, as the draft of a test case. It goes to
-# the backlog in config.x.feedback_linear, labelled with its type, with the API key in the credentials
+# Triage in config.x.feedback_linear, labelled with its type, with the API key in the credentials
 # (linear.api_key); without one nothing is filed. Only the comment, what was asked and Claude's summary go in it,
 # never the conversation or the card, which stay in the app.
 class Assistant::Feedback::Issue

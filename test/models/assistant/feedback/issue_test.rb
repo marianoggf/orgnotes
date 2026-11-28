@@ -35,7 +35,7 @@ class Assistant::Feedback::IssueTest < ActiveSupport::TestCase
     end
   end
 
-  test "it files the issue in the backlog with its type's label and returns its address" do
+  test "it files the issue in Triage with its type's label and returns its address" do
     sent = nil
     answer = linear_answer(Net::HTTPOK, { data: { issueCreate: { success: true, issue: { url: "https://linear.app/marianoggf/issue/MAR-30" } } } })
     @issue.define_singleton_method(:api_key) { "test-key" }

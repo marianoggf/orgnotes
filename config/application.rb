@@ -23,12 +23,12 @@ module Orgnotes
 
     # Who may sign in. Everyone in the list has the same permissions.
     config.x.allowed_emails = %w[ marianoggf@gmail.com ]
-    # Where a thumb down for the assistant is filed as an issue (Assistant::Feedback::Issue): the backlog of
+    # Where a thumb down for the assistant is filed as an issue (Assistant::Feedback::Issue): the Triage of
     # orgnotes' Linear project, with the label of its type.
     config.x.feedback_linear = {
       team_id: "b65bdd6b-395d-42bd-8c11-eda9f38dda04",
       project_id: "c969a928-f62c-41ab-adef-ae7044f58e1b",
-      state_id: "0f31c109-d7b4-4ede-b33d-9eefdc916c4b",
+      state_id: "efc9906f-14bc-4033-9720-fc73ae63a1c2",
       label_ids: {
         "Bug" => "ee9c0afc-edce-42c3-a0eb-e137f4973577",
         "Feature" => "249b04f4-f62e-4894-aa95-9c267e3bd558",

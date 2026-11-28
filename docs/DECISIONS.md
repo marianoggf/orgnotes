@@ -1071,6 +1071,16 @@ The initials are part of how the circle looks, like its colour, so they're chang
   200 with `errors` when it refuses, so a missing issue URL fails the job like an HTTP error does. The GitHub token
   (`github.token`) had no other use and was removed.
 
+## 50. What the app reports goes to Triage
+
+> "Update the code to use Triage"
+
+- **A thumb down's issue lands in the MAR team's Triage, not its Backlog.** Triage is Linear's inbox for what
+  comes from outside the team: each report is accepted into the Backlog, marked as a duplicate or declined there.
+  Every way the app reports something later (a menu, the assistant) goes there too.
+- **Mariano's own notes skip Triage** and go straight to the Backlog, so whatever sits in Triage was not written
+  by him. No label is needed to tell them apart.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like
