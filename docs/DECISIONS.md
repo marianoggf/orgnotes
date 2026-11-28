@@ -1038,6 +1038,22 @@ The initials are part of how the circle looks, like its colour, so they're chang
 - **The assistant knows them**: each card it reads has its kind, so the search can find "las decisiones de este
   año", and on the form it gives a new card the kind that fits (`set_kind`).
 
+## 48. Every checkout keeps its files in one folder in development
+
+> "Una imagen de la tarjeta se ve rota después de guardarla" (issue #34)
+
+- **What broke:** the development database is one for every checkout (the main one and each worktree), but each
+  kept the files it uploaded in its own `storage/`. A picture added from a worktree showed broken when the app ran
+  from another checkout, and was lost for good once `/merge-and-close` removed that worktree. Pictures, videos and
+  documents alike, uploaded or brought by the assistant. Production has one storage volume, so it never happened
+  there, and the code that shares a file between the draft, the card and its versions was fine.
+- **Development keeps the files in `~/orgnotes-storage`**, or `ORGNOTES_STORAGE_DIR`, like the backups (outside the
+  app, since they hold the real data). Production and the tests keep theirs as before. It's still the `local`
+  service with another folder, not a service of its own: every blob keeps the name of the service it was stored
+  in, and is looked for there.
+- The files every checkout had were copied there. The two whose worktree was already gone came back too: the
+  assistant's picture from the web it came from, and a GIF from an identical copy.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like
