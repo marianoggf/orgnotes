@@ -109,6 +109,7 @@ es:
       instruct: Decime qué agregar o cambiar
       answer: Respondele acá
       instruction: Indicaciones para el asistente
+      add_part: Agregar una parte
     history:
       saved_at: Guardada %{time}
       saved_on: Guardada el %{date}
@@ -131,6 +132,7 @@ es:
     editor:
       move: Mover la parte %{type} (arrastrá o usá las flechas)
       remove: Quitar la parte %{type}
+      insert: Agregar una parte acá
       text: Texto
       write: Escribí algo…
       add_document: Agregar un documento

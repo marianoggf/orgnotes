@@ -249,25 +249,30 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
 
 .notes { white-space: pre-line; color: var(--text); }
 
-/* ---------- new card page: "Types on the side", picked from 10 proposals ----------
+/* ---------- new card page ----------
    A card is a name plus parts, and each part has a type (Text, List, To-dos, People, Dates, Links, Numbers, Documents, Places,
-   Pictures). The types sit in a column on the left; clicking one adds a part. Parts drag into any order by their
-   grip. */
+   Pictures). The card takes the page's whole width, as on its own page; a part is added from the + above any part, which
+   shows on hover, or the one after the last ("Insert between parts", picked from 10 proposals, decision 45). Parts drag
+   into any order by their grip. */
 .t-ico { width: 18px; height: 18px; flex: none; }
 .page-top .btn { padding: 8px 18px; }
-.new-card { display: grid; grid-template-columns: 190px 1fr; gap: 20px; align-items: start; }
-.types {
-  position: sticky; top: 16px; display: grid; gap: 2px; padding: 8px;
-  background: var(--surface); border-radius: 22px; box-shadow: var(--shadow);
+.builder { position: relative; }
+/* The menu of types, under the + that opened it. */
+.insert-menu {
+  position: absolute; z-index: 60; left: 0; right: 0; width: fit-content; margin: 0 auto; display: grid; gap: 2px; padding: 6px;
+  grid-template-columns: repeat(3, 160px); background: var(--surface); border-radius: 16px;
+  box-shadow: 0 12px 40px rgba(30,30,20,.12), 0 1px 3px rgba(30,30,20,.06); animation: me-in .14s ease-out;
 }
+.insert-menu[hidden] { display: none; }
+.insert-menu form { display: contents; }
 .type-pick {
   all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 12px;
-  padding: 6px 10px 6px 6px; border-radius: 13px; font-size: 14px; transition: background .15s;
+  padding: 5px 12px 5px 5px; border-radius: 13px; font-size: 14px; transition: background .15s;
 }
 .type-pick:hover { background: var(--hover); }
 .type-pick:focus-visible { outline: 3px solid var(--h-bg); }
 .type-tile {
-  flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+  flex: none; width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center;
   background: var(--h-tint); color: var(--h-fg); transition: background .15s;
 }
 .type-pick:hover .type-tile { background: var(--h-bg); }
@@ -276,7 +281,28 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
   letter-spacing: -.01em; color: var(--text);
 }
 .builder input::placeholder, .builder textarea::placeholder { color: var(--faint); opacity: 1; }
-.parts { display: grid; gap: 10px; margin-top: 12px; }
+.parts { display: grid; gap: 14px; margin-top: 12px; }
+
+/* The + that adds a part: a thin line with a round + in the middle, in the gap above a part, showing on hover; after
+   the last part it's always there. Hovering it doesn't light up the part under it. */
+.part-insert { position: absolute; z-index: 3; left: 26px; right: 12px; top: -18px; height: 22px; }
+.part-insert::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 10px; height: 2px; border-radius: 2px; background: var(--h-bg);
+  opacity: 0; transition: opacity .15s;
+}
+.part-insert-btn {
+  all: unset; box-sizing: border-box; position: absolute; left: 50%; top: -2px; transform: translateX(-50%); display: grid;
+  place-items: center; width: 26px; height: 26px; border-radius: 999px; background: var(--surface); color: var(--h-fg);
+  box-shadow: 0 0 0 1px var(--line); cursor: pointer; opacity: 0; transition: opacity .15s, background .15s;
+}
+.part-insert-btn .t-ico { width: 16px; height: 16px; }
+.part-insert-btn:hover { background: var(--h-tint); }
+.part-insert-btn:focus-visible { outline: 3px solid var(--h-bg); }
+.part-insert:is(:hover, .open, :has(:focus-visible))::before, .part-insert:is(:hover, .open, :has(:focus-visible)) .part-insert-btn,
+.part-insert-last::before, .part-insert-last .part-insert-btn { opacity: 1; }
+.part-insert-last { position: relative; left: auto; right: auto; top: auto; margin: 14px 0 0; }
+.part:has(.part-insert:hover) { background: var(--surface); }
+.part:has(.part-insert:hover) :is(.part-grip, .part-remove) { opacity: 0; }
 
 /* One part. The grip on its left drags it; the × on its right removes it. Both show on hover. */
 .part {
@@ -612,9 +638,9 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 /* Instructions for the assistant under the card, and the bar under them: the step it's on while it works, or what
    went wrong, until the card is edited. Its answer isn't shown (decision 38). */
 .instruction { position: relative; margin-top: 16px; }
-/* While the assistant works or waits for an answer, the card can't be edited: the parts to add and undo and redo
+/* While the assistant works or waits for an answer, the card can't be edited: undo and redo
    fade, and the card itself stays as it is, since what the assistant writes is typed into it. */
-.company.locked .types, .company.locked .history { opacity: .45; pointer-events: none; transition: opacity .2s; }
+.company.locked .history { opacity: .45; pointer-events: none; transition: opacity .2s; }
 /* The assistant's question ("Over the card", picked from two rounds of proposals, decision 36): a bubble in the AI's
    gradient floating over the bottom of the card, its tail at the field's badge, so the field doesn't move. Hovering
    it lets the card show through, but not over its ×. */
@@ -883,8 +909,7 @@ html:has(.modal[open]) { overflow: hidden; }
   .section { padding: 20px; }
   .co-head h1 { font-size: 26px; }
   .co-head .monogram { width: 84px; height: 84px; font-size: 28px; margin-top: -42px; }
-  .new-card { grid-template-columns: 1fr; }
-  .types { position: static; grid-template-columns: repeat(2, 1fr); }
+  .insert-menu { grid-template-columns: repeat(2, minmax(0, 1fr)); width: calc(100vw - 72px); }
   .part { margin-left: -20px; padding-left: 22px; }
   .part-grip { left: 1px; }
   .entry { grid-template-columns: 40px minmax(0, 1fr) 14px; gap: 14px; padding: 12px 14px 12px 24px; }

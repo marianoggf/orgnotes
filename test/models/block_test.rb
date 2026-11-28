@@ -19,6 +19,17 @@ class BlockTest < ActiveSupport::TestCase
     assert text.empty?
   end
 
+  test "blocks just added move together to a position, and know the block after them" do
+    first, second = topics(:about).blocks.ordered.to_a
+    added = [ topics(:about).blocks.create!(type: "Block::Text"), topics(:about).blocks.create!(type: "Block::List") ]
+
+    Block.insert_at(added, 2)
+
+    assert_equal [ first, *added, second ].map(&:id), topics(:about).blocks.ordered.ids
+    assert_equal second, added.last.following
+    assert_nil second.reload.following
+  end
+
   test "each shape takes only its own content" do
     valid = {
       Block::Text => "Hola", Block::List => [ "uno", "dos" ], Block::Todo => [ [ false, "Llamar" ] ],

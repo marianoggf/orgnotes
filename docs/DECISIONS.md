@@ -143,7 +143,7 @@ because they hold the real data; the prototype's `app/` is `prototype/` there.
   > "Use …?o=2 but the sections should be arrangeables (dragable)"
 
   **Picked 2, "Types on the side"**: the types in a white column on the left (icon tile in the company's pastel plus
-  the name), the card being built on the right, as it will look. **Plus dragging**: each part has a grip on its left
+  the name), the card being built on the right, as it will look (replaced by a + between parts, decision 45). **Plus dragging**: each part has a grip on its left
   (shown on hover) to drag it into any order; the others slide out of the way. ↑ ↓ on the grip move it too.
 - *Save card* adds the card at the bottom of the company page and scrolls to it, with a short pastel ring.
 - > "Allow to add videos too"
@@ -971,6 +971,19 @@ A direct ask, so no options round.
   picture, remove the block and add another. Documents keep their + and their list of files.
 - **The import splits** a part with several pictures or videos into one block for each. Blocks saved before with
   several files show them one under the other, each across the card.
+
+## 45. A part is added from a + between parts, and the card takes the page's width
+
+> "Que la tarjeta tenga full width igual que en el show" (and the types column somewhere else)
+
+- **Picked 6, "Insert between parts", from 10 proposals** (a toolbar on the card, a dock at the bottom, chips or a
+  tray of tiles at the end, a + in the top row, an icon rail in the margin, a ghost line, pills on top). The column of
+  types on the left (decision 9) is gone, so the card on the form is as wide as on its own page.
+- **Hovering the gap above a part shows a thin line with a round +**; after the last part it's always there, so an
+  empty card has it too. Clicking it opens the types under it, three to a row, and the part picked goes in at that
+  spot, focused. Pictures and videos still open the file picker (decision 44), and the files picked come in
+  together, in order, at that spot.
+- **The menu is drawn once** and moved to the + that opened it, so the page doesn't carry the types once per part.
 
 ## Standing rules that came out of all this
 

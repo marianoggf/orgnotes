@@ -173,7 +173,7 @@ export default class extends Controller {
   lock(locked) {
     const page = this.element.closest(".company")
     page?.classList.toggle("locked", locked)
-    for (const element of [ this.cardTarget, page?.querySelector(".types") ]) if (element) element.inert = locked
+    this.cardTarget.inert = locked
   }
 
   // Changes from the assistant, while it works: each new title or block is typed out after the one before.

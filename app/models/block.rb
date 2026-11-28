@@ -38,6 +38,17 @@ class Block < ApplicationRecord
     end
   end
 
+  # Blocks just added at the end, moved to stand together from `position` on, in order: the + between two parts
+  # puts them there.
+  def self.insert_at(blocks, position)
+    blocks.each.with_index(position.to_i) { |block, at| block.move_to(at) }
+  end
+
+  # The block after it on the card, if any.
+  def following
+    siblings.where("position > ?", position).ordered.first
+  end
+
   def type_key
     self.class.name.demodulize.underscore
   end

@@ -1,0 +1,18 @@
+<%# The types, opened under the + that was clicked; the part picked goes in at that spot (position), or at the end.
+    Pictures and videos open the file picker: each file picked comes in as a block of its own. %>
+<div class="insert-menu" hidden data-insert-target="menu" data-action="turbo:submit-start->insert#close">
+  <% Block::TYPES.each do |type| %>
+    <% one_file = Block.class_for(type).one_file? %>
+    <%= form_with url: topic_blocks_path(topic), data: ({ controller: "upload" } if one_file) do |form| %>
+      <%= hidden_field_tag :type, type, id: nil %>
+      <%= hidden_field_tag :position, nil, id: nil, data: { insert_target: "position" } %>
+      <%= tag.button type: one_file ? "button" : "submit", class: "type-pick", data: ({ action: "upload#pick" } if one_file) do %>
+        <span class="type-tile"><%= icon(type) %></span><%= t("blocks.types.#{type}") %>
+      <% end %>
+      <% if one_file %>
+        <%= form.file_field :files, multiple: true, hidden: true, id: nil, accept: "#{type == "picture" ? "image" : "video"}/*",
+          data: { upload_target: "input", action: "change->upload#submit" } %>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

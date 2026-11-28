@@ -1,3 +1,10 @@
+<%# In order, before the block that comes after them, or at the end. %>
+<% following = @blocks.last&.following %>
 <% @blocks.each do |block| %>
-  <%= turbo_stream.append "blocks", partial: "blocks/editor", locals: { block: block, fresh: block == @blocks.last } %>
+  <% locals = { block: block, fresh: block == @blocks.last } %>
+  <% if following %>
+    <%= turbo_stream.before dom_id(following), partial: "blocks/editor", locals: locals %>
+  <% else %>
+    <%= turbo_stream.append "blocks", partial: "blocks/editor", locals: locals %>
+  <% end %>
 <% end %>

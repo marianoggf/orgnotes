@@ -1,4 +1,4 @@
-# Blocks on a draft's form: added from the types column (a picture or a video with its file, one block each), saved as they're typed, uploaded to, moved and removed.
+# Blocks on a draft's form: added from the + between parts or at the end (a picture or a video with its file, one block each), saved as they're typed, uploaded to, moved and removed.
 class BlocksController < ApplicationController
   before_action :set_block, only: %i[ update destroy ]
 
@@ -6,6 +6,7 @@ class BlocksController < ApplicationController
     topic = Topic.where(draft: true).find(params[:topic_id])
     type = Block.class_for(params[:type]) || raise(ActiveRecord::RecordNotFound)
     @blocks = type.one_file? ? type.create_one_per_file(topic, params[:files]) : [ topic.blocks.create!(type: type.name) ]
+    Block.insert_at(@blocks, params[:position]) if params[:position].present?
   end
 
   def update

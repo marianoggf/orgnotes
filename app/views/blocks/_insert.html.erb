@@ -1,0 +1,5 @@
+<%# The + that adds a part: above each part, showing on hover, and after the last one, always there. %>
+<div class="part-insert <%= "part-insert-last" if local_assigns[:last] %>">
+  <button type="button" class="part-insert-btn" aria-haspopup="menu" aria-expanded="false" aria-label="<%= label %>" title="<%= label %>"
+    data-action="insert#open"><%= icon(:plus) %></button>
+</div>
