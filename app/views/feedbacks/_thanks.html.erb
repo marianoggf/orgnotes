@@ -1,0 +1,11 @@
+<%# What the footer's modal says once an idea or a problem is sent. %>
+<div id="feedback_form">
+  <div class="modal-body feedback-thanks">
+    <div class="feedback-thanks-emoji" aria-hidden="true">🙌</div>
+    <h3><%= t("feedbacks.thanks.title") %></h3>
+    <p><%= t("feedbacks.thanks.body") %></p>
+  </div>
+  <div class="modal-foot">
+    <button class="btn primary" type="button" data-action="modal#close" autofocus><%= t("feedbacks.thanks.done") %></button>
+  </div>
+</div>

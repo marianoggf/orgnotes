@@ -981,3 +981,26 @@ html:has(.modal[open]) { overflow: hidden; }
 [data-slide=in]::view-transition-new(root) { animation-name: slide-in-from-right; }
 [data-slide=out]::view-transition-old(root) { animation-name: slide-out-right; }
 [data-slide=out]::view-transition-new(root) { animation-name: slide-in-from-left; }
+
+/* ---------- the footer: an idea or a problem ("Page footer", picked from 10 proposals, decision 52) ---------- */
+/* The page's own bottom space shrinks, so the line sits close under the last card. */
+.wrap:has(+ .site-foot) { padding-bottom: 20px; }
+.site-foot { display: flex; justify-content: center; align-items: baseline; gap: 4px; margin: 0 auto 40px; padding: 0 24px; font-size: 13px; color: var(--muted); }
+.site-foot-link { all: unset; cursor: pointer; color: var(--accent); font-weight: 500; border-radius: 6px; }
+.site-foot-link:hover { text-decoration: underline; }
+.site-foot-link:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 2px; }
+.site-foot .modal { font-size: 15px; color: var(--text); text-align: left; }
+.feedback-comment { grid-column: 1 / -1; min-height: 7.5em !important; }
+.feedback-comment::placeholder { color: var(--faint); opacity: 1; }
+.feedback-failed { grid-column: 1 / -1; color: #b3261e !important; font-size: 14px; }
+/* While it's sent, a spinner takes the box's place; the box stays, hidden, so the modal keeps its size. */
+#feedback_form .modal-body { position: relative; }
+#feedback_form[aria-busy] :is(.feedback-comment, .feedback-failed) { visibility: hidden; }
+#feedback_form[aria-busy] .modal-body::after {
+  content: ""; position: absolute; inset: 0; margin: auto; width: 28px; height: 28px; border-radius: 50%;
+  border: 3px solid var(--accent-soft); border-top-color: var(--accent); animation: ai-spin .8s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) { #feedback_form[aria-busy] .modal-body::after { animation-duration: 2.4s; } }
+.feedback-thanks { text-align: center; padding: 28px 24px 20px; }
+.feedback-thanks-emoji { font-size: 34px; line-height: 1; }
+.feedback-thanks h3 { margin: 10px 0 4px; font-size: 17px; font-weight: 600; }

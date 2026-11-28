@@ -4,6 +4,11 @@ require "rails/test_help"
 
 OmniAuth.config.test_mode = true
 
+# Tests never reach Linear or Claude, even with the real credentials around: a test fakes them
+# (with_linear_filing, with_claude_answering, claude_answers) or the call fails.
+Linear.prepend(Module.new { private def credentials = nil })
+Anthropic::Client.singleton_class.include(Module.new { def new(**) = raise("A test called Claude without faking it") })
+
 module ActiveSupport
   class TestCase
     # Run tests in parallel with specified workers
@@ -58,6 +63,17 @@ module ActiveSupport
       yield fake
     ensure
       Anthropic::Client.singleton_class.remove_method(:new)
+    end
+
+    # Makes Linear file every issue made inside the block and answer with `url` (or raise it, when it's an error).
+    def with_linear_filing(url)
+      linear = Linear.new
+      linear.define_singleton_method(:configured?) { true }
+      linear.define_singleton_method(:file) { |**| url.is_a?(Exception) ? raise(url) : url }
+      Linear.define_singleton_method(:new) { linear }
+      yield
+    ensure
+      Linear.singleton_class.remove_method(:new)
     end
 
     # Gives AiModel a file of its own for the block, so tests that pick a model don't share tmp/ai-model-test.txt,

@@ -34,6 +34,25 @@ es:
       opus: Opus
       sonnet: Sonnet
       haiku: Haiku
+  feedbacks:
+    footer:
+      question: ¿Una idea o algo que anda mal?
+      link: Contanos
+    form:
+      title: Enviar una idea o un problema
+      placeholder: "Por ejemplo: “Estaría bueno poder ordenar las tarjetas por fecha” o “No me deja subir un PDF”"
+      cancel: Cancelar
+      send: Enviar
+      sending: Enviando…
+      failed: No se pudo enviar. Probá de nuevo en un rato.
+    thanks:
+      title: ¡Gracias!
+      body: Le llegó a Mariano.
+      done: Listo
+    issue:
+      comment: Lo que escribió
+      page: "Desde:"
+      footer: "Pedido %{id} · versión %{revision} · %{date}"
   me:
     settings: Configuración
     sign_out: Cerrar sesión
