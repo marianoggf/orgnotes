@@ -4,7 +4,7 @@ test:
 
 # Every checkout shares one development database, so in development they share one folder for its files too: a
 # file uploaded from a worktree would otherwise be missing from the others and lost when the worktree goes
-# (decision 47). The folder stays under this service's name, which every blob keeps.
+# (decision 48). The folder stays under this service's name, which every blob keeps.
 local:
   service: Disk
   root: <%= Rails.env.development? ? ENV.fetch("ORGNOTES_STORAGE_DIR") { File.join(Dir.home, "orgnotes-storage") } : Rails.root.join("storage") %>

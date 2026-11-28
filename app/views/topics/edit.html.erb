@@ -31,6 +31,7 @@
         proposals, decision 46): it opens the types there. %>
     <section class="card section builder" data-instruction-target="card" data-controller="insert"
       data-action="keydown.esc@document->insert#close click@document->insert#closeOutside">
+      <%= render "topics/kind", topic: @topic %>
       <%= render "topics/title", topic: @topic %>
       <div class="parts" id="blocks" data-controller="sortable">
         <% @topic.blocks.each do |block| %>

@@ -1014,7 +1014,31 @@ The initials are part of how the circle looks, like its colour, so they're chang
   together, in order, at that spot.
 - **The menu is drawn once** and moved to the + that opened it, so the page doesn't carry the types once per part.
 
-## 47. Every checkout keeps its files in one folder in development
+## 47. Every card has a kind: General, Novedades, Decisiones, Trámites, Finanzas, Propiedades
+
+> "Los tipos tienen que ser guardados en la BD como una tabla aparte: con id, texto y color. El texto tiene que ser
+> limitado a 15 caracteres. Se tiene que seleccionar uno por tarjeta, ninguna tarjeta puede quedar sin." Then: "Que
+> estos iconos tengan relación directa 1-1 con el tipo, se deberían guardar en la misma tabla."
+
+- **A table of their own, `kinds`**: a name (15 characters at most), a colour and an icon. The icon is the name of
+  one of the app's line icons (`IconsHelper`), so the drawings stay with the others and a kind just picks one. The
+  same for every company. Called "kind" in the code, since "type" is already the parts' (decision 9).
+- **Every card has one.** The cards there were became General, and General, the first kind, is the cards' column
+  default, so a new card starts with it and none is ever without one. A card's versions keep its kind, so undo
+  and redo take it back too.
+- **Six kinds to start**, in `db/seeds.rb`, picked from what the WhatsApp cards are about: General (what they do,
+  who to talk to, the board), Novedades, Decisiones, Trámites, Finanzas, Propiedades. Every entry in the seed
+  folder names its kind (`"kind"` in its json, "Tipo:" in its readable part); one the app doesn't have stops the
+  import.
+- **The list: "Etiqueta junto al título", picked 8 from 10 proposals** (`explorations/card-kind-alternatives`).
+  Each row's tile shows its kind's icon in its colour, in place of its first part's icon (decision 10), and its
+  kind's name sits beside the title in a soft pill of its colour.
+- **The form: option 1's pill, above the title.** It opens the kinds, each with its icon; the one picked is saved
+  into the draft like the rest.
+- **The assistant knows them**: each card it reads has its kind, so the search can find "las decisiones de este
+  año", and on the form it gives a new card the kind that fits (`set_kind`).
+
+## 48. Every checkout keeps its files in one folder in development
 
 > "Una imagen de la tarjeta se ve rota después de guardarla" (issue #34)
 

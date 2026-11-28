@@ -38,7 +38,7 @@ class Organization::Search
 
       text = response.content.filter_map { |block| block.text if block.type == :text }.join
       picks = JSON.parse(text).fetch("cards").uniq { |pick| pick["topic_id"] }
-      topics = organization.topics.saved.where(id: picks.map { |pick| pick["topic_id"] }).index_by(&:id)
+      topics = organization.topics.saved.includes(:kind).where(id: picks.map { |pick| pick["topic_id"] }).index_by(&:id)
       picks.filter_map { |pick| Result.new(topics[pick["topic_id"]], pick["reason"].to_s.strip) if topics[pick["topic_id"]] }
     rescue JSON::ParserError, KeyError
       failed(:failed)

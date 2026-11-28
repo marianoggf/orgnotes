@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_28_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_28_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -96,6 +96,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_120000) do
     t.index ["topic_id"], name: "index_blocks_on_topic_id"
   end
 
+  create_table "kinds", force: :cascade do |t|
+    t.string "name", limit: 15, null: false
+    t.string "color", null: false
+    t.string "icon", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_kinds_on_name", unique: true
+  end
+
   create_table "organizations", force: :cascade do |t|
     t.string "slug", null: false
     t.string "name", null: false
@@ -137,6 +146,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_120000) do
     t.boolean "undone", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "kind_id"
+    t.index ["kind_id"], name: "index_topic_versions_on_kind_id"
     t.index ["topic_id"], name: "index_topic_versions_on_topic_id"
   end
 
@@ -148,6 +159,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_120000) do
     t.bigint "original_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "kind_id", default: 1, null: false
+    t.index ["kind_id"], name: "index_topics_on_kind_id"
     t.index ["organization_id", "position"], name: "index_topics_on_organization_id_and_position"
     t.index ["organization_id"], name: "index_topics_on_organization_id"
     t.index ["original_id"], name: "index_topics_on_original_id"
@@ -172,7 +185,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_120000) do
   add_foreign_key "assistant_messages", "assistant_conversations", column: "conversation_id"
   add_foreign_key "blocks", "topics"
   add_foreign_key "sessions", "users"
+  add_foreign_key "topic_versions", "kinds"
   add_foreign_key "topic_versions", "topics"
+  add_foreign_key "topics", "kinds"
   add_foreign_key "topics", "organizations"
   add_foreign_key "topics", "topics", column: "original_id"
 end

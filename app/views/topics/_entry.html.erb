@@ -1,4 +1,5 @@
-<%# A row of the organization's list: it opens its topic. In the list it drags into any order; in a search's results
+<%# A row of the organization's list: it opens its topic. Its kind's icon in its colour, and its kind's name in a pill
+    beside the title ("Etiqueta junto al título", picked from 10 proposals, decision 47). In the list it drags into any order; in a search's results
     it doesn't, and Claude's reason it matches takes the place of the line from the topic. %>
 <% title = topic.title.presence || t("untitled") %>
 <% if local_assigns.key?(:reason) %>
@@ -9,9 +10,12 @@
     <button type="button" class="entry-grip" aria-label="<%= t("topics.list.move", title: title) %>"
       data-action="pointerdown->sortable#grab keydown->sortable#key"><%= icon(:grip) %></button>
 <% end %>
-  <span class="entry-tile"><%= icon(topic.blocks.first&.type_key || :text) %></span>
+  <span class="entry-tile" style="--kind: <%= topic.kind.color %>"><%= icon(topic.kind.icon) %></span>
   <span class="entry-main">
-    <%= link_to title, topic, class: "entry-link", draggable: "false" %>
+    <span class="entry-title">
+      <%= link_to title, topic, class: "entry-link", draggable: "false" %>
+      <span class="kind-pill" style="--kind: <%= topic.kind.color %>"><%= topic.kind.name %></span>
+    </span>
     <span class="entry-peek"><%= local_assigns[:reason].presence || topic.peek %></span>
   </span>
   <span class="entry-when"><%= ago(topic.updated_at) %></span>

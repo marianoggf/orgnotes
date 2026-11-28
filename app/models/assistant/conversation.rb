@@ -157,12 +157,16 @@ class Assistant::Conversation < ApplicationRecord
 
   # The card as the user has it now, in each message they send from the form.
   def card
-    { title: draft.title, blocks: draft.blocks.map { |block| { block_id: block.id.to_s, **block.to_assistant } } }
+    { title: draft.title, kind: draft.kind.name, blocks: draft.blocks.map { |block| { block_id: block.id.to_s, **block.to_assistant } } }
   end
 
   # What a tool changed, shown on the form as it happens.
   def show_title
     broadcast(:replace, target: "topic_title", partial: "topics/title", locals: { topic: draft })
+  end
+
+  def show_kind
+    broadcast(:replace, target: "topic_kind", partial: "topics/kind", locals: { topic: draft })
   end
 
   def show_block(block, before: nil, added: false)

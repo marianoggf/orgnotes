@@ -1,6 +1,12 @@
 require "test_helper"
 
 class TopicTest < ActiveSupport::TestCase
+  test "the assistant reads its kind" do
+    topics(:about).update!(kind: kinds(:news))
+
+    assert_equal "Novedades", topics(:about).to_assistant[:kind]
+  end
+
   test "plain text has the title and every block" do
     assert_equal "A qué se dedican\nEngorde de ganado en un campo de Mendoza.\nUspallata 1988, Guaymallén, El inmueble alquilado",
       topics(:about).plain_text
@@ -99,6 +105,32 @@ class TopicTest < ActiveSupport::TestCase
 
     assert_equal [ "Dos", "Dos" ], [ draft.reload.title, topics(:papers).reload.title ]
     assert topics(:papers).versions.undone.none?
+  end
+
+  test "its kind is saved into the card like the rest, and undo takes it back" do
+    draft = topics(:papers).edit_draft
+    assert_equal kinds(:general), draft.kind, "the copy starts with the card's kind"
+
+    draft.update!(kind: kinds(:decisions))
+    draft.save_card
+
+    assert_equal kinds(:decisions), topics(:papers).reload.kind
+    assert_equal [ kinds(:general), kinds(:decisions) ], topics(:papers).versions.map(&:kind)
+
+    draft.undo
+
+    assert_equal [ kinds(:general), kinds(:general) ], [ draft.reload.kind, topics(:papers).reload.kind ]
+  end
+
+  test "going back to a version kept without a kind leaves the kind as it is" do
+    draft = topics(:papers).edit_draft
+    draft.update!(title: "Uno", kind: kinds(:news))
+    draft.save_card
+    topics(:papers).versions.update_all(kind_id: nil)
+
+    draft.undo
+
+    assert_equal [ "Papeles", kinds(:news) ], [ draft.reload.title, draft.kind ]
   end
 
   test "undoing brings back a picture removed since, and a new save drops what was undone" do

@@ -20,14 +20,17 @@ class TopicsController < ApplicationController
     @conversation = @topic.conversations.find_by(user: Current.user)
   end
 
-  # Three things: a new position (dragging it in the organization's list), "Ver completo" (publish), or
-  # the draft's title as it's typed.
+  # Four things: a new position (dragging it in the organization's list), "Ver completo" (publish), the draft's
+  # title as it's typed, or the draft's kind picked from its pill, which comes back redrawn.
   def update
     if params[:position]
       @topic.move_to(params[:position]) unless @topic.draft?
       head :no_content
     elsif params[:publish]
       publish
+    elsif @topic.draft? && params.dig(:topic, :kind_id)
+      @topic.update!(params.expect(topic: [ :kind_id ]))
+      render turbo_stream: turbo_stream.replace("topic_kind", partial: "topics/kind", locals: { topic: @topic })
     elsif @topic.draft?
       @topic.update!(params.expect(topic: [ :title ]))
       head :no_content
