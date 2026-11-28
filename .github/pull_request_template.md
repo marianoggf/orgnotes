@@ -39,7 +39,7 @@ Delete this section when nothing visible changed.
 
 ### Manual tests
 
-- What was opened in the app, and where. Not run: what still wasn't checked.
+- What was opened in the app, and where, and which checklist in `docs/qa/` was run. Not run: what still wasn't checked.
 
 ## Dependencies
 
