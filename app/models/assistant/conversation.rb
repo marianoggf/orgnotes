@@ -60,13 +60,17 @@ class Assistant::Conversation < ApplicationRecord
   end
 
   # Runs Claude on the conversation until it answers: it calls tools, gets their results and goes on, up to
-  # TURNS times. It stops early when it asks for a file. A run that fails drops what it added after `instruction`,
-  # so the conversation stays valid, and says what happened.
+  # TURNS times. It stops early when it asks for a file, or at its next step when the user stopped it. A run that
+  # fails drops what it added after `instruction`, so the conversation stays valid, and says what happened.
   def reply_to(instruction)
     update!(instructions_digest: current_instructions_digest)
     TURNS.times do
+      return stopped(instruction) if stopped_since?(instruction)
+
       started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
       response = client.beta.messages.create(**request)
+      return stopped(instruction) if stopped_since?(instruction)
+
       answer = messages.create!(role: "assistant", content: response.content.map(&:deep_to_h), api_call: {
         id: response.id, model: response.model, stop_reason: response.stop_reason, usage: response.usage.to_h,
         seconds: (Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).round(2)
@@ -79,7 +83,12 @@ class Assistant::Conversation < ApplicationRecord
         return fail_since(instruction, :refused)
       when :tool_use
         calls = answer.content.select { |block| block["type"] == "tool_use" }
-        results = calls.reject { |call| Assistant::Message::QUESTIONS.include?(call["name"]) }.map { |call| run(call) }
+        results = []
+        calls.reject { |call| Assistant::Message::QUESTIONS.include?(call["name"]) }.each do |call|
+          return stopped(instruction) if stopped_since?(instruction)
+
+          results << run(call)
+        end
         if (question = answer.question)
           answer.update!(pending_results: results, text: question_text(question))
           return show(answer)
@@ -104,13 +113,29 @@ class Assistant::Conversation < ApplicationRecord
     fail_since(instruction, :failed)
   end
 
-  # Where the field stands, from its last message, for a page that missed what came over its stream or was opened
-  # meanwhile: :working while a reply is on its way, :asking while a question waits, :failed, or :done.
+  # The × at the end of the field, or Esc, while it works: the run ends at its next step and what it added no longer
+  # goes to Claude, nor does the instruction, unless it answered a question. What it already wrote on the card stays
+  # there, saved as one version, so one undo takes it away.
+  def stop
+    return unless state == :working
+
+    instruction = messages.where(role: "user").where.not(text: nil).last
+    transaction do
+      drop_since(instruction)
+      instruction.update!(dropped: true) if instruction.content.none? { |block| block["type"] == "tool_result" }
+      messages.create!(role: "stop", text: I18n.t("assistant.stopped"))
+    end
+    save_card if on_form?
+  end
+
+  # Where the field stands, from its last message not dropped, for a page that missed what came over its stream or was opened
+  # meanwhile: :working while a reply is on its way (Claude's steps on the way have no text yet), :asking while a question waits, :failed, :stopped, or :done.
   def state
-    last = messages.last
+    last = messages.where(dropped: false).last
     if last.nil? then nil
     elsif last.role == "notice" then :failed
-    elsif last.from_user? then :working
+    elsif last.role == "stop" then :stopped
+    elsif last.from_user? || (last.role == "assistant" && last.text.nil?) then :working
     elsif last == waiting then :asking
     else :done
     end
@@ -255,8 +280,23 @@ class Assistant::Conversation < ApplicationRecord
     end
 
     def fail_since(instruction, reason)
-      messages.where(id: (instruction.id + 1)..).update_all(dropped: true)
+      drop_since(instruction)
       show(messages.create!(role: "notice", text: I18n.t("assistant.#{reason}")))
+    end
+
+    def drop_since(instruction)
+      messages.where(id: instruction.id.succ.., role: %w[ user assistant ]).update_all(dropped: true)
+    end
+
+    def stopped_since?(instruction)
+      messages.where(id: instruction.id.succ.., role: "stop").exists?
+    end
+
+    # The run found it was stopped: what it added since goes, and the field is told again how it ended, since what
+    # the run sent after the stop (a step in the bar, a change on the card) came after the stop's own answer.
+    def stopped(instruction)
+      drop_since(instruction)
+      show(messages.where(role: "stop").last)
     end
 
     def show(message)
@@ -267,6 +307,9 @@ class Assistant::Conversation < ApplicationRecord
         show_bubble(message)
       elsif message.role == "notice"
         show_bar(:failed, message.text)
+      elsif message.role == "stop"
+        show_bar(nil, nil)
+        show_bubble(message)
       else
         show_bar(:done, nil)
         show_bubble(message) unless changed_card?

@@ -4,9 +4,9 @@
 <% if @state == :working %>
   <%= turbo_stream.replace "instruction_bar", partial: "assistant/messages/bar", locals: { state: :working, text: t("assistant.steps.working") } %>
 <% else %>
-  <%# A question waits in the bubble, so the bar stays empty. %>
-  <%= turbo_stream.replace "instruction_bar", partial: "assistant/messages/bar", locals: { state: (@state unless @state == :asking), text: message&.text } %>
-  <% if @state == :asking || (@state == :done && !@conversation.changed_card?) %>
+  <%# A question waits in the bubble, and so does word that it was stopped, so the bar stays empty. %>
+  <%= turbo_stream.replace "instruction_bar", partial: "assistant/messages/bar", locals: { state: (@state unless @state.in?(%i[ asking stopped ])), text: message&.text } %>
+  <% if @state.in?(%i[ asking stopped ]) || (@state == :done && !@conversation.changed_card?) %>
     <%= turbo_stream.replace "instruction_question", partial: "assistant/messages/question",
       locals: { text: message.text, file_request: message.file_request, asking: @state == :asking } %>
   <% else %>

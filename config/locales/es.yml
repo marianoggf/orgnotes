@@ -5,6 +5,10 @@ es:
   untitled: Sin título
   close: Cerrar
 
+  saved_when:
+    today: Hoy
+    yesterday: Ayer
+
   ago:
     today: hoy
     yesterday: ayer
@@ -87,6 +91,11 @@ es:
       edit: Editar %{title}
       edit_button: Editar
       see_picture: Ver la imagen
+      history: Historial
+    versions:
+      title: Historial
+      current: Actual
+      restore: Volver a esta versión
     edit:
       new_title: Nueva tarjeta · %{organization}
       edit_title: Editar · %{title}
@@ -156,6 +165,8 @@ es:
     upload_image: Subir imagen
     upload_pdf: Subir PDF
     close_question: Cerrar
+    stop: Interrumpir
+    stopped: Interrumpiste al asistente.
     feedback:
       question: ¿Te sirvió el asistente?
       up: Me sirvió

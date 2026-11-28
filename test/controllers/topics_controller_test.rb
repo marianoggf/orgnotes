@@ -16,6 +16,30 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-cable-stream-source[signed-stream-name='#{Turbo::StreamsChannel.signed_stream_name([ users(:mariano), organizations(:aldea) ])}']"
   end
 
+  test "a card with versions has a clock before Editar, opening its history with the one before its own picked" do
+    draft = topics(:people).edit_draft
+    draft.update!(title: "Con quién")
+    draft.publish
+    before, now = topics(:people).versions
+
+    get topic_url(topics(:people))
+
+    assert_select ".page-top button.card-more[data-modal-id-param=versions-modal][aria-label=Historial]"
+    assert_select "#versions-modal .version-row", 2
+    assert_select "#versions-modal .version-row[aria-pressed=true] .version-title", "Con quién hablar"
+    assert_select "#versions-modal .version-row .version-now", "Actual"
+    assert_select "#versions-modal .version-pane:not([hidden]) h3", "Con quién hablar"
+    assert_select "#versions-modal .version-pane[hidden][data-url='#{version_path(now)}'] h3", "Con quién"
+    assert_select "#versions-modal form[action='#{version_path(before)}'] button", "Volver a esta versión"
+  end
+
+  test "a card with no versions has no history" do
+    get topic_url(topics(:people))
+
+    assert_select ".page-top .card-more", 0
+    assert_select "#versions-modal", 0
+  end
+
   test "every block type shows" do
     get topic_url(topics(:papers))
 
@@ -103,6 +127,8 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".builder-col[data-controller=instruction] .builder + form.instruction .ai-field textarea[name=text][rows='1'][placeholder='Decime qué agregar o cambiar']"
     assert_select "form.instruction input[name=topic_id][value='#{topics(:new_draft).id}']"
     assert_select "form.instruction .ai-field[data-controller=microphone] button.ai-field-mic[type=button][aria-label=Hablar]"
+    assert_select "form.instruction .ai-field button.ai-field-stop[type=button][aria-label=Interrumpir][data-action='instruction#interrupt']"
+    assert_select ".builder-col[data-action*='keydown.esc@document->instruction#interrupt']"
     assert_select ".instruction-bar[data-state='']"
     assert_select "form.instruction #instruction_question[data-instruction-target=question]" do
       assert_select ".ask", count: 0
