@@ -408,6 +408,16 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 }
 .ai-field.working .ai-field-badge .t-ico { display: none; }
 .ai-field.working .ai-field-spin { display: block; }
+/* Its × while it works, in the microphone's place: the same round button, to stop it. */
+.ai-field-stop {
+  all: unset; box-sizing: border-box; flex: none; cursor: pointer; display: none; place-items: center;
+  width: 36px; height: 36px; border-radius: 999px; background: #f3f0fe; color: var(--ai-violet); transition: background .15s;
+}
+.ai-field.working .ai-field-stop { display: grid; }
+.ai-field.working .ai-field-mic { display: none; }
+.ai-field-stop:hover { background: #e6e1fb; }
+.ai-field-stop:focus-visible { outline: 3px solid #e6e1fb; outline-offset: 1px; }
+.ai-field-stop .t-ico { width: 18px; height: 18px; stroke-width: 2.2; }
 @keyframes ai-field-breathe { 50% { box-shadow: 0 0 0 6px rgba(176,153,239,.22); } }
 @media (prefers-reduced-motion: reduce) { .ai-field::before, .ai-field-badge, .ai-field-spin { animation: none !important; } }
 /* The microphone at its end ("Words arrive in colour", picked from 10 proposals, decision 28): a click turns it into a

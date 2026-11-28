@@ -32,7 +32,7 @@
         <% end %>
       <% end %>
     </div>
-    <div class="builder-col" data-controller="instruction" data-action="input->instruction#edited change->instruction#edited"
+    <div class="builder-col" data-controller="instruction" data-action="input->instruction#edited change->instruction#edited keydown.esc@document->instruction#interrupt"
       data-instruction-placeholder-value="<%= t(".instruct") %>" data-instruction-answer-value="<%= t(".answer") %>"
       data-instruction-state-url-value="<%= topic_instruction_path(@topic) %>">
       <section class="card section builder" data-instruction-target="card">
@@ -57,6 +57,9 @@
         <%= render layout: "shared/ai_field" do %>
           <%= form.text_area :text, rows: 1, placeholder: t("topics.edit.instruct"), autocomplete: "off", id: nil,
             aria: { label: t("topics.edit.instruction") }, data: { instruction_target: "input", action: "keydown.enter->instruction#enter" } %>
+          <%# While it works, a × in the microphone's place stops it, and so does Esc. %>
+          <%= tag.button icon(:remove), type: "button", class: "ai-field-stop", title: t("assistant.stop"), aria: { label: t("assistant.stop") },
+            data: { action: "instruction#interrupt" } %>
         <% end %>
         <%= form.file_field :file, hidden: true, id: nil, data: { instruction_target: "file", action: "change->instruction#send" } %>
       <% end %>

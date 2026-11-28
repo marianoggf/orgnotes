@@ -167,6 +167,8 @@ es:
     upload_image: Subir imagen
     upload_pdf: Subir PDF
     close_question: Cerrar
+    stop: Interrumpir
+    stopped: Interrumpiste al asistente.
     feedback:
       question: ¿Te sirvió el asistente?
       up: Me sirvió

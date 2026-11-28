@@ -935,6 +935,23 @@ the issue's open questions, the answers picked:
   yet is saved first, so it can be redone. Going through the draft is also the answer for a card being edited: it's
   the same draft. The card's own version can be seen but not gone back to.
 
+## 43. The assistant on the card can be stopped: a × in the field, or Esc
+
+> "Cuando se manda el prompt, no puede cancelar para interrumpir. Que parezca una x o que con el scape se pueda
+> interrumpir y cuando pase que una bubble lo diga."
+
+A direct ask, so no options round.
+
+- **While it works, a × takes the microphone's place** at the end of the field, the same round button. Esc does the
+  same, unless a modal is open.
+- **The bubble over the card says "Interrumpiste al asistente."**, not asking, so the card and the field are free
+  again at once.
+- **The run ends at its next step**: before each call to Claude, after it, and before each tool. A call already on
+  its way can't be taken back, so what comes after the stop is thrown away, and the run tells the page again how it
+  ended, in case a step of it arrived after the stop's answer.
+- **What it already wrote stays on the card**, saved as one version, so one undo takes it away. What the run added
+  to the conversation no longer goes to Claude, and neither does the instruction, unless it answered a question.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

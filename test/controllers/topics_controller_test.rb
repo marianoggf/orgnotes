@@ -127,6 +127,8 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".builder-col[data-controller=instruction] .builder + form.instruction .ai-field textarea[name=text][rows='1'][placeholder='Decime qué agregar o cambiar']"
     assert_select "form.instruction input[name=topic_id][value='#{topics(:new_draft).id}']"
     assert_select "form.instruction .ai-field[data-controller=microphone] button.ai-field-mic[type=button][aria-label=Hablar]"
+    assert_select "form.instruction .ai-field button.ai-field-stop[type=button][aria-label=Interrumpir][data-action='instruction#interrupt']"
+    assert_select ".builder-col[data-action*='keydown.esc@document->instruction#interrupt']"
     assert_select ".instruction-bar[data-state='']"
     assert_select "form.instruction #instruction_question[data-instruction-target=question]" do
       assert_select ".ask", count: 0
