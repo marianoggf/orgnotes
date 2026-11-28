@@ -16,6 +16,25 @@ class BlocksControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Block::People", @draft.blocks.last.type
   end
 
+  test "the + above a part adds the new block before it" do
+    todo, picture = @draft.blocks.ordered.to_a
+
+    post topic_blocks_url(@draft), params: { type: "text", position: 2 }, as: :turbo_stream
+
+    assert_select "turbo-stream[action=before][target=#{ActionView::RecordIdentifier.dom_id(picture)}] form.part[data-type=text]"
+    assert_equal [ todo, Block.order(:id).last, picture ].map(&:id), @draft.blocks.ordered.ids
+  end
+
+  test "pictures added above a part come in together, in order, before it" do
+    todo, picture = @draft.blocks.ordered.to_a
+    files = [ fixture_file_upload("photo.jpg", "image/jpeg"), fixture_file_upload("photo.jpg", "image/jpeg") ]
+
+    post topic_blocks_url(@draft), params: { type: "picture", files: files, position: 1 }, as: :turbo_stream
+
+    assert_select "turbo-stream[action=before][target=#{ActionView::RecordIdentifier.dom_id(todo)}]", 2
+    assert_equal [ *Block.order(:id).last(2).map(&:id), todo.id, picture.id ], @draft.blocks.ordered.ids
+  end
+
   test "a picture comes in with its file, one block for each picked, across the card" do
     files = [ fixture_file_upload("photo.jpg", "image/jpeg"), fixture_file_upload("photo.jpg", "image/jpeg"), fixture_file_upload("acta.pdf", "application/pdf") ]
 

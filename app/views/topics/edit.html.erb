@@ -24,64 +24,48 @@
     <%= render "shared/me" %>
   </div>
 
-  <div class="new-card">
-    <div class="types">
-      <%# Pictures and videos open the file picker: each file picked comes in as a block of its own. %>
-      <% Block::TYPES.each do |type| %>
-        <% if Block.class_for(type).one_file? %>
-          <%= form_with url: topic_blocks_path(@topic), data: { controller: "upload" } do |form| %>
-            <%= hidden_field_tag :type, type, id: nil %>
-            <button type="button" class="type-pick" data-action="upload#pick">
-              <span class="type-tile"><%= icon(type) %></span><%= t("blocks.types.#{type}") %>
-            </button>
-            <%= form.file_field :files, multiple: true, hidden: true, id: nil, accept: "#{type == "picture" ? "image" : "video"}/*",
-              data: { upload_target: "input", action: "change->upload#submit" } %>
-          <% end %>
-        <% else %>
-          <%= button_to topic_blocks_path(@topic), params: { type: type }, class: "type-pick" do %>
-            <span class="type-tile"><%= icon(type) %></span><%= t("blocks.types.#{type}") %>
-          <% end %>
+  <div class="builder-col" data-controller="instruction" data-action="input->instruction#edited change->instruction#edited keydown.esc@document->instruction#interrupt"
+    data-instruction-placeholder-value="<%= t(".instruct") %>" data-instruction-answer-value="<%= t(".answer") %>"
+    data-instruction-state-url-value="<%= topic_instruction_path(@topic) %>">
+    <%# Parts are added from a + between two of them, or after the last one ("Insert between parts", picked from 10
+        proposals, decision 46): it opens the types there. %>
+    <section class="card section builder" data-instruction-target="card" data-controller="insert"
+      data-action="keydown.esc@document->insert#close click@document->insert#closeOutside">
+      <%= render "topics/title", topic: @topic %>
+      <div class="parts" id="blocks" data-controller="sortable">
+        <% @topic.blocks.each do |block| %>
+          <%= render "blocks/editor", block: block %>
         <% end %>
-      <% end %>
-    </div>
-    <div class="builder-col" data-controller="instruction" data-action="input->instruction#edited change->instruction#edited keydown.esc@document->instruction#interrupt"
-      data-instruction-placeholder-value="<%= t(".instruct") %>" data-instruction-answer-value="<%= t(".answer") %>"
-      data-instruction-state-url-value="<%= topic_instruction_path(@topic) %>">
-      <section class="card section builder" data-instruction-target="card">
-        <%= render "topics/title", topic: @topic %>
-        <div class="parts" id="blocks" data-controller="sortable">
-          <% @topic.blocks.each do |block| %>
-            <%= render "blocks/editor", block: block %>
-          <% end %>
-        </div>
-      </section>
-      <%# Instructions for the assistant, under the card ("Writes, then asks" without asking, picked from 6 rounds of
-          proposals): the bar under it says what it's doing while it writes into the card, then empties. A
-          question from the assistant floats over the card, just above the field, and is answered in the field. %>
-      <%= form_with url: assistant_messages_path, class: "instruction", data: { instruction_target: "form", action: "submit->instruction#send" } do |form| %>
-        <%= form.hidden_field :topic_id, value: @topic.id, id: nil %>
-        <%# Opened while the assistant works or asks, it says so; the end comes over the stream. %>
-        <% if (waiting = @conversation&.waiting) %>
-          <%= render "assistant/messages/question", text: waiting.text, file_request: waiting.file_request %>
-        <% else %>
-          <%= render "assistant/messages/question" %>
-        <% end %>
-        <%= render layout: "shared/ai_field" do %>
-          <%= form.text_area :text, rows: 1, placeholder: t("topics.edit.instruct"), autocomplete: "off", id: nil,
-            aria: { label: t("topics.edit.instruction") }, data: { instruction_target: "input", action: "keydown.enter->instruction#enter" } %>
-          <%# While it works, a × in the microphone's place stops it, and so does Esc. %>
-          <%= tag.button icon(:remove), type: "button", class: "ai-field-stop", title: t("assistant.stop"), aria: { label: t("assistant.stop") },
-            data: { action: "instruction#interrupt" } %>
-        <% end %>
-        <%= form.file_field :file, hidden: true, id: nil, data: { instruction_target: "file", action: "change->instruction#send" } %>
-      <% end %>
-      <% if @conversation&.state == :working %>
-        <%= render "assistant/messages/bar", state: :working, text: t("assistant.steps.working") %>
+      </div>
+      <%= render "blocks/insert", label: t(".add_part"), last: true %>
+      <%= render "blocks/types", topic: @topic %>
+    </section>
+    <%# Instructions for the assistant, under the card ("Writes, then asks" without asking, picked from 6 rounds of
+        proposals): the bar under it says what it's doing while it writes into the card, then empties. A
+        question from the assistant floats over the card, just above the field, and is answered in the field. %>
+    <%= form_with url: assistant_messages_path, class: "instruction", data: { instruction_target: "form", action: "submit->instruction#send" } do |form| %>
+      <%= form.hidden_field :topic_id, value: @topic.id, id: nil %>
+      <%# Opened while the assistant works or asks, it says so; the end comes over the stream. %>
+      <% if (waiting = @conversation&.waiting) %>
+        <%= render "assistant/messages/question", text: waiting.text, file_request: waiting.file_request %>
       <% else %>
-        <%= render "assistant/messages/bar" %>
+        <%= render "assistant/messages/question" %>
       <% end %>
-      <%= render "assistant/feedbacks/form", topic: @topic %>
-    </div>
+      <%= render layout: "shared/ai_field" do %>
+        <%= form.text_area :text, rows: 1, placeholder: t("topics.edit.instruct"), autocomplete: "off", id: nil,
+          aria: { label: t("topics.edit.instruction") }, data: { instruction_target: "input", action: "keydown.enter->instruction#enter" } %>
+        <%# While it works, a × in the microphone's place stops it, and so does Esc. %>
+        <%= tag.button icon(:remove), type: "button", class: "ai-field-stop", title: t("assistant.stop"), aria: { label: t("assistant.stop") },
+          data: { action: "instruction#interrupt" } %>
+      <% end %>
+      <%= form.file_field :file, hidden: true, id: nil, data: { instruction_target: "file", action: "change->instruction#send" } %>
+    <% end %>
+    <% if @conversation&.state == :working %>
+      <%= render "assistant/messages/bar", state: :working, text: t("assistant.steps.working") %>
+    <% else %>
+      <%= render "assistant/messages/bar" %>
+    <% end %>
+    <%= render "assistant/feedbacks/form", topic: @topic %>
   </div>
 
   <%= render layout: "shared/modal", locals: { id: "delete-modal", title: t(".delete") } do %>

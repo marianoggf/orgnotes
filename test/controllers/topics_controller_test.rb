@@ -173,7 +173,8 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to edit_topic_url(topics(:new_draft))
     follow_redirect!
-    assert_select ".type-pick", Block::TYPES.size
+    assert_select ".insert-menu[hidden] .type-pick", Block::TYPES.size
+    assert_select ".part-insert-last .part-insert-btn[aria-label=?]", "Agregar una parte"
     assert_select "a.back", "← Aldea S.A."
   end
 
