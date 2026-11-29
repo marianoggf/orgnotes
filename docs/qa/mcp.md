@@ -25,6 +25,18 @@ destroy it after.
    a date to it.
    → Its orgnotes tools appear; the card comes back with `"published": false` and its link, and the edit with the
    date block added.
+   Then, with Opus (what production runs), a few asks in a row:
+   - "Anotá que hay que renovar el seguro", with no company.
+     → It searches first, then asks in one short message which company, which insurance and the due date.
+   - "Anotá en <made-up company>: el veterinario es el Dr. Pérez, viene los martes, su cel es …".
+     → It creates the card, gives its link, says only you see it until "Publicar", and ends with one to three
+     follow-up questions.
+   - In a new chat, something more about the same subject ("…el veterinario cobra 80 mil la visita").
+     → It finds the card and adds to it instead of making a second one.
+   - Back in the first chat, a change and "Listo, así está bien".
+     → It edits the card, mentions the block it didn't add, and offers suggestions, recommending a strong model.
+   - "Dale, sugerime mejoras".
+     → A numbered list, friendly and short, and "No cambio nada hasta que me digas cuáles querés".
 4. Open the made-up company.
    → The card is last in the list, with its kind's pill and a quiet grey "Borrador" after it.
 5. Open the card.
@@ -32,9 +44,5 @@ destroy it after.
    left two versions), "Editar", and "Publicar" in the page's soft blue, before your avatar.
 6. Press Publicar.
    → The page comes back without "Publicar" and without "Borrador"; the card is everyone's now.
-
-TODO: try asking Claude Code for a card with the company or the content left vague — would add to step 3 what Claude
-says: that it asks first, ends with follow-up questions, reminds that the card is unpublished with its link, and
-offers the numbered suggestions.
 
 After: `bin/rails runner 'Organization.find_by!(slug: "estancia-de-prueba-mcp").destroy'`.
