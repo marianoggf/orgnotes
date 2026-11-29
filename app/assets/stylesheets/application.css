@@ -1100,7 +1100,7 @@ html:has(.modal[open]) { overflow: hidden; }
 }
 .faq-parts li {
   display: inline-flex; align-items: center; gap: 7px; margin: 0; padding: 4px 12px 4px 4px; border-radius: 99px;
-  background: var(--surface); border: 1px solid var(--line); cursor: help; transition: background .15s, border-color .15s;
+  background: var(--surface); border: 1px solid var(--line); cursor: pointer; transition: background .15s, border-color .15s;
 }
 .faq-parts .type-tile { width: 26px; height: 26px; border-radius: 99px; }
 .faq-parts .type-tile svg { width: 15px; height: 15px; }

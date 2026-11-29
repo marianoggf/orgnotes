@@ -12,7 +12,7 @@
 <div class="faq-anatomy" data-controller="anatomy">
   <ul class="faq-parts">
     <% Block::TYPES.each do |type| %>
-      <li tabindex="0" data-part="<%= type %>" data-action="mouseenter->anatomy#show mouseleave->anatomy#hide focus->anatomy#show blur->anatomy#hide">
+      <li tabindex="0" data-part="<%= type %>" data-action="mouseenter->anatomy#show mouseleave->anatomy#hide focus->anatomy#show blur->anatomy#hide click->anatomy#reveal">
         <span class="type-tile"><%= icon(type) %></span><b><%= t("blocks.types.#{type}") %></b>
       </li>
     <% end %>
