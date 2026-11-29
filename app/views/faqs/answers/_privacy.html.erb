@@ -1,6 +1,86 @@
-<%# The app's security measures, each with a check, in two columns where there's room. %>
+<%# The app's security measures, each with a check, in two columns where there's room. Then what leaves the app, and
+    where what you send about the app goes, with both ways of sending it played in CSS on copies of their look
+    (decision 55): the footer's Contanos opens its modal, an idea is typed and sent, and it says thanks; under a card's
+    field a thumb up and then a thumb down open their card, a comment is typed and sent, and the line says thanks.
+    They loop; with reduced motion each stays at its thanks. %>
+<% privacy = "faqs.show.questions.privacy" %>
+<% idea = t("#{privacy}.demo.idea") %>
 <ul class="faq-checks">
-  <% t("faqs.show.questions.privacy.measures").each do |measure| %>
+  <% t("#{privacy}.measures").each do |measure| %>
     <li><span class="faq-check"><%= icon(:check) %></span><span><b><%= measure[:title] %></b><%= measure[:text] %></span></li>
   <% end %>
 </ul>
+<%= faq_t("#{privacy}.simple_html") %>
+<%= faq_t("#{privacy}.feedback_html") %>
+
+<div class="faq-demo faq-demo-contanos" aria-hidden="true">
+  <div class="faq-demo-screen">
+    <div class="faq-demo-backdrop"></div>
+    <div class="modal faq-demo-modal">
+      <div class="modal-head">
+        <span class="modal-title"><%= t("feedbacks.form.title") %></span>
+        <span class="modal-close"><%= close_icon %></span>
+      </div>
+      <div class="faq-demo-views">
+        <div class="faq-demo-form-view">
+          <div class="modal-body form">
+            <div class="faq-demo-box">
+              <span class="faq-demo-input">
+                <span class="faq-demo-placeholder"><%= t("feedbacks.form.placeholder") %></span>
+                <span class="faq-demo-ask" style="--chars: <%= idea.length %>"><%= idea %></span>
+              </span>
+              <span class="faq-demo-spinner"></span>
+            </div>
+          </div>
+          <div class="modal-foot">
+            <span class="btn"><%= t("feedbacks.form.cancel") %></span>
+            <span class="btn primary faq-demo-send"><span><%= t("feedbacks.form.send") %></span><span><%= t("feedbacks.form.sending") %></span></span>
+          </div>
+        </div>
+        <div class="faq-demo-thanks-view">
+          <div class="modal-body feedback-thanks">
+            <div class="feedback-thanks-emoji">🙌</div>
+            <h3><%= t("feedbacks.thanks.title") %></h3>
+            <p><%= t("feedbacks.thanks.body") %></p>
+          </div>
+          <div class="modal-foot"><span class="btn primary faq-demo-done"><%= t("feedbacks.thanks.done") %></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="site-foot faq-demo-foot">
+      <%= t("feedbacks.footer.question") %> <span class="site-foot-link"><%= t("feedbacks.footer.link") %></span>
+    </div>
+  </div>
+</div>
+
+<div class="faq-demo faq-demo-thumbs" aria-hidden="true">
+  <div class="feedback">
+    <div class="feedback-row">
+      <span class="faq-demo-q"><span><%= t("assistant.feedback.question") %></span><span><%= t("assistant.feedback.thanks") %></span></span>
+      <% %w[ up down ].each do |vote| %>
+        <span class="feedback-vote faq-demo-vote-<%= vote %>"><%= icon(:"thumbs_#{vote}") %></span>
+      <% end %>
+    </div>
+    <div class="faq-demo-cards">
+      <% %w[ up down ].each do |vote| %>
+        <% comment = t("#{privacy}.demo.#{vote}") %>
+        <div class="faq-demo-card-<%= vote %>">
+          <div>
+            <div class="feedback-card">
+              <span class="faq-demo-input">
+                <span class="faq-demo-placeholder"><%= t("assistant.feedback.#{vote}_placeholder") %></span>
+                <span class="faq-demo-ask" style="--chars: <%= comment.length %>"><%= comment %></span>
+              </span>
+              <div class="feedback-actions">
+                <span class="btn"><%= t("assistant.feedback.cancel") %></span>
+                <span class="btn primary faq-demo-send"><%= t("assistant.feedback.send") %></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<%= faq_t("#{privacy}.feedback_end_html") %>

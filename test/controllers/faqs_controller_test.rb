@@ -49,14 +49,28 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".faq-answer", text: /%\{/, count: 0
   end
 
-  test "who can see it all says what leaves the app and lists the security measures, each with a check" do
+  test "who can see it all lists the security measures, each with a check, says what leaves the app and plays sending an idea and the thumbs" do
     sign_in_as users(:mariano)
 
     get faq_url
 
     assert_select ".faq-panel[data-id='privacy']" do
       assert_select ".faq-checks ~ .faq-points li", /no lo usa para entrenar su IA y lo elimina/
-      assert_select ".faq-checks ~ .faq-note", /Linear.*micrófono/m
+      assert_select ".faq-checks ~ .faq-note", /Contanos.*pulgares/m
+      assert_select ".faq-demo-thumbs ~ .faq-note", /únicamente a Mariano.*micrófono/m
+      assert_select ".faq-demo-contanos[aria-hidden='true']" do
+        assert_select ".faq-demo-foot .site-foot-link", "Contanos"
+        assert_select ".modal-title", "Enviar una idea o un problema"
+        assert_select ".faq-demo-ask", "Estaría bueno poder ordenar las tarjetas por fecha"
+        assert_select ".feedback-thanks h3", "¡Gracias!"
+      end
+      assert_select ".faq-demo-thumbs[aria-hidden='true']" do
+        assert_select ".faq-demo-vote-up svg"
+        assert_select ".faq-demo-vote-down svg"
+        assert_select ".faq-demo-card-up .faq-demo-placeholder", "¿Qué te gustó?"
+        assert_select ".faq-demo-card-down .faq-demo-placeholder", "¿Qué esperabas que hiciera?"
+        assert_select ".faq-demo-q", /Gracias, lo voy a tener en cuenta/
+      end
       assert_select ".faq-checks li", I18n.t("faqs.show.questions.privacy.measures").size
       assert_select ".faq-checks li .faq-check svg", I18n.t("faqs.show.questions.privacy.measures").size
       assert_select ".faq-checks li b", "Archivos protegidos por la misma sesión."

@@ -249,7 +249,6 @@ es:
         body_html: >-
           <p>Las empresas de la familia, cada una con sus tarjetas, y un asistente que las conoce de memoria. Si algo
           no te sale, la respuesta seguramente está en la lista de al lado: elegí una pregunta y listo.</p>
-          <p class="faq-note">¿No está lo que buscás? Preguntale al asistente, o contanos desde el pie de la página.</p>
       # Each question's answer_html, then its partial in faqs/answers if it has one, then more_html. They can show
       # the app's icons where a button is named (FaqsHelper): %{edit}, %{undo}, %{spark}…
       questions:
@@ -466,7 +465,9 @@ es:
           answer_html: >-
             <p class="faq-lead">Nadie más que nosotros, y sí, es seguro.</p>
             <p>¿Qué medidas protegen la app?</p>
-          more_html: >-
+          # After the measures (faqs/answers/_privacy), with the footer's and the thumbs' animations between
+          # feedback_html and feedback_end_html.
+          simple_html: >-
             <p>Dicho simple: para entrar hay que hacerlo con una cuenta de Google que esté en la lista de la familia;
             cualquier otra, aunque tenga el enlace, se queda en la puerta con un “Esa cuenta no tiene acceso”. No hay
             registro, ni invitaciones, ni forma de pedir permiso desde afuera.</p>
@@ -475,9 +476,16 @@ es:
             las tarjetas que tiene que leer. Y Anthropic tampoco se lo queda: no lo usa para entrenar su IA y lo
             elimina.</li>
             </ul>
-            <p class="faq-note">Dos detalles más: lo que mandás desde <b>Contanos</b> o con un pulgar abajo le llega a
-            Mariano por Linear (tu comentario y un resumen, nunca tus tarjetas), y si usás el micrófono, el navegador
-            manda el audio a Google o a Apple para pasarlo a texto.</p>
+          feedback_html: >-
+            <p class="faq-note">Dos detalles más. Lo que mandás desde <b>Contanos</b>, al pie de cada página, o con los
+            pulgares del asistente:</p>
+          feedback_end_html: >-
+            <p class="faq-note">le llega únicamente a Mariano, y nadie más lo puede ver. Y si usás el micrófono, el
+            navegador manda el audio a Google o a Apple para pasarlo a texto.</p>
+          demo:
+            idea: Estaría bueno poder ordenar las tarjetas por fecha
+            up: Me armó la lista en un segundo
+            down: Esperaba que agregara el teléfono
           # The security measures, each checked against the code: shown as a list with checks (faqs/answers/_privacy).
           measures:
             - title: Autenticación federada con Google (OAuth 2.0), sin contraseñas.

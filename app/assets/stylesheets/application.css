@@ -1428,6 +1428,103 @@ html:has(.modal[open]) { overflow: hidden; }
 @keyframes faq-widget-me { 0%, 31.99% { opacity: 0; transform: translateY(6px); } 33.5%, 100% { opacity: 1; transform: none; } }
 @keyframes faq-widget-typing { 0%, 33.99% { opacity: 0; } 35%, 49.99% { opacity: 1; } 50%, 100% { opacity: 0; } }
 @keyframes faq-widget-answer { 0%, 49.99% { opacity: 0; transform: translateY(6px); } 51.5%, 100% { opacity: 1; transform: none; } }
+/* Contanos (14 seconds): the end of a page with the footer's line. Contanos is pressed and its modal opens, an idea is
+   typed and sent, the spinner works and the modal says thanks; Listo closes it. */
+.faq-demo-contanos { --clock: 14s; }
+.faq-demo-screen { position: relative; display: grid; min-height: 390px; border-radius: 14px; overflow: hidden; }
+.faq-demo-screen > * { grid-area: 1 / 1; }
+.faq-demo-backdrop { background: rgba(40,35,20,.2); opacity: 0; animation: faq-contanos-backdrop var(--clock) infinite both; }
+.faq-demo .faq-demo-modal {
+  position: relative; align-self: start; justify-self: center; margin-top: 20px; width: min(400px, calc(100% - 32px)); max-height: none; overflow: hidden;
+  opacity: 1; transform: none; transition: none; animation: faq-contanos-modal var(--clock) infinite both;
+}
+.faq-demo-modal .modal-close { cursor: default; }
+.faq-demo-views { display: grid; }
+.faq-demo-views > * { grid-area: 1 / 1; }
+.faq-demo-form-view { visibility: hidden; animation: faq-contanos-form var(--clock) infinite both; }
+.faq-demo-thanks-view { animation: faq-contanos-thanks var(--clock) infinite both; }
+.faq-demo-box {
+  position: relative; grid-column: 1 / -1; display: flex; min-height: 7.5em; padding: 9px 12px; border: 1px solid var(--h-fg);
+  border-radius: 12px; background: var(--surface); box-shadow: 0 0 0 3px var(--h-bg);
+}
+.faq-demo-box .faq-demo-input { align-self: start; padding: 0; }
+.faq-demo-box .faq-demo-placeholder { white-space: normal; opacity: 1; animation: faq-contanos-placeholder var(--clock) infinite both; }
+.faq-demo-box .faq-demo-ask { animation: faq-contanos-ask var(--clock) steps(var(--chars)) infinite both; }
+.faq-demo-box .faq-demo-input { animation: faq-contanos-busy var(--clock) infinite both; }
+.faq-demo-spinner {
+  position: absolute; inset: 0; margin: auto; width: 28px; height: 28px; border-radius: 50%; opacity: 0;
+  border: 3px solid var(--accent-soft); border-top-color: var(--accent);
+  animation: ai-spin .8s linear infinite, faq-contanos-spinner var(--clock) infinite both;
+}
+.faq-demo-contanos .faq-demo-send { display: inline-grid; animation: faq-contanos-send var(--clock) infinite both; }
+.faq-demo-contanos .faq-demo-send > * { grid-area: 1 / 1; }
+.faq-demo-contanos .faq-demo-send > :last-child { opacity: 0; animation: faq-contanos-sending var(--clock) infinite both; }
+.faq-demo-contanos .faq-demo-send > :first-child { animation: faq-contanos-send-label var(--clock) infinite both; }
+.faq-demo-done { animation: faq-contanos-done var(--clock) infinite both; }
+.faq-demo-foot { align-self: end; margin: 0 0 14px; }
+.faq-demo-foot .site-foot-link { animation: faq-contanos-link var(--clock) infinite both; }
+@keyframes faq-contanos-link {
+  0%, 3% { text-decoration: none; transform: none; } 4%, 8% { text-decoration: underline; transform: none; }
+  6% { text-decoration: underline; transform: scale(.94); } 9%, 100% { text-decoration: none; transform: none; }
+}
+@keyframes faq-contanos-backdrop { 0%, 8% { opacity: 0; } 10%, 83% { opacity: 1; } 85%, 100% { opacity: 0; } }
+@keyframes faq-contanos-modal {
+  0%, 8% { opacity: 0; transform: translateY(8px) scale(.98); } 10%, 83% { opacity: 1; transform: none; }
+  85%, 100% { opacity: 0; transform: translateY(8px) scale(.98); }
+}
+@keyframes faq-contanos-form { 0%, 58.9% { visibility: visible; } 59%, 100% { visibility: hidden; } }
+@keyframes faq-contanos-thanks { 0%, 58.9% { visibility: hidden; } 59%, 100% { visibility: visible; } }
+@keyframes faq-contanos-placeholder { 0%, 14% { opacity: 1; } 14.01%, 100% { opacity: 0; } }
+@keyframes faq-contanos-ask { 0%, 14% { clip-path: inset(0 100% 0 0); } 36%, 100% { clip-path: inset(0); } }
+@keyframes faq-contanos-busy { 0%, 46.9% { visibility: visible; } 47%, 100% { visibility: hidden; } }
+@keyframes faq-contanos-spinner { 0%, 46.9%, 59%, 100% { opacity: 0; } 47%, 58.9% { opacity: 1; } }
+@keyframes faq-contanos-send { 0%, 43%, 47%, 100% { transform: none; } 45% { transform: scale(.94); } }
+@keyframes faq-contanos-send-label { 0%, 46.9%, 59%, 100% { opacity: 1; } 47%, 58.9% { opacity: 0; } }
+@keyframes faq-contanos-sending { 0%, 46.9%, 59%, 100% { opacity: 0; } 47%, 58.9% { opacity: 1; } }
+@keyframes faq-contanos-done { 0%, 78%, 82%, 100% { transform: none; } 80% { transform: scale(.94); } }
+
+/* The thumbs (16 seconds): the line under a card's field. A thumb up opens its card, a comment is typed and sent, and
+   the line says thanks; then the same with a thumb down. */
+.faq-demo-thumbs { --clock: 16s; }
+.faq-demo-thumbs .feedback { margin: 0; }
+.faq-demo-q { display: grid; margin-right: 4px; }
+.faq-demo-q > * { grid-area: 1 / 1; justify-self: end; }
+.faq-demo-q > :first-child { opacity: 0; animation: faq-thumbs-question var(--clock) infinite both; }
+.faq-demo-q > :last-child { animation: faq-thumbs-thanks var(--clock) infinite both; }
+.faq-demo-vote-up { animation: faq-thumbs-up var(--clock) infinite both; }
+.faq-demo-vote-down { animation: faq-thumbs-down var(--clock) infinite both; }
+.faq-demo-cards { display: grid; }
+.faq-demo-cards > * { grid-area: 1 / 1; display: grid; grid-template-rows: 0fr; opacity: 0; }
+.faq-demo-cards > * > div { min-height: 0; overflow: hidden; margin: 0 -12px; padding: 0 12px 12px; }
+.faq-demo-card-up { animation: faq-thumbs-card-up var(--clock) infinite both; }
+.faq-demo-card-down { animation: faq-thumbs-card-down var(--clock) infinite both; }
+.faq-demo .feedback-card { animation: none; }
+.faq-demo-thumbs .faq-demo-input { padding: 0; min-height: 44px; font-size: 14px; }
+.faq-demo-thumbs .faq-demo-placeholder { opacity: 1; animation: faq-thumbs-placeholder var(--clock) infinite both; }
+.faq-demo-thumbs .faq-demo-ask { animation: faq-thumbs-ask var(--clock) steps(var(--chars)) infinite both; }
+.faq-demo-card-down :is(.faq-demo-placeholder, .faq-demo-ask, .faq-demo-send) { animation-delay: calc(var(--clock) / -2); }
+.faq-demo-thumbs .faq-demo-send { animation: faq-thumbs-send var(--clock) infinite both; }
+@keyframes faq-thumbs-question { 0%, 27.9%, 46%, 77.9%, 96%, 100% { opacity: 1; } 28%, 45.9%, 78%, 95.9% { opacity: 0; } }
+@keyframes faq-thumbs-thanks { 0%, 27.9%, 46%, 77.9%, 96%, 100% { opacity: 0; } 28%, 45.9%, 78%, 95.9% { opacity: 1; } }
+@keyframes faq-thumbs-up {
+  0%, 3.9%, 28%, 100% { background: transparent; color: var(--faint); transform: none; }
+  4%, 27.9% { background: var(--hover); color: var(--text); } 4% { transform: scale(.9); } 6% { transform: none; }
+}
+@keyframes faq-thumbs-down {
+  0%, 53.9%, 78%, 100% { background: transparent; color: var(--faint); transform: none; }
+  54%, 77.9% { background: var(--hover); color: var(--text); } 54% { transform: scale(.9); } 56% { transform: none; }
+}
+@keyframes faq-thumbs-card-up {
+  0%, 4% { grid-template-rows: 0fr; opacity: 0; } 7%, 27% { grid-template-rows: 1fr; opacity: 1; }
+  29%, 100% { grid-template-rows: 0fr; opacity: 0; }
+}
+@keyframes faq-thumbs-card-down {
+  0%, 54% { grid-template-rows: 0fr; opacity: 0; } 57%, 77% { grid-template-rows: 1fr; opacity: 1; }
+  79%, 100% { grid-template-rows: 0fr; opacity: 0; }
+}
+@keyframes faq-thumbs-placeholder { 0%, 9% { opacity: 1; } 9.01%, 49.99% { opacity: 0; } 50%, 100% { opacity: 1; } }
+@keyframes faq-thumbs-ask { 0%, 9% { clip-path: inset(0 100% 0 0); } 20%, 49.99% { clip-path: inset(0); } 50%, 100% { clip-path: inset(0 100% 0 0); } }
+@keyframes faq-thumbs-send { 0%, 23%, 27%, 100% { transform: none; } 25% { transform: scale(.94); } }
 @media (prefers-reduced-motion: reduce) {
   .faq-demo *, .faq-demo .ai-field::before { animation: none !important; }
   .faq-demo .instruction-bar { display: none; }
