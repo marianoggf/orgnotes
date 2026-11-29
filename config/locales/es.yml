@@ -495,6 +495,24 @@ es:
             <p class="faq-tip">%{info}Acá solo responde: no cambia ninguna tarjeta. Para que escriba en una, abrila con
             <span class="faq-btn">%{edit}Editar</span> y pedíselo en el campo de abajo. Lo cerrás con la
             <span class="faq-btn faq-btn-round">%{remove}</span>, con <kbd>Esc</kbd> o tocando afuera.</p>
+        claude:
+          question: ¿Puedo anotar algo desde Claude, sin abrir la app?
+          answer_html: >-
+            <p class="faq-lead">¡Sí! Conectás orgnotes a tu Claude una sola vez y después le pedís, en cualquier charla,
+            que anote algo en una empresa.</p>
+            <ol class="faq-steps">
+            <li>Agregás el conector orgnotes en tu Claude (Mariano te pasa la dirección).</li>
+            <li>Claude te pide conectar: se abre el navegador, entrás con tu Gmail de siempre y tocás
+            <span class="faq-btn">Permitir</span>.</li>
+            <li>Listo: le decís, por ejemplo, “anotá que la habilitación del local vence el 15 de marzo”.</li>
+            </ol>
+          more_html: >-
+            <p>Claude mira primero las tarjetas que ya hay, te pregunta si algo no está claro, arma la tarjeta o cambia
+            una que exista, y te pasa el link. Al final te hace un par de preguntas por si querés ajustar algo, y si le
+            decís que sí, te sugiere mejoras revisando las otras tarjetas de la empresa.</p>
+            <p class="faq-tip">%{info}Lo que Claude crea queda como <b>Borrador</b>: solo lo ves vos hasta que entrás a la
+            tarjeta y tocás <span class="faq-btn">Publicar</span>. Y cada cambio que hace queda en el
+            <span class="faq-btn faq-btn-round">%{history}</span> Historial, así que se deshace como cualquier otro.</p>
         privacy:
           question: ¿Quién puede ver todo esto? ¿Es seguro?
           answer_html: >-
@@ -532,6 +550,8 @@ es:
               text: Solo entran los emails declarados en la configuración de la app.
             - title: Autenticación obligatoria en cada endpoint.
               text: Toda request sin sesión válida se redirige a la pantalla de entrada.
+            - title: El conector de Claude entra con la misma cuenta de Google (OAuth 2.1 con PKCE).
+              text: Cada conexión se aprueba a mano con Permitir; sus tokens se guardan solo como hash (SHA-256), vencen solos y solo sirven para leer, crear y editar tarjetas.
             - title: Archivos protegidos por la misma sesión.
               text: Fotos, videos y documentos solo se sirven a usuarios autenticados.
             - title: Cookie de sesión firmada con HMAC, HttpOnly y SameSite.
