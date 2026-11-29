@@ -52,8 +52,10 @@
       <% else %>
         <%= render "assistant/messages/question" %>
       <% end %>
+      <%# Opened from a button the widget offered, what you told it is already in the field, for you to send. %>
       <%= render layout: "shared/ai_field" do %>
-        <%= form.text_area :text, rows: 1, placeholder: t("topics.edit.instruct"), autocomplete: "off", id: nil,
+        <%= form.text_area :text, value: flash[:instruction], autofocus: flash[:instruction].present?, rows: 1,
+          placeholder: t("topics.edit.instruct"), autocomplete: "off", id: nil,
           aria: { label: t("topics.edit.instruction") }, data: { instruction_target: "input", action: "keydown.enter->instruction#enter" } %>
         <%# While it works, a × in the microphone's place stops it, and so does Esc. %>
         <%= tag.button icon(:remove), type: "button", class: "ai-field-stop", title: t("assistant.stop"), aria: { label: t("assistant.stop") },

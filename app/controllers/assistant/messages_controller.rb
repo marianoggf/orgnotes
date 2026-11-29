@@ -31,6 +31,6 @@ class Assistant::MessagesController < ApplicationController
     def open_topic
       return if @conversation.on_faq?
 
-      @conversation.organization.topics.saved.visible_to(Current.user).find_by(id: params[:open_topic_id]) if params[:open_topic_id].present?
+      @conversation.visible_topic(params[:open_topic_id]) if params[:open_topic_id].present?
     end
 end

@@ -160,6 +160,10 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".faq .ai textarea[placeholder='Preguntame cómo se usa']"
     assert_select ".ai input[name=faq]"
     assert_select ".ai input[name=organization_id]", 0
+    assert_select ".faq > .ai .ai-intro" do
+      assert_select "h3", "¿En qué te ayudo?"
+      assert_select "p", "Conozco estas preguntas frecuentes y cómo se usa la app."
+    end
     assert_select ".faq-welcome .faq-note", /Preguntale al asistente/
   end
 end
