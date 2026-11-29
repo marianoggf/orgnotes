@@ -25,6 +25,8 @@ Rails.application.routes.draw do
   resource :settings, only: %i[ show update ]
   # How the app is used, from the avatar menu.
   resource :faq, only: :show
+  # The welcome bubble on the home page, closed for good.
+  resource :welcome, only: :destroy
   # An idea or a problem, from the footer of every page.
   resources :feedbacks, only: :create
   # The model's slider beside the assistant's button, to try things out on a cheaper model: never in production.
