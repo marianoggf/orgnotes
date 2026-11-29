@@ -297,7 +297,8 @@ AI is designed for the real app (Rails, a server, users), not for this prototype
   only when the text clearly isn't enough.
 - **Order of work:** first a proof of concept of the form assistant in this HTML (below), then the Rails app.
 - Proposed and not confirmed: Hotwire for the front; an MCP connector, so the same read actions work from a Claude
-  session or another AI.
+  session or another AI. (Hotwire was taken in 19. The connector came with decision 54, and it writes: it creates
+  cards, unpublished, and edits them, each edit a version.)
 
 **The proof of concept** (a direct ask, no options round): on the card form, under the card, a bar with a
 microphone, a place to type ("Decime qué agregar o cambiar") and a send button. A click on the microphone listens
@@ -1145,6 +1146,65 @@ The initials are part of how the circle looks, like its colour, so they're chang
   one has to ask "¿dónde pasó?". The app keeps it too (`feedbacks`), with the code's revision.
 - Not now: sending it through the assistant (decision 17 holds: the assistant never saves), screenshots, and
   telling the sender what came of it.
+
+## 54. Claude connects to orgnotes as an MCP connector, and its cards start unpublished
+
+> "Sign-in is Google, as the app already does it." "Add a new state, a draft. Each draft is visible only to the user
+> creating it, until it's published with a button ('Publicar'). So it's saved but not public." (MAR-8, the owner's
+> words, translated.) A stand-alone mock of the whole flow came first (`~/general/orgnotes-mcp/mock/server.py`).
+
+**Connecting.** Claude (Claude Code now; claude.ai and the phone once the app is online) adds orgnotes as a custom
+connector at `<app>/mcp`.
+- **The sign-in is the app's own**: the consent page sits behind the same session as every page, so without one it
+  goes through Google's (or the developer one, locally) with the same allow list, and comes back. No email rule of
+  its own. Then a short page, "Conectar Claude con orgnotes": who you are, what Claude will be able to do, Cancelar
+  and Permitir inline. A small direct ask, so no options round; it's a sibling of the sign-in card.
+- **An OAuth 2.1 server written out, no gem** (the plan's few-gems rule): the protected resource and authorization
+  server metadata, dynamic client registration, the consent page with PKCE S256 only, and the token endpoint for codes
+  and refresh tokens (`OAuth::Client`, `OAuth::Code`, `OAuth::Token`, `OAuth::Authorization`). Doorkeeper would do the
+  same with a gem and its own tables and screens. Secrets, codes and tokens are kept as SHA-256 digests. A code lasts
+  five minutes and works once; an access token lasts an hour; a refresh token lasts 90 days and works once, so it
+  rotates. A token stops working when its user leaves the allow list. Redirect addresses are https, or http to this
+  machine (Claude Code listens there while you sign in).
+- **The MCP endpoint is stateless JSON-RPC over POST** (Streamable HTTP answered as `application/json`): no session id
+  and no event stream, so GET and DELETE answer 405. Without a good token it's a 401 whose `WWW-Authenticate` points
+  at the resource metadata, which is how Claude finds the rest. A browser `Origin` other than the app's is turned
+  away. The registration, token and MCP endpoints are API controllers, with no cookies and so no CSRF token; the
+  consent page keeps both. Every address comes from the request, so it works once online as is (behind a TLS proxy,
+  with `config.assume_ssl`).
+
+**The tools**, in `app/models/mcp/tools/`: `list_organizations`, `read_organization`, `search_cards`, `read_card`,
+`create_card` and `edit_card`. Reading comes first because Claude has to find the card to change and check a card
+against the others. Block content is the in-app assistant's schema (`Assistant::Tools::CONTENT`), for the same eight
+types; pictures, videos and documents are only read. A tool's mistake comes back as an `isError` result saying what
+to fix, never as a protocol error.
+- `search_cards` matches words, accents and case aside, in one company or all, best first. Not Claude, as the
+  in-app search (30) is: the caller is already Claude, and it can read what it finds.
+- `edit_card` takes a title, a kind and a list of changes to the blocks (add, replace, remove, move), applied all
+  or none. **Each call is one version of the card** (`Topic#revise`, `save_card`'s rules), so it can be undone from
+  the card's history or its form, published or not. A draft left open on the card is brought to it, so its next save
+  doesn't take the card back; a form open at that very moment would lose track of its blocks, which is rare enough
+  for a family.
+- **How Claude behaves** is in the server's `instructions` and the tools' descriptions, in English, telling it to
+  talk Spanish: ask what's really unclear before and during the work, and no more; end with short follow-up
+  questions; remind that the card is unpublished, with its link; once the user says it's done, offer suggestions,
+  recommending a strong model for that step (Claude Opus 5.5 at high effort or above), and give them as a numbered
+  list after reviewing the card and the company's other cards for conflicts and repeats.
+
+**Unpublished cards.**
+- **Named `published` (a boolean) and `creator`** on topics, not `draft` and `publish`, which already are the form's
+  working copy and "Ver completo" (20, 35). `Topic#make_public` is "Publicar". The column defaults to true, so every
+  card there was, every card the app makes and anything an older checkout writes to the shared development database
+  is published; a nullable `published_at` would have left those hidden from everyone.
+- **Only the connector's cards start unpublished; the app's own cards stay as decision 35 has them**, published as
+  they're saved. That's the agent's call, not the owner's: widening it is setting `published: false` and the creator
+  where the app makes a card. Cards made in the app have no creator, for now.
+- **Only its creator sees an unpublished card**: in the company's list, with a quiet grey "Borrador" after its kind;
+  in the search; in the in-app assistant's context, marked `unpublished`; and its page, where "Publicar", in the
+  page's soft blue, sits in the top row after "Editar", and "· Borrador" follows "Actualizada". Anyone else gets a
+  404, for the card and for a copy of it to edit. Publicar isn't an edit, so "Actualizada" stays; the page flashes.
+- **Someone leaving takes their unpublished cards along**, since nobody else could ever see them; their published
+  cards stay, without a creator.
 
 ## Standing rules that came out of all this
 
