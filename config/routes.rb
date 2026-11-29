@@ -27,6 +27,8 @@ Rails.application.routes.draw do
   resource :settings, only: %i[ show update ]
   # How the app is used, from the avatar menu.
   resource :faq, only: :show
+  # The company pages' look, light or Nocturo, from the avatar menu.
+  resource :theme, only: :update
   # Every company's cards as a CSV, from the avatar menu (decision 62).
   resource :export, only: :show
   # The welcome bubble on the home page, closed for good.

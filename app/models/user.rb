@@ -9,6 +9,8 @@ class User < ApplicationRecord
   before_destroy { created_topics.where(published: false).destroy_all }
   has_many :created_topics, class_name: "Topic", foreign_key: :creator_id, inverse_of: :creator, dependent: :nullify
   has_one_attached :avatar
+  # How the company pages look to them, picked from the avatar menu: the light one, or Nocturo, a night sky.
+  enum :theme, { classic: "classic", nocturo: "nocturo" }, default: "classic", validate: true
 
   normalizes :email, with: ->(email) { email.strip.downcase }
 

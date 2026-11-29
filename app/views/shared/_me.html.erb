@@ -12,6 +12,8 @@
     <%= link_to faq_path, class: "me-item", role: "menuitem" do %><%= icon(:faq) %><%= t("me.faq") %><% end %>
     <button class="me-item" type="button" role="menuitem" aria-haspopup="dialog"
       data-action="menu#close modal#open" data-modal-id-param="export-modal"><%= icon(:download) %><%= t("me.export") %></button>
+    <% other_theme = Current.user.nocturo? ? "classic" : "nocturo" %>
+    <%= button_to theme_path, method: :patch, params: { theme: other_theme }, class: "me-item", role: "menuitem" do %><%= icon(other_theme == "nocturo" ? :moon : :sun) %><%= t("me.theme.#{other_theme}") %><% end %>
     <hr class="me-hr">
     <%= button_to session_path, method: :delete, class: "me-item", role: "menuitem" do %><%= icon(:logout) %><%= t("me.sign_out") %><% end %>
   </div>

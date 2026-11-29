@@ -58,6 +58,9 @@ es:
     faq: Preguntas frecuentes
     sign_out: Cerrar sesión
     export: Descargar todo
+    theme:
+      nocturo: Tema Nocturo
+      classic: Tema claro
     export_modal:
       title: Descargar todo
       body: Te bajás un archivo CSV, que se abre con Excel, Sheets o Numbers, con las tarjetas de todas las empresas, una por fila, con lo que dicen como texto. Las fotos, los videos y los documentos no van.

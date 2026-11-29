@@ -1375,6 +1375,25 @@ closed button and a line under the field.
   or new field in a section's content) updates the CSV in the same branch, so nothing gets lost from the download
   or comes out wrong. A test fails when a block type is neither turned into text nor left out on purpose.
 
+## 63. Nocturo, a dark theme for the company page, switched from the avatar menu
+
+- **Why:** a darker look for the company page was asked for (MAR-42), picked from 20 proposals on a copy of
+  Aldebarán's real page: "Observatorio nocturno", now called Nocturo. A deep indigo sky with a few stars, violet
+  surfaces, Georgia for the company's name and the cards' titles, a round logo that glows.
+- **Each user picks it for themselves**, kept on the user (`users.theme`: `classic` or `nocturo`), so it follows
+  them to any device. The avatar menu has one item that offers the other one ("Tema Nocturo" with a moon, "Tema
+  claro" with a sun); it switches at once and comes back to the same page. A toggle, not a settings page, since
+  there are two.
+- **Only the company page turns dark**, which is what the ticket asks for. The home page, the cards and the rest
+  stay light for now; the item is in the menu everywhere, as the menu is the same on every page.
+- **The company's branding stays as picked**: its logo, cover and picture, and the colour of its letters, which are
+  set inline over the page's `--h-*`. What's around them (surfaces, tints, buttons) takes Nocturo's violet.
+- **The kinds keep their colours** (decision 47), mixed with the dark surface instead of white, so they still tell
+  the cards apart; the proposal painted every tile lilac.
+- **The AI keeps its blue, violet and lilac** (decision 23), a little brighter to read on the dark.
+- **Only CSS over the same markup**: `body.theme-nocturo` redefines the colour variables and restyles a few pieces,
+  at the end of `application.css`. Nothing in the page changes, so every feature works the same in both.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

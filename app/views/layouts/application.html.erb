@@ -20,7 +20,7 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body <%= tag.attributes(data: { depth: yield(:depth).presence }) %>>
+  <body <%= tag.attributes(class: ("theme-#{yield(:theme)}" if content_for?(:theme)), data: { depth: yield(:depth).presence }) %>>
     <main class="wrap">
       <%= yield %>
     </main>

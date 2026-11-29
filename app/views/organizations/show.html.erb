@@ -1,5 +1,6 @@
 <% content_for :title, "#{@organization.name} · #{t("app.name")}" %>
 <% content_for :depth, 1 %>
+<% content_for :theme, "nocturo" if Current.user.nocturo? %>
 
 <%= turbo_stream_from Current.user, @organization %>
 <div class="company" data-controller="modal">
