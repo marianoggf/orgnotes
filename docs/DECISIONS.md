@@ -1318,6 +1318,25 @@ to fix, never as a protocol error.
   doesn't send anything itself.
 - **The welcome invites to ask it again**, in its `.faq-note`.
 
+## 60. The widget offers the card to update, or a new one, for what the cards don't have
+
+> "Que el widget, cuando le contás algo que las tarjetas no tienen, ofrezca el link a la tarjeta para actualizarla o
+> sugiera crear una nueva." (MAR-45, the owner's words.)
+
+- **It still only reads: it proposes, never writes.** A tool of its own, `offer_card` (`Assistant::Tools::WIDGET`,
+  not on the card form), takes a card's `topic_id`, or none for a new card, and the instruction for that card's
+  assistant. Running it changes nothing; it checks the card is one of the organization's that the user can see.
+- **A button under the answer, like the upload button.** The bubble shows "Actualizar «título»" for each card
+  offered and "Crear tarjeta" for a new one, at most three, one per card, read back from the run's `offer_card`
+  calls (`Assistant::Message#offers`). They are the pencil and "+ Agregar tarjeta" (`topics#create`), so the draft
+  is made the way it always is. Same look as the upload button: no options round, since it's a sibling of it.
+- **What you told it goes along, but isn't sent.** The button carries the instruction; `topics#create` puts it in
+  the flash (cut at 1,000 characters, since the flash lives in the session's cookie) and the form opens with it in
+  the field, focused. You read it and send it with Enter, or change it: the assistant on the form never acts on
+  something you haven't sent. The flash means a reload doesn't bring it back.
+- **Only when it's clear you're telling it something** the cards don't have or contradict: never for a plain
+  question, nor for what the cards already say. That's in its prompt, not in code.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

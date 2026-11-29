@@ -9,6 +9,8 @@ module Assistant::Tools
   CHANGING = %w[ set_title set_kind add_block add_picture replace_block remove_block ].freeze
   # What it may read, everywhere.
   READ = %w[ ReadOrganization RequestFile ].freeze
+  # What only the widget has: it changes nothing, but can offer a card to put what the user told on.
+  WIDGET = %w[ OfferCard ].freeze
 
   # Anthropic runs these searches itself and hands back the results with their sources.
   WEB_SEARCH = {
@@ -38,7 +40,7 @@ module Assistant::Tools
   WRITABLE = %w[ text list todo people event link number place ].freeze
 
   def self.for(conversation)
-    names = conversation.on_form? ? READ + FORM : READ
+    names = conversation.on_form? ? READ + FORM : READ + WIDGET
     names.map { |name| const_get(name).new(conversation) }
   end
 end

@@ -911,6 +911,8 @@ body:has(.ai) .slider { right: 94px; }
 .ai-it { align-self: flex-start; background: var(--h-tint); color: var(--text); border-bottom-left-radius: 6px; }
 .ai-it .btn { margin-top: 8px; padding: 7px 14px; background: var(--surface); color: var(--h-fg); white-space: nowrap; }
 .ai-it .btn:hover { background: var(--h-bg); }
+.ai-offers { display: flex; flex-wrap: wrap; gap: 0 8px; white-space: normal; }
+.ai-offers .btn { white-space: normal; text-align: left; }
 .ai-faq-link { color: var(--h-fg); font-weight: 600; }
 .ai-typing { display: none; align-self: flex-start; gap: 4px; padding: 13px 14px; border-radius: 18px 18px 18px 6px; background: var(--h-tint); }
 .ai.working .ai-typing { display: flex; }

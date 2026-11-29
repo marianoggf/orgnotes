@@ -1,8 +1,10 @@
-<%# One bubble: what you said on the right, its answers on the left. A file request carries its upload button. %>
+<%# One bubble: what you said on the right, its answers on the left. A file request carries its upload button; an
+    answer to something the cards don't have carries the buttons to the cards it offers (assistant_offers). The bubble
+    keeps the text's line breaks, so nothing is written between its tags. %>
 <% if message.from_user? %>
   <div class="ai-msg ai-me"><%= message.text %></div>
 <% else %>
   <% request = message.file_request if message == message.conversation.waiting %>
   <% pdf = request&.dig("input", "kind") == "pdf" %>
-  <div class="ai-msg ai-it"><%= assistant_text(message) %><% if request %><div><%= tag.button t(pdf ? "assistant.upload_pdf" : "assistant.upload_image"), type: "button", class: "btn ai-upload", data: { action: "assistant#upload", assistant_accept_param: pdf ? "application/pdf" : "image/*" } %></div><% end %></div>
+  <div class="ai-msg ai-it"><%= assistant_text(message) %><% if request %><div><%= tag.button t(pdf ? "assistant.upload_pdf" : "assistant.upload_image"), type: "button", class: "btn ai-upload", data: { action: "assistant#upload", assistant_accept_param: pdf ? "application/pdf" : "image/*" } %></div><% end %><%= assistant_offers(message) %></div>
 <% end %>

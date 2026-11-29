@@ -14,4 +14,21 @@ module AssistantHelper
       end
     end)
   end
+
+  # The cards the widget offers under its answer (Assistant::Message#offers): "Actualizar «title»", or "Crear
+  # tarjeta". Each opens the card's form, as the pencil or "+ Agregar tarjeta" would, with the instruction in its
+  # field, to send if they want.
+  def assistant_offers(message)
+    offers = message.offers
+    return if offers.empty?
+
+    organization = message.conversation.organization
+    tag.div class: "ai-offers" do
+      safe_join(offers.map do |offer|
+        topic = offer[:topic]
+        label = topic ? t("assistant.offer.update", title: topic.title.presence || t("untitled")) : t("assistant.offer.create")
+        button_to label, organization_topics_path(organization), params: { original_id: topic&.id, instruction: offer[:instruction] }.compact, class: "btn ai-offer"
+      end)
+    end
+  end
 end
