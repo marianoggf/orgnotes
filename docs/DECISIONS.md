@@ -398,7 +398,8 @@ to the prototype and to the sections above.
 **Signing in (step 2)**
 
 - **The allowed emails live in `config/application.rb`** (`config.x.allowed_emails`): the list isn't a secret, and
-  it reads better there than in the credentials. Only `marianoggf@gmail.com` for now.
+  it reads better there than in the credentials. Mariano's, and since MAR-32 Cris's, Nati's and Mauri's Google
+  accounts, so they can get in when they sign up.
 - **Google's email must be verified**, and Google always asks which account to use (`prompt: select_account`).
 - **The sign-in page** is one quiet centred card (option 9, "Private", picked from a page of alternatives): a small
   lock in a soft accent circle, "Entrar", and a muted "Solo para la familia" under it, then the full-width dark
@@ -1146,7 +1147,87 @@ The initials are part of how the circle looks, like its colour, so they're chang
 - Not now: sending it through the assistant (decision 17 holds: the assistant never saves), screenshots, and
   telling the sender what came of it.
 
-## 54. The assistant proposes improvements to a card, beside it, offered after editing
+## 54. The frequent questions are reached from the avatar menu
+
+> "Sección de preguntas frecuentes (FAQ) sobre cómo usar la app" (MAR-35), option 4, "Avatar menu"
+
+- **"Preguntas frecuentes", with a ? icon, is the avatar menu's second item, right under "Configuración"** and in
+  the same group ("Avatar menu", picked from 10 proposals: footer links, a ? or "Ayuda" by the avatar, a floating
+  pill, a hint under the search). The menu is now your name and email, *Configuración*, *Preguntas frecuentes*, a
+  hairline, *Cerrar sesión* (decision 29 had kept it to Configuración alone).
+- It opens a page of its own, `/faq`, in the app's usual layout. What the page holds and how it looks is decided
+  apart.
+
+## 55. The frequent questions: a list in a card, one answer at a time
+
+> "El sidebar tiene que ser tipo card, donde están todas las Q de FAQ. Cada vez que se hace click en una Q debería
+> cargarse el HTML correspondiente", "Tiene que tener una entrada de bienvenida", then "?o=0", "sacale esto de
+> 'tarjetas'. No va a tener subdivisión"
+
+- **A card on the left lists every question, with "Bienvenida" first and a hairline under it; a big card on the
+  right shows the one picked** ("Lista simple", picked from 3 proposals, after two rounds of 10: accordions,
+  tabs, a search box, bubbles, an index on the side or on top). The list has no themes: one plain run of questions.
+- **Every answer is already in the page, hidden**; a click shows it in place of the one showing, without a request.
+  The address keeps it (`/faq#search`), so a link can open one question.
+- **The page opens on the welcome**, under the home page's sky at the same hour, with its greeting (decision 27).
+- **The questions and answers are written in `es.yml`**, like every other text: a static page, nothing in the
+  database. An answer that needs more than text has a partial in `faqs/answers`, shown between its text and the
+  rest of it.
+- **The first five questions**, in this order: what a card is (its kinds and every part it can hold, read from
+  the app itself, with the form's icons), whether the assistant can write on a card for you, how to get back what
+  was deleted or changed by mistake (undo and redo, the history, the nightly backup), how to find something in a
+  company (the search), and who can see all this and whether it's safe (only the allowed accounts; what goes out
+  to Claude, and that Anthropic doesn't train on it and deletes it; the app's security measures, each checked in the
+  code; and, last and quieter, what goes to Linear and the browser's speech service). > "que quede claro que es para cualquier
+  cosa": a card is a blank page for anything about a company.
+- **The text reads like the app**: a button named in an answer is a small chip like the real one, with its icon
+  (`FaqsHelper` lets es.yml show the app's icons as `%{undo}`, `%{edit}`…), keys are keys, how-tos are numbered
+  steps, a tip sits on the soft blue's tint, and the security measures are a list of checks.
+- **Three answers play what they say**, each with a small animation on copies of the real pieces and the real
+  texts: the assistant's (the card form, its field and bar: it writes a list, then you tick a task and type another
+  by hand, and the card saves itself), the undo's (a part taken away with its × and brought back with Deshacer) and
+  the search's (the box and its list). Pure CSS, no controller: they loop calmly, start over when their answer
+  opens, and with reduced motion stay at how they end.
+- **The tone sells it a little**, without overdoing it: the assistant is "lo mejor de la app", the autosave is good
+  news in a banner, and the search gets a teleshopping line ("¿No estás cansado de no acordarte la palabra
+  exacta?").
+
+## 56. A welcome on the home page: the sun brings the frequent questions
+
+> "Banner de bienvenida con acceso a FAQ" (MAR-37), "En el home. Que sea bonito, sobre todo en el contexto de la
+> página", then the sun: "Cómo saliendo de las montañas con gafas de sol…"
+
+- **A speech bubble under the mountains** ("Bubble on the mountains", picked from 10 proposals: a handwritten line in
+  the sky, a soft card above the list, the bubble, each with three texts), brought by **the sun as a character**. It
+  starts as the usual sun and stays a moment; turns round slowly where it is, showing it had its back to you and wears
+  sunglasses; rises out of the mountains growing to about twice the size; takes its time taking the glasses off; tilts
+  its face (not the circle) as if sizing you up and straightens back; asks; and a few seconds later a smile forms
+  slowly. It starts and ends as the hour's own sun, in its place and colour (low and orange at dusk, pale at night),
+  and is the day's sun while it's up; when it's over the usual sun or moon fades back in where it is.
+- **What it says**, in the user's words: "Esto es nuevo para vos y sé que por ahí la tecnología no es lo tuyo.
+  ¿Por qué no mirás *esta página* primero?", the link going to the frequent questions (decision 55).
+- **You answer from two bubbles of your own** under its question, each coming out of your circle as in the menu,
+  on the right as in a chat, their tips on the right: "Dale, vamos a verlo" does what the link does, "No se me
+  cantan las pelotas" what the × does.
+- **Its × doesn't end it**: "¿Sos medio cabeza de termo, ah?", then the sun goes to your avatar, slowly reaches
+  out and presses it, and as the menu opens moves beside it to point at *Preguntas frecuentes* with both hands:
+  "Cuando se te llene el culo de preguntas, hacé click acá en “Preguntas frecuentes”. Salame." The tease has no
+  ×. For 3 seconds nothing can be done; then the only two things that can be clicked are *Preguntas frecuentes* in
+  the menu and the bubble's ×, which closes the menu and sends the sun back the way it came: glasses on, back
+  between the mountains while it shrinks, and it turns its back again, as the usual sun. Not the page, not the rest
+  of the menu, not Esc.
+- **The bubbles float over the page**, which doesn't move or make room for them. **Until the sun is back in its
+  place (or you've gone to the frequent questions), nothing but the bubbles can be clicked**, apart from
+  *Preguntas frecuentes* once the sun has pointed at it for 3 seconds: it's only once.
+- **It's closed for good, per user, in the database** (`users.welcome_closed_at`), at the first × or at the link,
+  not in the browser, so it doesn't come back on another device. The rest plays out in that same visit and never
+  again. A change to the frequent questions doesn't bring it back.
+- Closing it is `DELETE /welcome`: back home from the × without JavaScript, on to `/faq` from the link, and in the
+  background (JSON) when the sun still has things to say. Without JavaScript it's only the first bubble.
+- With reduced motion it's the end of the start at once: the sun up, facing you, no glasses, smiling, the bubble
+  showing.
+
+## 57. The assistant proposes improvements to a card, beside it, offered after editing
 
 > "Que el asistente proponga una mejora de una tarjeta, con el antes y después, y se le puedan pedir cambios"
 > (MAR-13), "?o=1 sin dudas", "Vamos con la nueve"

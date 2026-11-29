@@ -55,6 +55,7 @@ es:
       footer: "Pedido %{id} · versión %{revision} · %{date}"
   me:
     settings: Configuración
+    faq: Preguntas frecuentes
     sign_out: Cerrar sesión
 
   sessions:
@@ -69,6 +70,14 @@ es:
       not_allowed: Esa cuenta no tiene acceso.
 
   organizations:
+    welcome:
+      ask_html: "Esto es nuevo para vos y sé que por ahí la tecnología no es lo tuyo. ¿Por qué no mirás %{link} primero?"
+      link: esta página
+      "yes": Dale, vamos a verlo
+      "no": No se me cantan las pelotas
+      tease: "¿Sos medio cabeza de termo, ah?"
+      point: Cuando se te llene el culo de preguntas, hacé click acá en “Preguntas frecuentes”. Salame.
+      close: Cerrar
     index:
       greeting:
         day: "¡Buen día!"
@@ -253,6 +262,297 @@ es:
       remove_block: Saco una parte
       read_organization: Miro otra empresa
       request_file: Te pido un archivo
+
+  faqs:
+    show:
+      title: Preguntas frecuentes
+      back: ← Todas las empresas
+      welcome:
+        label: Bienvenida
+        title: Acá te contamos cómo se usa todo esto
+        body_html: >-
+          <p>Las empresas de la familia, cada una con sus tarjetas, y un asistente que las conoce de memoria. Si algo
+          no te sale, la respuesta seguramente está en la lista de al lado: elegí una pregunta y listo.</p>
+      # Each question's answer_html, then its partial in faqs/answers if it has one, then more_html. They can show
+      # the app's icons where a button is named (FaqsHelper): %{edit}, %{undo}, %{spark}…
+      questions:
+        cards:
+          question: ¿Qué es una tarjeta?
+          answer_html: >-
+            <p class="faq-lead">Una tarjeta es una hoja en blanco para guardar lo que quieras de una empresa.</p>
+            <p>El teléfono del contador, cuándo vence el alquiler, lo que se decidió en la última reunión, la foto del
+            medidor, el PDF del contrato o esa idea que no querés olvidarte: si es de la empresa y te sirve tenerlo a
+            mano, va en una tarjeta. Cada empresa tiene las suyas, y cada una es solo un título con lo que le quieras
+            poner abajo. Sin formularios ni campos obligatorios: la armás a tu gusto.</p>
+            <p>Para encontrarlas de un vistazo, cada tarjeta lleva un tipo al lado del título:</p>
+          parts_html: <p>Y adentro le podés poner todas estas partes, las que quieras y en el orden que quieras:</p>
+          part_kinds:
+            text: Un párrafo, para contar lo que haga falta.
+            list: Ítems sueltos, uno abajo del otro.
+            todo: Cosas por hacer, que se tachan cuando están hechas.
+            people: Quién es quién, con su nombre y su rol.
+            event: Lo que pasó o lo que viene, con su fecha.
+            link: Páginas web, a un clic.
+            number: "Una cifra y de qué es: un monto, una medida, una cuota."
+            picture: Fotos a todo el ancho, que se abren en grande.
+            video: Se miran ahí mismo, sin salir de la tarjeta.
+            document: PDFs y otros archivos, a mano para abrirlos.
+            place: Una dirección y qué hay ahí, con su mapa.
+          anatomy:
+            label: Anatomía de una tarjeta
+            hint: Pasá el mouse por cada parte para ver qué es.
+            kind: Propiedades
+            title: Galpón para alquilar
+            parts:
+              text: Cris armó el inventario del sector 4 para alquilar el galpón si aparece alguien interesado.
+              list:
+                - Portón para camiones
+                - Oficina y baño
+                - Luz trifásica
+              todo:
+                - Armar el inventario
+                - Sacar fotos con luz de día
+                - Publicar el aviso
+              people:
+                - name: Cris
+                  role: Armó el inventario
+                - name: Pablo
+                  role: Midió el galpón
+              event:
+                - when: 17 sep 2026
+                  what: Inventario listo
+                - when: oct 2026
+                  what: Mostrarlo a interesados
+              link: zonaprop.com.ar
+              number:
+                - figure: 7,20 m
+                  what: de alto, según Pablo
+                - figure: 450 m²
+                  what: de superficie
+              picture: ""
+              video: Recorrida por dentro · 0:48
+              document: Inventario sector 4
+              place:
+                address: Ruta 7 km 12, parque industrial
+                note: Entrada por el portón de atrás
+          steps_html: >-
+            <ol class="faq-steps">
+            <li>En la página de la empresa, tocá <span class="faq-btn">+ Agregar tarjeta</span>. Para cambiar una que ya
+            existe, entrá y tocá <span class="faq-btn">%{edit}Editar</span>.</li>
+            <li>Ponele un título y sumá partes con el <span class="faq-btn faq-btn-round">%{plus}</span> que aparece
+            entre ellas.</li>
+            <li>Ordenalas como quieras, arrastrándolas de los puntitos <span class="faq-btn faq-btn-round">%{grip}</span>
+            de la izquierda.</li>
+            </ol>
+          demo:
+            existing:
+              - title: Reunión de socios
+                kind: Decisiones
+                peek: Se aprueba el presupuesto de 2027 · Próxima reunión en marzo
+                when: hace 3 días
+              - title: Electricista de confianza
+                kind: General
+                peek: Juan Pérez · Arregla la instalación del local
+                when: hace un mes
+            kind: Propiedades
+            title: Alquiler del local
+            text: Vence el 10 de cada mes, por transferencia.
+            person: Laura Gómez
+            role: Dueña del local
+          more_html: >-
+            <p class="faq-news">%{check}<b>Buena noticia: acá no hay botón de guardar.</b> No lo necesitás: la tarjeta
+            se guarda sola mientras escribís, así que escribí sin miedo.</p>
+        assistant:
+          question: ¿Puede el asistente escribir en una tarjeta por mí?
+          answer_html: >-
+            <p class="faq-lead">¡Sí, y está muy bueno! Le decís lo que querés, como se lo dirías a una persona, y
+            el asistente lo escribe en la tarjeta por vos.</p>
+            <ol class="faq-steps">
+            <li>Abrí la tarjeta con <span class="faq-btn">%{edit}Editar</span>, o creá una con
+            <span class="faq-btn">+ Agregar tarjeta</span>.</li>
+            <li>Debajo está el campo <span class="faq-field"><i>%{spark}</i>Decime qué agregar o cambiar</span>.
+            Escribile, o tocá el micrófono <span class="faq-btn faq-btn-round faq-btn-ai">%{mic}</span> y decíselo
+            (en Chrome o Safari).</li>
+            <li>Mandalo con <kbd>Enter</kbd> y miralo trabajar.</li>
+            </ol>
+          demo:
+            kind: Trámites
+            title: Mudanza de la oficina
+            text: Nos mudamos al local nuevo el 1 de marzo.
+            instruction: Sumá las tareas para la mudanza
+            by_hand: Comprar cajas y cinta
+            you: Vos
+            todos:
+              - Avisar al banco del cambio de domicilio
+              - Contratar la mudadora
+              - Dar de baja internet en el local viejo
+          more_html: >-
+            <p>Vas viendo cómo arma la tarjeta: le pone título, suma, cambia o saca partes, busca en internet y hasta
+            trae fotos. Si le falta un dato, te pregunta.</p>
+            <p>Y la tarjeta sigue siendo tuya: cuando termina, la cambiás a mano como siempre, tachás, agregás o
+            corregís lo que quieras, y le podés pedir otra cosa cuando se te ocurra.</p>
+            <p class="faq-tip">%{info}¿No era lo que querías? <span class="faq-btn">%{undo}Deshacer</span>, arriba a la
+            derecha, se lleva todo lo que hizo de una sola vez. Y si se está yendo por las ramas, lo frenás con la
+            <span class="faq-btn faq-btn-round faq-btn-ai">%{remove}</span> del campo o con <kbd>Esc</kbd>.</p>
+            <p class="faq-note">Y por las dudas, todas las noches se hace una copia de seguridad de todo.</p>
+        recover:
+          question: Borré o cambié algo sin querer, ¿lo puedo recuperar?
+          answer_html: >-
+            <p>Casi seguro que sí. Mientras editás una tarjeta, arriba a la derecha tenés las flechitas de
+            <span class="faq-btn">%{undo}Deshacer</span> y <span class="faq-btn">%{redo}Rehacer</span>: van y vienen
+            entre las versiones guardadas, así que una parte borrada o un texto pisado vuelven con un clic.</p>
+          demo:
+            kind: General
+            title: Contador
+            person: Marta Ruiz
+            role: Contadora del estudio
+            text: Lleva los balances y presenta las declaraciones juradas.
+          more_html: >-
+            <p>Si ya saliste de la edición, entrá a la tarjeta y tocá el relojito
+            <span class="faq-btn faq-btn-round">%{history}</span> que está antes de
+            <span class="faq-btn">%{edit}Editar</span>. Es el <b>Historial</b>: las últimas 20 versiones, cada una con
+            su día y su hora. Elegí la que querías y tocá <span class="faq-btn">Volver a esta versión</span>.</p>
+            <p class="faq-tip">%{info}¿Y si borraste la tarjeta entera? Eso no se deshace desde la app (por eso te
+            pregunta antes). Pero todas las noches se hace una copia de seguridad de todo, y las copias se guardan por
+            meses, así que escribile a Su Excelencia Mariano. Con humildad, la cabeza gacha y un poco de suerte con su
+            humor, la recupera.</p>
+        search:
+          question: ¿Cómo encuentro algo dentro de una empresa?
+          answer_html: >-
+            <ol class="faq-steps">
+            <li>Entrá a la empresa: arriba de las tarjetas está el buscador
+            <span class="faq-field"><i>%{spark}</i>¿Qué tarjeta estás buscando?</span></li>
+            <li>Escribí lo que necesitás, o dictáselo con el micrófono
+            <span class="faq-btn faq-btn-round faq-btn-ai">%{mic}</span>.</li>
+            <li>Apretá <kbd>Enter</kbd>.</li>
+            </ol>
+          demo:
+            query: ¿A quién llamo si se corta la luz?
+            cards:
+              - title: Reunión de socios
+                kind: Decisiones
+                peek: Se aprueba el presupuesto de 2027 · Próxima reunión en marzo
+                when: hace 3 días
+              - title: Electricista de confianza
+                kind: General
+                peek: Juan Pérez · Arregla la instalación del local
+                when: hace un mes
+              - title: Alquiler del local
+                kind: Propiedades
+                peek: El contrato vence en junio · Ajusta cada 4 meses
+                when: hace 2 semanas
+              - title: Servicios de la oficina
+                kind: Trámites
+                peek: Agua, gas y electricidad · Números de cliente
+                when: hace 2 meses
+            reasons:
+              - Juan Pérez arregla la instalación eléctrica del local
+              - Tiene el número de reclamos de la distribuidora eléctrica
+          more_html: >-
+            <p class="faq-pitch">Y lo mejor: no busca palabras exactas. ¿Por qué es tan bueno? ¿No estás cansado de no
+            acordarte la palabra exacta? ¿De probar con “luz”, “electricidad”, “corte”… y que no aparezca nada?
+            <b>¡Se terminó!</b></p>
+            <p>El buscador lee todas las tarjetas de la empresa y entiende lo que le preguntás. Escribí como hablás
+            (“¿quién lleva los números?”, “lo del alquiler”, “las decisiones de este año”) y encuentra la tarjeta
+            aunque diga “contadora” y no “números”. Te muestra pocas, la más probable primero, y en cada una te dice en
+            una línea por qué la eligió.</p>
+            <p class="faq-tip">%{info}Para volver a ver todas, borrá lo que escribiste. Y si lo que querés es una
+            respuesta y no una tarjeta, preguntale al asistente: el botón redondo de abajo a la derecha.</p>
+        widget:
+          question: ¿Le puedo preguntar algo al asistente sobre una empresa?
+          answer_html: >-
+            <p class="faq-lead">Sí: es el botón redondo <span class="faq-btn faq-btn-round faq-btn-ai">%{spark}</span>
+            de abajo a la derecha, en la página de cada empresa y de cada tarjeta.</p>
+            <ol class="faq-steps">
+            <li>Tocalo y se abre la charla con el <b>Asistente</b>.</li>
+            <li>Escribí tu pregunta como se la harías a una persona, o dictásela con el micrófono
+            <span class="faq-btn faq-btn-round faq-btn-ai">%{mic}</span>.</li>
+            <li>Mandala con <kbd>Enter</kbd>. Te contesta en una burbuja, y podés seguir preguntando.</li>
+            </ol>
+          demo:
+            organization: El Ombú
+            question: ¿Quién nos lleva los balances?
+            answer: >-
+              Marta Ruiz, la contadora del estudio: lleva los balances y presenta las declaraciones juradas. Está en la
+              tarjeta Contador.
+          more_html: >-
+            <p>Se sabe de memoria todas las tarjetas de la empresa, así que no hace falta que le expliques nada:
+            “¿quién es nuestro contador?”, “¿cuándo vence el alquiler?”, “¿qué decidimos en la última reunión?”. Te
+            dice en qué tarjeta lo encontró, y si las tarjetas no lo dicen, te lo dice en vez de inventar. También busca
+            en internet lo que esté al día, como un precio o una norma, y si le hace falta un archivo te lo pide.</p>
+            <p>Dentro de una tarjeta te contesta primero sobre esa tarjeta: “¿esto está pago?” se entiende solo.</p>
+            <p class="faq-tip">%{info}Acá solo responde: no cambia ninguna tarjeta. Para que escriba en una, abrila con
+            <span class="faq-btn">%{edit}Editar</span> y pedíselo en el campo de abajo. Lo cerrás con la
+            <span class="faq-btn faq-btn-round">%{remove}</span>, con <kbd>Esc</kbd> o tocando afuera.</p>
+        privacy:
+          question: ¿Quién puede ver todo esto? ¿Es seguro?
+          answer_html: >-
+            <p class="faq-lead">Nadie más que nosotros, y sí, es seguro.</p>
+            <p>¿Qué medidas protegen la app?</p>
+          # After the measures (faqs/answers/_privacy): feedback_html, the footer's animation, feedback_thumbs_html,
+          # the thumbs' animation, and feedback_end_html.
+          simple_html: >-
+            <p>Dicho simple: para entrar hay que hacerlo con una cuenta de Google que esté en la lista de la familia;
+            cualquier otra, aunque tenga el enlace, se queda en la puerta con un “Esa cuenta no tiene acceso”. No hay
+            registro, ni invitaciones, ni forma de pedir permiso desde afuera.</p>
+            <ul class="faq-points">
+            <li><i>%{spark}</i>Lo que le pedís al asistente o al buscador viaja a Claude, la IA de Anthropic, junto con
+            las tarjetas que tiene que leer. Y Anthropic tampoco se lo queda: no lo usa para entrenar su IA y lo
+            elimina.</li>
+            </ul>
+          feedback_html: >-
+            <p class="faq-note">Dos detalles más. Lo que mandás desde <b>Contanos</b>, al pie de cada página,</p>
+          feedback_thumbs_html: >-
+            <p class="faq-note">o con los pulgares del asistente,</p>
+          feedback_end_html: >-
+            <p class="faq-note">Tené en cuenta que todo este feedback le llega únicamente al Mariano, y nadie más lo
+            puede ver.</p>
+          demo:
+            idea: Estaría bueno poder ordenar las tarjetas por fecha
+            up: Me armó la lista en un segundo
+            down: Esperaba que agregara el teléfono
+          # The security measures, each checked against the code: shown as a list with checks (faqs/answers/_privacy).
+          measures:
+            - title: Autenticación federada con Google (OAuth 2.0), sin contraseñas.
+              text: La app no almacena credenciales. Google verifica la identidad y solo se acepta un email verificado.
+            - title: Principio de mínimo privilegio en los scopes de OAuth.
+              text: Solo se piden nombre y email (scopes profile y email). Nada de tu correo, tus archivos ni tus contactos.
+            - title: Control de acceso por allowlist.
+              text: Solo entran los emails declarados en la configuración de la app.
+            - title: Autenticación obligatoria en cada endpoint.
+              text: Toda request sin sesión válida se redirige a la pantalla de entrada.
+            - title: Archivos protegidos por la misma sesión.
+              text: Fotos, videos y documentos solo se sirven a usuarios autenticados.
+            - title: Cookie de sesión firmada con HMAC, HttpOnly y SameSite.
+              text: No se puede falsificar ni leer desde JavaScript.
+            - title: Sesiones auditadas y revocables del lado del servidor.
+              text: Cada una queda registrada con su user agent y su IP, y Cerrar sesión la invalida en el servidor.
+            - title: Protección contra CSRF.
+              text: Cada formulario lleva un token que otro sitio no puede obtener, y el login y el logout también van por POST, así nadie puede actuar en tu nombre desde otra página.
+            - title: Defensas contra inyección (XSS, SQL injection, mass assignment).
+              text: Todo el contenido se escapa al mostrarse, las consultas a la base de datos van parametrizadas y cada formulario usa strong parameters para cambiar solo sus propios campos.
+            - title: Enlaces externos aislados (rel="noopener").
+              text: Una página que abrís desde una tarjeta no tiene acceso a la app.
+            - title: Cabeceras de seguridad HTTP (X-Frame-Options, nosniff, Referrer-Policy).
+              text: Otro sitio no puede meter la app dentro de la suya para engañarte con clics (clickjacking), el navegador no interpreta un archivo como algo distinto de lo que es, y a las páginas que abrís no les llega la dirección de tus tarjetas.
+            - title: Protección contra SSRF en las imágenes que trae el asistente.
+              text: Solo URLs de la web pública, de hasta 5 MB, nunca de la red interna donde corre la app.
+            - title: El asistente de la empresa tiene permisos de solo lectura.
+              text: Escribe únicamente en la tarjeta que tenés abierta, y todo lo que hace se puede deshacer.
+            - title: Secretos cifrados con AES-128-GCM.
+              text: Las API keys de Claude, Google y Linear están en las credenciales cifradas de Rails, nunca en el código.
+            - title: Logs con filtrado de datos sensibles.
+              text: Emails, claves y tokens se enmascaran antes de escribirse.
+            - title: Sin filtración de información en los errores.
+              text: Si algo falla, la app muestra un aviso genérico, nunca stack traces ni detalles internos.
+            - title: Los bypass de desarrollo no existen en producción.
+              text: Entrar sin Google o elegir otro modelo de IA solo funciona en el entorno de desarrollo.
+            - title: Solo navegadores modernos.
+              text: Un navegador desactualizado, sin los parches de seguridad actuales, se bloquea.
+            - title: Análisis de seguridad automático en cada cambio (CI).
+              text: Brakeman hace análisis estático (SAST) del código, bundler-audit e importmap audit buscan dependencias con CVE conocidos, y Dependabot propone actualizarlas cada semana.
+            - title: Backups automáticos cada noche.
+              text: De la base de datos y de todos los archivos.
 
   settings:
     show:

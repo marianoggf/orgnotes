@@ -183,6 +183,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_134447) do
     t.string "name", default: "", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "welcome_closed_at"
     t.index ["email"], name: "index_users_on_email", unique: true
   end
 
