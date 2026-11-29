@@ -648,17 +648,15 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .card-menu form, .card-view { display: contents; }
 .me-item.danger, .me-item.danger .t-ico { color: #b3261e; }
 
-/* After "Ver completo", the card offers the assistant's proposal: a quiet note at the bottom ("Al terminar de editar",
-   picked from 10 proposals, decision 54), a non-modal dialog that × closes without JavaScript. It says it again while a
+/* Under a card, a quiet note offers the assistant's proposal (decision 54), between the card and the page's footer.
+   It's a non-modal dialog that × closes without JavaScript, until the page is opened again. It says so while a
    proposal waits. */
 .offer {
-  position: fixed; z-index: 50; left: 50%; bottom: 24px; transform: translateX(-50%); margin: 0; width: min(640px, 100vw - 32px);
-  box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 12px 10px 12px 18px; border: 0;
-  border-radius: 20px; background: var(--surface); color: var(--text); font-size: 14px; line-height: 1.4;
-  box-shadow: 0 12px 40px rgba(30,30,20,.14), 0 0 0 1px #ece9f6; animation: offer-in .35s ease-out;
+  position: static; box-sizing: border-box; display: flex; align-items: center; gap: 12px; width: 100%; margin: 16px 0 0;
+  padding: 12px 10px 12px 18px; border: 0; border-radius: 20px; background: var(--surface); color: var(--text);
+  font-size: 14px; line-height: 1.4; box-shadow: var(--shadow), 0 0 0 1px #ece9f6;
 }
 .offer:not([open]) { display: none; }
-@keyframes offer-in { from { opacity: 0; transform: translate(-50%, 8px); } }
 .offer > .t-ico { flex: none; width: 18px; height: 18px; color: var(--ai-violet); }
 .offer-text { flex: 1; min-width: 0; }
 .offer-text strong { display: block; font-weight: 600; }
@@ -671,8 +669,7 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 }
 .offer-x:hover { background: var(--hover); color: var(--text); }
 .offer-x .t-ico { width: 15px; height: 15px; }
-@media (max-width: 720px) { .offer { bottom: 96px; align-items: flex-start; } }
-@media (prefers-reduced-motion: reduce) { .offer { animation: none; } }
+@media (max-width: 560px) { .offer { flex-wrap: wrap; } .offer-text { flex-basis: calc(100% - 60px); } .offer .btn { margin-left: 30px; } }
 
 /* The assistant's proposal beside the card ("Side by side", picked from 10 proposals, decision 54): the card as it is,
    a little faded, and the proposal with a lilac edge, what it changes tinted in the AI's palest lilac. Under the

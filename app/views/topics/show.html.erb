@@ -25,13 +25,8 @@
     <% end %>
   </section>
 
-  <%= render layout: "shared/modal", locals: { id: "picture-modal", title: "", style: "width: min(980px, 100vw - 32px)" } do %>
-    <div class="modal-body"><img class="pic-big" alt="" data-modal-target="picture"></div>
-  <% end %>
-  <%= render "versions", topic: @topic if @topic.versions.many? %>
-  <% if @proposal || flash[:offer] == @topic.id %>
-    <%# After "Ver completo", a note offers the assistant's proposal ("Al terminar de editar", picked from 10 proposals,
-        decision 54); while one waits, it leads back to it. %>
+  <% if @proposal || @topic.blocks.any? %>
+    <%# Under the card, a note offers the assistant's proposal (decision 54); while one waits, it leads back to it. %>
     <dialog class="offer" open aria-label="<%= t(@proposal ? ".offer_waiting" : ".offer") %>">
       <%= icon(:spark) %>
       <% if @proposal %>
@@ -44,5 +39,10 @@
       <form method="dialog"><%= tag.button icon(:remove), class: "offer-x", title: t(".offer_close"), aria: { label: t(".offer_close") } %></form>
     </dialog>
   <% end %>
+
+  <%= render layout: "shared/modal", locals: { id: "picture-modal", title: "", style: "width: min(980px, 100vw - 32px)" } do %>
+    <div class="modal-body"><img class="pic-big" alt="" data-modal-target="picture"></div>
+  <% end %>
+  <%= render "versions", topic: @topic if @topic.versions.many? %>
   <%= render "assistant/widget", placeholder: t("assistant.card_placeholder"), organization: @organization, open_topic: @topic %>
 </div>

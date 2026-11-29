@@ -1,6 +1,6 @@
 # The assistant's proposal for a card
 
-The note after "Ver completo", the proposal beside the card, asking for changes, and Aceptar and Descartar
+The note under a card, the proposal beside the card, asking for changes, and Aceptar and Descartar
 (decision 54). The tests stub Claude; this is what they can't see: a real proposal, what the page shows while the
 assistant writes, and the note's ×.
 
@@ -11,11 +11,11 @@ apart, so the other app signs you out mid-flow and Proponer fails with a bad CSR
 
 1. In any organization, "+ Agregar tarjeta". Write a title and a paragraph that mixes several facts (a bank, an
    address, something to do), then ⋮ → "Ver completo".
-   → The card's page, and at the bottom a note: "¿Querés que el asistente proponga mejoras generales?", a grey line
-   on what it may do, Proponer and ×.
-2. Press ×.
-   → The note goes. Reloading the page doesn't bring it back.
-3. Editar, ⋮ → "Ver completo" again, then Proponer.
+   → Under the card, before "¿Una idea o algo que anda mal?", a note as wide as the card: "¿Querés que el asistente
+   proponga mejoras generales?", a grey line on what it may do, Proponer and ×.
+2. Press ×, then reload the page.
+   → The note goes, and comes back with the page.
+3. Proponer.
    → A page with "Ahora" on the left and "Propuesta" on the right, the same card in both at first. While the
    assistant writes, a sheen crosses the proposal, the field shows a ×, the bar under it says the step it's on, and
    Descartar and Aceptar propuesta are faded.
@@ -30,5 +30,5 @@ apart, so the other app signs you out mid-flow and Proponer fails with a bad CSR
    → The card's page with the proposal in it, "Actualizada hoy", and the clock before Editar. The clock's history
    has the version from before, as one step.
 7. Another proposal from step 3, then Descartar.
-   → The card as it was, with no note.
+   → The card as it was, with the note offering a proposal again.
 8. Delete the card (Editar, ⋮ → "Eliminar tarjeta").

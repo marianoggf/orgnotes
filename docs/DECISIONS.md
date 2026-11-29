@@ -1155,11 +1155,13 @@ The initials are part of how the circle looks, like its colour, so they're chang
   left, a little faded, and the proposal on the right with a lilac edge, what it changes tinted in the AI's palest
   lilac. Under the proposal, the assistant's field ("Pedile cambios a la propuesta"), then Descartar and Aceptar
   propuesta. On a phone, one under the other.
-- **It's offered after editing** ("Al terminar de editar", picked from 10 proposals,
-  `~/general/card-proposal-entry-alternatives`): back from the form with "Ver completo", a quiet note at the bottom
-  of the card asks "¿Querés que el asistente proponga mejoras generales?" and lists what it may do. It never says
-  something is wrong with the card ("un título que diga de qué se trata" was taken out: it reads as an insult to
-  whoever wrote it). × closes it. While a proposal waits, the note leads back to it instead.
+- **It's offered under every card** (from "Al terminar de editar", picked from 10 proposals,
+  `~/general/card-proposal-entry-alternatives`, then: "Tiene que mostrarse siempre en el show, no solo con el Ver
+  completo"): a quiet note between the card and the page's footer, as wide as the card, not floating over the page,
+  asks "¿Querés que el asistente proponga mejoras generales?" and lists what it may do. It never says something is
+  wrong with the card ("un título que diga de qué se trata" was taken out: it reads as an insult to whoever wrote
+  it). × hides it until the page is opened again. A card with nothing in it has none. While a proposal waits, the
+  note leads back to it instead.
 - **A proposal is a draft copy of the card** (`proposal` on topics), written by the assistant with the same tools
   as the form. Unlike the form's draft it never saves itself into the card (decision 35): nothing reaches the card
   until Aceptar, which saves it as one version, to undo from the card's history. Descartar throws it away. Neither

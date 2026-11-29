@@ -246,18 +246,21 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".card-new h2", "Vacas"
   end
 
-  test "back from the form, the card offers the assistant's proposal, and only then" do
-    copy = topics(:papers).edit_draft
-    copy.update!(title: "Papeles al día")
+  test "under a card, a note offers the assistant's proposal, every time it's opened" do
+    2.times do
+      get topic_url(topics(:papers))
 
-    patch topic_url(copy), params: { publish: true }
-    follow_redirect!
+      assert_select ".card + dialog.offer[open] strong", "¿Querés que el asistente proponga mejoras generales?"
+      assert_select "dialog.offer form[action='#{topic_proposal_path(topics(:papers))}'] button", "Proponer"
+      assert_select "dialog.offer form[method=dialog] button.offer-x[aria-label=Cerrar]"
+    end
+  end
 
-    assert_select "dialog.offer[open] strong", "¿Querés que el asistente proponga mejoras generales?"
-    assert_select "dialog.offer form[action='#{topic_proposal_path(topics(:papers))}'] button", "Proponer"
-    assert_select "dialog.offer form[method=dialog] button.offer-x[aria-label=Cerrar]"
+  test "a card with nothing in it has no note" do
+    topics(:papers).blocks.destroy_all
 
     get topic_url(topics(:papers))
+
     assert_select "dialog.offer", 0
   end
 

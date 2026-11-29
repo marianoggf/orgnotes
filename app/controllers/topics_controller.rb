@@ -55,7 +55,6 @@ class TopicsController < ApplicationController
     def publish
       if topic = @topic.publish
         flash[:fresh] = topic.id
-        flash[:offer] = topic.id if topic.blocks.any?
         redirect_to topic
       else
         redirect_to @topic.organization
