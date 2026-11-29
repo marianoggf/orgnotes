@@ -73,31 +73,46 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
 [data-part="night"] .cordillera-far { fill: #cfd6e6; }
 [data-part="night"] .cordillera-near { fill: #b3bfd6; }
 [data-part="night"] .greeting { color: #7d89ad; }
-/* The welcome (decision 56): a sun with a face rises with sunglasses, takes them off and smiles, and its bubbles come
-   out under it. The steps are classes the welcome controller puts on the header; without it, only the first bubble.
-   The question and the search move down to make room. */
+/* The welcome (decision 56). The sun is a character: it starts as the usual one, seen from behind, turns round (its
+   face slides in, sunglasses on), rises and grows, takes the glasses off, tilts its head and smiles slowly. Its
+   bubbles come out under it. The steps are classes the welcome controller puts on the header; without it, only the
+   first bubble. Transforms are written with the origin at 0 0 in the drawing's own units: the body starts at the
+   usual sun's place and size (700,58, r26) and ends at 750,44, r46. The question and the search move down to make
+   room. */
 .list-head:not(.is-done):has(.welcome) h1 { margin: 64px 0 76px; }
 .list-head h1 { transition: margin .6s ease; }
-.sun-buddy { transition: transform .9s cubic-bezier(.3, .7, .3, 1), opacity .6s; }
-.sun-buddy-body { transform: translateY(130px); transition: transform 1.6s cubic-bezier(.2, .8, .3, 1); }
-.is-up .sun-buddy-body { transform: none; }
-.sun-buddy-face { fill: #f6d39a; }
-.sun-buddy-eyes { fill: #5b3a1e; transform-box: fill-box; transform-origin: center; animation: sun-blink 4s infinite 3.4s; }
-.sun-buddy-mouth, .sun-buddy-smile { fill: none; stroke: #8a5a2b; stroke-width: 3.5; stroke-linecap: round; transition: opacity .5s; }
-.sun-buddy-smile, .is-smiling .sun-buddy-mouth { opacity: 0; }
-.is-smiling .sun-buddy-smile { opacity: 1; }
-.sun-buddy-glasses { fill: #2b2b33; stroke: #2b2b33; stroke-width: 3; stroke-linecap: round;
-  transform-box: fill-box; transform-origin: center; transition: transform .8s ease-in, opacity .8s ease-in; }
-.is-unglassed .sun-buddy-glasses { transform: translate(40px, -60px) rotate(25deg); opacity: 0; }
-.sun-buddy-arms { fill: #ecb862; stroke: #ecb862; stroke-width: 6; stroke-linecap: round; opacity: 0; transition: opacity .4s; }
-.sun-buddy-arms path { fill: none; }
-.is-pointing .sun-buddy-arms { opacity: 1; transition-delay: .8s; }
-.is-pointing .scene { z-index: 3; }
-.is-pointing .sun-buddy-ground { display: none; }
 [data-controller~="welcome"] .cordillera { overflow: visible; }
-.is-done .sun-buddy { opacity: 0; }
+.sun-buddy, .sun-buddy-body, .sun-buddy-head { transform-box: view-box; transform-origin: 0 0; }
+.sun-buddy { transition: transform 1.4s cubic-bezier(.45, 0, .3, 1), opacity .6s; }
+.is-returning .sun-buddy { transition-duration: 2.2s; }
+.sun-buddy-body { transform: translate(254.35px, 31.39px) scale(.5652); transition: transform 1.9s cubic-bezier(.35, 0, .25, 1); }
+.is-returning .sun-buddy-body { transition-duration: 2.2s; }
+.is-up .sun-buddy-body { transform: none; }
+.sun-buddy-head { transition: transform 1.2s ease-in-out; }
+.is-tilted .sun-buddy-head { transform: translate(700px, 40px) rotate(-14deg) translate(-700px, -40px); transition-duration: .9s; }
+.sun-buddy-face { fill: #f6d9a8; }
+.sun-buddy-features { transform: translateX(96px); transition: transform 2.6s ease-in-out; }
+.is-turned .sun-buddy-features { transform: none; }
+.sun-buddy-eyes { fill: #5b3a1e; transform-box: fill-box; transform-origin: center; animation: sun-blink 4.5s infinite 12s; }
+.sun-buddy-smile {
+  fill: none; stroke: #8a5a2b; stroke-width: 3.5; stroke-linecap: round;
+  transform-box: fill-box; transform-origin: center top; transform: scaleY(.08); transition: transform 2.8s ease-in-out;
+}
+.is-smiling .sun-buddy-smile { transform: none; }
+.sun-buddy-glasses { fill: #2b2b33; stroke: #2b2b33; stroke-width: 3; stroke-linecap: round;
+  transform-box: fill-box; transform-origin: center; transition: transform 1.4s ease-in-out, opacity 1.4s ease-in-out; }
+.is-unglassed .sun-buddy-glasses { transform: translate(40px, -60px) rotate(25deg); opacity: 0; }
+.sun-buddy-arms {
+  fill: #ecb862; stroke: #ecb862; stroke-width: 6; stroke-linecap: round; opacity: 0;
+  transform-box: fill-box; transform-origin: left center; transform: scaleX(0); transition: transform 1s ease-out, opacity .3s;
+}
+.sun-buddy-arms path { fill: none; }
+.is-reaching .sun-buddy-arms { opacity: 1; transform: none; }
+.is-away .scene { z-index: 3; }
+.is-down .sun-buddy-ground { display: none; }
+.is-done .sun-buddy { opacity: 0; transition: none; }
 [data-controller~="welcome"]:not(.is-done) :is(.cordillera-sun, .cordillera-moon-cut) { opacity: 0; }
-.cordillera-sun, .cordillera-moon-cut { transition: opacity .8s .3s; }
+.cordillera-sun, .cordillera-moon-cut { transition: opacity .8s; }
 @keyframes sun-blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(.1); } }
 
 .welcome {
@@ -110,7 +125,7 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
   transform: rotate(45deg); box-shadow: -1px -1px 0 var(--line);
 }
 .welcome[data-bubble="ask"], [data-showing="ask"] .welcome[data-bubble="ask"], [data-showing="tease"] .welcome[data-bubble="tease"],
-[data-showing="regret"] .welcome[data-bubble="regret"], [data-showing="point"] .welcome[data-bubble="point"] { display: block; }
+[data-showing="point"] .welcome[data-bubble="point"] { display: block; }
 [data-showing]:not([data-showing="ask"]) .welcome[data-bubble="ask"] { display: none; }
 .welcome[data-bubble="tease"] { width: auto; }
 .welcome[data-bubble="point"] { width: 260px; z-index: 61; }
@@ -129,7 +144,8 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
   .welcome::before { right: 96px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sun-buddy, .sun-buddy-body, .sun-buddy-glasses, .welcome { transition: none; animation: none; }
+  .sun-buddy, .sun-buddy-body, .sun-buddy-head, .sun-buddy-features, .sun-buddy-smile, .sun-buddy-glasses,
+  .sun-buddy-arms, .welcome { transition: none; animation: none; }
   .sun-buddy-eyes { animation: none; }
 }
 .search {

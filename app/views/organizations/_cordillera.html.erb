@@ -1,7 +1,8 @@
 <%# The Andes behind the home page's greeting, with the sun up in the day, low at dusk and a moon at night ("The sky
     greets you", decision 27). The colours for each part of the day are in the stylesheet. While the welcome is on
-    (decision 56) a bigger sun with a face rises from behind the mountains, at any hour; the mask keeps it behind them
-    (and under the ground, until it comes down to point at your menu), and the usual sun or moon comes back when it's over. %>
+    (decision 56) the sun is a character, at any hour: it starts as the usual sun, seen from behind, turns round, rises
+    and grows. The mask keeps it behind the mountains (and under the ground, unless it's down by your menu), and the
+    clip keeps its face on it while it turns. The usual sun or moon comes back when it's over. %>
 <% far = "M380 160 L520 52 L575 92 L640 30 L720 96 L780 62 L900 140 L900 160Z" %>
 <% near = "M300 160 L450 90 L520 120 L610 70 L700 128 L790 100 L900 160Z" %>
 <svg class="cordillera" viewBox="0 0 900 160" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
@@ -11,26 +12,32 @@
   <path class="cordillera-snow" d="M622 44 L640 30 L660 46 L648 44 L640 52 L632 44Z"/>
   <path class="cordillera-near" d="<%= near %>"/>
   <% if local_assigns[:welcome] %>
-    <mask id="welcome-sky" maskUnits="userSpaceOnUse" x="-3000" y="-3000" width="7000" height="7000">
-      <rect x="-3000" y="-3000" width="7000" height="7000" fill="#fff"/>
-      <path d="<%= far %>" fill="#000"/>
-      <path d="<%= near %>" fill="#000"/>
-      <rect class="sun-buddy-ground" x="-3000" y="159" width="7000" height="4000" fill="#000"/>
-    </mask>
+    <defs>
+      <mask id="welcome-sky" maskUnits="userSpaceOnUse" x="-3000" y="-3000" width="7000" height="7000">
+        <rect x="-3000" y="-3000" width="7000" height="7000" fill="#fff"/>
+        <path d="<%= far %>" fill="#000"/>
+        <path d="<%= near %>" fill="#000"/>
+        <rect class="sun-buddy-ground" x="-3000" y="159" width="7000" height="4000" fill="#000"/>
+      </mask>
+      <clipPath id="welcome-face"><circle cx="700" cy="40" r="46"/></clipPath>
+    </defs>
     <g mask="url(#welcome-sky)">
       <g class="sun-buddy" data-welcome-target="sun">
         <g transform="translate(50 4)"><g class="sun-buddy-body">
-          <circle class="sun-buddy-face" cx="700" cy="40" r="46"/>
-          <g class="sun-buddy-eyes"><circle cx="684" cy="34" r="5"/><circle cx="716" cy="34" r="5"/></g>
-          <path class="sun-buddy-mouth" d="M689 55 L711 55"/>
-          <path class="sun-buddy-smile" d="M684 51 Q700 66 716 51"/>
-          <g class="sun-buddy-glasses">
-            <rect x="670" y="26" width="24" height="15" rx="6"/><rect x="706" y="26" width="24" height="15" rx="6"/>
-            <path d="M694 31 L706 31 M670 30 L656 26 M730 30 L744 26"/>
+          <g class="sun-buddy-head">
+            <circle class="sun-buddy-face" cx="700" cy="40" r="46"/>
+            <g clip-path="url(#welcome-face)"><g class="sun-buddy-features">
+              <g class="sun-buddy-eyes"><circle cx="684" cy="34" r="5"/><circle cx="716" cy="34" r="5"/></g>
+              <path class="sun-buddy-smile" d="M684 51 Q700 66 716 51"/>
+              <g class="sun-buddy-glasses">
+                <rect x="670" y="26" width="24" height="15" rx="6"/><rect x="706" y="26" width="24" height="15" rx="6"/>
+                <path d="M694 31 L706 31 M670 30 L656 26 M730 30 L744 26"/>
+              </g>
+            </g></g>
           </g>
           <g class="sun-buddy-arms">
             <path d="M744 34 Q770 26 796 30"/><circle cx="800" cy="30" r="6"/>
-            <path d="M742 54 Q768 56 794 50"/><circle cx="798" cy="49" r="6"/>
+            <path d="M742 50 Q768 52 794 48"/><circle cx="798" cy="48" r="6"/>
           </g>
         </g></g>
       </g>

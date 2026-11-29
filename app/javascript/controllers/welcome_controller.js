@@ -1,98 +1,137 @@
 import { Controller } from "@hotwired/stimulus"
 
-// The welcome on the home page (decision 56). The sun rises with sunglasses, takes them off, looks at you and asks,
-// then smiles while it waits. Its × saves the welcome as closed and the sun goes on: it teases, offers again, opens
-// your menu and points at the frequent questions. Then it goes back to being the usual sun (or moon).
-// The steps are classes on the header; the stylesheet moves everything.
+// The welcome on the home page (decision 56), played as steps: classes on the header that the stylesheet animates.
+// The sun starts as the usual one, seen from behind; it turns round (sunglasses on), rises and grows, takes the
+// glasses off, tilts its head looking at you, straightens up and asks, and a while later smiles.
+// The ×: the welcome is saved as closed, the sun teases, goes to your avatar, presses it, and points at the frequent
+// questions in the menu. A click anywhere but a link sends it back the way it came, and the usual sun takes over.
 export default class extends Controller {
   static targets = [ "sun", "point" ]
   static values = { faq: String }
 
+  // The arms reach this far right of the sun's centre, in the drawing's units.
+  static reach = 106
+
   connect() {
     this.timers = []
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      this.element.classList.add("is-up", "is-unglassed", "is-smiling")
+      this.add("is-turned", "is-up", "is-unglassed", "is-smiling")
       this.show("ask")
       return
     }
     this.show("none")
-    this.later(50, () => this.element.classList.add("is-up"))
-    this.later(1900, () => this.element.classList.add("is-unglassed"))
-    this.later(2700, () => this.show("ask"))
-    this.later(3400, () => this.element.classList.add("is-smiling"))
+    this.play([
+      [ 2500, () => this.add("is-turned") ],
+      [ 3300, () => this.add("is-up") ],
+      [ 2400, () => this.add("is-unglassed") ],
+      [ 1800, () => this.add("is-tilted") ],
+      [ 1600, () => this.remove("is-tilted") ],
+      [ 1300, () => this.show("ask") ],
+      [ 3000, () => this.add("is-smiling") ]
+    ])
   }
 
   disconnect() {
     this.timers.forEach(clearTimeout)
-    document.removeEventListener("click", this.finishOutside)
+    document.removeEventListener("click", this.returnOnClick)
   }
 
-  // The first ×: saved in the background, and the sun teases.
+  // The first ×: saved in the background, and the sun goes on by itself.
   close(event) {
     event.preventDefault()
     const form = event.target
     fetch(form.action, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } })
     this.show("tease")
+    this.play([
+      [ 2200, () => { this.show("none"); this.add("is-away"); this.moveTo(this.avatar, 8) } ],
+      [ 1500, () => this.add("is-reaching") ],
+      [ 1200, () => { this.openMenu(); this.add("is-down"); this.moveTo(this.faqItem, -8) } ],
+      [ 1400, () => this.pointAt() ]
+    ])
   }
 
-  next() {
-    const step = this.element.dataset.showing
-    if (step === "tease") this.show("regret")
-    else if (step === "regret") this.openMenu()
-    else if (step === "point") this.finish()
+  get avatar() {
+    return this.element.querySelector(".me-btn").getBoundingClientRect()
   }
 
-  // After the click that got here is done, or the menu would take it as a click outside and close; and the sun
-  // takes aim once the menu has finished coming in.
-  openMenu() {
-    this.later(0, () => this.element.querySelector(".me-btn").click())
-    this.later(200, () => this.point())
+  get faqItem() {
+    const menu = this.element.querySelector(".me-menu").getBoundingClientRect()
+    const item = this.element.querySelector(`.me-menu a[href="${this.faqValue}"]`).getBoundingClientRect()
+    return { left: menu.left, top: item.top, height: item.height }
   }
 
-  point() {
-    const menu = this.element.querySelector(".me-menu")
-    const item = menu.querySelector(`a[href="${this.faqValue}"]`).getBoundingClientRect()
-    const box = menu.getBoundingClientRect()
-    const head = this.element.getBoundingClientRect()
+  // Puts the sun so its hands end at the left edge of the box, at its middle, plus a nudge to the right.
+  moveTo(box, nudge) {
+    const svg = this.sunTarget.ownerSVGElement
+    const scale = svg.getScreenCTM().a
     const face = this.sunTarget.querySelector(".sun-buddy-face").getBoundingClientRect()
-    const arms = this.sunTarget.querySelector(".sun-buddy-arms").getBoundingClientRect()
-    const radius = face.width / 2
-    const x = box.left - 10 - (arms.right - face.left - radius)
-    const y = item.top + item.height / 2 - (arms.top + arms.height / 2 - face.top - radius)
-    const bubble = this.pointTarget.style
-
-    if (x - radius > 8) {
-      const scale = this.sunTarget.ownerSVGElement.getScreenCTM().a
-      const dx = (x - face.left - radius) / scale
-      const dy = (y - face.top - radius) / scale
-      this.sunTarget.style.transform = `translate(${dx}px, ${dy}px)`
-      this.element.classList.add("is-pointing")
-      bubble.top = `${y + radius + 26 - head.top}px`
-      bubble.right = `${head.right - x - 130}px`
-    } else {
-      bubble.top = `${box.bottom + 12 - head.top}px`
-      bubble.right = `${head.right - box.right}px`
-    }
-    this.show("point")
-    this.finishOutside = (event) => { if (!event.target.closest(".me-menu, .welcome")) this.finish() }
-    document.addEventListener("click", this.finishOutside)
+    const [ x, y ] = this.offset()
+    const centerX = face.left + face.width / 2 - x * scale
+    const centerY = face.top + face.height / 2 - y * scale
+    const toX = box.left + nudge - this.constructor.reach * scale
+    const toY = box.top + box.height / 2
+    this.sunTarget.style.transform = `translate(${(toX - centerX) / scale}px, ${(toY - centerY) / scale}px)`
+    this.spot = { x: toX, y: toY, radius: face.width / 2 }
   }
 
-  finish() {
-    document.removeEventListener("click", this.finishOutside)
+  // Where the sun already is, moved, in the drawing's units.
+  offset() {
+    const match = this.sunTarget.style.transform.match(/translate\((-?[\d.]+)px, (-?[\d.]+)px\)/)
+    return match ? [ parseFloat(match[1]), parseFloat(match[2]) ] : [ 0, 0 ]
+  }
+
+  openMenu() {
+    const menu = this.element.querySelector(".me-menu")
+    menu.hidden = false
+    this.element.querySelector(".me-btn").setAttribute("aria-expanded", "true")
+  }
+
+  closeMenu() {
     this.element.querySelector(".me-menu").hidden = true
     this.element.querySelector(".me-btn").setAttribute("aria-expanded", "false")
-    this.sunTarget.style.transform = ""
-    this.element.classList.remove("is-pointing")
-    this.element.classList.add("is-done")
+  }
+
+  pointAt() {
+    const head = this.element.getBoundingClientRect()
+    const { x, y, radius } = this.spot
+    this.pointTarget.style.top = `${y + radius + 26 - head.top}px`
+    this.pointTarget.style.right = `${head.right - x - 130}px`
+    this.show("point")
+    this.returnOnClick = (event) => { if (!event.target.closest("a[href], form button")) this.goBack() }
+    document.addEventListener("click", this.returnOnClick)
+  }
+
+  // The start played backwards: glasses on, back between the mountains while it shrinks, and it turns its back.
+  goBack() {
+    document.removeEventListener("click", this.returnOnClick)
+    this.closeMenu()
     this.show("none")
+    this.remove("is-reaching", "is-smiling", "is-unglassed")
+    this.play([
+      [ 1500, () => { this.add("is-returning"); this.sunTarget.style.transform = ""; this.remove("is-up") } ],
+      [ 2300, () => this.remove("is-down", "is-away", "is-turned") ],
+      [ 2800, () => this.add("is-done") ]
+    ])
+  }
+
+  // Runs each step that many milliseconds after the one before.
+  play(steps) {
+    let at = 0
+    steps.forEach(([ wait, step ]) => {
+      at += wait
+      this.timers.push(setTimeout(step, at))
+    })
   }
 
   show(bubble) {
     this.element.dataset.showing = bubble
   }
 
-  later(ms, step) {
-    this.timers.push(setTimeout(step, ms))
+  add(...classes) {
+    this.element.classList.add(...classes)
+  }
+
+  remove(...classes) {
+    this.element.classList.remove(...classes)
   }
 }

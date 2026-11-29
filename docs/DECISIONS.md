@@ -1198,23 +1198,25 @@ The initials are part of how the circle looks, like its colour, so they're chang
 > página", then the sun: "Cómo saliendo de las montañas con gafas de sol…"
 
 - **A speech bubble under the mountains** ("Bubble on the mountains", picked from 10 proposals: a handwritten line
-  in the sky, a soft card above the list, the bubble, each with three texts), brought by **a sun with a face**: it
-  rises from behind the mountains with sunglasses, takes them off, looks at you, the bubble comes out of it and it
-  smiles while it waits. During the welcome it's always this sun, at any hour, about twice the usual size; the
-  usual sun or moon comes back when it's over.
+  in the sky, a soft card above the list, the bubble, each with three texts), brought by **the sun as a character**.
+  It starts as the usual sun and stays a few seconds; turns round slowly where it is, showing it had its back to you
+  and wears sunglasses; rises out of the mountains growing to about twice the size; takes its time taking the
+  glasses off; tilts its head as if sizing you up and straightens back; asks; and a few seconds later a smile forms
+  slowly. During the welcome it's always the sun, at any hour; the usual sun or moon comes back when it's over.
 - **What it says**, in the user's words: "Esto es nuevo para vos y sé que por ahí la tecnología no es lo tuyo.
   ¿Por qué no mirás *esta página* primero?", the link going to the frequent questions (decision 55).
-- **Its × doesn't end it**: "¿Sos medio cabeza de termo, ah?"; that one's ×: "Si te arrepentís, acá está el botón
-  para ir a esa página y aprender más de la app."; and that one's × opens your menu, the sun comes down beside it,
-  points at *Preguntas frecuentes* with both hands and says "Acá, ese. Siempre va a estar disponible para cuando
-  lo necesites." Its ×, or a click anywhere else, closes the menu and the sun goes back up as the usual one. On a
-  phone, where there's no room beside the menu, the sun stays put and the last bubble sits under the menu.
+- **Its × doesn't end it**: "¿Sos medio cabeza de termo, ah?", then the sun goes to your avatar, slowly reaches
+  out and presses it, and as the menu opens moves beside it to point at *Preguntas frecuentes* with both hands:
+  "Acá, ese. Siempre va a estar disponible para cuando lo necesites." These two bubbles have no ×. A click
+  anywhere but a link closes the menu and sends the sun back the way it came: glasses on, back between the
+  mountains while it shrinks, and it turns its back again, as the usual sun.
 - **It's closed for good, per user, in the database** (`users.welcome_closed_at`), at the first × or at the link,
   not in the browser, so it doesn't come back on another device. The rest plays out in that same visit and never
   again. A change to the frequent questions doesn't bring it back.
 - Closing it is `DELETE /welcome`: back home from the × without JavaScript, on to `/faq` from the link, and in the
   background (JSON) when the sun still has things to say. Without JavaScript it's only the first bubble.
-- With reduced motion it's the end of the rise at once: the sun up, no glasses, smiling, the bubble showing.
+- With reduced motion it's the end of the start at once: the sun up, facing you, no glasses, smiling, the bubble
+  showing.
 
 ## Standing rules that came out of all this
 

@@ -11,14 +11,14 @@ class WelcomesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".welcome form[action='#{welcome_path}'] button.welcome-close[aria-label=Cerrar]"
   end
 
-  test "the sun that brings it, and what it says after the ×, are on the page for the welcome controller" do
+  test "the sun that brings it, and what it says after the × with no × of its own, are on the page for the controller" do
     get root_url
 
     assert_select ".list-head[data-controller=welcome][data-welcome-faq-value='#{faq_path}']"
-    assert_select ".cordillera .sun-buddy[data-welcome-target=sun] .sun-buddy-glasses"
+    assert_select ".cordillera .sun-buddy[data-welcome-target=sun] .sun-buddy-features .sun-buddy-glasses"
     assert_select ".welcome[data-bubble=tease]", /cabeza de termo/
-    assert_select ".welcome[data-bubble=regret]", /Si te arrepentís/
     assert_select ".welcome[data-bubble=point][data-welcome-target=point]", /Acá, ese/
+    assert_select ".welcome[data-bubble=tease] button, .welcome[data-bubble=point] button", count: 0
   end
 
   test "once it's closed, the sky is the usual one" do

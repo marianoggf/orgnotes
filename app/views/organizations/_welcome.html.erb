@@ -1,14 +1,13 @@
-<%# The welcome (decision 56), until it's closed. The sun rises with sunglasses, takes them off and asks; its link
-    goes to the frequent questions. Closing it saves that, then the sun teases, offers again and points at the
-    frequent questions in your menu. Without JavaScript it's only the first bubble, and its × closes it. %>
+<%# The welcome (decision 56), until it's closed. The sun asks; its link goes to the frequent questions. Closing it
+    saves that, then the sun teases, opens your menu and points at the frequent questions: those bubbles go on by
+    themselves, with no ×. Without JavaScript it's only the first bubble, and its × closes it. %>
 <div class="welcome" data-bubble="ask" role="note">
   <p><%= t(".ask_html", link: link_to(t(".link"), welcome_path(to: "faq"), data: { turbo_method: :delete })) %></p>
   <%= button_to "×", welcome_path, method: :delete, class: "welcome-close", aria: { label: t(".close") },
     form: { data: { action: "welcome#close" } } %>
 </div>
-<% %w[ tease regret point ].each do |bubble| %>
+<% %w[ tease point ].each do |bubble| %>
   <%= tag.div class: "welcome", data: { bubble: bubble, welcome_target: ("point" if bubble == "point") } do %>
     <p><%= t(".#{bubble}") %></p>
-    <button type="button" class="welcome-close" aria-label="<%= t(".close") %>" data-action="welcome#next">×</button>
   <% end %>
 <% end %>
