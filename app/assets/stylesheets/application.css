@@ -971,6 +971,7 @@ html:has(.modal[open]) { overflow: hidden; }
 /* The connector's consent page (decision 54), a sibling of the sign-in card: Claude's sparkle in the AI's colours and
    the app's lock, what Claude will be able to do, and Cancelar and Permitir inline. */
 .connect { max-width: 440px; margin: 14vh auto 0; padding: 36px 32px 30px; text-align: center; }
+.connect h1 { font-size: 24px; }
 .connect .sign-in-lock { margin: 0; }
 .connect > .sign-in-lock { margin: 0 auto 16px; }
 .connect-pair { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 18px; }
