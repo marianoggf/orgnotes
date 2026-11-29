@@ -1,5 +1,6 @@
 # The assistant's proposal for a saved card, beside it: "Proponer" asks for it, Aceptar saves it into the card as one
-# version, and Descartar throws it away. Neither while the assistant is still writing it.
+# version (and "Aceptar y editar" then opens the card's form), and Descartar throws it away. None of them while the
+# assistant is still writing it.
 class Topics::ProposalsController < ApplicationController
   before_action :set_topic
   before_action :set_proposal, only: %i[ show update destroy ]
@@ -18,7 +19,7 @@ class Topics::ProposalsController < ApplicationController
 
   def update
     @proposal.accept
-    redirect_to @topic
+    redirect_to params[:edit] ? edit_topic_path(@topic.edit_draft) : @topic
   end
 
   def destroy

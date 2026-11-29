@@ -155,8 +155,18 @@ es:
         now: Ahora
         proposed: Propuesta
         ask: Pedile cambios a la propuesta
-        accept: Aceptar propuesta
+        accept: Aceptar
+        accept_and_edit: Aceptar y editar
         discard: Descartar
+      card:
+        see_changes:
+          one: Ver el cambio
+          other: Ver los %{count} cambios
+        changes: Qué cambia
+        title: Título
+        changed: Cambia · %{type}
+        added: Nueva parte · %{type}
+        removed: Sale · %{type}
     kind:
       label: "Tipo de tarjeta: %{kind}. Cambiarlo"
     history:

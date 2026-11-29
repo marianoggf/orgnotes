@@ -315,4 +315,21 @@ class TopicTest < ActiveSupport::TestCase
     instruction.conversation.messages.create!(role: "assistant", text: "Listo.", content: [ { type: "text", text: "Listo." } ])
     assert_not proposal.reload.busy?
   end
+
+  test "a proposal lists what it changes: the title, then parts changed, new and taken off" do
+    card = topics(:about)
+    card.propose(users(:mariano))
+    proposal = card.proposal_copy
+    text, places = proposal.blocks
+    assert_empty proposal.proposed_changes
+
+    proposal.update!(title: "Engorde")
+    text.update!(content: "Engordan ganado.")
+    places.destroy!
+    todo = proposal.blocks.create!(type: "Block::Todo", content: [ [ false, "Comprar terneros" ] ])
+
+    changes = proposal.reload.proposed_changes.map { |kind, block| [ kind, block&.type_key ] }
+    assert_equal [ [ :title, nil ], [ :changed, "text" ], [ :added, "todo" ], [ :removed, "place" ] ], changes
+    assert_equal todo, proposal.proposed_changes.third.last
+  end
 end

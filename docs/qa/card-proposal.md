@@ -20,7 +20,7 @@ apart, so the other app signs you out mid-flow and Proponer fails with a bad CSR
 3. Proponer.
    → A page with "Ahora" on the left and "Propuesta" on the right, the same card in both at first. While the
    assistant writes, a sheen crosses the proposal, the field shows a ×, the bar under it says the step it's on, and
-   Descartar and Aceptar propuesta are faded.
+   Descartar, Aceptar and Aceptar y editar are faded.
    → After a few seconds the proposal changes, and what changed has a pale lilac background. The left card doesn't
    change.
 4. In "Pedile cambios a la propuesta", ask for something ("sacá la lista") and press Enter.
@@ -28,7 +28,7 @@ apart, so the other app signs you out mid-flow and Proponer fails with a bad CSR
 5. "← <the card's title>" at the top.
    → The card as it was, with a note: "El asistente tiene una propuesta para esta tarjeta." and "Ver propuesta",
    which goes back to it.
-6. Aceptar propuesta.
+6. Aceptar.
    → The card's page with the proposal in it, "Actualizada hoy", and the clock before Editar. The clock's history
    has the version from before, as one step.
 7. Another proposal from step 3, then Descartar.

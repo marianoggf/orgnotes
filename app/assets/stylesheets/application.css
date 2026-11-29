@@ -812,6 +812,21 @@ body:has(.proposal-page) .wrap { max-width: 1240px; }
 .proposal-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
 .proposal-label { display: flex; align-items: center; gap: 6px; margin: 0 0 8px 14px; font-size: 13px; color: var(--muted); }
 .proposal-label.proposal-ai { color: var(--ai-violet); }
+/* "Ver los cambios", plain clickable text at the end of the proposal's label, opens their list in the modal. */
+.proposal-changes-link {
+  all: unset; cursor: pointer; margin-left: auto; margin-right: 14px; font-size: 13px; color: var(--ai-violet);
+  text-decoration: underline; text-decoration-color: #d6ccf8; text-underline-offset: 3px;
+}
+.proposal-changes-link:hover { text-decoration-color: currentColor; }
+.proposal-changes-link:focus-visible { outline: 2px solid #e6e1fb; outline-offset: 2px; border-radius: 4px; }
+.proposal-changes { list-style: none; margin: 0; padding: 0; }
+.proposal-changes li { display: grid; gap: 2px; padding: 10px 0; }
+.proposal-changes li + li { border-top: 1px solid #f0f0eb; }
+.proposal-change-kind { font-size: 13px; color: var(--ai-violet); }
+.proposal-change-line { color: var(--text); line-height: 1.5; }
+.proposal-changes li[data-kind="removed"] .proposal-change-line { color: var(--faint); text-decoration: line-through; }
+.proposal-changes del { color: var(--faint); }
+.proposal-changes ins { text-decoration: none; background: #ece6fd; color: #3b2f8f; border-radius: 4px; padding: 0 2px; }
 .proposal-now .card { opacity: .8; }
 .proposal-page .section > h2 { margin-bottom: 24px; }
 .proposal-card { box-shadow: var(--shadow), 0 0 0 1.5px #ddd5fb; }

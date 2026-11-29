@@ -28,7 +28,7 @@ class Topics::ProposalsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to topic_proposal_url(@card)
   end
 
-  test "the proposal stands beside the card, its changes tinted, with the field under it and Descartar and Aceptar" do
+  test "the proposal stands beside the card, its changes tinted and listed, with the field under it and its three buttons" do
     finished_proposal.update!(title: "Engorde")
 
     get topic_proposal_url(@card)
@@ -43,7 +43,14 @@ class Topics::ProposalsControllerTest < ActionDispatch::IntegrationTest
     assert_select "form.instruction textarea[placeholder='Pedile cambios a la propuesta']"
     assert_select ".instruction-bar[data-state='']"
     assert_select ".proposal-actions form[action='#{topic_proposal_path(@card)}'] button", "Descartar"
-    assert_select ".proposal-actions form[action='#{topic_proposal_path(@card)}'] input[name=_method][value=patch] ~ button", "Aceptar propuesta"
+    assert_select ".proposal-actions form[action='#{topic_proposal_path(@card)}'] input[name=_method][value=patch] ~ button", "Aceptar"
+    assert_select ".proposal-actions form[action='#{topic_proposal_path(@card)}'] button", "Aceptar y editar"
+    assert_select ".proposal-actions input[name=edit][value=true]"
+    assert_select "#proposal_card .proposal-changes-link[data-modal-id-param=changes-modal]", "Ver el cambio"
+    assert_select "#proposal_card dialog#changes-modal .proposal-changes li[data-kind=title]" do
+      assert_select "del", "A qué se dedican"
+      assert_select "ins", "Engorde"
+    end
     assert_select "turbo-cable-stream-source[signed-stream-name='#{Turbo::StreamsChannel.signed_stream_name([ users(:mariano), @card.proposal_copy ])}']"
   end
 
@@ -70,6 +77,24 @@ class Topics::ProposalsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Engorde", @card.reload.title
     assert_equal [ "A qué se dedican", "Engorde" ], @card.versions.map(&:title)
     assert_nil @card.proposal_copy
+  end
+
+  test "Aceptar y editar saves it into the card and opens the card's form" do
+    finished_proposal.update!(title: "Engorde")
+
+    patch topic_proposal_url(@card), params: { edit: true }
+
+    assert_equal "Engorde", @card.reload.title
+    assert_redirected_to edit_topic_url(@card.draft_copy)
+    assert_equal "Engorde", @card.draft_copy.title
+  end
+
+  test "with nothing changed yet, there's nothing to list" do
+    finished_proposal
+
+    get topic_proposal_url(@card)
+
+    assert_select ".proposal-changes-link", 0
   end
 
   test "Descartar throws the proposal away and leaves the card as it was" do
