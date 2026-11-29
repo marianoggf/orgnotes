@@ -1,0 +1,1 @@
+<ul class="people"><% content.each do |person| %><li><span class="monogram"><%= initials_for(person[:name]) %></span><span><div><%= person[:name] %></div><div class="person-role"><%= person[:role] %></div></span></li><% end %></ul>
