@@ -275,7 +275,7 @@ es:
             video: Se miran ahí mismo, sin salir de la tarjeta.
             document: PDFs y otros archivos, a mano para abrirlos.
             place: Una dirección y qué hay ahí, con su mapa.
-          more_html: >-
+          steps_html: >-
             <ol class="faq-steps">
             <li>En la página de la empresa, tocá <span class="faq-btn">+ Agregar tarjeta</span>. Para cambiar una que ya
             existe, entrá y tocá <span class="faq-btn">%{edit}Editar</span>.</li>
@@ -284,6 +284,22 @@ es:
             <li>Ordenalas como quieras, arrastrándolas de los puntitos <span class="faq-btn faq-btn-round">%{grip}</span>
             de la izquierda.</li>
             </ol>
+          demo:
+            existing:
+              - title: Reunión de socios
+                kind: Decisiones
+                peek: Se aprueba el presupuesto de 2027 · Próxima reunión en marzo
+                when: hace 3 días
+              - title: Electricista de confianza
+                kind: General
+                peek: Juan Pérez · Arregla la instalación del local
+                when: hace un mes
+            kind: Propiedades
+            title: Alquiler del local
+            text: Vence el 10 de cada mes, por transferencia.
+            person: Laura Gómez
+            role: Dueña del local
+          more_html: >-
             <p class="faq-news">%{check}<b>Buena noticia: acá no hay botón de guardar.</b> No lo necesitás: la tarjeta
             se guarda sola mientras escribís, así que escribí sin miedo.</p>
         assistant:

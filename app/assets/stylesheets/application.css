@@ -1238,6 +1238,89 @@ html:has(.modal[open]) { overflow: hidden; }
 }
 @keyframes faq-recover-redo { 0%, 46.9%, 97%, 100% { opacity: .4; } 47%, 96% { opacity: 1; } }
 
+/* Adding a card (16 seconds), with the step it plays lit above it: on the company page + Agregar tarjeta is pressed
+   (1); on the card form a title is typed, and the + after the last part adds a text and then a person (2); the
+   person is dragged by its grip above the text (3). Both parts are one line high, so the drag moves each by one
+   part and its gap. */
+.faq-demo-add { --clock: 16s; --swap: 54px; }
+.faq-demo-steps { display: flex; gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; }
+.faq-demo-steps li {
+  display: grid; place-items: center; width: 26px; height: 26px; border-radius: 999px; background: var(--surface);
+  color: var(--faint); font-size: 13px; font-weight: 600; box-shadow: 0 1px 2px rgba(30,30,20,.06);
+}
+.faq-demo-step-1 { animation: faq-add-step-1 var(--clock) infinite both; }
+.faq-demo-step-2 { animation: faq-add-step-2 var(--clock) infinite both; }
+.faq-demo .faq-demo-step-3 { background: var(--h-bg); color: var(--h-fg); animation: faq-add-step-3 var(--clock) infinite both; }
+.faq-demo-scenes { display: grid; }
+.faq-demo-scenes > * { grid-area: 1 / 1; align-self: start; }
+.faq-demo-page { opacity: 0; visibility: hidden; animation: faq-add-page var(--clock) infinite both; }
+.faq-demo-page .page-top { margin-bottom: 16px; }
+.faq-demo-page .add-card { animation: faq-add-press var(--clock) infinite both; }
+.faq-demo-form { animation: faq-add-form var(--clock) infinite both; }
+.faq-demo-form .faq-demo-input { padding: 0; }
+.faq-demo-form .faq-demo-placeholder { animation: faq-add-placeholder var(--clock) infinite both; }
+.faq-demo-form .card-name .faq-demo-ask { animation: faq-add-title var(--clock) steps(var(--chars)) infinite both; }
+.faq-demo-added { display: grid; margin-top: -14px; }
+.faq-demo-added > div { min-height: 0; margin: 0 -12px 0 -26px; }
+.faq-demo-added .part { height: 40px; margin: 14px 0 0; white-space: nowrap; }
+.faq-demo-added .part-text, .faq-demo-added .line { overflow: hidden; text-overflow: ellipsis; padding: 0; }
+.faq-demo-added .line { height: 24px; }
+.faq-demo-added .line-av { width: 24px; height: 24px; font-size: 10px; }
+.faq-demo-added-text { animation: faq-add-text var(--clock) infinite both; }
+.faq-demo-added-text > div, .faq-demo-added-people > div { animation: faq-add-clip var(--clock) infinite both; }
+.faq-demo-added-text .faq-demo-ask { animation: faq-add-typed var(--clock) steps(var(--chars)) infinite both; }
+.faq-demo-added-people { animation: faq-add-people var(--clock) infinite both; }
+.faq-demo .faq-demo-below { transform: translateY(var(--swap)); animation: faq-add-below var(--clock) infinite both; }
+.faq-demo .faq-demo-dragged { transform: translateY(calc(-1 * var(--swap))); animation: faq-add-dragged var(--clock) infinite both; }
+.faq-demo-dragged .part-grip { animation: faq-add-grip var(--clock) infinite both; }
+.faq-demo .part-insert-last { margin-top: 14px; }
+.faq-demo .part-insert-btn { animation: faq-add-plus var(--clock) infinite both; }
+@keyframes faq-add-step-1 {
+  0%, 12.9%, 100% { background: var(--h-bg); color: var(--h-fg); } 13%, 99.9% { background: var(--surface); color: var(--faint); }
+}
+@keyframes faq-add-step-2 {
+  0%, 12.9%, 62%, 100% { background: var(--surface); color: var(--faint); } 13%, 61.9% { background: var(--h-bg); color: var(--h-fg); }
+}
+@keyframes faq-add-step-3 {
+  0%, 61.9%, 99.9% { background: var(--surface); color: var(--faint); } 62%, 99.8% { background: var(--h-bg); color: var(--h-fg); }
+}
+@keyframes faq-add-page {
+  0%, 11% { opacity: 1; visibility: visible; } 13%, 97% { opacity: 0; visibility: hidden; } 100% { opacity: 1; visibility: visible; }
+}
+@keyframes faq-add-form {
+  0%, 11% { opacity: 0; visibility: hidden; } 13%, 97% { opacity: 1; visibility: visible; } 100% { opacity: 0; visibility: hidden; }
+}
+@keyframes faq-add-press {
+  0%, 4% { color: var(--muted); transform: none; } 6%, 8% { color: var(--text); box-shadow: 0 3px 10px rgba(30,30,20,.08); transform: none; }
+  9% { color: var(--text); transform: scale(.94); } 10.5%, 100% { color: var(--text); transform: none; }
+}
+@keyframes faq-add-placeholder { 0%, 16% { opacity: 1; } 16.01%, 100% { opacity: 0; } }
+@keyframes faq-add-title { 0%, 16% { clip-path: inset(0 100% 0 0); } 25%, 100% { clip-path: inset(0); } }
+@keyframes faq-add-plus {
+  0%, 28%, 32%, 44%, 48%, 100% { background: var(--surface); transform: translateX(-50%); }
+  29.5%, 30.5%, 45.5%, 46.5% { background: var(--h-tint); transform: translateX(-50%) scale(.9); }
+}
+@keyframes faq-add-text { 0%, 31% { grid-template-rows: 0fr; opacity: 0; } 34%, 100% { grid-template-rows: 1fr; opacity: 1; } }
+@keyframes faq-add-people { 0%, 47% { grid-template-rows: 0fr; opacity: 0; } 50%, 100% { grid-template-rows: 1fr; opacity: 1; } }
+@keyframes faq-add-clip { 0%, 54.9% { overflow: hidden; } 55%, 100% { overflow: visible; } }
+@keyframes faq-add-typed { 0%, 34% { clip-path: inset(0 100% 0 0); } 42%, 100% { clip-path: inset(0); } }
+@keyframes faq-add-below {
+  0%, 31% { background: var(--surface); transform: none; } 34% { background: var(--h-bg); transform: none; }
+  42%, 68% { background: var(--surface); transform: none; } 78%, 100% { background: var(--surface); transform: translateY(var(--swap)); }
+}
+@keyframes faq-add-dragged {
+  0%, 47% { background: var(--surface); box-shadow: none; transform: none; } 50% { background: var(--h-bg); box-shadow: none; transform: none; }
+  58%, 62% { background: var(--surface); box-shadow: none; transform: none; }
+  64%, 66% { background: #fafaf7; box-shadow: none; transform: none; }
+  68%, 78% { background: var(--surface); box-shadow: 0 12px 32px rgba(30,30,20,.14), 0 0 0 2px var(--h-bg); }
+  68% { transform: none; } 78% { transform: translateY(calc(-1 * var(--swap))); }
+  81%, 100% { background: var(--surface); box-shadow: none; transform: translateY(calc(-1 * var(--swap))); }
+}
+@keyframes faq-add-grip {
+  0%, 63%, 82%, 100% { opacity: 0; background: transparent; } 65%, 66.9% { opacity: 1; background: transparent; }
+  67%, 80% { opacity: 1; background: var(--hover); color: var(--text); }
+}
+
 /* The search (14 seconds): the box over a company's cards and its list. A question is typed and sent, the box works,
    and the cards found take the list's place, each with its reason; then the box empties and the list comes back. */
 .faq-demo-search { --clock: 14s; }
