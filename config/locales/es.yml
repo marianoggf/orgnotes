@@ -500,6 +500,8 @@ es:
               text: Todo el contenido se escapa al mostrarse, las consultas a la base de datos van parametrizadas y cada formulario usa strong parameters para cambiar solo sus propios campos.
             - title: Enlaces externos aislados (rel="noopener").
               text: Una página que abrís desde una tarjeta no tiene acceso a la app.
+            - title: Cabeceras de seguridad HTTP (X-Frame-Options, nosniff, Referrer-Policy).
+              text: Otro sitio no puede meter la app dentro de la suya para engañarte con clics (clickjacking), el navegador no interpreta un archivo como algo distinto de lo que es, y a las páginas que abrís no les llega la dirección de tus tarjetas.
             - title: Protección contra SSRF en las imágenes que trae el asistente.
               text: Solo URLs de la web pública, de hasta 5 MB, nunca de la red interna donde corre la app.
             - title: El asistente de la empresa tiene permisos de solo lectura.
