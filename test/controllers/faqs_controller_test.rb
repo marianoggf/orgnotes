@@ -42,6 +42,7 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       assert_select "svg.t-ico"
     end
     assert_select ".faq-panel[data-id='cards'] .faq-steps li", 3
+    assert_select ".faq-panel[data-id='cards'] .faq-news b", "Buena noticia: acá no hay botón de guardar."
     assert_select ".faq-panel[data-id='assistant'] .faq-field", "Decime qué agregar o cambiar"
     assert_select ".faq-panel[data-id='search'] kbd", "Enter"
     assert_select ".faq-answer", text: /%\{/, count: 0
@@ -53,8 +54,8 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     get faq_url
 
     assert_select ".faq-panel[data-id='privacy']" do
-      assert_select ".faq-points li", 3
-      assert_select ".faq-points li", /no lo usa para entrenar su IA/
+      assert_select ".faq-points li", /no lo usa para entrenar su IA y lo elimina/
+      assert_select ".faq-checks ~ .faq-note", /Linear.*micrófono/m
       assert_select ".faq-checks li", I18n.t("faqs.show.questions.privacy.measures").size
       assert_select ".faq-checks li .faq-check svg", I18n.t("faqs.show.questions.privacy.measures").size
       assert_select ".faq-checks li b", "Los archivos, también."
@@ -74,7 +75,7 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the assistant's and the search's answers each play an animation of the real pieces, with nothing to press" do
+  test "the assistant's, the search's and the undo's answers each play an animation of the real pieces, with nothing to press" do
     sign_in_as users(:mariano)
 
     get faq_url
@@ -83,7 +84,12 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       assert_select ".builder .card-name", "Mudanza de la oficina"
       assert_select ".ai-field .faq-demo-placeholder", "Decime qué agregar o cambiar"
       assert_select ".ai-field .faq-demo-ask", "Sumá las tareas para la mudanza"
-      assert_select ".faq-demo-new .line", 3
+      assert_select ".faq-demo-new .faq-demo-typed", 3
+      assert_select ".faq-demo-new .faq-demo-ticked"
+      assert_select ".faq-demo-new .faq-demo-by-hand", "Comprar cajas y cinta"
+      assert_select ".faq-demo-who-ai", "Asistente"
+      assert_select ".faq-demo-who-you", "Vos"
+      assert_select ".faq-demo-saved", "Guardada 15:42"
       assert_select ".instruction-bar", "Armo una lista de tareas…"
       assert_select ".faq-demo-undo"
     end
@@ -93,6 +99,12 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       assert_select ".faq-demo-all .entry", 4
       assert_select ".faq-demo-found .entry", 2
       assert_select ".faq-demo-found .entry-peek", "Juan Pérez arregla la instalación eléctrica del local"
+    end
+    assert_select ".faq-panel[data-id='recover'] .faq-demo-recover[aria-hidden='true']" do
+      assert_select ".builder .card-name", "Contador"
+      assert_select ".line-av", "MR"
+      assert_select ".faq-demo-gone .part-remove"
+      assert_select ".faq-demo-undo"
     end
     assert_select ".faq-demo a, .faq-demo button, .faq-demo input, .faq-demo textarea", 0
   end

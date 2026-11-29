@@ -1,10 +1,13 @@
 <%# The assistant writing on a card, played in CSS on a copy of the card form's look (decision 55): an instruction is
-    typed in the field under the card, the field works while the bar says the step, a list of tasks is typed into the
-    card, and Deshacer takes it away again. It loops; with reduced motion it stays at the card with the list. %>
+    typed in the field under the card, the field works while the bar says the step, and a list of tasks is typed into
+    the card. Then the card is still yours: a task is ticked and another is typed by hand, and the card saves itself.
+    It loops; with reduced motion it stays at the card as it ends. %>
 <% demo = "faqs.show.questions.assistant.demo" %>
 <% instruction = t("#{demo}.instruction") %>
+<% by_hand = t("#{demo}.by_hand") %>
 <div class="faq-demo faq-demo-assistant" aria-hidden="true">
-  <div class="faq-demo-top">
+  <div class="faq-demo-top history">
+    <span class="saved-at faq-demo-saved"><%= t("topics.history.saved_at", time: "15:42") %></span>
     <span class="undo-redo"><span class="faq-demo-undo"><%= icon(:undo) %></span><span><%= icon(:redo) %></span></span>
   </div>
   <div class="card section builder">
@@ -15,9 +18,18 @@
       <div class="faq-demo-new">
         <div>
           <div class="part">
+            <span class="faq-demo-who faq-demo-who-ai"><%= icon(:spark) %><%= t("assistant.name") %></span>
+            <span class="faq-demo-who faq-demo-who-you"><%= t("#{demo}.you") %></span>
             <% t("#{demo}.todos").each_with_index do |todo, index| %>
-              <div class="line faq-demo-typed" style="--chars: <%= todo.length %>; --line: <%= index %>"><span class="faq-demo-check"></span><span><%= todo %></span></div>
+              <div class="line faq-demo-typed" style="--chars: <%= todo.length %>; --line: <%= index %>">
+                <span class="faq-demo-check <%= "faq-demo-ticked" if index == 1 %>"><%= icon(:check) %></span><span><%= todo %></span>
+              </div>
             <% end %>
+            <div class="faq-demo-more">
+              <div>
+                <div class="line faq-demo-by-hand" style="--chars: <%= by_hand.length %>"><span class="faq-demo-check"></span><span><%= by_hand %></span></div>
+              </div>
+            </div>
           </div>
         </div>
       </div>

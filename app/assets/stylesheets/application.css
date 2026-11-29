@@ -1010,7 +1010,7 @@ html:has(.modal[open]) { overflow: hidden; }
    shows the one picked. */
 .wrap:has(.faq) { max-width: 1080px; }
 .faq h1 { margin-bottom: 22px; }
-.faq-layout { display: grid; grid-template-columns: 310px 1fr; gap: 20px; align-items: start; }
+.faq-layout { display: grid; grid-template-columns: 310px minmax(0, 1fr); gap: 20px; align-items: start; }
 .faq-side { position: sticky; top: 20px; padding: 12px; display: flex; flex-direction: column; gap: 1px; }
 .faq-link { padding: 8px 12px; border-radius: 12px; font-size: 14px; line-height: 1.35; }
 .faq-link:hover { background: var(--hover); }
@@ -1058,6 +1058,19 @@ html:has(.modal[open]) { overflow: hidden; }
 }
 .faq-answer .faq-tip { position: relative; margin: 16px 0; padding: 13px 18px 13px 48px; border-radius: 16px; background: var(--h-tint); }
 .faq-tip > svg:first-child { position: absolute; left: 18px; top: 16px; width: 18px; height: 18px; color: var(--h-fg); }
+/* Good news: a banner on the soft blue, with a check in a blue circle and the news in bold. */
+.faq-answer .faq-news {
+  position: relative; margin: 18px 0 4px; padding: 16px 20px 16px 64px; border-radius: 18px;
+  background: linear-gradient(120deg, var(--h-bg) 0%, var(--h-tint) 100%); color: var(--text);
+}
+.faq-news > svg:first-child {
+  position: absolute; left: 18px; top: 50%; translate: 0 -50%; box-sizing: content-box; width: 18px; height: 18px; padding: 7px;
+  border-radius: 999px; background: var(--h-fg); color: #fff; stroke-width: 2.6; box-shadow: 0 0 0 5px rgba(255,255,255,.7);
+}
+.faq-news b { display: block; font-size: 17px; color: var(--h-fg); }
+/* A pitch, said with a smile: a little bigger, the punchline in the soft blue. */
+.faq-answer .faq-pitch { font-size: 17px; line-height: 1.55; }
+.faq-pitch b { color: var(--h-fg); }
 .faq-answer .faq-points { list-style: none; margin: 4px 0 16px; padding: 0; }
 .faq-points li { position: relative; padding-left: 44px; min-height: 30px; }
 .faq-points li + li { margin-top: 12px; }
@@ -1075,6 +1088,7 @@ html:has(.modal[open]) { overflow: hidden; }
   background: var(--h-bg); color: var(--h-fg); }
 .faq-check svg { width: 13px; height: 13px; stroke-width: 2.4; }
 .faq-checks b { display: block; font-size: 14.5px; color: var(--text); }
+.faq-answer .faq-checks + .faq-note { margin-top: 24px; }
 /* What a card is: the kinds as their pills, with their icons, and the parts in a grid with the card form's tiles. */
 .faq-kinds { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px !important; }
 .faq-kinds .kind-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 4px 11px 4px 9px; }
@@ -1102,32 +1116,53 @@ html:has(.modal[open]) { overflow: hidden; }
 /* Typed out: the text uncovers a letter at a time. */
 .faq-demo-ask { width: fit-content; max-width: 100%; }
 
-/* The assistant (16 seconds): the card form's card, the field under it and the bar under that. An instruction is
+/* The assistant (22 seconds): the card form's card, the field under it and the bar under that. An instruction is
    typed and sent, the field works while the bar says the step, a list of tasks is typed into a new part, which
-   lights up; then Deshacer is pressed and the part goes. */
-.faq-demo-assistant { --clock: 16s; }
+   lights up. Then the card is still yours: a task is ticked and another typed by hand, and "Guardada" shows. */
+.faq-demo-assistant { --clock: 22s; }
 .faq-demo-assistant .faq-demo-placeholder { animation: faq-ask-placeholder var(--clock) infinite both; }
 .faq-demo-assistant .faq-demo-ask {
   animation: faq-ask var(--clock) steps(var(--chars)) infinite both, faq-sent var(--clock) infinite both;
 }
-.faq-demo-top { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+.faq-demo-top { display: flex; justify-content: flex-end; align-items: center; min-height: 36px; margin-bottom: 12px; }
 .faq-demo .faq-demo-top .undo-redo { box-shadow: 0 1px 2px rgba(30,30,20,.06); }
 .faq-demo .undo-redo > span { display: inline-flex; align-items: center; padding: 0 11px; color: var(--muted); opacity: .4; }
 .faq-demo .undo-redo > span:first-child { padding-left: 13px; }
 .faq-demo .undo-redo > span + span { padding-right: 13px; border-left: 1px solid #f0f0eb; }
-.faq-demo .undo-redo > .faq-demo-undo { opacity: 1; animation: faq-undo var(--clock) infinite both; }
+.faq-demo-assistant .undo-redo > .faq-demo-undo { opacity: 1; animation: faq-undo var(--clock) infinite both; }
+.faq-demo-assistant .faq-demo-saved { animation: faq-saved var(--clock) infinite both; }
 .faq-demo .builder { padding: 18px 32px 16px; }
 .faq-demo .kind-button { margin-bottom: 8px; }
 .faq-demo .part-text { white-space: normal; }
+.faq-demo :is(.parts, .faq-demo-new, .faq-demo-gone, .faq-demo-more) { grid-template-columns: minmax(0, 1fr); }
 .faq-demo-new { display: grid; margin-top: -14px; animation: faq-new var(--clock) infinite both; }
-.faq-demo-new > div { min-height: 0; overflow: hidden; margin: 0 -12px 0 -26px; }
+.faq-demo-new > div, .faq-demo-gone > div { min-height: 0; overflow: hidden; margin: 0 -12px 0 -26px; }
 .faq-demo-new .part { margin: 14px 0 0; animation: faq-writing var(--clock) infinite both; }
 .faq-demo-typed {
   width: fit-content; max-width: 100%;
   animation: faq-typed var(--clock) steps(var(--chars)) infinite both; animation-delay: calc(var(--line) * .9s);
 }
-.faq-demo-check { flex: none; width: 15px; height: 15px; border-radius: 4px; box-shadow: inset 0 0 0 1.5px #8f8f89; }
+.faq-demo-check {
+  flex: none; display: grid; place-items: center; width: 15px; height: 15px; border-radius: 4px;
+  box-shadow: inset 0 0 0 1.5px #8f8f89; color: #fff;
+}
+.faq-demo-check .t-ico { width: 12px; height: 12px; stroke-width: 2.6; opacity: 0; }
+.faq-demo .faq-demo-ticked { background: var(--h-fg); box-shadow: none; animation: faq-tick var(--clock) infinite both; }
+.faq-demo-ticked .t-ico { opacity: 1; animation: faq-tick-mark var(--clock) infinite both; }
 .faq-demo .line span:last-child { min-width: 0; color: var(--text); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* Who's writing: a tag in the part's corner, the assistant's while it writes, yours while you do. */
+.faq-demo-who {
+  position: absolute; top: -11px; right: 14px; display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px;
+  border-radius: 999px; font-size: 12px; font-weight: 500; opacity: 0;
+}
+.faq-demo-who .t-ico { width: 12px; height: 12px; }
+.faq-demo-who-ai { background: var(--ai-mix); color: #fff; animation: faq-who-ai var(--clock) infinite both; }
+.faq-demo-who-ai .t-ico { fill: #fff; }
+.faq-demo-who-you { background: var(--h-bg); color: var(--h-fg); animation: faq-who-you var(--clock) infinite both; }
+.faq-demo-more { display: grid; animation: faq-more var(--clock) infinite both; }
+.faq-demo-more > div { min-height: 0; overflow: hidden; }
+.faq-demo-by-hand { width: fit-content; max-width: 100%; }
+.faq-demo-by-hand span:last-child { animation: faq-by-hand var(--clock) steps(var(--chars)) infinite both; }
 .faq-demo-assistant .ai-field { animation: faq-busy var(--clock) infinite both; }
 .faq-demo .ai-field-badge > * { grid-area: 1 / 1; }
 .faq-demo-assistant .ai-field-badge .t-ico { animation: faq-idle var(--clock) infinite both; }
@@ -1139,32 +1174,69 @@ html:has(.modal[open]) { overflow: hidden; }
 .faq-demo-end .ai-field-mic { animation: faq-idle var(--clock) infinite both; }
 .faq-demo-end .ai-field-stop { display: grid; opacity: 0; animation: faq-working var(--clock) infinite both; }
 .faq-demo .instruction-bar { opacity: 0; animation: faq-bar var(--clock) ease-out infinite both; }
-@keyframes faq-ask-placeholder { 0%, 5% { opacity: 1; } 5.01%, 61.99% { opacity: 0; } 62%, 100% { opacity: 1; } }
+@keyframes faq-ask-placeholder { 0%, 4% { opacity: 1; } 4.01%, 43.99% { opacity: 0; } 44%, 100% { opacity: 1; } }
 @keyframes faq-ask {
-  0%, 6% { clip-path: inset(0 100% 0 0); } 24%, 60% { clip-path: inset(0); } 60.01%, 100% { clip-path: inset(0 100% 0 0); }
+  0%, 4.5% { clip-path: inset(0 100% 0 0); } 17.5%, 43% { clip-path: inset(0); } 43.01%, 100% { clip-path: inset(0 100% 0 0); }
 }
-@keyframes faq-sent { 0%, 27.9% { color: var(--text); } 28%, 100% { color: var(--muted); } }
+@keyframes faq-sent { 0%, 19.9% { color: var(--text); } 20%, 100% { color: var(--muted); } }
 @keyframes faq-busy {
-  0%, 27.9%, 60.01%, 100% { border-color: #e1e1da; box-shadow: 0 1px 2px rgba(0,0,0,.03); }
-  28%, 60% { border-color: #d6cff6; box-shadow: 0 0 0 4px rgba(176,153,239,.12); }
+  0%, 19.9%, 43.01%, 100% { border-color: #e1e1da; box-shadow: 0 1px 2px rgba(0,0,0,.03); }
+  20%, 43% { border-color: #d6cff6; box-shadow: 0 0 0 4px rgba(176,153,239,.12); }
 }
-@keyframes faq-idle { 0%, 27.9%, 60.01%, 100% { opacity: 1; } 28%, 60% { opacity: 0; } }
-@keyframes faq-working { 0%, 27.9%, 60.01%, 100% { opacity: 0; } 28%, 60% { opacity: 1; } }
-@keyframes faq-bar { 0%, 28%, 61%, 100% { opacity: 0; transform: translateY(-4px); } 30%, 59% { opacity: 1; transform: none; } }
+@keyframes faq-idle { 0%, 19.9%, 43.01%, 100% { opacity: 1; } 20%, 43% { opacity: 0; } }
+@keyframes faq-working { 0%, 19.9%, 43.01%, 100% { opacity: 0; } 20%, 43% { opacity: 1; } }
+@keyframes faq-bar { 0%, 20%, 43.5%, 100% { opacity: 0; transform: translateY(-4px); } 21.5%, 42% { opacity: 1; transform: none; } }
 @keyframes faq-new {
-  0%, 31% { grid-template-rows: 0fr; opacity: 0; } 34%, 85% { grid-template-rows: 1fr; opacity: 1; }
-  90%, 100% { grid-template-rows: 0fr; opacity: 0; }
+  0%, 22% { grid-template-rows: 0fr; opacity: 0; } 24%, 93% { grid-template-rows: 1fr; opacity: 1; }
+  97%, 100% { grid-template-rows: 0fr; opacity: 0; }
 }
 @keyframes faq-writing {
-  0%, 59% { background: #fbfaff; box-shadow: 0 0 0 1.5px #e4ddfb; }
-  61% { background: var(--h-bg); box-shadow: none; } 72%, 100% { background: var(--surface); box-shadow: none; }
+  0%, 42% { background: #fbfaff; box-shadow: 0 0 0 1.5px #e4ddfb; }
+  44% { background: var(--h-bg); box-shadow: none; } 52%, 55% { background: var(--surface); box-shadow: none; }
+  57%, 80% { background: #fafaf7; box-shadow: none; } 83%, 100% { background: var(--surface); box-shadow: none; }
 }
-@keyframes faq-typed { 0%, 35% { clip-path: inset(0 100% 0 0); } 41%, 100% { clip-path: inset(0); } }
-@keyframes faq-undo {
-  0%, 60%, 90%, 100% { opacity: .4; background: transparent; color: var(--muted); }
-  62%, 78% { opacity: 1; background: transparent; color: var(--muted); }
-  80%, 86% { opacity: 1; background: var(--hover); color: var(--text); }
+@keyframes faq-typed { 0%, 24.5% { clip-path: inset(0 100% 0 0); } 28.5%, 100% { clip-path: inset(0); } }
+@keyframes faq-who-ai { 0%, 23%, 43.5%, 100% { opacity: 0; } 24.5%, 42% { opacity: 1; } }
+@keyframes faq-who-you { 0%, 55%, 81%, 100% { opacity: 0; } 56.5%, 79.5% { opacity: 1; } }
+@keyframes faq-tick {
+  0%, 59.9%, 97%, 100% { background: transparent; box-shadow: inset 0 0 0 1.5px #8f8f89; }
+  60%, 96.9% { background: var(--h-fg); box-shadow: none; }
 }
+@keyframes faq-tick-mark { 0%, 59.9%, 97%, 100% { opacity: 0; } 60%, 96.9% { opacity: 1; } }
+@keyframes faq-more { 0%, 63% { grid-template-rows: 0fr; } 65%, 100% { grid-template-rows: 1fr; } }
+@keyframes faq-by-hand { 0%, 65% { clip-path: inset(0 100% 0 0); } 76%, 100% { clip-path: inset(0); } }
+@keyframes faq-saved { 0%, 81% { opacity: 0; } 82.5%, 95% { opacity: 1; } 97%, 100% { opacity: 0; } }
+@keyframes faq-undo { 0%, 44%, 97%, 100% { opacity: .4; } 45%, 96% { opacity: 1; } }
+
+/* Undo (11 seconds): a part on the card form shows its grip and ×, the × takes it away, Deshacer is pressed and the
+   part comes back, lit up. */
+.faq-demo-recover { --clock: 11s; }
+.faq-demo-name { flex: none; white-space: nowrap; color: var(--text); }
+.faq-demo .line .faq-demo-role { color: var(--muted); font-size: 14px; }
+.faq-demo-gone { display: grid; margin-top: -14px; animation: faq-gone var(--clock) infinite both; }
+.faq-demo-gone .part { margin: 14px 0 0; animation: faq-doomed var(--clock) infinite both; }
+.faq-demo-gone :is(.part-grip, .part-remove) { animation: faq-hovered var(--clock) infinite both; }
+.faq-demo-gone .part-remove { animation-name: faq-hovered, faq-press-x; }
+.faq-demo-recover .undo-redo > .faq-demo-undo { animation: faq-recover-undo var(--clock) infinite both; }
+.faq-demo-recover .undo-redo > .faq-demo-redo { opacity: 1; animation: faq-recover-redo var(--clock) infinite both; }
+@keyframes faq-gone {
+  0%, 20% { grid-template-rows: 1fr; opacity: 1; } 25%, 45% { grid-template-rows: 0fr; opacity: 0; }
+  50%, 100% { grid-template-rows: 1fr; opacity: 1; }
+}
+@keyframes faq-doomed {
+  0%, 9% { background: var(--surface); } 11%, 20% { background: #fafaf7; } 25%, 47% { background: var(--surface); }
+  49% { background: var(--h-bg); } 64%, 100% { background: var(--surface); }
+}
+@keyframes faq-hovered { 0%, 9%, 24%, 100% { opacity: 0; } 11%, 21% { opacity: 1; } }
+@keyframes faq-press-x {
+  0%, 15.9%, 21%, 100% { background: transparent; color: var(--faint); } 16%, 20% { background: var(--hover); color: var(--text); }
+}
+@keyframes faq-recover-undo {
+  0%, 24%, 47%, 100% { opacity: .4; background: transparent; color: var(--muted); }
+  26%, 37.9% { opacity: 1; background: transparent; color: var(--muted); }
+  38%, 45% { opacity: 1; background: var(--hover); color: var(--text); }
+}
+@keyframes faq-recover-redo { 0%, 46.9%, 97%, 100% { opacity: .4; } 47%, 96% { opacity: 1; } }
 
 /* The search (14 seconds): the box over a company's cards and its list. A question is typed and sent, the box works,
    and the cards found take the list's place, each with its reason; then the box empties and the list comes back. */
@@ -1210,7 +1282,7 @@ html:has(.modal[open]) { overflow: hidden; }
 .faq-sky .cordillera-moon-cut { fill: var(--h-tint); }
 .faq-sky .greeting { right: auto; left: 44px; top: 34px; }
 @media (max-width: 760px) {
-  .faq-layout { grid-template-columns: 1fr; }
+  .faq-layout { grid-template-columns: minmax(0, 1fr); }
   .faq-side { position: static; }
   .faq-content { padding: 28px 24px; }
   .faq-sky { margin: -28px -24px 20px; }

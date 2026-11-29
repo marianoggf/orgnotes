@@ -1176,16 +1176,20 @@ The initials are part of how the circle looks, like its colour, so they're chang
   the app itself, with the form's icons), whether the assistant can write on a card for you, how to get back what
   was deleted or changed by mistake (undo and redo, the history, the nightly backup), how to find something in a
   company (the search), and who can see all this and whether it's safe (only the allowed accounts; what goes out
-  to Claude, Linear and the browser's speech service, and that Anthropic doesn't train on it and deletes it within
-  30 days; and the app's security measures, each checked in the code). > "que quede claro que es para cualquier
+  to Claude, and that Anthropic doesn't train on it and deletes it; the app's security measures, each checked in the
+  code; and, last and quieter, what goes to Linear and the browser's speech service). > "que quede claro que es para cualquier
   cosa": a card is a blank page for anything about a company.
 - **The text reads like the app**: a button named in an answer is a small chip like the real one, with its icon
   (`FaqsHelper` lets es.yml show the app's icons as `%{undo}`, `%{edit}`…), keys are keys, how-tos are numbered
   steps, a tip sits on the soft blue's tint, and the security measures are a list of checks.
-- **Two answers play what they say**: the assistant's and the search's each carry a small animation on copies of
-  the real pieces (the card form with its field and bar; the search box with its list), with the real texts.
-  Pure CSS, no controller: they loop calmly, start over when their answer opens, and with reduced motion stay at
-  how they end.
+- **Three answers play what they say**, each with a small animation on copies of the real pieces and the real
+  texts: the assistant's (the card form, its field and bar: it writes a list, then you tick a task and type another
+  by hand, and the card saves itself), the undo's (a part taken away with its × and brought back with Deshacer) and
+  the search's (the box and its list). Pure CSS, no controller: they loop calmly, start over when their answer
+  opens, and with reduced motion stay at how they end.
+- **The tone sells it a little**, without overdoing it: the assistant is "lo mejor de la app", the autosave is good
+  news in a banner, and the search gets a teleshopping line ("¿No estás cansado de no acordarte la palabra
+  exacta?").
 
 ## Standing rules that came out of all this
 
