@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_134447) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_190000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -44,7 +44,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_134447) do
 
   create_table "assistant_conversations", force: :cascade do |t|
     t.bigint "user_id", null: false
-    t.bigint "organization_id", null: false
+    t.bigint "organization_id"
     t.bigint "topic_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -210,9 +210,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_134447) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "kind_id", default: 1, null: false
-    t.boolean "proposal", default: false, null: false
     t.boolean "published", default: true, null: false
     t.bigint "creator_id"
+    t.boolean "proposal", default: false, null: false
     t.index ["creator_id"], name: "index_topics_on_creator_id"
     t.index ["kind_id"], name: "index_topics_on_kind_id"
     t.index ["organization_id", "position"], name: "index_topics_on_organization_id_and_position"

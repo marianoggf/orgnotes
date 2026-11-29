@@ -1302,6 +1302,22 @@ to fix, never as a protocol error.
 - **Someone leaving takes their unpublished cards along**, since nobody else could ever see them; their published
   cards stay, without a creator.
 
+## 59. The assistant on the frequent questions answers from them alone
+
+> "Borrá lo del '¿No está lo que buscás? Preguntale al asistente…' porque todavía no tenemos un widget para el FAQ.
+> Agregarlo a esa página." (MAR-48, the owner's words.)
+
+- **The same widget as on every other page**, with no organization: its conversation has none (`organization_id`
+  may now be empty), so it isn't tied to a company and streams to the user's `:faq` channel. Not a widget of its own.
+- **It knows only the questions and their answers**, read from `faqs.show.questions` into its prompt as plain text.
+  What the app does or promises comes from there, so it can't promise what the page doesn't. No tools and no web
+  search: there's nothing else for it to read, and the web would bring promises that aren't the app's.
+- **It points to a question as `[[key]]`**, and the bubble turns that into a link that opens the question on the
+  page. A key that isn't a question stays as written.
+- **What the app doesn't do goes to "Contanos"**, at the foot of the page (decision 53): the assistant says so; it
+  doesn't send anything itself.
+- **The welcome invites to ask it again**, in its `.faq-note`.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

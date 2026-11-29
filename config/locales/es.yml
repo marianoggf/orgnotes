@@ -224,6 +224,7 @@ es:
     message: Mensaje para el asistente
     ask_placeholder: Preguntame sobre %{organization}
     card_placeholder: Preguntame sobre esta tarjeta
+    faq_placeholder: Preguntame cómo se usa
     upload_image: Subir imagen
     upload_pdf: Subir PDF
     close_question: Cerrar
@@ -284,6 +285,8 @@ es:
         body_html: >-
           <p>Las empresas de la familia, cada una con sus tarjetas, y un asistente que las conoce de memoria. Si algo
           no te sale, la respuesta seguramente está en la lista de al lado: elegí una pregunta y listo.</p>
+          <p class="faq-note">¿No está lo que buscás? Preguntale al asistente, abajo a la derecha, o contanos desde el
+          pie de la página.</p>
       # Each question's answer_html, then its partial in faqs/answers if it has one, then more_html. They can show
       # the app's icons where a button is named (FaqsHelper): %{edit}, %{undo}, %{spark}…
       questions:

@@ -12,7 +12,7 @@ class Assistant::Conversation < ApplicationRecord
   LIMITS = { "image" => 5.megabytes, "document" => 20.megabytes }.freeze
 
   belongs_to :user
-  belongs_to :organization
+  belongs_to :organization, optional: true
   belongs_to :topic, optional: true
   has_many :messages, -> { order(:id) }, class_name: "Assistant::Message", dependent: :destroy
 
@@ -20,9 +20,14 @@ class Assistant::Conversation < ApplicationRecord
     topic.present?
   end
 
-  # Where its updates go: this user's page for the draft, or for the organization.
+  # From the frequent questions: it answers how the app works, and belongs to no organization.
+  def on_faq?
+    organization.nil? && topic.nil?
+  end
+
+  # Where its updates go: this user's page for the draft, for the organization, or for the frequent questions.
   def stream
-    [ user, topic || organization ]
+    [ user, topic || organization || :faq ]
   end
 
   def draft
@@ -207,16 +212,19 @@ class Assistant::Conversation < ApplicationRecord
         model: AiModel.id, max_tokens: 16_000, output_config: { effort: :low },
         system_: [ { type: "text", text: system_prompt, cache_control: { type: "ephemeral" } } ],
         cache_control: { type: "ephemeral" },
-        tools: tool_definitions,
+        tools: tool_definitions.presence,
         messages: messages.for_claude.map(&:to_api)
-      }.merge(AiModel.fallbacks)
+      }.compact.merge(AiModel.fallbacks)
     end
 
     def system_prompt
       Assistant::Prompt.new(self).to_s
     end
 
+    # On the frequent questions it has nothing to read but the questions themselves, which are in its prompt.
     def tool_definitions
+      return [] if on_faq?
+
       Assistant::Tools.for(self).map(&:definition) + [ Assistant::Tools::WEB_SEARCH ]
     end
 

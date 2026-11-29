@@ -4,6 +4,7 @@
     faqs/answers, shown between its text and the rest of it (more_html). %>
 <% content_for :title, t(".title") %>
 <% part = part_of_day %>
+<%= turbo_stream_from Current.user, :faq %>
 
 <div class="company faq" data-controller="faq">
   <div class="page-top"><%= link_to t(".back"), root_path, class: "back" %><%= render "shared/me" %></div>
@@ -39,4 +40,6 @@
       <% end %>
     </div>
   </div>
+
+  <%= render "assistant/widget", placeholder: t("assistant.faq_placeholder") %>
 </div>
