@@ -1211,8 +1211,9 @@ The initials are part of how the circle looks, like its colour, so they're chang
 - **Its × doesn't end it**: "¿Sos medio cabeza de termo, ah?", then the sun goes to your avatar, slowly reaches
   out and presses it, and as the menu opens moves beside it to point at *Preguntas frecuentes* with both hands:
   "Cuando se te llene el culo de preguntas, hacé click acá en “Preguntas frecuentes”. Salame." These two bubbles
-  have no ×. A click anywhere closes the menu and sends the sun back the way it came: glasses on, back between the
-  mountains while it shrinks, and it turns its back again, as the usual sun.
+  have no ×. Once it has pointed for 3 seconds, a click anywhere (or Esc) closes the menu and sends the sun back the
+  way it came: glasses on, back between the mountains while it shrinks, and it turns its back again, as the usual
+  sun. Before that, nothing closes the menu.
 - **The bubbles float over the page**, which doesn't move or make room for them. **Until the sun is back in its
   place (or you've gone to the frequent questions), nothing but the bubbles can be clicked**, not even your menu
   while the sun points at it: it's only once.

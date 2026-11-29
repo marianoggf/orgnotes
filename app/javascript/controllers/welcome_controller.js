@@ -4,7 +4,7 @@ import { Controller } from "@hotwired/stimulus"
 // The sun starts as the usual one, seen from behind; it turns round (sunglasses on), rises and grows, takes the
 // glasses off, tilts its head looking at you, straightens up and asks, and a while later smiles.
 // The ×: the welcome is saved as closed, the sun teases, goes to your avatar, presses it, and points at the frequent
-// questions in the menu. A click anywhere sends it back the way it came, and the usual sun takes over.
+// questions in the menu. After 3 seconds of that, a click anywhere (or Esc) sends it back the way it came, and the usual sun takes over.
 // Until the sun is back in its place a shield over the page, menu included, leaves only the bubbles to click.
 export default class extends Controller {
   static targets = [ "sun", "point" ]
@@ -17,6 +17,11 @@ export default class extends Controller {
     this.timers = []
     this.shield = document.createElement("div")
     this.shield.className = "welcome-shield"
+    // A click on it never reaches the page: the menu would take it as a click outside and close.
+    this.shield.addEventListener("click", (event) => {
+      event.stopPropagation()
+      if (this.armed) this.goBack()
+    })
     this.element.append(this.shield)
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
       this.add("is-turned", "is-up", "is-unglassed", "is-smiling")
@@ -38,7 +43,7 @@ export default class extends Controller {
   disconnect() {
     this.timers.forEach(clearTimeout)
     this.shield.remove()
-    document.removeEventListener("click", this.returnOnClick)
+    window.removeEventListener("keydown", this.holdEscape, true)
   }
 
   // The first ×: saved in the background, and the sun goes on by itself.
@@ -102,13 +107,22 @@ export default class extends Controller {
     this.pointTarget.style.top = `${y + radius + 26 - head.top}px`
     this.pointTarget.style.right = `${head.right - x - 130}px`
     this.show("point")
-    this.returnOnClick = (event) => { if (event.target === this.shield) this.goBack() }
-    document.addEventListener("click", this.returnOnClick)
+    this.play([ [ 3000, () => { this.armed = true } ] ])
+    window.addEventListener("keydown", this.holdEscape, true)
+  }
+
+  // Esc would close the menu by itself: held for the first 3 seconds of the pointing, then it sends the sun back.
+  holdEscape = (event) => {
+    if (event.key !== "Escape") return
+    event.preventDefault()
+    event.stopImmediatePropagation()
+    if (this.armed) this.goBack()
   }
 
   // The start played backwards: glasses on, back between the mountains while it shrinks, and it turns its back.
   goBack() {
-    document.removeEventListener("click", this.returnOnClick)
+    this.armed = false
+    window.removeEventListener("keydown", this.holdEscape, true)
     this.closeMenu()
     this.show("none")
     this.remove("is-reaching", "is-smiling", "is-unglassed")
