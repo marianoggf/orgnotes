@@ -465,7 +465,7 @@ es:
           question: ¿Quién puede ver todo esto? ¿Es seguro?
           answer_html: >-
             <p class="faq-lead">Nadie más que nosotros, y sí, es seguro.</p>
-            <p>Primero lo técnico, las medidas que la protegen:</p>
+            <p>¿Qué medidas protegen la app?</p>
           more_html: >-
             <p>Dicho simple: para entrar hay que hacerlo con una cuenta de Google que esté en la lista de la familia;
             cualquier otra, aunque tenga el enlace, se queda en la puerta con un “Esa cuenta no tiene acceso”. No hay
