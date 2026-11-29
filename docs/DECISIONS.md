@@ -1205,6 +1205,9 @@ The initials are part of how the circle looks, like its colour, so they're chang
   slowly. During the welcome it's always the sun, at any hour; the usual sun or moon comes back when it's over.
 - **What it says**, in the user's words: "Esto es nuevo para vos y sé que por ahí la tecnología no es lo tuyo.
   ¿Por qué no mirás *esta página* primero?", the link going to the frequent questions (decision 55).
+- **You answer from two bubbles of your own** under its question, each coming out of your circle as in the menu,
+  their tips on the left: "Dale, vamos a verlo" does what the link does, "No se me cantan las pelotas" what the ×
+  does.
 - **Its × doesn't end it**: "¿Sos medio cabeza de termo, ah?", then the sun goes to your avatar, slowly reaches
   out and presses it, and as the menu opens moves beside it to point at *Preguntas frecuentes* with both hands:
   "Acá, ese. Siempre va a estar disponible para cuando lo necesites." These two bubbles have no ×. A click

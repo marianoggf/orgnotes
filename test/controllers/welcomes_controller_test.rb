@@ -11,6 +11,14 @@ class WelcomesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".welcome form[action='#{welcome_path}'] button.welcome-close[aria-label=Cerrar]"
   end
 
+  test "you answer from two bubbles out of your own circle: yes is the link, no is the ×" do
+    get root_url
+
+    assert_select ".welcome-reply .me-av", count: 2, text: "MG"
+    assert_select ".welcome-reply a.welcome-say[href=?][data-turbo-method=delete]", welcome_path(to: "faq"), text: "Dale, vamos a verlo"
+    assert_select ".welcome-reply form[action='#{welcome_path}'][data-action='welcome#close'] button.welcome-say", "No se me cantan las pelotas"
+  end
+
   test "the sun that brings it, and what it says after the × with no × of its own, are on the page for the controller" do
     get root_url
 

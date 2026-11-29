@@ -80,6 +80,7 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
    usual sun's place and size (700,58, r26) and ends at 750,44, r46. The question and the search move down to make
    room. */
 .list-head:not(.is-done):has(.welcome) h1 { margin: 64px 0 76px; }
+.list-head:is(:not([data-showing]), [data-showing="ask"]):has(.welcome-replies) h1 { margin-bottom: 196px; }
 .list-head h1 { transition: margin .6s ease; }
 [data-controller~="welcome"] .cordillera { overflow: visible; }
 .sun-buddy, .sun-buddy-body, .sun-buddy-head { transform-box: view-box; transform-origin: 0 0; }
@@ -130,6 +131,21 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
 .welcome[data-bubble="tease"] { width: auto; }
 .welcome[data-bubble="point"] { width: 260px; z-index: 61; }
 .welcome p { margin: 0; }
+/* Your answers under the sun's question: your circle, as in the menu, and a bubble out of it, its tip on the left. */
+.welcome-replies { position: absolute; top: calc(100% + 14px); left: 0; display: grid; gap: 10px; justify-items: start; }
+.welcome-reply { display: flex; align-items: center; gap: 14px; animation: welcome-pop .35s cubic-bezier(.3, 1.4, .5, 1) both; transform-origin: 0 50%; }
+.welcome-reply:nth-child(1) { animation-delay: .7s; }
+.welcome-reply:nth-child(2) { animation-delay: 1s; }
+.welcome .welcome-say {
+  position: relative; display: block; padding: 9px 16px; border: 0; border-radius: 16px; background: var(--surface);
+  box-shadow: var(--shadow), 0 0 0 1px var(--line); font: inherit; font-size: 14px; font-weight: 400; color: var(--text);
+  white-space: nowrap; cursor: pointer;
+}
+.welcome-say::before {
+  content: ""; position: absolute; left: -6px; top: 50%; width: 12px; height: 12px; margin-top: -6px;
+  background: inherit; transform: rotate(45deg); box-shadow: -1px 1px 0 var(--line);
+}
+.welcome .welcome-say:hover { background: var(--hover); text-decoration: none; }
 .welcome a { color: var(--accent); font-weight: 600; }
 .welcome a:hover { text-decoration: underline; }
 .welcome-close {
@@ -145,7 +161,7 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
 }
 @media (prefers-reduced-motion: reduce) {
   .sun-buddy, .sun-buddy-body, .sun-buddy-head, .sun-buddy-features, .sun-buddy-smile, .sun-buddy-glasses,
-  .sun-buddy-arms, .welcome { transition: none; animation: none; }
+  .sun-buddy-arms, .welcome, .welcome-reply { transition: none; animation: none; }
   .sun-buddy-eyes { animation: none; }
 }
 .search {

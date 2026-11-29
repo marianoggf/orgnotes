@@ -1,10 +1,21 @@
-<%# The welcome (decision 56), until it's closed. The sun asks; its link goes to the frequent questions. Closing it
+<%# The welcome (decision 56), until it's closed. The sun asks, and you answer from two bubbles of your own: yes goes to the frequent questions, like its link; no is its ×. Closing it
     saves that, then the sun teases, opens your menu and points at the frequent questions: those bubbles go on by
     themselves, with no ×. Without JavaScript it's only the first bubble, and its × closes it. %>
 <div class="welcome" data-bubble="ask" role="note">
   <p><%= t(".ask_html", link: link_to(t(".link"), welcome_path(to: "faq"), data: { turbo_method: :delete })) %></p>
   <%= button_to "×", welcome_path, method: :delete, class: "welcome-close", aria: { label: t(".close") },
     form: { data: { action: "welcome#close" } } %>
+  <%# Your answers, as you: bubbles out of your circle. Yes is the link; no is the ×. %>
+  <div class="welcome-replies">
+    <div class="welcome-reply">
+      <%= avatar_for(Current.user) %>
+      <%= link_to t(".yes"), welcome_path(to: "faq"), class: "welcome-say", data: { turbo_method: :delete } %>
+    </div>
+    <div class="welcome-reply">
+      <%= avatar_for(Current.user) %>
+      <%= button_to t(".no"), welcome_path, method: :delete, class: "welcome-say", form: { data: { action: "welcome#close" } } %>
+    </div>
+  </div>
 </div>
 <% %w[ tease point ].each do |bubble| %>
   <%= tag.div class: "welcome", data: { bubble: bubble, welcome_target: ("point" if bubble == "point") } do %>
