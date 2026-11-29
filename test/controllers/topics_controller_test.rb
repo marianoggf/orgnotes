@@ -53,7 +53,7 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to edit_topic_url(topics(:new_draft))
   end
 
-  test "the form's three dots open a menu with \"Eliminar tarjeta\", which asks first, and no \"Ver completo\" before a save" do
+  test "the form's three dots open a menu with \"Eliminar tarjeta\", which asks first, and no \"Guardar y ver completo\" before a save" do
     get edit_topic_url(topics(:new_draft))
 
     assert_select ".card-menu[data-controller=menu]" do
@@ -71,12 +71,12 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "a saved card's menu has \"Ver completo\"" do
+  test "a saved card's menu has \"Guardar y ver completo\"" do
     draft = topics(:papers).edit_draft
 
     get edit_topic_url(draft)
 
-    assert_select "[role=menu] #card_view form[action='#{topic_path(draft)}'] button[role=menuitem]", text: "Ver completo"
+    assert_select "[role=menu] #card_view form[action='#{topic_path(draft)}'] button[role=menuitem]", text: "Guardar y ver completo"
   end
 
   test "deleting from the form takes the card, its draft and its versions" do
@@ -106,6 +106,7 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
       assert_select ".saved-at", count: 0
       assert_select "form[action='#{topic_undo_path(topics(:new_draft))}'] button[disabled][aria-label=Deshacer]"
       assert_select "form[action='#{topic_redo_path(topics(:new_draft))}'] button[disabled][aria-label=Rehacer]"
+      assert_select "form[action='#{topic_versions_path(topics(:new_draft))}'] button.card-save[aria-label=Guardar][data-action='flush#go'] svg.t-ico"
     end
   end
 

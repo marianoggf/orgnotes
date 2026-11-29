@@ -3,7 +3,7 @@
 # Topics are written as drafts. A new one starts as a draft; editing a saved one works on a draft copy of it
 # (its `original`, the card). Drafts never show in the organization's list and the assistant only ever changes
 # drafts. A draft saves itself into its card every so often while it's edited (`save_card`), and each save that
-# changes the card is a version of it, to undo and redo. "Ver completo" saves it one last time (`publish`).
+# changes the card is a version of it, to undo and redo. "Guardar y ver completo" saves it one last time (`publish`).
 #
 # A proposal is another draft copy of a saved card, where the assistant writes the improvements it proposes. It's
 # shown beside the card and never saves itself: accepting it saves it into the card as one version, to undo from the
@@ -84,7 +84,7 @@ class Topic < ApplicationRecord
     end
   end
 
-  # "Ver completo": saves the draft into its card, which takes its conversations, and the draft goes. Returns the
+  # "Guardar y ver completo": saves the draft into its card, which takes its conversations, and the draft goes. Returns the
   # card, or nil when a new draft had nothing in it.
   def publish
     transaction do

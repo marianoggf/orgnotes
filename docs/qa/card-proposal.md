@@ -1,7 +1,7 @@
 # The assistant's proposal for a card
 
 The note under a card, the proposal beside the card, asking for changes, and Aceptar and Descartar
-(decision 54). The tests stub Claude; this is what they can't see: a real proposal, what the page shows while the
+(decision 57). The tests stub Claude; this is what they can't see: a real proposal, what the page shows while the
 assistant writes, and the note's ×.
 
 Before: `anthropic.api_key` in the development credentials (a worktree needs `config/master.key`), `bin/dev` running,
@@ -10,7 +10,7 @@ another checkout's server also runs on `localhost`, open this one at `127.0.0.1:
 apart, so the other app signs you out mid-flow and Proponer fails with a bad CSRF token.
 
 1. In any organization, "+ Agregar tarjeta". Write a title and a paragraph that mixes several facts (a bank, an
-   address, something to do), then ⋮ → "Ver completo".
+   address, something to do), then ⋮ → "Guardar y ver completo".
    → Under the card, before "¿Una idea o algo que anda mal?", a note as wide as the card: "¿Querés que el asistente
    proponga mejoras generales?", a grey line on what it may do, Proponer and ×.
 2. Press ×, then reload the page.

@@ -359,7 +359,7 @@ class Assistant::Conversation < ApplicationRecord
     end
 
     # What the instruction changed goes into the card as one version, unless the form was closed meanwhile. The
-    # history and "Ver completo" are redrawn, since a new card's first save makes its card. A proposal isn't saved:
+    # history and "Guardar y ver completo" are redrawn, since a new card's first save makes its card. A proposal isn't saved:
     # it's drawn again, unless it was accepted or discarded meanwhile.
     def save_card
       draft = Topic.where(draft: true).find_by(id: topic_id) or return

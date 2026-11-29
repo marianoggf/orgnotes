@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 import AutosaveController from "controllers/autosave_controller"
 
-// A button that goes only once everything still being saved on the form has been: "Ver completo", undo and redo.
+// A button that goes only once everything still being saved on the form has been: "Guardar y ver completo", the floppy disk, undo and redo.
 export default class extends Controller {
   async go(event) {
     if (this.flushed) {

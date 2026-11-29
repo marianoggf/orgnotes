@@ -136,7 +136,7 @@ es:
     edit:
       new_title: Nueva tarjeta · %{organization}
       edit_title: Editar · %{title}
-      view: Ver completo
+      view: Guardar y ver completo
       more: Más opciones
       delete: Eliminar tarjeta
       delete_confirm: "“%{title}” se elimina con todas sus versiones. No se puede deshacer."
@@ -164,6 +164,7 @@ es:
       saved_on: Guardada el %{date}
       undo: Deshacer
       redo: Rehacer
+      save: Guardar
 
   blocks:
     types:
@@ -360,8 +361,9 @@ es:
             person: Laura Gómez
             role: Dueña del local
           more_html: >-
-            <p class="faq-news">%{check}<b>Buena noticia: acá no hay botón de guardar.</b> No lo necesitás: la tarjeta
-            se guarda sola mientras escribís, así que escribí sin miedo.</p>
+            <p class="faq-news">%{check}<b>Buena noticia: la tarjeta se guarda sola.</b> Se guarda mientras escribís,
+            así que escribí sin miedo. Y si querés guardarla en el momento, tocá el disquete
+            <span class="faq-btn faq-btn-round">%{save}</span> de arriba a la derecha.</p>
         assistant:
           question: ¿Puede el asistente escribir en una tarjeta por mí?
           answer_html: >-
@@ -394,6 +396,10 @@ es:
             <p class="faq-tip">%{info}¿No era lo que querías? <span class="faq-btn">%{undo}Deshacer</span>, arriba a la
             derecha, se lleva todo lo que hizo de una sola vez. Y si se está yendo por las ramas, lo frenás con la
             <span class="faq-btn faq-btn-round faq-btn-ai">%{remove}</span> del campo o con <kbd>Esc</kbd>.</p>
+            <p>También te puede proponer mejoras para una tarjeta que ya existe: debajo de cada una, tocá
+            <span class="faq-btn">Proponer</span>. Ves la tarjeta como está al lado de su propuesta, con lo que cambia
+            marcado, le pedís cambios si querés, y la aceptás o la descartás. Hasta que la aceptás, la tarjeta no
+            cambia.</p>
             <p class="faq-note">Y por las dudas, todas las noches se hace una copia de seguridad de todo.</p>
         recover:
           question: Borré o cambié algo sin querer, ¿lo puedo recuperar?

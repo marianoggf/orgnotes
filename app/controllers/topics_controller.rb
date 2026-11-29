@@ -22,7 +22,7 @@ class TopicsController < ApplicationController
     @conversation = @topic.conversations.find_by(user: Current.user)
   end
 
-  # Four things: a new position (dragging it in the organization's list), "Ver completo" (publish), the draft's
+  # Four things: a new position (dragging it in the organization's list), "Guardar y ver completo" (publish), the draft's
   # title as it's typed, or the draft's kind picked from its pill, which comes back redrawn.
   def update
     if params[:position]

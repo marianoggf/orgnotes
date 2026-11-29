@@ -696,7 +696,7 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .show .section > h2 { font-size: 26px; font-weight: 600; letter-spacing: -.01em; margin: 0; }
 .show .section p.show-updated { margin: 2px 0 24px; }
 .show .card-part + .card-part { margin-top: 24px; }
-/* A card's "Editar", with its pencil, just before you; and the form's "Ver completo", with an eye, in its place. */
+/* A card's "Editar", with its pencil, just before you. */
 .show-edit { display: inline-flex; align-items: center; gap: 6px; }
 .show-edit svg { width: 15px; height: 15px; }
 /* A card's history, from the clock before "Editar": its versions on the left, the one picked as it was on the right. */
@@ -722,7 +722,7 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
   .versions { grid-template-columns: 1fr; max-height: none; }
   .version-list { max-height: 180px; }
 }
-/* The form's history, before "Ver completo": when the card was last saved, then undo and redo in one pill. */
+/* The form's history, before its menu: when the card was last saved, undo and redo in one pill, and the floppy disk. */
 .history { display: flex; align-items: center; gap: 10px; }
 .saved-at { font-size: 13px; color: var(--faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .undo-redo {
@@ -750,11 +750,13 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 }
 .card-more:hover, .card-more[aria-expanded="true"] { color: var(--text); box-shadow: 0 3px 10px rgba(30,30,20,.08); }
 .card-more:focus-visible { outline: 3px solid var(--h-bg); outline-offset: 1px; }
-.card-menu .me-menu { width: 210px; }
+.card-menu .me-menu { width: 240px; }
+.history form:has(.card-save) { display: contents; }
+.card-save .t-ico { width: 17px; height: 17px; }
 .card-menu form, .card-view { display: contents; }
 .me-item.danger, .me-item.danger .t-ico { color: #b3261e; }
 
-/* Under a card, a quiet note offers the assistant's proposal (decision 54), between the card and the page's footer.
+/* Under a card, a quiet note offers the assistant's proposal (decision 57), between the card and the page's footer.
    It's a non-modal dialog that × closes without JavaScript, until the page is opened again. It says so while a
    proposal waits. */
 .offer {
@@ -777,7 +779,7 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .offer-x .t-ico { width: 15px; height: 15px; }
 @media (max-width: 560px) { .offer { flex-wrap: wrap; } .offer-text { flex-basis: calc(100% - 60px); } .offer .btn { margin-left: 30px; } }
 
-/* The assistant's proposal beside the card ("Side by side", picked from 10 proposals, decision 54): the card as it is,
+/* The assistant's proposal beside the card ("Side by side", picked from 10 proposals, decision 57): the card as it is,
    a little faded, and the proposal with a lilac edge, what it changes tinted in the AI's palest lilac. Under the
    proposal, the assistant's field, then Descartar and Aceptar, which wait while it writes. On a phone, one under the
    other. */

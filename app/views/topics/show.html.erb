@@ -26,7 +26,7 @@
   </section>
 
   <% if @proposal || @topic.blocks.any? %>
-    <%# Under the card, a note offers the assistant's proposal (decision 54); while one waits, it leads back to it. %>
+    <%# Under the card, a note offers the assistant's proposal (decision 57); while one waits, it leads back to it. %>
     <dialog class="offer" open aria-label="<%= t(@proposal ? ".offer_waiting" : ".offer") %>">
       <%= icon(:spark) %>
       <% if @proposal %>

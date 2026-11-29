@@ -1227,7 +1227,7 @@ The initials are part of how the circle looks, like its colour, so they're chang
 - With reduced motion it's the end of the start at once: the sun up, facing you, no glasses, smiling, the bubble
   showing.
 
-## 57. The assistant proposes improvements to a card, beside it, offered after editing
+## 57. The assistant proposes improvements to a card, beside it, offered under every card
 
 > "Que el asistente proponga una mejora de una tarjeta, con el antes y después, y se le puedan pedir cambios"
 > (MAR-13), "?o=1 sin dudas", "Vamos con la nueve"
@@ -1253,6 +1253,18 @@ The initials are part of how the circle looks, like its colour, so they're chang
   web only when asked, and can't take the card's pictures, videos or documents off.
 - Not now: the assistant offering it on its own on cards that could be better, proposing one part only, and the
   model's effort, which stays `low` like the rest of the assistant.
+
+## 58. A floppy disk saves the card now, and "Ver completo" says it saves
+
+> "Agregá un icono blanco con un disquete para guardar, como complemento al autoguardado. Cambiá "Ver completo" por
+> "Guardar y ver completo" (y que cumpla lo que dice)"
+
+- **A white circle with a floppy disk**, after undo and redo in the form's top row, saves the draft into the card
+  right away, the same save the form makes by itself every 10 seconds (decision 35), so "Guardada 14:00" updates.
+  The card still saves itself: the button is for whoever wants to be sure. The FAQ no longer says there's no save
+  button.
+- **"Ver completo" is now "Guardar y ver completo"**, which is what it did: it waits for what's still being typed,
+  saves the draft into the card one last time, and opens the card.
 
 ## Standing rules that came out of all this
 

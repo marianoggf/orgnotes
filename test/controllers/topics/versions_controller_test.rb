@@ -11,7 +11,7 @@ class Topics::VersionsControllerTest < ActionDispatch::IntegrationTest
 
     assert_equal "Papeles al día", topics(:papers).reload.title
     assert_select "turbo-stream[action=replace][target=card_history]"
-    assert_select "turbo-stream[action=replace][target=card_view] template", text: /Ver completo/
+    assert_select "turbo-stream[action=replace][target=card_view] template", text: /Guardar y ver completo/
   end
 
   test "going back to a version from the card's history opens the form there" do

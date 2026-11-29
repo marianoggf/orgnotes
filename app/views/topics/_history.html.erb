@@ -1,5 +1,6 @@
 <%# The card's history in the form's top row: when it was last saved, then undo and redo in one pill ("Deshacer y
-    rehacer", picked from 11 options, with the time of "Guardada 15:42"). An edit not saved yet can be undone already:
+    rehacer", picked from 11 options, with the time of "Guardada 15:42"), then a white circle with a floppy disk that
+    saves the card now, besides the autosave (decision 58). An edit not saved yet can be undone already:
     the save-card controller wakes undo and puts redo to sleep, and `saved` tells it whether there's a version. %>
 <% card = topic.original %>
 <% active = card ? card.versions.active.count : 0 %>
@@ -17,4 +18,8 @@
       <%= icon(:redo) %>
     <% end %>
   </span>
+  <%= button_to topic_versions_path(topic), class: "card-more card-save", title: t(".save"), aria: { label: t(".save") },
+    data: { controller: "flush", action: "flush#go" } do %>
+    <%= icon(:save) %>
+  <% end %>
 </div>
