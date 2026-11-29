@@ -10,6 +10,7 @@ class Topics::VersionsController < ApplicationController
 
   def update
     version = Topic::Version.find(params[:id])
+    raise ActiveRecord::RecordNotFound unless version.topic.visible_to?(Current.user)
     draft = version.topic.edit_draft
     draft.go_back_to(version)
     redirect_to edit_topic_path(draft)

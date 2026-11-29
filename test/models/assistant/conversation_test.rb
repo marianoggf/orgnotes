@@ -376,6 +376,14 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
     assert_match "You help the user fill in a card", Assistant::Prompt.new(@form).to_s
   end
 
+  test "the prompt has the user's own unpublished cards, marked, and never someone else's" do
+    conversation = Assistant::Conversation.create!(user: users(:mariano), organization: organizations(:bosque))
+    prompt = Assistant::Prompt.new(conversation).to_s
+
+    assert_match %("title":"Una idea suelta","kind":"General","updated":"#{Date.current.iso8601}","unpublished":true), prompt
+    assert_no_match "La idea de Ana", prompt
+  end
+
   test "from the card's field, the run shows its steps in the bar, then empties it: the answer isn't shown" do
     conversation = @form
     instruction = conversation.ask("Una lista de tareas")
@@ -442,5 +450,28 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
     assert result["is_error"]
     assert_match "can't be removed", result["content"]
     assert Block.exists?(picture.id)
+  end
+
+  test "on the frequent questions it answers from them alone, with no tools, and points to a question as a link" do
+    conversation = Assistant::Conversation.create!(user: users(:mariano))
+    instruction = conversation.ask("¿Cómo recupero algo que borré?")
+    fake = claude_answers(conversation, claude_message(:end_turn, { type: "text", text: "Mirá [[recover]], y [[nope]]." }))
+
+    streams = capture_turbo_stream_broadcasts([ users(:mariano), :faq ]) do
+      with_ai_model("opus") { conversation.reply_to(instruction) }
+    end
+
+    request = fake.requests.first
+    assert_not request.key?(:tools)
+    system = request[:system_].first[:text]
+    assert_match "[[recover]] Borré o cambié algo sin querer, ¿lo puedo recuperar?", system
+    assert_match "todas las noches se hace una copia de seguridad", system
+    assert_match "Archivos protegidos por la misma sesión.", system
+    assert_no_match "Aldea", system
+    assert_no_match "%{", system
+    bubble = streams.last.css(".ai-it").first
+    assert_equal "#recover", bubble.css("a.ai-faq-link").first["href"]
+    assert_equal "Borré o cambié algo sin querer, ¿lo puedo recuperar?", bubble.css("a").text
+    assert_match "[[nope]]", bubble.text
   end
 end

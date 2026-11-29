@@ -1,0 +1,20 @@
+<%# The consent page (decision 54): Claude and the app side by side, what Claude will be able to do, and two inline
+    buttons. Turbo stays out of both forms, since they end up at Claude's own address. %>
+<% content_for :title, t(".title") %>
+
+<section class="card connect">
+  <div class="connect-pair" aria-hidden="true">
+    <span class="connect-claude"><%= icon(:spark) %></span><span class="connect-dots">···</span><span class="sign-in-lock"><%= icon(:lock) %></span>
+  </div>
+  <h1><%= t(".title") %></h1>
+  <p class="sign-in-sub"><%= t(".as", email: Current.user.email) %></p>
+  <ul class="connect-can">
+    <% t(".can").each do |line| %>
+      <li><%= icon(:check) %><span><%= line %></span></li>
+    <% end %>
+  </ul>
+  <div class="connect-actions">
+    <%= button_to t(".cancel"), oauth_authorization_path, method: :delete, params: @authorization.to_params, class: "btn", form: { data: { turbo: false } } %>
+    <%= button_to t(".allow"), oauth_authorization_path, params: @authorization.to_params, class: "btn primary", form: { data: { turbo: false } } %>
+  </div>
+</section>

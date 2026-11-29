@@ -18,13 +18,14 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".faq-side a.faq-link.on[href='#bienvenida']", "Bienvenida"
     assert_select ".faq-panel.on[data-id='bienvenida'] .greeting"
-    assert_select ".faq-side a.faq-link", 7
+    assert_select ".faq-side a.faq-link", 8
     {
       "cards" => "¿Qué es una tarjeta?",
       "assistant" => "¿Puede el asistente escribir en una tarjeta por mí?",
       "recover" => "Borré o cambié algo sin querer, ¿lo puedo recuperar?",
       "search" => "¿Cómo encuentro algo dentro de una empresa?",
       "widget" => "¿Le puedo preguntar algo al asistente sobre una empresa?",
+      "claude" => "¿Puedo anotar algo desde Claude, sin abrir la app?",
       "privacy" => "¿Quién puede ver todo esto? ¿Es seguro?"
     }.each do |key, question|
       assert_select ".faq-side a.faq-link[href='##{key}']", question
@@ -135,9 +136,30 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".faq-demo a, .faq-demo button, .faq-demo input, .faq-demo textarea", 0
   end
 
+  test "connecting Claude says how, and that what it creates stays a draft until Publicar" do
+    sign_in_as users(:mariano)
+
+    get faq_url
+
+    assert_select ".faq-side a.faq-link[href='#claude']", "¿Puedo anotar algo desde Claude, sin abrir la app?"
+    assert_select ".faq-panel[data-id='claude'] .faq-steps li", 3
+    assert_select ".faq-panel[data-id='claude'] .faq-tip b", "Borrador"
+  end
+
   test "the frequent questions ask you to sign in first" do
     get faq_url
 
     assert_redirected_to new_session_url
+  end
+
+  test "the assistant is on the page, about the app, and the welcome invites to ask it" do
+    sign_in_as users(:mariano)
+
+    get faq_url
+
+    assert_select ".faq .ai textarea[placeholder='Preguntame cómo se usa']"
+    assert_select ".ai input[name=faq]"
+    assert_select ".ai input[name=organization_id]", 0
+    assert_select ".faq-welcome .faq-note", /Preguntale al asistente/
   end
 end

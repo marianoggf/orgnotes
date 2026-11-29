@@ -33,4 +33,14 @@ class UserTest < ActiveSupport::TestCase
     assert_equal users(:mariano), User.from_omniauth(auth)
     assert_nil User.from_omniauth(auth.merge(info: { email: "someone@example.com" }))
   end
+
+  test "leaving takes their unpublished cards along, and leaves the published ones without a creator" do
+    topics(:shed).update!(creator: users(:ana))
+    idea = topics(:others_idea)
+
+    users(:ana).destroy
+
+    assert_not Topic.exists?(idea.id)
+    assert_nil topics(:shed).reload.creator
+  end
 end

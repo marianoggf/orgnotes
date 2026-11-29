@@ -134,4 +134,17 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     get organization_url(organizations(:aldea))
     assert_select "body[data-depth='1']"
   end
+
+  test "an unpublished card shows in the list only to its creator, marked as such" do
+    get organization_url(organizations(:bosque))
+
+    assert_equal [ "El galpón", "Una idea suelta" ], css_select(".entry-link").map(&:text)
+    assert_select ".entry:nth-child(1) .unpublished", 0
+    assert_select ".entry:nth-child(2) .entry-title .kind-pill + .unpublished", "Borrador"
+
+    sign_in_as users(:ana)
+    get organization_url(organizations(:bosque))
+
+    assert_equal [ "El galpón", "La idea de Ana" ], css_select(".entry-link").map(&:text)
+  end
 end

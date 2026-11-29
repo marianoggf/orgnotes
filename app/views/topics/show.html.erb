@@ -14,19 +14,22 @@
     <%= button_to organization_topics_path(@organization), params: { original_id: @topic.id }, class: "add-card show-edit", aria: { label: t(".edit", title: title) } do %>
       <%= edit_icon %><span><%= t(".edit_button") %></span>
     <% end %>
+    <% unless @topic.published? %>
+      <%= button_to t(".publish"), topic_publication_path(@topic), class: "add-card publish" %>
+    <% end %>
     <%= render "shared/me" %>
   </div>
 
   <section class="card section <%= "card-new" if flash[:fresh] == @topic.id %>">
     <h2><%= title %></h2>
-    <p class="updated show-updated"><%= t(".updated", ago: ago(@topic.updated_at)) %></p>
+    <p class="updated show-updated"><%= t(".updated", ago: ago(@topic.updated_at)) %><% unless @topic.published? %> · <span class="unpublished"><%= t("topics.unpublished") %></span><% end %></p>
     <% @topic.blocks.each do |block| %>
       <div class="card-part"><%= render "blocks/#{block.type_key}", block: block %></div>
     <% end %>
   </section>
 
   <% if @proposal || @topic.blocks.any? %>
-    <%# Under the card, a note offers the assistant's proposal (decision 58); while one waits, it leads back to it. %>
+    <%# Under the card, a note offers the assistant's proposal (decision 60); while one waits, it leads back to it. %>
     <dialog class="offer" open aria-label="<%= t(@proposal ? ".offer_waiting" : ".offer") %>">
       <%= icon(:spark) %>
       <% if @proposal %>

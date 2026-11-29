@@ -12,6 +12,7 @@ Rails.application.routes.draw do
   # A saved card's proposal is the assistant's improvements, beside it: created by asking for it, updated to accept
   # it into the card, destroyed to discard it.
   # A search is what the user sends from the box over an organization's cards: Claude picks the cards it means.
+  # A publication is "Publicar" on an unpublished card's page, the ones that come from the connector.
   resources :organizations, only: %i[ index show update ] do
     resources :searches, only: :create
     resources :topics, only: %i[ create show edit update destroy ], shallow: true do
@@ -22,6 +23,7 @@ Rails.application.routes.draw do
         resource :redo, only: :create
         resource :instruction, only: %i[ show destroy ]
         resource :proposal, only: %i[ show create update destroy ]
+        resource :publication, only: :create
       end
     end
   end
@@ -39,6 +41,20 @@ Rails.application.routes.draw do
     resources :messages, only: :create
     resources :feedbacks, only: :create
   end
+
+  # The connector (decision 54). Claude finds out how to get in from the two .well-known documents, registers itself
+  # as a client, asks the user on the consent page (an authorization: new is the page, create is Permitir and destroy
+  # is Cancelar), trades the code it gets for a token, and then sends its JSON-RPC messages to the MCP endpoint with it.
+  # The endpoint answers each POST at once, so there's no stream to GET and no session to DELETE.
+  get ".well-known/oauth-protected-resource(/*resource)", to: "oauth/protected_resources#show", format: false, as: :oauth_protected_resource
+  get ".well-known/oauth-authorization-server(/*issuer)", to: "oauth/authorization_servers#show", format: false, as: :oauth_authorization_server
+  namespace :oauth do
+    resources :clients, only: :create
+    resource :authorization, only: %i[ new create destroy ]
+    resource :token, only: :create
+  end
+  post "mcp", to: "mcp/messages#create", as: :mcp
+  match "mcp", to: ->(env) { [ 405, { "allow" => "POST" }, [] ] }, via: %i[ get delete ]
 
   get "up" => "rails/health#show", as: :rails_health_check
 
