@@ -77,11 +77,10 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
    face slides in, sunglasses on), rises and grows, takes the glasses off, tilts its head and smiles slowly. Its
    bubbles come out under it. The steps are classes the welcome controller puts on the header; without it, only the
    first bubble. Transforms are written with the origin at 0 0 in the drawing's own units: the body starts at the
-   usual sun's place and size (700,58, r26) and ends at 750,44, r46. The question and the search move down to make
-   room. */
-.list-head:not(.is-done):has(.welcome) h1 { margin: 64px 0 76px; }
-.list-head:is(:not([data-showing]), [data-showing="ask"]):has(.welcome-replies) h1 { margin-bottom: 196px; }
-.list-head h1 { transition: margin .6s ease; }
+   usual sun's place and size (700,58, r26) and ends at 750,44, r46. The bubbles float over the page, which doesn't
+   move for them. */
+/* Until it's over, nothing but the bubbles can be clicked (and, while the sun points at it, the menu). */
+.welcome-shield { position: fixed; inset: 0; z-index: 50; }
 [data-controller~="welcome"] .cordillera { overflow: visible; }
 .sun-buddy, .sun-buddy-body, .sun-buddy-head { transform-box: view-box; transform-origin: 0 0; }
 .sun-buddy { transition: transform 1.4s cubic-bezier(.45, 0, .3, 1), opacity .6s; }
@@ -117,7 +116,7 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
 @keyframes sun-blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(.1); } }
 
 .welcome {
-  display: none; position: absolute; z-index: 4; right: 16px; top: 92px; width: 380px; padding: 12px 34px 12px 16px;
+  display: none; position: absolute; z-index: 61; right: 16px; top: 92px; width: 380px; padding: 12px 34px 12px 16px;
   background: var(--surface); border-radius: 16px; box-shadow: var(--shadow), 0 0 0 1px var(--line);
   font-size: 14px; line-height: 1.45; transform-origin: 70% 0; animation: welcome-pop .35s cubic-bezier(.3, 1.4, .5, 1);
 }
@@ -129,7 +128,7 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
 [data-showing="point"] .welcome[data-bubble="point"] { display: block; }
 [data-showing]:not([data-showing="ask"]) .welcome[data-bubble="ask"] { display: none; }
 .welcome[data-bubble="tease"] { width: auto; }
-.welcome[data-bubble="point"] { width: 260px; z-index: 61; }
+.welcome[data-bubble="point"] { width: 300px; }
 .welcome p { margin: 0; }
 /* Your answers under the sun's question, on the right as in a chat: your circle, as in the menu, and a bubble out
    of it, its tip on the right. */

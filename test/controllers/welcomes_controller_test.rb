@@ -25,7 +25,7 @@ class WelcomesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".list-head[data-controller=welcome][data-welcome-faq-value='#{faq_path}']"
     assert_select ".cordillera .sun-buddy[data-welcome-target=sun] .sun-buddy-features .sun-buddy-glasses"
     assert_select ".welcome[data-bubble=tease]", /cabeza de termo/
-    assert_select ".welcome[data-bubble=point][data-welcome-target=point]", /Acá, ese/
+    assert_select ".welcome[data-bubble=point][data-welcome-target=point]", /se te llene el culo de preguntas/
     assert_select ".welcome[data-bubble=tease] button, .welcome[data-bubble=point] button", count: 0
   end
 

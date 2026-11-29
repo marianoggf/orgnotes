@@ -5,6 +5,7 @@ import { Controller } from "@hotwired/stimulus"
 // glasses off, tilts its head looking at you, straightens up and asks, and a while later smiles.
 // The ×: the welcome is saved as closed, the sun teases, goes to your avatar, presses it, and points at the frequent
 // questions in the menu. A click anywhere but a link sends it back the way it came, and the usual sun takes over.
+// Until then a shield over the page leaves only the bubbles (and the menu, while the sun points at it) to click.
 export default class extends Controller {
   static targets = [ "sun", "point" ]
   static values = { faq: String }
@@ -14,6 +15,9 @@ export default class extends Controller {
 
   connect() {
     this.timers = []
+    this.shield = document.createElement("div")
+    this.shield.className = "welcome-shield"
+    this.element.append(this.shield)
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
       this.add("is-turned", "is-up", "is-unglassed", "is-smiling")
       this.show("ask")
@@ -33,6 +37,7 @@ export default class extends Controller {
 
   disconnect() {
     this.timers.forEach(clearTimeout)
+    this.shield.remove()
     document.removeEventListener("click", this.returnOnClick)
   }
 
@@ -110,7 +115,7 @@ export default class extends Controller {
     this.play([
       [ 1500, () => { this.add("is-returning"); this.sunTarget.style.transform = ""; this.remove("is-up") } ],
       [ 2300, () => this.remove("is-down", "is-away", "is-turned") ],
-      [ 2800, () => this.add("is-done") ]
+      [ 2800, () => { this.add("is-done"); this.shield.remove() } ]
     ])
   }
 

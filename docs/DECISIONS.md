@@ -1210,9 +1210,12 @@ The initials are part of how the circle looks, like its colour, so they're chang
   cantan las pelotas" what the × does.
 - **Its × doesn't end it**: "¿Sos medio cabeza de termo, ah?", then the sun goes to your avatar, slowly reaches
   out and presses it, and as the menu opens moves beside it to point at *Preguntas frecuentes* with both hands:
-  "Acá, ese. Siempre va a estar disponible para cuando lo necesites." These two bubbles have no ×. A click
+  "Cuando se te llene el culo de preguntas, hacé click acá en “Preguntas frecuentes”. Salame." These two bubbles
+  have no ×. A click
   anywhere but a link closes the menu and sends the sun back the way it came: glasses on, back between the
   mountains while it shrinks, and it turns its back again, as the usual sun.
+- **The bubbles float over the page**, which doesn't move or make room for them. **Until it's over, nothing but
+  the bubbles can be clicked** (and the menu, while the sun points at it): it's only once.
 - **It's closed for good, per user, in the database** (`users.welcome_closed_at`), at the first × or at the link,
   not in the browser, so it doesn't come back on another device. The rest plays out in that same visit and never
   again. A change to the frequent questions doesn't bring it back.
