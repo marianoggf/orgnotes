@@ -1089,6 +1089,8 @@ html:has(.modal[open]) { overflow: hidden; }
 .faq-check svg { width: 13px; height: 13px; stroke-width: 2.4; }
 .faq-checks b { display: block; font-size: 14.5px; color: var(--text); }
 .faq-answer .faq-checks + .faq-note { margin-top: 24px; }
+.faq-answer .faq-checks + p { margin-top: 18px; padding-top: 22px; border-top: 1px solid var(--line); }
+.faq-answer .faq-points + .faq-note { margin-top: 22px; }
 /* What a card is: the kinds as their pills, with their icons, and the parts in a grid with the card form's tiles. */
 .faq-kinds { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px !important; }
 .faq-kinds .kind-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 4px 11px 4px 9px; }
