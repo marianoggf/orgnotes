@@ -19,10 +19,12 @@ destroy it after.
 2. Press Cancelar.
    → The browser goes to `localhost:54999/callback?error=access_denied&state=prueba` (nothing listens there, so
    Chrome says it can't connect: that's fine).
-3. Run the flow as Claude Code does it, with a card made through the connector: discovery, register, sign-in,
-   Permitir, code and verifier for tokens, refresh, then `initialize`, `tools/list`, `create_card` and `edit_card`
-   on the made-up company (a script like the mock's self-test).
-   → Every step answers as expected, and the card comes back with `"published": false` and its link.
+3. Connect a real Claude Code: `claude mcp add --transport http --scope local orgnotes http://localhost:3003/mcp`,
+   then `/mcp`, orgnotes, Authenticate, and in the browser sign in with "Entrar como … (desarrollo)" (Google only
+   accepts port 3000's callback) and press Permitir. Ask it to create a card in the made-up company and then to add
+   a date to it.
+   → Its orgnotes tools appear; the card comes back with `"published": false` and its link, and the edit with the
+   date block added.
 4. Open the made-up company.
    → The card is last in the list, with its kind's pill and a quiet grey "Borrador" after it.
 5. Open the card.
@@ -31,9 +33,8 @@ destroy it after.
 6. Press Publicar.
    → The page comes back without "Publicar" and without "Borrador"; the card is everyone's now.
 
-TODO: try connecting a real Claude Code (`claude mcp add --transport http orgnotes http://localhost:3003/mcp`, then
-`/mcp`, then ask it to note something in the made-up company) — would replace step 3's script with Claude Code itself,
-and add what Claude says: that it asks when the company or the content isn't clear, ends with follow-up questions,
-reminds that the card is unpublished with its link, and offers the numbered suggestions.
+TODO: try asking Claude Code for a card with the company or the content left vague — would add to step 3 what Claude
+says: that it asks first, ends with follow-up questions, reminds that the card is unpublished with its link, and
+offers the numbered suggestions.
 
 After: `bin/rails runner 'Organization.find_by!(slug: "estancia-de-prueba-mcp").destroy'`.
