@@ -21,7 +21,7 @@ export default class extends Controller {
     }
     this.show("none")
     this.play([
-      [ 2500, () => this.add("is-turned") ],
+      [ 1200, () => this.add("is-turned") ],
       [ 3300, () => this.add("is-up") ],
       [ 2400, () => this.add("is-unglassed") ],
       [ 1800, () => this.add("is-tilted") ],

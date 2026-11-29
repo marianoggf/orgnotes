@@ -131,9 +131,13 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
 .welcome[data-bubble="tease"] { width: auto; }
 .welcome[data-bubble="point"] { width: 260px; z-index: 61; }
 .welcome p { margin: 0; }
-/* Your answers under the sun's question: your circle, as in the menu, and a bubble out of it, its tip on the left. */
-.welcome-replies { position: absolute; top: calc(100% + 14px); left: 0; display: grid; gap: 10px; justify-items: start; }
-.welcome-reply { display: flex; align-items: center; gap: 14px; animation: welcome-pop .35s cubic-bezier(.3, 1.4, .5, 1) both; transform-origin: 0 50%; }
+/* Your answers under the sun's question, on the right as in a chat: your circle, as in the menu, and a bubble out
+   of it, its tip on the right. */
+.welcome-replies { position: absolute; top: calc(100% + 14px); right: 0; display: grid; gap: 10px; justify-items: end; }
+.welcome-reply {
+  display: flex; flex-direction: row-reverse; align-items: center; gap: 14px;
+  animation: welcome-pop .35s cubic-bezier(.3, 1.4, .5, 1) both; transform-origin: 100% 50%;
+}
 .welcome-reply:nth-child(1) { animation-delay: .7s; }
 .welcome-reply:nth-child(2) { animation-delay: 1s; }
 .welcome .welcome-say {
@@ -142,8 +146,8 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
   white-space: nowrap; cursor: pointer;
 }
 .welcome-say::before {
-  content: ""; position: absolute; left: -6px; top: 50%; width: 12px; height: 12px; margin-top: -6px;
-  background: inherit; transform: rotate(45deg); box-shadow: -1px 1px 0 var(--line);
+  content: ""; position: absolute; right: -6px; top: 50%; width: 12px; height: 12px; margin-top: -6px;
+  background: inherit; transform: rotate(45deg); box-shadow: 1px -1px 0 var(--line);
 }
 .welcome .welcome-say:hover { background: var(--hover); text-decoration: none; }
 .welcome a { color: var(--accent); font-weight: 600; }
