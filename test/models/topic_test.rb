@@ -328,8 +328,11 @@ class TopicTest < ActiveSupport::TestCase
     places.destroy!
     todo = proposal.blocks.create!(type: "Block::Todo", content: [ [ false, "Comprar terneros" ] ])
 
-    changes = proposal.reload.proposed_changes.map { |kind, block| [ kind, block&.type_key ] }
-    assert_equal [ [ :title, nil ], [ :changed, "text" ], [ :added, "todo" ], [ :removed, "place" ] ], changes
-    assert_equal todo, proposal.proposed_changes.third.last
+    changes = proposal.reload.proposed_changes
+    assert_equal [ :title, "A qué se dedican", "Engorde" ], changes.first
+    assert_equal [ [ :changed, "text", "text" ], [ :added, nil, "todo" ], [ :removed, "place", nil ] ],
+      changes.drop(1).map { |kind, before, after| [ kind, before&.type_key, after&.type_key ] }
+    assert_equal [ "Engorde de ganado en un campo de Mendoza.", "Engordan ganado." ], changes.second.drop(1).map(&:content)
+    assert_equal todo, changes.third.last
   end
 end

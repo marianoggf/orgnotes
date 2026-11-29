@@ -48,8 +48,8 @@ class Topics::ProposalsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".proposal-actions input[name=edit][value=true]"
     assert_select "#proposal_card .proposal-changes-link[data-modal-id-param=changes-modal]", "Ver el cambio"
     assert_select "#proposal_card dialog#changes-modal .proposal-changes li[data-kind=title]" do
-      assert_select "del", "A qué se dedican"
-      assert_select "ins", "Engorde"
+      assert_select "[data-side=before]", text: /Antes\s+A qué se dedican/
+      assert_select "[data-side=after]", text: /Después\s+Engorde/
     end
     assert_select "turbo-cable-stream-source[signed-stream-name='#{Turbo::StreamsChannel.signed_stream_name([ users(:mariano), @card.proposal_copy ])}']"
   end

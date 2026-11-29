@@ -820,13 +820,20 @@ body:has(.proposal-page) .wrap { max-width: 1240px; }
 .proposal-changes-link:hover { text-decoration-color: currentColor; }
 .proposal-changes-link:focus-visible { outline: 2px solid #e6e1fb; outline-offset: 2px; border-radius: 4px; }
 .proposal-changes { list-style: none; margin: 0; padding: 0; }
-.proposal-changes li { display: grid; gap: 2px; padding: 10px 0; }
+.proposal-changes li { display: grid; gap: 6px; padding: 12px 0; }
 .proposal-changes li + li { border-top: 1px solid #f0f0eb; }
 .proposal-change-kind { font-size: 13px; color: var(--ai-violet); }
-.proposal-change-line { color: var(--text); line-height: 1.5; }
-.proposal-changes li[data-kind="removed"] .proposal-change-line { color: var(--faint); text-decoration: line-through; }
-.proposal-changes del { color: var(--faint); }
-.proposal-changes ins { text-decoration: none; background: #ece6fd; color: #3b2f8f; border-radius: 4px; padding: 0 2px; }
+/* Each change, before and after: how it was, faded, and how it would be, on the AI's palest lilac. */
+.proposal-change-side { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; padding: 8px 12px; border-radius: 12px; line-height: 1.5; }
+.proposal-change-side b { font-weight: 500; font-size: 12px; color: var(--faint); padding-top: 2px; }
+.proposal-change-side[data-side="before"] { color: var(--muted); background: var(--bg); }
+.proposal-change-side[data-side="after"] { color: var(--text); background: #f7f5fe; }
+.proposal-change-side[data-side="after"] b { color: var(--ai-violet); }
+.proposal-changes li[data-kind="removed"] [data-side="before"] > span { text-decoration: line-through; text-decoration-color: #c9c9c2; }
+/* The words that differ: struck in "Antes", tinted in "Después". */
+.proposal-change-side del { color: var(--text); text-decoration: line-through; text-decoration-color: #b0aca2; background: #ecebe6; border-radius: 4px; padding: 0 2px; }
+.proposal-change-side ins { text-decoration: none; background: #e4dcfc; color: #3b2f8f; border-radius: 4px; padding: 0 2px; }
+.proposal-changes li:not([data-kind="changed"]):not([data-kind="title"]) :is(del, ins) { all: unset; }
 .proposal-now .card { opacity: .8; }
 .proposal-page .section > h2 { margin-bottom: 24px; }
 .proposal-card { box-shadow: var(--shadow), 0 0 0 1.5px #ddd5fb; }
@@ -841,6 +848,9 @@ body:has(.proposal-page) .wrap { max-width: 1240px; }
 }
 @keyframes proposal-sheen { to { transform: translateX(100%); } }
 .proposal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.proposal-accept { display: inline-flex; }
+.proposal-accept form:first-child .btn { border-radius: 999px 0 0 999px; }
+.proposal-accept form:last-child .btn { border-radius: 0 999px 999px 0; box-shadow: inset 1px 0 0 rgba(255,255,255,.35); }
 .company.locked .proposal-actions { opacity: .45; pointer-events: none; transition: opacity .2s; }
 @media (max-width: 860px) { .proposal-cols { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .company.locked .proposal-card::after { animation: none; } }

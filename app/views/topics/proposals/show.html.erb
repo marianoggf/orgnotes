@@ -52,9 +52,12 @@
       <% end %>
       <div class="proposal-actions">
         <%= button_to t(".discard"), topic_proposal_path(@topic), method: :delete, class: "btn", form: { style: "display: contents" } %>
-        <%= button_to t(".accept"), topic_proposal_path(@topic), method: :patch, class: "btn primary", form: { style: "display: contents" } %>
-        <%= button_to t(".accept_and_edit"), topic_proposal_path(@topic), method: :patch, params: { edit: true }, class: "btn",
-          form: { style: "display: contents" } %>
+        <%# Aceptar and Aceptar y editar, one button group in the same colour. %>
+        <span class="proposal-accept">
+          <%= button_to t(".accept"), topic_proposal_path(@topic), method: :patch, class: "btn primary", form: { style: "display: contents" } %>
+          <%= button_to t(".accept_and_edit"), topic_proposal_path(@topic), method: :patch, params: { edit: true }, class: "btn primary",
+            form: { style: "display: contents" } %>
+        </span>
       </div>
       <%= render "assistant/feedbacks/form", topic: @proposal %>
     </div>

@@ -1249,12 +1249,12 @@ sections.
 - **Side by side** (picked from 10 proposals, `~/general/card-proposal-alternatives`): the card as it is on the
   left, a little faded, and the proposal on the right with a lilac edge, what it changes tinted in the AI's palest
   lilac. Under the proposal, the assistant's field ("Pedile cambios a la propuesta"), then Descartar, Aceptar and
-  Aceptar y editar, which also opens the card's form ("Que los botones sean Descartar, Aceptar y Aceptar e ir al menú
-  de editar"). On a phone, one under the other.
+  Aceptar y editar, the last two one button group in the same colour, the second also opening the card's form
+  ("Que los botones sean Descartar, Aceptar y Aceptar e ir al menú de editar"). On a phone, one under the other.
 - **"Ver los cambios"**, plain clickable text at the end of the proposal's label, lists them in the modal: the
-  title (old struck, new tinted), then each part changed, new or taken off, with a line of it. They come from
-  comparing the proposal with the card: a part the card doesn't have is a change to a part of the same type the
-  proposal dropped, or else a new one.
+  title, then each part changed, new or taken off, each with its "Antes" (faded) and "Después" (on lilac). They
+  come from comparing the proposal with the card: a part the card doesn't have is a change to a part of the same
+  type the proposal dropped, or else a new one.
 - **It's offered under every card** (from "Al terminar de editar", picked from 10 proposals,
   `~/general/card-proposal-entry-alternatives`, then: "Tiene que mostrarse siempre en el show, no solo con el Ver
   completo"): a quiet note between the card and the page's footer, as wide as the card, asks "¿Querés que el asistente proponga mejoras generales?" and lists what it may do. It never says something is

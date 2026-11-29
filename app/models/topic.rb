@@ -62,15 +62,16 @@ class Topic < ApplicationRecord
   # On a proposal: what it changes on the card as the card is now, in its order. The title, then each part: one the
   # card doesn't have is a change to a part of the same type the proposal took off (the first such, in order), or else
   # a new one; a part of the card the proposal doesn't keep, and no change took the place of, is removed. Each is a
-  # [kind, block] pair: :title (with no block), :changed, :added or :removed.
+  # [kind, before, after] triple: :title (the two titles), :changed (the two blocks), :added (nil and the block) or
+  # :removed (the block and nil).
   def proposed_changes
     kept = blocks.map(&:to_version)
     gone = original.blocks.reject { |block| kept.include?(block.to_version) }
     changes = blocks.select { |block| proposed?(block) }.map do |block|
       replaced = gone.find { |old| old.type == block.type }
-      [ replaced ? gone.delete(replaced) && :changed : :added, block ]
+      replaced ? [ :changed, gone.delete(replaced), block ] : [ :added, nil, block ]
     end
-    [ *([ [ :title, nil ] ] if proposed_title?), *changes, *gone.map { |block| [ :removed, block ] } ]
+    [ *([ [ :title, original.title, title ] ] if proposed_title?), *changes, *gone.map { |block| [ :removed, block, nil ] } ]
   end
 
   # Whether the assistant is working on it for someone.

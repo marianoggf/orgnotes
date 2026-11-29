@@ -167,6 +167,8 @@ es:
         changed: Cambia · %{type}
         added: Nueva parte · %{type}
         removed: Sale · %{type}
+        before: Antes
+        after: Después
     kind:
       label: "Tipo de tarjeta: %{kind}. Cambiarlo"
     history:
