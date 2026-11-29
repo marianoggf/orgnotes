@@ -250,16 +250,19 @@ es:
           <p>Las empresas de la familia, cada una con sus tarjetas, y un asistente que las conoce de memoria. Si algo
           no te sale, la respuesta seguramente está en la lista de al lado: elegí una pregunta y listo.</p>
           <p class="faq-note">¿No está lo que buscás? Preguntale al asistente, o contanos desde el pie de la página.</p>
-      # Each question's answer_html, then its partial in faqs/answers if it has one, then more_html.
+      # Each question's answer_html, then its partial in faqs/answers if it has one, then more_html. They can show
+      # the app's icons where a button is named (FaqsHelper): %{edit}, %{undo}, %{spark}…
       questions:
         cards:
           question: ¿Qué es una tarjeta?
           answer_html: >-
-            <p>Es donde vive lo que sabemos de una empresa, un tema por tarjeta: una para el contador, otra para el
-            alquiler, otra para lo que se decidió en la última reunión. Cada empresa tiene su lista, y cada tarjeta es
-            un título con las partes que haga falta debajo.</p>
-            <p>Además, cada tarjeta tiene un tipo, que se ve al lado del título y ayuda a ubicarla de un vistazo:</p>
-          parts_html: <p>Y estas son las partes que le podés poner, todas las que quieras y en el orden que quieras:</p>
+            <p class="faq-lead">Una tarjeta es una hoja en blanco para guardar lo que quieras de una empresa.</p>
+            <p>El teléfono del contador, cuándo vence el alquiler, lo que se decidió en la última reunión, la foto del
+            medidor, el PDF del contrato o esa idea que no querés olvidarte: si es de la empresa y te sirve tenerlo a
+            mano, va en una tarjeta. Cada empresa tiene las suyas, una por tema, y cada una es solo un título con lo
+            que le quieras poner abajo. Sin formularios ni campos obligatorios: la armás a tu gusto.</p>
+            <p>Para encontrarlas de un vistazo, cada tarjeta lleva un tipo al lado del título:</p>
+          parts_html: <p>Y adentro le podés poner todas estas partes, las que quieras y en el orden que quieras:</p>
           part_kinds:
             text: Un párrafo, para contar lo que haga falta.
             list: Ítems sueltos, uno abajo del otro.
@@ -273,15 +276,27 @@ es:
             document: PDFs y otros archivos, a mano para abrirlos.
             place: Una dirección y qué hay ahí, con su mapa.
           more_html: >-
-            <p>Para crear una, tocá <b>+ Agregar tarjeta</b> en la página de la empresa; para cambiarla, <b>Editar</b>.
-            Las partes se suman con el <b>+</b> que aparece entre ellas y se ordenan arrastrándolas de los puntitos de
-            la izquierda. No busques el botón de guardar: la tarjeta se guarda sola mientras escribís.</p>
+            <ol class="faq-steps">
+            <li>En la página de la empresa, tocá <span class="faq-btn">+ Agregar tarjeta</span>. Para cambiar una que ya
+            existe, entrá y tocá <span class="faq-btn">%{edit}Editar</span>.</li>
+            <li>Ponele un título y sumá partes con el <span class="faq-btn faq-btn-round">%{plus}</span> que aparece
+            entre ellas.</li>
+            <li>Ordenalas como quieras, arrastrándolas de los puntitos <span class="faq-btn faq-btn-round">%{grip}</span>
+            de la izquierda.</li>
+            </ol>
+            <p class="faq-tip">%{info}No busques el botón de guardar: la tarjeta se guarda sola mientras escribís.</p>
         assistant:
           question: ¿Puede el asistente escribir en una tarjeta por mí?
           answer_html: >-
-            <p>Sí, y es la mejor parte. Abrí la tarjeta con <b>Editar</b> (o creá una con <b>+ Agregar tarjeta</b>) y
-            debajo vas a ver el campo <b>Decime qué agregar o cambiar</b>. Escribile lo que querés, o tocá el micrófono
-            y decíselo (en Chrome o Safari), y mandalo con Enter.</p>
+            <p class="faq-lead">Sí, y es la mejor parte: le decís lo que querés y lo escribe él.</p>
+            <ol class="faq-steps">
+            <li>Abrí la tarjeta con <span class="faq-btn">%{edit}Editar</span>, o creá una con
+            <span class="faq-btn">+ Agregar tarjeta</span>.</li>
+            <li>Debajo está el campo <span class="faq-field"><i>%{spark}</i>Decime qué agregar o cambiar</span>.
+            Escribile, o tocá el micrófono <span class="faq-btn faq-btn-round faq-btn-ai">%{mic}</span> y decíselo
+            (en Chrome o Safari).</li>
+            <li>Mandalo con <kbd>Enter</kbd> y miralo trabajar.</li>
+            </ol>
           demo:
             kind: Trámites
             title: Mudanza de la oficina
@@ -296,24 +311,33 @@ es:
             tarjeta. Puede ponerle título y tipo, sumar, cambiar o sacar partes, buscar algo en internet o traer una
             foto de la web. Si le falta un dato, te pregunta en una burbuja arriba del campo, y le contestás ahí
             mismo.</p>
-            <p>¿No era lo que querías? <b>Deshacer</b>, arriba a la derecha, se lleva todo lo que hizo de una sola vez.
-            Y si se está yendo por las ramas, lo frenás con la <b>×</b> del campo o con Esc.</p>
+            <p class="faq-tip">%{info}¿No era lo que querías? <span class="faq-btn">%{undo}Deshacer</span>, arriba a la
+            derecha, se lleva todo lo que hizo de una sola vez. Y si se está yendo por las ramas, lo frenás con la
+            <span class="faq-btn faq-btn-round faq-btn-ai">%{remove}</span> del campo o con <kbd>Esc</kbd>.</p>
+            <p class="faq-note">Y por las dudas, todas las noches se hace una copia de seguridad de todo.</p>
         recover:
           question: Borré o cambié algo sin querer, ¿lo puedo recuperar?
           answer_html: >-
             <p>Casi seguro que sí. Mientras editás una tarjeta, arriba a la derecha tenés las flechitas de
-            <b>Deshacer</b> y <b>Rehacer</b>: van y vienen entre las versiones guardadas, así que una parte borrada o un
-            texto pisado vuelven con un clic.</p>
-            <p>Si ya saliste de la edición, entrá a la tarjeta y tocá el relojito que está antes de <b>Editar</b>. Es
-            el <b>Historial</b>: las últimas 20 versiones, cada una con su día y su hora. Elegí la que querías y tocá
-            <b>Volver a esta versión</b>.</p>
-            <p>¿Y si borraste la tarjeta entera? Eso no se deshace desde la app (por eso te pregunta antes). Pero todas
-            las noches se hace una copia de seguridad de todo, así que avisale a Mariano y la recupera de ahí.</p>
+            <span class="faq-btn">%{undo}Deshacer</span> y <span class="faq-btn">%{redo}Rehacer</span>: van y vienen
+            entre las versiones guardadas, así que una parte borrada o un texto pisado vuelven con un clic.</p>
+            <p>Si ya saliste de la edición, entrá a la tarjeta y tocá el relojito
+            <span class="faq-btn faq-btn-round">%{history}</span> que está antes de
+            <span class="faq-btn">%{edit}Editar</span>. Es el <b>Historial</b>: las últimas 20 versiones, cada una con
+            su día y su hora. Elegí la que querías y tocá <span class="faq-btn">Volver a esta versión</span>.</p>
+            <p class="faq-tip">%{info}¿Y si borraste la tarjeta entera? Eso no se deshace desde la app (por eso te
+            pregunta antes). Pero todas las noches se hace una copia de seguridad de todo, y las copias se guardan por
+            meses, así que avisale a Mariano y la recupera de ahí.</p>
         search:
           question: ¿Cómo encuentro algo dentro de una empresa?
           answer_html: >-
-            <p>En la página de la empresa, arriba de las tarjetas, está el buscador: <b>¿Qué tarjeta estás
-            buscando?</b> Escribí lo que necesitás, o dictáselo con el micrófono, y apretá Enter.</p>
+            <ol class="faq-steps">
+            <li>Entrá a la empresa: arriba de las tarjetas está el buscador
+            <span class="faq-field"><i>%{spark}</i>¿Qué tarjeta estás buscando?</span></li>
+            <li>Escribí lo que necesitás, o dictáselo con el micrófono
+            <span class="faq-btn faq-btn-round faq-btn-ai">%{mic}</span>.</li>
+            <li>Apretá <kbd>Enter</kbd>.</li>
+            </ol>
           demo:
             query: ¿A quién llamo si se corta la luz?
             cards:
@@ -341,37 +365,66 @@ es:
             podés escribir como hablás (“¿quién lleva los números?”, “lo del alquiler”, “las decisiones de este año”)
             y encuentra la tarjeta aunque diga “contadora” y no “números”. Te muestra pocas, la más probable primero, y
             en cada una te dice en una línea por qué la eligió.</p>
-            <p>Para volver a ver todas, borrá lo que escribiste. Y si lo que querés es una respuesta y no una tarjeta,
-            preguntale al asistente: el botón redondo de abajo a la derecha.</p>
+            <p class="faq-tip">%{info}Para volver a ver todas, borrá lo que escribiste. Y si lo que querés es una
+            respuesta y no una tarjeta, preguntale al asistente: el botón redondo de abajo a la derecha.</p>
         privacy:
-          question: ¿Quién puede ver todo esto?
+          question: ¿Quién puede ver todo esto? ¿Es seguro?
           answer_html: >-
-            <p>Nadie más que nosotros. Para entrar hay que hacerlo con una cuenta de Google que esté en la lista de la
-            familia; cualquier otra, aunque tenga el enlace, se queda en la puerta con un “Esa cuenta no tiene
-            acceso”. No hay registro, ni invitaciones, ni forma de pedir permiso desde afuera.</p>
-            <p>Lo que sí sale de la app, para que funcione: lo que le pedís al asistente o al buscador viaja a Claude,
-            la IA de Anthropic, junto con las tarjetas que tiene que leer; lo que mandás desde <b>Contanos</b> o con un
-            pulgar abajo le llega a Mariano por Linear; y si usás el micrófono, el navegador manda el audio a Google o
-            a Apple para pasarlo a texto.</p>
-            <p>Y por si te interesa lo técnico, esto es lo que la cuida:</p>
-            <ul>
-            <li><b>Entrar con Google, sin contraseñas.</b> La app no guarda ninguna: quien confirma que sos vos es
-            Google, y solo vale un email que Google tenga verificado.</li>
-            <li><b>Una lista cerrada de cuentas.</b> Solo entran los emails escritos en la configuración de la app.</li>
-            <li><b>Cada página pide haber entrado.</b> Sin sesión, te lleva a la pantalla de entrada.</li>
-            <li><b>Una sesión que no se puede falsificar.</b> Va en una cookie firmada que JavaScript no puede leer, y
-            <b>Cerrar sesión</b> la borra también del servidor.</li>
-            <li><b>Protección contra CSRF</b>, la de Rails: cada formulario lleva un código que otra página no puede
-            copiar, así nadie puede hacer cambios en tu nombre desde otro sitio.</li>
-            <li><b>Los secretos van cifrados.</b> Las claves de Claude y de Google están en las credenciales cifradas de
-            Rails, nunca en el código.</li>
-            <li><b>Los registros no guardan datos sensibles.</b> Emails, claves y tokens se tapan antes de
-            escribirse.</li>
-            <li><b>El asistente solo trae fotos de la web pública</b>, nunca de la red donde corre la app.</li>
-            <li><b>Revisión automática en cada cambio.</b> Brakeman busca fallas de seguridad en el código, bundler-audit
-            e importmap audit avisan si alguna librería tiene una vulnerabilidad conocida, y Dependabot propone
-            actualizarlas cada semana.</li>
+            <p class="faq-lead">Nadie más que nosotros, y sí, es seguro.</p>
+            <p>Para entrar hay que hacerlo con una cuenta de Google que esté en la lista de la familia; cualquier otra,
+            aunque tenga el enlace, se queda en la puerta con un “Esa cuenta no tiene acceso”. No hay registro, ni
+            invitaciones, ni forma de pedir permiso desde afuera.</p>
+            <p>Lo que sí sale de la app, para que funcione:</p>
+            <ul class="faq-points">
+            <li><i>%{spark}</i>Lo que le pedís al asistente o al buscador viaja a Claude, la IA de Anthropic, junto con
+            las tarjetas que tiene que leer. Y Anthropic tampoco se lo queda: no lo usa para entrenar su IA y lo borra
+            solo en menos de un mes.</li>
+            <li><i>%{thumbs_down}</i>Lo que mandás desde <b>Contanos</b> o con un pulgar abajo le llega a Mariano por
+            Linear: tu comentario y un resumen, nunca tus tarjetas.</li>
+            <li><i>%{mic}</i>Si usás el micrófono, el navegador manda el audio a Google o a Apple para pasarlo a
+            texto.</li>
             </ul>
+            <p>Y para los que les gusta lo técnico, esto es lo que la cuida:</p>
+          # The security measures, each checked against the code: shown as a list with checks (faqs/answers/_privacy).
+          measures:
+            - title: Entrar con Google, sin contraseñas.
+              text: La app no guarda ninguna. Quien confirma que sos vos es Google, y solo vale un email que Google tenga verificado.
+            - title: A Google solo le pide tu nombre y tu email.
+              text: Nada de tu correo, tus archivos ni tus contactos.
+            - title: Una lista cerrada de cuentas.
+              text: Solo entran los emails escritos en la configuración de la app.
+            - title: Cada página pide haber entrado.
+              text: Sin sesión, te lleva a la pantalla de entrada.
+            - title: Los archivos, también.
+              text: Las fotos, los videos y los documentos que subís solo se abren con la sesión iniciada.
+            - title: Una sesión que no se puede falsificar.
+              text: Va en una cookie firmada que JavaScript no puede leer.
+            - title: Cada sesión queda registrada.
+              text: Con su dispositivo y su IP, y Cerrar sesión la borra también del servidor.
+            - title: Protección contra CSRF.
+              text: Cada formulario lleva un código que otra página no puede copiar, y entrar y salir también son formularios, así nadie puede actuar en tu nombre desde otro sitio.
+            - title: Nadie puede colar código.
+              text: Todo lo que se escribe se muestra como texto, las consultas a la base de datos van armadas de forma segura y cada formulario solo puede cambiar sus propios campos.
+            - title: Los enlaces se abren aparte.
+              text: Una página que abrís desde una tarjeta no tiene acceso a la app.
+            - title: El asistente solo trae fotos de la web pública.
+              text: Imágenes de hasta 5 MB, nunca de la red donde corre la app.
+            - title: En la página de la empresa, el asistente solo lee.
+              text: Escribe únicamente en la tarjeta que tenés abierta, y todo lo que hace se puede deshacer.
+            - title: Los secretos van cifrados.
+              text: Las claves de Claude, Google y Linear están en las credenciales cifradas de Rails, nunca en el código.
+            - title: Los registros no guardan datos sensibles.
+              text: Emails, claves y tokens se tapan antes de escribirse.
+            - title: Sin detalles técnicos a la vista.
+              text: Si algo falla, la app muestra un aviso y no cómo está hecha por dentro.
+            - title: Los atajos de prueba no existen en la app real.
+              text: Entrar sin Google o elegir otro modelo de IA solo se puede en la computadora de desarrollo.
+            - title: Solo navegadores actualizados.
+              text: Un navegador viejo, sin los arreglos de seguridad de hoy, no entra.
+            - title: Revisión automática en cada cambio.
+              text: Brakeman busca fallas de seguridad en el código, bundler-audit e importmap audit avisan si alguna librería tiene una vulnerabilidad conocida, y Dependabot propone actualizarlas cada semana.
+            - title: Una copia de seguridad cada noche.
+              text: De la base de datos y de todos los archivos.
 
   settings:
     show:

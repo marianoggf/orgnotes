@@ -24,13 +24,41 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       "assistant" => "¿Puede el asistente escribir en una tarjeta por mí?",
       "recover" => "Borré o cambié algo sin querer, ¿lo puedo recuperar?",
       "search" => "¿Cómo encuentro algo dentro de una empresa?",
-      "privacy" => "¿Quién puede ver todo esto?"
+      "privacy" => "¿Quién puede ver todo esto? ¿Es seguro?"
     }.each do |key, question|
       assert_select ".faq-side a.faq-link[href='##{key}']", question
       assert_select ".faq-panel:not(.on)[data-id='#{key}'] h2", question
     end
-    assert_select ".faq-panel[data-id='recover'] .faq-answer", /todas las noches se hace una copia de seguridad/
-    assert_select ".faq-panel[data-id='privacy'] .faq-answer li", minimum: 5
+    assert_select ".faq-panel[data-id='recover'] .faq-tip", /todas las noches se hace una copia de seguridad de todo, y las copias se guardan por meses/
+    assert_select ".faq-panel[data-id='assistant'] .faq-answer", /todas las noches se hace una copia de seguridad/
+  end
+
+  test "the answers name the app's buttons with their own icons, and its keys as keys" do
+    sign_in_as users(:mariano)
+
+    get faq_url
+
+    assert_select ".faq-panel[data-id='recover'] .faq-btn", text: "Deshacer" do
+      assert_select "svg.t-ico"
+    end
+    assert_select ".faq-panel[data-id='cards'] .faq-steps li", 3
+    assert_select ".faq-panel[data-id='assistant'] .faq-field", "Decime qué agregar o cambiar"
+    assert_select ".faq-panel[data-id='search'] kbd", "Enter"
+    assert_select ".faq-answer", text: /%\{/, count: 0
+  end
+
+  test "who can see it all says what leaves the app and lists the security measures, each with a check" do
+    sign_in_as users(:mariano)
+
+    get faq_url
+
+    assert_select ".faq-panel[data-id='privacy']" do
+      assert_select ".faq-points li", 3
+      assert_select ".faq-points li", /no lo usa para entrenar su IA/
+      assert_select ".faq-checks li", I18n.t("faqs.show.questions.privacy.measures").size
+      assert_select ".faq-checks li .faq-check svg", I18n.t("faqs.show.questions.privacy.measures").size
+      assert_select ".faq-checks li b", "Los archivos, también."
+    end
   end
 
   test "what a card is shows every kind and every part a card can have" do

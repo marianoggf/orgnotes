@@ -1,0 +1,6 @@
+<%# The app's security measures, each with a check, in two columns where there's room. %>
+<ul class="faq-checks">
+  <% t("faqs.show.questions.privacy.measures").each do |measure| %>
+    <li><span class="faq-check"><%= icon(:check) %></span><span><b><%= measure[:title] %></b><%= measure[:text] %></span></li>
+  <% end %>
+</ul>

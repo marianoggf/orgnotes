@@ -1175,8 +1175,13 @@ The initials are part of how the circle looks, like its colour, so they're chang
 - **The first five questions**, in this order: what a card is (its kinds and every part it can hold, read from
   the app itself, with the form's icons), whether the assistant can write on a card for you, how to get back what
   was deleted or changed by mistake (undo and redo, the history, the nightly backup), how to find something in a
-  company (the search), and who can see all this (only the allowed accounts, what goes out to Claude, Linear and
-  the browser's speech service, and the app's security measures, each checked in the code).
+  company (the search), and who can see all this and whether it's safe (only the allowed accounts; what goes out
+  to Claude, Linear and the browser's speech service, and that Anthropic doesn't train on it and deletes it within
+  30 days; and the app's security measures, each checked in the code). > "que quede claro que es para cualquier
+  cosa": a card is a blank page for anything about a company.
+- **The text reads like the app**: a button named in an answer is a small chip like the real one, with its icon
+  (`FaqsHelper` lets es.yml show the app's icons as `%{undo}`, `%{edit}`…), keys are keys, how-tos are numbered
+  steps, a tip sits on the soft blue's tint, and the security measures are a list of checks.
 - **Two answers play what they say**: the assistant's and the search's each carry a small animation on copies of
   the real pieces (the card form with its field and bar; the search box with its list), with the real texts.
   Pure CSS, no controller: they loop calmly, start over when their answer opens, and with reduced motion stay at

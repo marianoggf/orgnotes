@@ -5,7 +5,7 @@
     <span class="kind-pill" style="--kind: <%= kind.color %>"><%= icon(kind.icon) %><%= kind.name %></span>
   <% end %>
 </p>
-<%= t("faqs.show.questions.cards.parts_html") %>
+<%= faq_t("faqs.show.questions.cards.parts_html") %>
 <ul class="faq-parts">
   <% Block::TYPES.each do |type| %>
     <li>

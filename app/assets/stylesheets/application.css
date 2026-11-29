@@ -1023,8 +1023,58 @@ html:has(.modal[open]) { overflow: hidden; }
 .faq-answer p { margin: 0 0 12px; }
 .faq-answer b { font-weight: 600; }
 .faq-note { color: var(--muted); font-size: 14.5px; }
-.faq-answer ul { margin: 0 0 12px; padding-left: 20px; }
-.faq-answer li + li { margin-top: 6px; }
+/* The answers' text reads like the app: a softer, bigger first line; buttons named as small chips like the real ones,
+   with their icons; keys as keys; the AI's field as a tiny copy of it; steps with numbers in the soft blue; a tip
+   on the blue's tint; key points with an icon each; and the security measures as a list of checks. */
+.faq-answer .faq-lead { font-size: 18px; line-height: 1.5; color: var(--text); font-weight: 500; letter-spacing: -.005em; }
+.faq-btn {
+  display: inline-flex; align-items: center; gap: 5px; vertical-align: 1px; white-space: nowrap; padding: 1px 10px;
+  border-radius: 999px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgba(30,30,20,.06);
+  font-size: 13.5px; font-weight: 500; line-height: 1.6; color: var(--text);
+}
+.faq-btn svg { width: 14px; height: 14px; flex: none; color: var(--muted); }
+.faq-btn-round { justify-content: center; width: 24px; height: 24px; padding: 0; vertical-align: -6px; }
+.faq-btn-round svg { width: 15px; height: 15px; }
+.faq-btn-ai { background: #f3f0fe; box-shadow: none; }
+.faq-btn-ai svg { color: var(--ai-violet); }
+.faq-answer kbd {
+  display: inline-block; vertical-align: 1px; padding: 0 7px; border-radius: 6px; background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line), 0 2px 0 var(--line); font-family: inherit; font-size: 12.5px; font-weight: 500;
+  line-height: 1.6; color: var(--muted);
+}
+.faq-field {
+  display: inline-flex; align-items: center; gap: 7px; vertical-align: 0; white-space: nowrap; padding: 1px 12px 1px 2px;
+  border-radius: 999px; border: 1px solid #e1e1da; background: linear-gradient(90deg, #edf1fc 0%, #f5f0fe 35%, var(--surface) 75%);
+  font-size: 13.5px; line-height: 1.6; color: var(--muted);
+}
+.faq-field i { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 999px; background: var(--ai-mix); }
+.faq-field svg { width: 11px; height: 11px; stroke: #fff; fill: #fff; }
+.faq-answer .faq-steps { list-style: none; counter-reset: faq-step; margin: 4px 0 16px; padding: 0; }
+.faq-steps li { counter-increment: faq-step; position: relative; padding-left: 40px; }
+.faq-steps li + li { margin-top: 10px; }
+.faq-steps li::before {
+  content: counter(faq-step); position: absolute; left: 0; top: 1px; display: grid; place-items: center; width: 26px; height: 26px;
+  border-radius: 999px; background: var(--h-bg); color: var(--h-fg); font-size: 13px; font-weight: 600;
+}
+.faq-answer .faq-tip { position: relative; margin: 16px 0; padding: 13px 18px 13px 48px; border-radius: 16px; background: var(--h-tint); }
+.faq-tip > svg:first-child { position: absolute; left: 18px; top: 16px; width: 18px; height: 18px; color: var(--h-fg); }
+.faq-answer .faq-points { list-style: none; margin: 4px 0 16px; padding: 0; }
+.faq-points li { position: relative; padding-left: 44px; min-height: 30px; }
+.faq-points li + li { margin-top: 12px; }
+.faq-points i {
+  position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px;
+  background: var(--h-tint); color: var(--h-fg);
+}
+.faq-points svg { width: 16px; height: 16px; }
+.faq-answer .faq-checks {
+  list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px 22px;
+  margin: 8px 0 4px; padding: 0;
+}
+.faq-checks li { display: flex; align-items: flex-start; gap: 10px; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+.faq-check { flex: none; display: grid; place-items: center; width: 22px; height: 22px; margin-top: 1px; border-radius: 999px;
+  background: var(--h-bg); color: var(--h-fg); }
+.faq-check svg { width: 13px; height: 13px; stroke-width: 2.4; }
+.faq-checks b { display: block; font-size: 14.5px; color: var(--text); }
 /* What a card is: the kinds as their pills, with their icons, and the parts in a grid with the card form's tiles. */
 .faq-kinds { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px !important; }
 .faq-kinds .kind-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 4px 11px 4px 9px; }
