@@ -1,6 +1,6 @@
 ---
 name: orgnotes-start-ticket
-description: Start work on an orgnotes Linear ticket (team MAR) in its own worktree and Herdr space, with a Claude agent (Opus, high effort, web search) that moves the ticket to In Progress, opens a draft PR right away with no description, links the PR to the ticket, and then does the work. Only on the literal "/orgnotes-start-ticket MAR-<n>".
+description: Start work on an orgnotes Linear ticket (team MAR) in its own worktree and Herdr space, with a Claude agent (Opus, high effort, web search) that moves the ticket to In Progress, opens a draft PR right away with no description, links the PR to the ticket, and then does the work true to the ticket's core idea, leaving its own better ideas as proposals in the PR description. Only on the literal "/orgnotes-start-ticket MAR-<n>".
 ---
 
 # orgnotes: start a ticket
@@ -49,7 +49,9 @@ Primero, antes de cualquier otra cosa:
 2. Hacé un commit vacío ("Start <MAR-n>"), push del branch, y abrí un PR en draft contra main con `gh pr create --draft`, título = el del ticket, descripción vacía (se completa después).
 3. Asociá el PR al ticket en Linear (create_attachment con la URL del PR), si la integración de GitHub no lo hizo sola.
 
-Después hacé el trabajo del ticket. Usá búsquedas en internet (WebSearch) cuando el ticket necesite investigar. Seguí las reglas de CLAUDE.md: bin/ci antes de cada commit, commit y push sin preguntar (sin force-push). No marques el PR como ready ni lo mergees.
+Después hacé el trabajo del ticket, fiel al núcleo de la idea: construí lo que el ticket pide, como lo pide. No lo achiques, no lo agrandes y no lo cambies por otra idea, aunque te parezca mejor. Las preguntas abiertas del ticket resolvelas con la opción más fiel a lo que pide y decí cuál elegiste. Si se te ocurren ideas mejores, alternativas, riesgos o cosas para tener en cuenta, no las implementes: anotalas en la descripción del PR, en una sección "Propuestas y cosas para pensar", para que Mariano decida.
+
+Usá búsquedas en internet (WebSearch) cuando el ticket necesite investigar. Seguí las reglas de CLAUDE.md: bin/ci antes de cada commit, commit y push sin preguntar (sin force-push). No marques el PR como ready ni lo mergees.
 ```
 
 ## Not here
