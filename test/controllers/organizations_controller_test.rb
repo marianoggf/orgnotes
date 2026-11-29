@@ -147,4 +147,20 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
 
     assert_equal [ "El galpón", "La idea de Ana" ], css_select(".entry-link").map(&:text)
   end
+
+  test "the widget's empty conversation says it's the organization's assistant and how many cards it reads, the ones you see" do
+    get organization_url(organizations(:bosque))
+
+    assert_select ".ai-thread .ai-intro + #assistant_thread"
+    assert_select ".ai-intro" do
+      assert_select ".ai-intro-av .t-ico"
+      assert_select "h3", "¿Qué querés saber de Bosque SAS?"
+      assert_select "p", "Leo sus 2 tarjetas y busco en internet lo que falte."
+    end
+
+    get organization_url(organizations(:aldea))
+
+    assert_select ".ai-intro .ai-intro-av", "AL"
+    assert_select ".ai-intro p", "Leo sus 3 tarjetas y busco en internet lo que falte."
+  end
 end

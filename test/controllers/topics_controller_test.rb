@@ -13,6 +13,8 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".people li", 2
     assert_select ".ai-bar .ai-field[data-controller=microphone] textarea[placeholder='Preguntame sobre esta tarjeta']"
     assert_select ".ai input[name=open_topic_id][value='#{topics(:people).id}']"
+    assert_select ".ai-intro h3", "¿Qué querés saber de esta tarjeta?"
+    assert_select ".ai-intro p", "Empiezo por «Con quién hablar» y, si hace falta, sigo con las demás tarjetas de la empresa."
     assert_select "turbo-cable-stream-source[signed-stream-name='#{Turbo::StreamsChannel.signed_stream_name([ users(:mariano), organizations(:aldea) ])}']"
   end
 

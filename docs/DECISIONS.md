@@ -1337,6 +1337,26 @@ to fix, never as a protocol error.
 - **Only when it's clear you're telling it something** the cards don't have or contradict: never for a plain
   question, nor for what the cards already say. That's in its prompt, not in code.
 
+## 61. The widget's empty conversation says which assistant it is
+
+The three assistants in the widget (the company's, the card's and the frequent questions') looked the same: only the
+field's placeholder told them apart. "Presentación al centro", picked from 10 proposals (a local options page on a
+copy of the real widget, with the company, card and FAQ assistants side by side), over a subtitle in the header, an
+intro bubble, suggested questions, a named header, a "puedo / no puedo" box, a pill with a tooltip, a teaser by the
+closed button and a line under the field.
+
+- **In the middle of the empty conversation: an avatar, a question and one line** (`assistant/_intro`). The company's
+  shows its initials and how many cards it reads, the ones the user sees (the same ones in its prompt); the card's, a
+  card and the card it starts from; the frequent questions', a question mark. In the AI's gradient (decision 23).
+- **Only while the conversation is empty.** It goes as soon as a message is sent (`.ai.working`) and stays away once
+  the thread has a bubble, in CSS alone: each visit starts a new conversation, so it's back on the next page.
+- **What each one says comes from what it can do** (`Assistant::Prompt`), nothing it doesn't: the company's reads its
+  cards and searches the web, the card's starts with the card and goes on to the others when needed, the frequent
+  questions' knows them and how the app is used.
+- **The panel is above your avatar menu.** On a short window the open panel reaches the top of the page, and the
+  avatar (`.me`, z-index 60) showed over its header. The widget is at 61: pressing the avatar closes the panel
+  first, so its menu never opens under it.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like
