@@ -73,6 +73,8 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       assert_select ".faq-kinds .kind-pill", kinds(:general).name
       assert_select ".faq-parts li", Block::TYPES.size
       assert_select ".faq-parts li b", "Tareas"
+      assert_select ".faq-anatomy-card .faq-anatomy-part", Block::TYPES.size
+      assert_select ".faq-anatomy-part[data-part='number'] .faq-anatomy-tip", /Una cifra y de qué es/
     end
   end
 

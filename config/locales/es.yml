@@ -270,11 +270,48 @@ es:
             people: Quién es quién, con su nombre y su rol.
             event: Lo que pasó o lo que viene, con su fecha.
             link: Páginas web, a un clic.
-            number: Una cifra y de qué es, como un monto o una cuota.
+            number: "Una cifra y de qué es: un monto, una medida, una cuota."
             picture: Fotos a todo el ancho, que se abren en grande.
             video: Se miran ahí mismo, sin salir de la tarjeta.
             document: PDFs y otros archivos, a mano para abrirlos.
             place: Una dirección y qué hay ahí, con su mapa.
+          anatomy:
+            label: Anatomía de una tarjeta
+            hint: Pasá el mouse por cada parte para ver qué es.
+            kind: Propiedades
+            title: Galpón para alquilar
+            parts:
+              text: Cris armó el inventario del sector 4 para alquilar el galpón si aparece alguien interesado.
+              list:
+                - Portón para camiones
+                - Oficina y baño
+                - Luz trifásica
+              todo:
+                - Armar el inventario
+                - Sacar fotos con luz de día
+                - Publicar el aviso
+              people:
+                - name: Cris
+                  role: Armó el inventario
+                - name: Pablo
+                  role: Midió el galpón
+              event:
+                - when: 17 sep 2026
+                  what: Inventario listo
+                - when: oct 2026
+                  what: Mostrarlo a interesados
+              link: zonaprop.com.ar
+              number:
+                - figure: 7,20 m
+                  what: de alto, según Pablo
+                - figure: 450 m²
+                  what: de superficie
+              picture: ""
+              video: Recorrida por dentro · 0:48
+              document: Inventario sector 4
+              place:
+                address: Ruta 7 km 12, parque industrial
+                note: Entrada por el portón de atrás
           steps_html: >-
             <ol class="faq-steps">
             <li>En la página de la empresa, tocá <span class="faq-btn">+ Agregar tarjeta</span>. Para cambiar una que ya
@@ -356,7 +393,8 @@ es:
             su día y su hora. Elegí la que querías y tocá <span class="faq-btn">Volver a esta versión</span>.</p>
             <p class="faq-tip">%{info}¿Y si borraste la tarjeta entera? Eso no se deshace desde la app (por eso te
             pregunta antes). Pero todas las noches se hace una copia de seguridad de todo, y las copias se guardan por
-            meses, así que avisale a Mariano y la recupera de ahí.</p>
+            meses, así que escribile a Su Excelencia Mariano. Con humildad, la cabeza gacha y un poco de suerte con su
+            humor, la recupera.</p>
         search:
           question: ¿Cómo encuentro algo dentro de una empresa?
           answer_html: >-

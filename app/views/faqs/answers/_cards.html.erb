@@ -6,14 +6,29 @@
   <% end %>
 </p>
 <%= faq_t("faqs.show.questions.cards.parts_html") %>
-<ul class="faq-parts">
-  <% Block::TYPES.each do |type| %>
-    <li>
-      <span class="type-tile"><%= icon(type) %></span>
-      <span><b><%= t("blocks.types.#{type}") %></b><%= t("faqs.show.questions.cards.part_kinds.#{type}") %></span>
-    </li>
-  <% end %>
-</ul>
+<%# The parts as chips, and below them a card that has one of each. Pointing at a chip or at a part of the card
+    lights both and shows what the part is for (the anatomy controller). %>
+<% anatomy = "faqs.show.questions.cards.anatomy" %>
+<div class="faq-anatomy" data-controller="anatomy">
+  <ul class="faq-parts">
+    <% Block::TYPES.each do |type| %>
+      <li tabindex="0" data-part="<%= type %>" data-action="mouseenter->anatomy#show mouseleave->anatomy#hide focus->anatomy#show blur->anatomy#hide">
+        <span class="type-tile"><%= icon(type) %></span><b><%= t("blocks.types.#{type}") %></b>
+      </li>
+    <% end %>
+  </ul>
+  <p class="faq-anatomy-label"><%= t("#{anatomy}.label") %> <span><%= t("#{anatomy}.hint") %></span></p>
+  <section class="card section faq-anatomy-card">
+    <span class="kind-pill" style="--kind: #9c5b2e"><%= icon(:house) %><%= t("#{anatomy}.kind") %></span>
+    <h2><%= t("#{anatomy}.title") %></h2>
+    <% Block::TYPES.each do |type| %>
+      <div class="card-part faq-anatomy-part" data-part="<%= type %>" data-action="mouseenter->anatomy#show mouseleave->anatomy#hide click->anatomy#show">
+        <span class="faq-anatomy-tip" role="tooltip"><%= icon(type) %><b><%= t("blocks.types.#{type}") %></b><%= t("faqs.show.questions.cards.part_kinds.#{type}") %></span>
+        <%= render "faqs/answers/anatomy/#{type}", content: t("#{anatomy}.parts.#{type}") %>
+      </div>
+    <% end %>
+  </section>
+</div>
 <%= faq_t("faqs.show.questions.cards.steps_html") %>
 <%# Adding a card, played in CSS on copies of the company page and the card form (decision 55), with the step it
     plays lit above it: + Agregar tarjeta is pressed (1), a title is typed and two parts are added with the + after
