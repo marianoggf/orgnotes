@@ -1361,8 +1361,10 @@ closed button and a line under the field.
 
 - **Why:** the information belongs to the whole family, and anyone can take it out of the app whenever they want
   (MAR-50). The point is data other tools can read, not a pretty backup: the nightly backup is for restoring the app.
-- **One `.csv` per company**, UTF-8 with a BOM so Excel shows accents. It opens in Excel, Sheets and Numbers with no
-  new gem.
+- **One `.csv` with every company**, from "Descargar todo" in the avatar menu, after a modal that says what it
+  holds. UTF-8 with a BOM so Excel shows accents. It opens in Excel, Sheets and Numbers with no new gem (the `csv`
+  gem no longer ships with Ruby, so the few lines of quoting are written by hand in `Organization::Export`).
+- **The cards each user sees**: saved ones, published or their own unpublished ones, like the company page.
 - **One row per entry**, whatever its sections are. Columns, in this order: company, kind, title, content, created,
   updated, created by. The company goes first.
 - **Content is the entry's sections in order, as plain text**, one after another in the same cell: text as is,
@@ -1371,7 +1373,7 @@ closed button and a line under the field.
 - **Pictures, videos and documents stay out** in this first version.
 - **The CSV follows the database.** A change to companies, entries, kinds or sections (a new section type, a renamed
   or new field in a section's content) updates the CSV in the same branch, so nothing gets lost from the download
-  or comes out wrong.
+  or comes out wrong. A test fails when a block type is neither turned into text nor left out on purpose.
 
 ## Standing rules that came out of all this
 

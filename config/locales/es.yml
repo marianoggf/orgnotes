@@ -57,6 +57,23 @@ es:
     settings: Configuración
     faq: Preguntas frecuentes
     sign_out: Cerrar sesión
+    export: Descargar todo
+    export_modal:
+      title: Descargar todo
+      body: Te bajás un archivo CSV, que se abre con Excel, Sheets o Numbers, con las tarjetas de todas las empresas, una por fila, con lo que dicen como texto. Las fotos, los videos y los documentos no van.
+      yours: La información es de todos, y te la podés llevar cuando quieras.
+      cancel: Cancelar
+      download: Descargar
+
+  exports:
+    columns:
+      company: Empresa
+      kind: Tipo
+      title: Título
+      content: Contenido
+      created: Creada
+      updated: Actualizada
+      created_by: Creada por
 
   sessions:
     new:
@@ -553,6 +570,9 @@ es:
             las tarjetas que tiene que leer. Y Anthropic tampoco se lo queda: no lo usa para entrenar su IA y lo
             elimina.</li>
             </ul>
+            <p>Y lo que hay acá es de todos: tocá tu avatar, arriba a la derecha, y <b>Descargar todo</b> te baja un
+            archivo con todas las tarjetas de todas las empresas, para abrirlo en Excel o Sheets cuando quieras (sin
+            las fotos, los videos ni los documentos, por ahora).</p>
           feedback_html: >-
             <p class="faq-note">Dos detalles más. Lo que mandás desde <b>Contanos</b>, al pie de cada página,</p>
           feedback_thumbs_html: >-

@@ -27,6 +27,8 @@ Rails.application.routes.draw do
   resource :settings, only: %i[ show update ]
   # How the app is used, from the avatar menu.
   resource :faq, only: :show
+  # Every company's cards as a CSV, from the avatar menu (decision 62).
+  resource :export, only: :show
   # The welcome bubble on the home page, closed for good.
   resource :welcome, only: :destroy
   # An idea or a problem, from the footer of every page.
