@@ -1201,7 +1201,7 @@ The initials are part of how the circle looks, like its colour, so they're chang
   in the sky, a soft card above the list, the bubble, each with three texts), brought by **the sun as a character**.
   It starts as the usual sun and stays a moment; turns round slowly where it is, showing it had its back to you
   and wears sunglasses; rises out of the mountains growing to about twice the size; takes its time taking the
-  glasses off; tilts its head as if sizing you up and straightens back; asks; and a few seconds later a smile forms
+  glasses off; tilts its face (not the circle) as if sizing you up and straightens back; asks; and a few seconds later a smile forms
   slowly. During the welcome it's always the sun, at any hour; the usual sun or moon comes back when it's over.
 - **What it says**, in the user's words: "Esto es nuevo para vos y sé que por ahí la tecnología no es lo tuyo.
   ¿Por qué no mirás *esta página* primero?", the link going to the frequent questions (decision 55).
@@ -1210,13 +1210,14 @@ The initials are part of how the circle looks, like its colour, so they're chang
   cantan las pelotas" what the × does.
 - **Its × doesn't end it**: "¿Sos medio cabeza de termo, ah?", then the sun goes to your avatar, slowly reaches
   out and presses it, and as the menu opens moves beside it to point at *Preguntas frecuentes* with both hands:
-  "Cuando se te llene el culo de preguntas, hacé click acá en “Preguntas frecuentes”. Salame." These two bubbles
-  have no ×. Once it has pointed for 3 seconds, a click anywhere (or Esc) closes the menu and sends the sun back the
-  way it came: glasses on, back between the mountains while it shrinks, and it turns its back again, as the usual
-  sun. Before that, nothing closes the menu.
+  "Cuando se te llene el culo de preguntas, hacé click acá en “Preguntas frecuentes”. Salame." The tease has no
+  ×. For 3 seconds nothing can be done; then the only two things that can be clicked are *Preguntas frecuentes* in
+  the menu and the bubble's ×, which closes the menu and sends the sun back the way it came: glasses on, back
+  between the mountains while it shrinks, and it turns its back again, as the usual sun. Not the page, not the rest
+  of the menu, not Esc.
 - **The bubbles float over the page**, which doesn't move or make room for them. **Until the sun is back in its
-  place (or you've gone to the frequent questions), nothing but the bubbles can be clicked**, not even your menu
-  while the sun points at it: it's only once.
+  place (or you've gone to the frequent questions), nothing but the bubbles can be clicked**, apart from
+  *Preguntas frecuentes* once the sun has pointed at it for 3 seconds: it's only once.
 - **It's closed for good, per user, in the database** (`users.welcome_closed_at`), at the first × or at the link,
   not in the browser, so it doesn't come back on another device. The rest plays out in that same visit and never
   again. A change to the frequent questions doesn't bring it back.

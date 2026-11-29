@@ -82,15 +82,21 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
 /* Until the sun is back in its place, nothing but the bubbles can be clicked: not even your menu, which sits above
    everything else. */
 .welcome-shield { position: fixed; inset: 0; z-index: 70; }
+/* 3 seconds after the sun points at the frequent questions, those and the bubble's × are the only way out. */
+.is-armed .welcome-shield { z-index: 50; }
+.is-armed :is(.me-btn, .me-menu .me-item:not([href="/faq"])) { pointer-events: none; }
+.welcome[data-bubble="point"] .welcome-close { display: none; }
+.is-armed .welcome[data-bubble="point"] .welcome-close { display: block; }
 [data-controller~="welcome"] .cordillera { overflow: visible; }
-.sun-buddy, .sun-buddy-body, .sun-buddy-head { transform-box: view-box; transform-origin: 0 0; }
+.sun-buddy, .sun-buddy-body { transform-box: view-box; transform-origin: 0 0; }
 .sun-buddy { transition: transform 1.4s cubic-bezier(.45, 0, .3, 1), opacity .6s; }
 .is-returning .sun-buddy { transition-duration: 2.2s; }
 .sun-buddy-body { transform: translate(254.35px, 31.39px) scale(.5652); transition: transform 1.9s cubic-bezier(.35, 0, .25, 1); }
 .is-returning .sun-buddy-body { transition-duration: 2.2s; }
 .is-up .sun-buddy-body { transform: none; }
-.sun-buddy-head { transition: transform 1.2s ease-in-out; }
-.is-tilted .sun-buddy-head { transform: translate(700px, 40px) rotate(-14deg) translate(-700px, -40px); transition-duration: .9s; }
+/* Only the face tilts, the circle stays put. */
+.sun-buddy-look { transform-box: fill-box; transform-origin: center; transition: transform 1.2s ease-in-out; }
+.is-tilted .sun-buddy-look { transform: rotate(-14deg); transition-duration: .9s; }
 .sun-buddy-face { fill: #f6d9a8; }
 .sun-buddy-features { transform: translateX(96px); transition: transform 2.6s ease-in-out; }
 .is-turned .sun-buddy-features { transform: none; }
@@ -164,7 +170,7 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
   .welcome::before { right: 96px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sun-buddy, .sun-buddy-body, .sun-buddy-head, .sun-buddy-features, .sun-buddy-smile, .sun-buddy-glasses,
+  .sun-buddy, .sun-buddy-body, .sun-buddy-look, .sun-buddy-features, .sun-buddy-smile, .sun-buddy-glasses,
   .sun-buddy-arms, .welcome, .welcome-reply { transition: none; animation: none; }
   .sun-buddy-eyes { animation: none; }
 }
