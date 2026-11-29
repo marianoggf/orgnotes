@@ -114,6 +114,12 @@ es:
       edit_button: Editar
       see_picture: Ver la imagen
       history: Historial
+      offer: ¿Querés que el asistente proponga mejoras generales?
+      offer_what: Puede revisar la redacción, el título y el orden de las partes, juntar lo que se repite, pasar datos a listas, fechas o tareas, y sumar lo que sabe de otras tarjetas de la empresa.
+      offer_go: Proponer
+      offer_waiting: El asistente tiene una propuesta para esta tarjeta.
+      offer_see: Ver propuesta
+      offer_close: Cerrar
     versions:
       title: Historial
       current: Actual
@@ -132,6 +138,16 @@ es:
       answer: Respondele acá
       instruction: Indicaciones para el asistente
       add_part: Agregar una parte
+    proposals:
+      instruction: Proponé mejoras generales para esta tarjeta.
+      show:
+        title: Propuesta · %{title}
+        badge: Propuesta del asistente
+        now: Ahora
+        proposed: Propuesta
+        ask: Pedile cambios a la propuesta
+        accept: Aceptar propuesta
+        discard: Descartar
     kind:
       label: "Tipo de tarjeta: %{kind}. Cambiarlo"
     history:

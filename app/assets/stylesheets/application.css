@@ -648,6 +648,62 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .card-menu form, .card-view { display: contents; }
 .me-item.danger, .me-item.danger .t-ico { color: #b3261e; }
 
+/* After "Ver completo", the card offers the assistant's proposal: a quiet note at the bottom ("Al terminar de editar",
+   picked from 10 proposals, decision 54), a non-modal dialog that × closes without JavaScript. It says it again while a
+   proposal waits. */
+.offer {
+  position: fixed; z-index: 50; left: 50%; bottom: 24px; transform: translateX(-50%); margin: 0; width: min(640px, 100vw - 32px);
+  box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 12px 10px 12px 18px; border: 0;
+  border-radius: 20px; background: var(--surface); color: var(--text); font-size: 14px; line-height: 1.4;
+  box-shadow: 0 12px 40px rgba(30,30,20,.14), 0 0 0 1px #ece9f6; animation: offer-in .35s ease-out;
+}
+@keyframes offer-in { from { opacity: 0; transform: translate(-50%, 8px); } }
+.offer > .t-ico { flex: none; width: 18px; height: 18px; color: var(--ai-violet); }
+.offer-text { flex: 1; min-width: 0; }
+.offer-text strong { display: block; font-weight: 600; }
+.offer-text span { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); }
+.offer .btn { flex: none; padding: 8px 16px; background: var(--ai-mix); color: #fff; }
+.offer form[method="dialog"] { display: contents; }
+.offer-x {
+  all: unset; box-sizing: border-box; cursor: pointer; flex: none; display: grid; place-items: center; width: 30px; height: 30px;
+  border-radius: 999px; color: var(--faint);
+}
+.offer-x:hover { background: var(--hover); color: var(--text); }
+.offer-x .t-ico { width: 15px; height: 15px; }
+@media (max-width: 720px) { .offer { bottom: 96px; align-items: flex-start; } }
+@media (prefers-reduced-motion: reduce) { .offer { animation: none; } }
+
+/* The assistant's proposal beside the card ("Side by side", picked from 10 proposals, decision 54): the card as it is,
+   a little faded, and the proposal with a lilac edge, what it changes tinted in the AI's palest lilac. Under the
+   proposal, the assistant's field, then Descartar and Aceptar, which wait while it writes. On a phone, one under the
+   other. */
+body:has(.proposal-page) .wrap { max-width: 1240px; }
+.proposal-badge {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px; font-size: 14px;
+  background: #f3f0fe; color: var(--ai-violet);
+}
+.proposal-badge .t-ico, .proposal-label .t-ico { width: 15px; height: 15px; }
+.proposal-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.proposal-label { display: flex; align-items: center; gap: 6px; margin: 0 0 8px 14px; font-size: 13px; color: var(--muted); }
+.proposal-label.proposal-ai { color: var(--ai-violet); }
+.proposal-now .card { opacity: .8; }
+.proposal-page .section > h2 { margin-bottom: 24px; }
+.proposal-card { box-shadow: var(--shadow), 0 0 0 1.5px #ddd5fb; }
+.proposal-card .card-part.proposed { margin: 0 -14px; padding: 8px 14px; border-radius: 12px; background: #f7f5fe; }
+.proposal-card .card-part.proposed + .card-part, .proposal-card .card-part + .card-part.proposed { margin-top: 16px; }
+.proposal-card > h2.proposed { width: fit-content; margin-left: -14px; padding: 2px 14px; border-radius: 10px; background: #f7f5fe; }
+.company.locked .proposal-card { position: relative; overflow: hidden; }
+.company.locked .proposal-card::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(100deg, transparent 20%, rgba(176,153,239,.18) 45%, rgba(122,162,240,.12) 55%, transparent 80%);
+  transform: translateX(-100%); animation: proposal-sheen 1.8s ease-in-out infinite;
+}
+@keyframes proposal-sheen { to { transform: translateX(100%); } }
+.proposal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.company.locked .proposal-actions { opacity: .45; pointer-events: none; transition: opacity .2s; }
+@media (max-width: 860px) { .proposal-cols { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .company.locked .proposal-card::after { animation: none; } }
+
 /* ---------- the assistant on the card form (a proof of concept) ----------
    A chat widget, like Intercom's: a round button in the bottom-right corner opens a panel with the conversation
    (what you said on the right, its answers on the left) and, at its foot, a microphone, a place to type and a send

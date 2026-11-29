@@ -393,4 +393,54 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
     assert_no_match "Descartar", bars.last.to_html
     assert streams.none? { |stream| stream["target"] == "assistant_thread" }
   end
+
+  test "on a proposal, what the assistant changes stays on the proposal and draws it again, and the card isn't saved" do
+    card = topics(:about)
+    instruction = card.propose(users(:mariano))
+    conversation = instruction.conversation
+    proposal = card.proposal_copy
+    text = proposal.blocks.first
+    claude_answers(conversation,
+      claude_message(:tool_use,
+        { type: "tool_use", id: "t1", name: "replace_block", input: { block_id: text.id.to_s, text: "Engordan ganado en Mendoza." } },
+        { type: "tool_use", id: "t2", name: "set_title", input: { title: "Engorde" } }),
+      claude_message(:end_turn, { type: "text", text: "Ordené el texto." }))
+
+    streams = capture_turbo_stream_broadcasts(conversation.stream) { conversation.reply_to(instruction) }
+
+    assert_equal [ "Engorde", "Engordan ganado en Mendoza." ], [ proposal.reload.title, text.reload.content ]
+    assert_equal [ "A qué se dedican", "Engorde de ganado en un campo de Mendoza." ], [ card.reload.title, card.blocks.first.content ]
+    assert_empty card.versions
+    redrawn = streams.select { |stream| stream["target"] == "proposal_card" }
+    assert_equal 3, redrawn.size
+    assert_equal "Engorde", redrawn.last.css("h2.proposed").text
+    assert_equal "done", streams.select { |stream| stream["target"] == "instruction_bar" }.last.css(".instruction-bar").first["data-state"]
+    assert streams.none? { |stream| stream["target"].in?(%w[ blocks topic_title card_history ]) }
+  end
+
+  test "on a proposal, the card's message is the proposal as it is, and the card stays out of the system prompt" do
+    instruction = topics(:about).propose(users(:mariano))
+    prompt = Assistant::Prompt.new(instruction.conversation).to_s
+
+    assert_match "<card>", instruction.content.last["text"]
+    assert_match "You propose improvements to a saved card", prompt
+    assert_no_match "Engorde de ganado en un campo de Mendoza.", prompt
+    assert_match "Con quién hablar", prompt
+  end
+
+  test "a proposal keeps the card's pictures, videos and documents" do
+    instruction = topics(:papers).propose(users(:mariano))
+    conversation = instruction.conversation
+    picture = topics(:papers).proposal_copy.blocks.find { |block| block.is_a?(Block::Picture) }
+    claude_answers(conversation,
+      claude_message(:tool_use, { type: "tool_use", id: "t1", name: "remove_block", input: { block_id: picture.id.to_s } }),
+      claude_message(:end_turn, { type: "text", text: "No pude." }))
+
+    conversation.reply_to(instruction)
+
+    result = conversation.messages.where(role: "user").last.content.first
+    assert result["is_error"]
+    assert_match "can't be removed", result["content"]
+    assert Block.exists?(picture.id)
+  end
 end

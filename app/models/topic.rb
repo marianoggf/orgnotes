@@ -4,13 +4,18 @@
 # (its `original`, the card). Drafts never show in the organization's list and the assistant only ever changes
 # drafts. A draft saves itself into its card every so often while it's edited (`save_card`), and each save that
 # changes the card is a version of it, to undo and redo. "Ver completo" saves it one last time (`publish`).
+#
+# A proposal is another draft copy of a saved card, where the assistant writes the improvements it proposes. It's
+# shown beside the card and never saves itself: accepting it saves it into the card as one version, to undo from the
+# card's history, and discarding it just destroys it.
 class Topic < ApplicationRecord
   include Positionable
 
   belongs_to :organization
   belongs_to :kind
   belongs_to :original, class_name: "Topic", optional: true
-  has_one :draft_copy, class_name: "Topic", foreign_key: :original_id, inverse_of: :original, dependent: :destroy
+  has_one :draft_copy, -> { where(proposal: false) }, class_name: "Topic", foreign_key: :original_id, inverse_of: :original, dependent: :destroy
+  has_one :proposal_copy, -> { where(proposal: true) }, class_name: "Topic", foreign_key: :original_id, inverse_of: :original, dependent: :destroy
   has_many :blocks, -> { ordered }, dependent: :destroy
   has_many :conversations, class_name: "Assistant::Conversation", dependent: :destroy
   has_many :versions, -> { order(:id) }, dependent: :destroy
@@ -21,11 +26,42 @@ class Topic < ApplicationRecord
 
   # The draft to edit this topic in: the copy left from before, if any, or a new copy of it.
   def edit_draft
-    draft_copy || transaction do
-      create_draft_copy!(organization: organization, title: title, kind: kind, draft: true).tap do |copy|
-        blocks.each { |block| block.copy_to(copy) }
-      end
+    draft_copy || transaction { copy_into(create_draft_copy!(organization: organization, title: title, kind: kind, draft: true)) }
+  end
+
+  # Asks the assistant for a proposal for this card, for `user`: a copy of the card for it to improve, and the
+  # instruction to do it. Returns the instruction, to reply to, or nil when a proposal is already waiting.
+  def propose(user)
+    return if proposal_copy
+
+    transaction do
+      copy = copy_into(create_proposal_copy!(organization: organization, title: title, kind: kind, draft: true, proposal: true))
+      copy.conversations.create!(user: user, organization: organization).ask(I18n.t("topics.proposals.instruction"))
     end
+  end
+
+  # A proposal, accepted: it's saved into its card as one version and goes. Returns the card.
+  def accept
+    transaction do
+      card = save_card
+      destroy!
+      card
+    end
+  end
+
+  # On a proposal: whether its title, or one of its blocks, isn't on the card as the card is now.
+  def proposed_title?
+    title != original.title
+  end
+
+  def proposed?(block)
+    @card_blocks ||= original.blocks.map(&:to_version)
+    @card_blocks.exclude?(block.to_version)
+  end
+
+  # Whether the assistant is working on it for someone.
+  def busy?
+    conversations.any? { |conversation| conversation.state == :working }
   end
 
   # Saves a draft into its card, and it stays a draft to go on editing. Empty lines and blocks stay out of the card.
@@ -129,6 +165,11 @@ class Topic < ApplicationRecord
   private
     def siblings
       organization.topics.saved
+    end
+
+    def copy_into(copy)
+      blocks.each { |block| block.copy_to(copy) }
+      copy
     end
 
     def go_to(version)

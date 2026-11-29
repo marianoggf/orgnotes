@@ -1146,6 +1146,31 @@ The initials are part of how the circle looks, like its colour, so they're chang
 - Not now: sending it through the assistant (decision 17 holds: the assistant never saves), screenshots, and
   telling the sender what came of it.
 
+## 54. The assistant proposes improvements to a card, beside it, offered after editing
+
+> "Que el asistente proponga una mejora de una tarjeta, con el antes y después, y se le puedan pedir cambios"
+> (MAR-13), "?o=1 sin dudas", "Vamos con la nueve"
+
+- **Side by side** (picked from 10 proposals, `~/general/card-proposal-alternatives`): the card as it is on the
+  left, a little faded, and the proposal on the right with a lilac edge, what it changes tinted in the AI's palest
+  lilac. Under the proposal, the assistant's field ("Pedile cambios a la propuesta"), then Descartar and Aceptar
+  propuesta. On a phone, one under the other.
+- **It's offered after editing** ("Al terminar de editar", picked from 10 proposals,
+  `~/general/card-proposal-entry-alternatives`): back from the form with "Ver completo", a quiet note at the bottom
+  of the card asks "¿Querés que el asistente proponga mejoras generales?" and lists what it may do. It never says
+  something is wrong with the card ("un título que diga de qué se trata" was taken out: it reads as an insult to
+  whoever wrote it). × closes it. While a proposal waits, the note leads back to it instead.
+- **A proposal is a draft copy of the card** (`proposal` on topics), written by the assistant with the same tools
+  as the form. Unlike the form's draft it never saves itself into the card (decision 35): nothing reaches the card
+  until Aceptar, which saves it as one version, to undo from the card's history. Descartar throws it away. Neither
+  works while the assistant is still writing; × or Esc stops it, as on the form (decision 43).
+- **What it proposes**: the wording, in the author's voice; the title and the kind; the order of the parts and what
+  repeats; facts loose in a paragraph as their own part (a list, dates, tasks); and what it knows of the
+  organization from its other cards. It keeps every fact and changes little when the card is good. It searches the
+  web only when asked, and can't take the card's pictures, videos or documents off.
+- Not now: the assistant offering it on its own on cards that could be better, proposing one part only, and the
+  model's effort, which stays `low` like the rest of the assistant.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

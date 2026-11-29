@@ -246,6 +246,40 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".card-new h2", "Vacas"
   end
 
+  test "back from the form, the card offers the assistant's proposal, and only then" do
+    copy = topics(:papers).edit_draft
+    copy.update!(title: "Papeles al día")
+
+    patch topic_url(copy), params: { publish: true }
+    follow_redirect!
+
+    assert_select "dialog.offer[open] strong", "¿Querés que el asistente proponga mejoras generales?"
+    assert_select "dialog.offer form[action='#{topic_proposal_path(topics(:papers))}'] button", "Proponer"
+    assert_select "dialog.offer form[method=dialog] button.offer-x[aria-label=Cerrar]"
+
+    get topic_url(topics(:papers))
+    assert_select "dialog.offer", 0
+  end
+
+  test "while a proposal waits, the card leads back to it" do
+    topics(:papers).propose(users(:mariano))
+
+    get topic_url(topics(:papers))
+
+    assert_select "dialog.offer strong", "El asistente tiene una propuesta para esta tarjeta."
+    assert_select "dialog.offer a[href='#{topic_proposal_path(topics(:papers))}']", "Ver propuesta"
+  end
+
+  test "a proposal has no form or page of its own: it opens beside its card" do
+    topics(:papers).propose(users(:mariano))
+    proposal = topics(:papers).proposal_copy
+
+    get topic_url(proposal)
+    follow_redirect!
+
+    assert_redirected_to topic_proposal_url(topics(:papers))
+  end
+
   test "saving a copy goes back to the topic" do
     copy = topics(:papers).edit_draft
     copy.update!(title: "Papeles al día")

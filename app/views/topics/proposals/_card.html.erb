@@ -1,0 +1,8 @@
+<%# The proposal as a card, read-only, with what isn't on the card as it is now tinted in the AI's palest lilac. The
+    assistant draws it again over the page's stream each time it changes it (Assistant::Conversation#show_proposal). %>
+<section id="proposal_card" class="card section proposal-card" data-instruction-target="card">
+  <h2 class="<%= "proposed" if proposal.proposed_title? %>"><%= proposal.title.presence || t("untitled") %></h2>
+  <% proposal.blocks.each do |block| %>
+    <div class="card-part <%= "proposed" if proposal.proposed?(block) %>"><%= render "blocks/#{block.type_key}", block: block %></div>
+  <% end %>
+</section>

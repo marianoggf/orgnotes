@@ -245,4 +245,74 @@ class TopicTest < ActiveSupport::TestCase
     assert_equal original, copy.publish
     assert_equal [ "Con quién hablar", 1 ], [ original.reload.title, original.blocks.count ]
   end
+
+  test "a proposal is a copy of the card for the assistant, with the instruction to improve it, and there's one at a time" do
+    card = topics(:about)
+
+    instruction = card.propose(users(:mariano))
+
+    proposal = card.reload.proposal_copy
+    assert proposal.draft?
+    assert proposal.proposal?
+    assert_equal [ card.title, card.blocks.map(&:to_version) ], [ proposal.title, proposal.blocks.map(&:to_version) ]
+    assert_equal proposal, instruction.conversation.topic
+    assert_equal "Proponé mejoras generales para esta tarjeta.", instruction.text
+    assert_nil card.propose(users(:mariano))
+    assert_not_includes organizations(:aldea).topics.saved, proposal
+  end
+
+  test "editing a card while a proposal waits works on a draft of its own, and the card going takes both" do
+    card = topics(:about)
+    card.propose(users(:mariano))
+
+    draft = card.edit_draft
+
+    assert_not draft.proposal?
+    assert_not_equal card.proposal_copy, draft
+    assert_difference "Topic.count", -3 do
+      card.destroy!
+    end
+  end
+
+  test "accepting a proposal saves it into the card as one version, to undo, and the proposal goes" do
+    card = topics(:about)
+    card.propose(users(:mariano))
+    proposal = card.proposal_copy
+    proposal.update!(title: "Engorde en Mendoza")
+    proposal.blocks.first.update!(content: "Engordan ganado en un campo de Mendoza.")
+
+    assert_equal card, proposal.accept
+
+    assert_equal "Engorde en Mendoza", card.reload.title
+    assert_equal "Engordan ganado en un campo de Mendoza.", card.blocks.first.content
+    assert_equal [ "A qué se dedican", "Engorde en Mendoza" ], card.versions.map(&:title)
+    assert_not Topic.exists?(proposal.id)
+    assert_nil card.reload.proposal_copy
+  end
+
+  test "a proposal tells what isn't on the card as it is" do
+    card = topics(:about)
+    card.propose(users(:mariano))
+    proposal = card.proposal_copy
+    text, places = proposal.blocks
+
+    assert_not proposal.proposed_title?
+    assert_not proposal.proposed?(text)
+
+    proposal.update!(title: "Engorde")
+    text.update!(content: "Otro texto")
+    assert proposal.proposed_title?
+    assert proposal.reload.proposed?(text)
+    assert_not proposal.proposed?(places)
+  end
+
+  test "a topic is busy while the assistant works on it" do
+    instruction = topics(:about).propose(users(:mariano))
+    proposal = topics(:about).proposal_copy
+
+    assert proposal.busy?
+
+    instruction.conversation.messages.create!(role: "assistant", text: "Listo.", content: [ { type: "text", text: "Listo." } ])
+    assert_not proposal.reload.busy?
+  end
 end

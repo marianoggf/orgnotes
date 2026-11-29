@@ -12,10 +12,12 @@ class TopicsController < ApplicationController
     return redirect_to edit_topic_path(@topic) if @topic.draft?
 
     @organization = @topic.organization
+    @proposal = @topic.proposal_copy
   end
 
   def edit
     return redirect_to @topic unless @topic.draft?
+    return redirect_to topic_proposal_path(@topic.original) if @topic.proposal?
 
     @conversation = @topic.conversations.find_by(user: Current.user)
   end
@@ -53,6 +55,7 @@ class TopicsController < ApplicationController
     def publish
       if topic = @topic.publish
         flash[:fresh] = topic.id
+        flash[:offer] = topic.id if topic.blocks.any?
         redirect_to topic
       else
         redirect_to @topic.organization

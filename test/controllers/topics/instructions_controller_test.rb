@@ -50,6 +50,16 @@ class Topics::InstructionsControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-stream[target=instruction_question] .ask[data-asking=false] .ask-text", "No puedo crear imágenes."
   end
 
+  test "on a proposal, the proposal is drawn again instead of the form's card" do
+    instruction = topics(:about).propose(users(:mariano))
+    instruction.conversation.messages.create!(role: "assistant", text: "Listo.", content: [ { type: "text", text: "Listo." } ])
+
+    get topic_instruction_url(topics(:about).proposal_copy), as: :turbo_stream
+
+    assert_select "turbo-stream[target=proposal_card] #proposal_card h2", "A qué se dedican"
+    assert_select "turbo-stream[target=blocks]", 0
+  end
+
   test "a draft only" do
     get topic_instruction_url(topics(:papers)), as: :turbo_stream
 
