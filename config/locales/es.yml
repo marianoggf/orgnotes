@@ -70,6 +70,14 @@ es:
       not_allowed: Esa cuenta no tiene acceso.
 
   organizations:
+    welcome:
+      ask_html: "Esto es nuevo para vos y sé que por ahí la tecnología no es lo tuyo. ¿Por qué no mirás %{link} primero?"
+      link: esta página
+      "yes": Dale, vamos a verlo
+      "no": No se me cantan las pelotas
+      tease: "¿Sos medio cabeza de termo, ah?"
+      point: Cuando se te llene el culo de preguntas, hacé click acá en “Preguntas frecuentes”. Salame.
+      close: Cerrar
     index:
       greeting:
         day: "¡Buen día!"

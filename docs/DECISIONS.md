@@ -1192,7 +1192,43 @@ The initials are part of how the circle looks, like its colour, so they're chang
   news in a banner, and the search gets a teleshopping line ("¿No estás cansado de no acordarte la palabra
   exacta?").
 
-## 56. Orgnotes pull request descriptions follow the template
+## 56. A welcome on the home page: the sun brings the frequent questions
+
+> "Banner de bienvenida con acceso a FAQ" (MAR-37), "En el home. Que sea bonito, sobre todo en el contexto de la
+> página", then the sun: "Cómo saliendo de las montañas con gafas de sol…"
+
+- **A speech bubble under the mountains** ("Bubble on the mountains", picked from 10 proposals: a handwritten line in
+  the sky, a soft card above the list, the bubble, each with three texts), brought by **the sun as a character**. It
+  starts as the usual sun and stays a moment; turns round slowly where it is, showing it had its back to you and wears
+  sunglasses; rises out of the mountains growing to about twice the size; takes its time taking the glasses off; tilts
+  its face (not the circle) as if sizing you up and straightens back; asks; and a few seconds later a smile forms
+  slowly. It starts and ends as the hour's own sun, in its place and colour (low and orange at dusk, pale at night),
+  and is the day's sun while it's up; when it's over the usual sun or moon fades back in where it is.
+- **What it says**, in the user's words: "Esto es nuevo para vos y sé que por ahí la tecnología no es lo tuyo.
+  ¿Por qué no mirás *esta página* primero?", the link going to the frequent questions (decision 55).
+- **You answer from two bubbles of your own** under its question, each coming out of your circle as in the menu,
+  on the right as in a chat, their tips on the right: "Dale, vamos a verlo" does what the link does, "No se me
+  cantan las pelotas" what the × does.
+- **Its × doesn't end it**: "¿Sos medio cabeza de termo, ah?", then the sun goes to your avatar, slowly reaches
+  out and presses it, and as the menu opens moves beside it to point at *Preguntas frecuentes* with both hands:
+  "Cuando se te llene el culo de preguntas, hacé click acá en “Preguntas frecuentes”. Salame." The tease has no
+  ×. For 3 seconds nothing can be done; then the only two things that can be clicked are *Preguntas frecuentes* in
+  the menu and the bubble's ×, which closes the menu and sends the sun back the way it came: glasses on, back
+  between the mountains while it shrinks, and it turns its back again, as the usual sun. Not the page, not the rest
+  of the menu, not Esc.
+- **The bubbles float over the page**, which doesn't move or make room for them. **Until the sun is back in its
+  place (or you've gone to the frequent questions), nothing but the bubbles can be clicked**, apart from
+  *Preguntas frecuentes* once the sun has pointed at it for 3 seconds: it's only once.
+- **It's closed for good, per user, in the database** (`users.welcome_closed_at`), at the first × or at the link,
+  not in the browser, so it doesn't come back on another device. The rest plays out in that same visit and never
+  again. A change to the frequent questions doesn't bring it back.
+- Closing it is `DELETE /welcome`: back home from the × without JavaScript, on to `/faq` from the link, and in the
+  background (JSON) when the sun still has things to say. Without JavaScript it's only the first bubble.
+- With reduced motion it's the end of the start at once: the sun up, facing you, no glasses, smiling, the bubble
+  showing.
+
+
+## 57. Orgnotes pull request descriptions follow the template
 
 MAR-44 follows the PR 42 failure: its description had only a ticket line and omitted the chosen "Stakes & confidence"
 sections.
@@ -1205,6 +1241,8 @@ sections.
 - **In orgnotes, feature ideas go through `/orgnotes-linear-backlog` to Mariano's `marianoggf` Linear workspace.** The
   global `feature-idea` skill keeps its GitHub behavior in other repositories and routes orgnotes to that project
   skill. No open GitHub issues remained when this was checked for MAR-44.
+
+
 
 ## Standing rules that came out of all this
 

@@ -73,6 +73,112 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
 [data-part="night"] .cordillera-far { fill: #cfd6e6; }
 [data-part="night"] .cordillera-near { fill: #b3bfd6; }
 [data-part="night"] .greeting { color: #7d89ad; }
+/* The welcome (decision 56). The sun is a character: it starts as the usual one, seen from behind, turns round (its
+   face slides in, sunglasses on), rises and grows, takes the glasses off, tilts its face and smiles slowly. Its
+   bubbles come out under it. The steps are classes the welcome controller puts on the header; without it, only the
+   first bubble. Transforms are written with the origin at 0 0 in the drawing's own units: the body starts at the
+   usual sun's place and size (700,58, r26, or 700,82 at dusk) and ends at 750,44, r46. The bubbles float over the
+   page, which doesn't move for them. */
+/* Until the sun is back in its place, nothing but the bubbles can be clicked: not even your menu, which sits above
+   everything else. */
+.welcome-shield { position: fixed; inset: 0; z-index: 70; }
+/* 3 seconds after the sun points at the frequent questions, those and the bubble's × are the only way out. */
+.is-armed .welcome-shield { z-index: 50; }
+.is-armed :is(.me-btn, .me-menu .me-item:not([href="/faq"])) { pointer-events: none; }
+.welcome[data-bubble="point"] .welcome-close { display: none; }
+.is-armed .welcome[data-bubble="point"] .welcome-close { display: block; }
+[data-controller~="welcome"] .cordillera { overflow: visible; }
+.sun-buddy, .sun-buddy-body { transform-box: view-box; transform-origin: 0 0; }
+.sun-buddy { transition: transform 1.4s cubic-bezier(.45, 0, .3, 1), opacity .6s; }
+.is-returning .sun-buddy { transition-duration: 2.2s; }
+.sun-buddy-body { transform: translate(254.35px, 31.39px) scale(.5652); transition: transform 1.9s cubic-bezier(.35, 0, .25, 1); }
+.is-returning .sun-buddy-body { transition-duration: 2.2s; }
+[data-part="evening"] .sun-buddy-body { transform: translate(254.35px, 55.39px) scale(.5652); }
+.is-up .sun-buddy-body { transform: none; }
+/* Only the face tilts, the circle stays put. */
+.sun-buddy-look { transform-box: fill-box; transform-origin: center; transition: transform 1.2s ease-in-out; }
+.is-tilted .sun-buddy-look { transform: rotate(-14deg); transition-duration: .9s; }
+/* It starts and ends with the colour of the hour's own sun (or moon), and is the day's sun while it's up. */
+.sun-buddy-face { fill: #f6d9a8; transition: fill 1.9s; }
+[data-part="evening"] .sun-buddy-face { fill: #f4a66e; }
+[data-part="night"] .sun-buddy-face { fill: #e6e9f2; }
+.is-up .sun-buddy-face { fill: #f6d9a8; }
+.sun-buddy-features { transform: translateX(96px); transition: transform 2.6s ease-in-out; }
+.is-turned .sun-buddy-features { transform: none; }
+.sun-buddy-eyes { fill: #5b3a1e; transform-box: fill-box; transform-origin: center; animation: sun-blink 4.5s infinite 12s; }
+.sun-buddy-smile {
+  fill: none; stroke: #8a5a2b; stroke-width: 3.5; stroke-linecap: round;
+  transform-box: fill-box; transform-origin: center top; transform: scaleY(.08); transition: transform 2.8s ease-in-out;
+}
+.is-smiling .sun-buddy-smile { transform: none; }
+.sun-buddy-glasses { fill: #2b2b33; stroke: #2b2b33; stroke-width: 3; stroke-linecap: round;
+  transform-box: fill-box; transform-origin: center; transition: transform 1.4s ease-in-out, opacity 1.4s ease-in-out; }
+.is-unglassed .sun-buddy-glasses { transform: translate(40px, -60px) rotate(25deg); opacity: 0; }
+.sun-buddy-arms {
+  fill: #ecb862; stroke: #ecb862; stroke-width: 6; stroke-linecap: round; opacity: 0;
+  transform-box: fill-box; transform-origin: left center; transform: scaleX(0); transition: transform 1s ease-out, opacity .3s;
+}
+.sun-buddy-arms path { fill: none; }
+.is-reaching .sun-buddy-arms { opacity: 1; transform: none; }
+.is-away .scene { z-index: 3; }
+.is-down .sun-buddy-ground { display: none; }
+.is-done .sun-buddy { opacity: 0; transition: opacity .8s; }
+[data-controller~="welcome"]:not(.is-done) :is(.cordillera-sun, .cordillera-moon-cut) { opacity: 0; }
+.cordillera-sun, .cordillera-moon-cut { transition: opacity .8s; }
+@keyframes sun-blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(.1); } }
+
+.welcome {
+  display: none; position: absolute; z-index: 71; right: 16px; top: 92px; width: 380px; padding: 12px 34px 12px 16px;
+  background: var(--surface); border-radius: 16px; box-shadow: var(--shadow), 0 0 0 1px var(--line);
+  font-size: 14px; line-height: 1.45; transform-origin: 70% 0; animation: welcome-pop .35s cubic-bezier(.3, 1.4, .5, 1);
+}
+.welcome::before {
+  content: ""; position: absolute; top: -7px; right: 89px; width: 14px; height: 14px; background: var(--surface);
+  transform: rotate(45deg); box-shadow: -1px -1px 0 var(--line);
+}
+.welcome[data-bubble="ask"], [data-showing="ask"] .welcome[data-bubble="ask"], [data-showing="tease"] .welcome[data-bubble="tease"],
+[data-showing="point"] .welcome[data-bubble="point"] { display: block; }
+[data-showing]:not([data-showing="ask"]) .welcome[data-bubble="ask"] { display: none; }
+.welcome[data-bubble="tease"] { width: auto; }
+.welcome[data-bubble="point"] { width: 300px; }
+.welcome p { margin: 0; }
+/* Your answers under the sun's question, on the right as in a chat: your circle, as in the menu, and a bubble out
+   of it, its tip on the right. */
+.welcome-replies { position: absolute; top: calc(100% + 14px); right: 0; display: grid; gap: 10px; justify-items: end; }
+.welcome-reply {
+  display: flex; flex-direction: row-reverse; align-items: center; gap: 14px;
+  animation: welcome-pop .35s cubic-bezier(.3, 1.4, .5, 1) both; transform-origin: 100% 50%;
+}
+.welcome-reply:nth-child(1) { animation-delay: .7s; }
+.welcome-reply:nth-child(2) { animation-delay: 1s; }
+.welcome .welcome-say {
+  position: relative; display: block; padding: 9px 16px; border: 0; border-radius: 16px; background: var(--surface);
+  box-shadow: var(--shadow), 0 0 0 1px var(--line); font: inherit; font-size: 14px; font-weight: 400; color: var(--text);
+  white-space: nowrap; cursor: pointer;
+}
+.welcome-say::before {
+  content: ""; position: absolute; right: -6px; top: 50%; width: 12px; height: 12px; margin-top: -6px;
+  background: inherit; transform: rotate(45deg); box-shadow: 1px -1px 0 var(--line);
+}
+.welcome .welcome-say:hover { background: var(--hover); text-decoration: none; }
+.welcome a { color: var(--accent); font-weight: 600; }
+.welcome a:hover { text-decoration: underline; }
+.welcome-close {
+  position: absolute; top: 6px; right: 6px; border: 0; background: none; cursor: pointer; color: var(--faint);
+  font-size: 18px; line-height: 1; padding: 2px 6px; border-radius: 99px;
+}
+.welcome-close:hover { background: var(--hover); color: var(--muted); }
+.welcome-close:focus-visible { outline: 3px solid var(--accent-soft); }
+@keyframes welcome-pop { from { opacity: 0; transform: scale(.7); } }
+@media (max-width: 560px) {
+  .welcome { left: 0; right: 0; width: auto; }
+  .welcome::before { right: 96px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sun-buddy, .sun-buddy-body, .sun-buddy-look, .sun-buddy-features, .sun-buddy-smile, .sun-buddy-glasses,
+  .sun-buddy-arms, .welcome, .welcome-reply { transition: none; animation: none; }
+  .sun-buddy-eyes { animation: none; }
+}
 .search {
   position: relative; z-index: 1;
   width: 100%; font: inherit; font-size: 16px; color: var(--text);
