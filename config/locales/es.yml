@@ -68,6 +68,31 @@ es:
     create:
       not_allowed: Esa cuenta no tiene acceso.
 
+  # What Claude's apps show for the connector's tools.
+  mcp:
+    tools:
+      list_organizations: Ver las empresas
+      read_organization: Leer una empresa
+      search_cards: Buscar tarjetas
+      read_card: Leer una tarjeta
+      create_card: Crear una tarjeta
+      edit_card: Editar una tarjeta
+
+  oauth:
+    authorizations:
+      new:
+        title: Conectar Claude con orgnotes
+        as: Entraste como %{email}
+        can:
+          - Ver las empresas y sus tarjetas, también las tuyas sin publicar
+          - Crear tarjetas sin publicar, que solo vos ves hasta que las publicás
+          - Editar tarjetas, y cada cambio queda en su historial
+        cancel: Cancelar
+        allow: Permitir
+      invalid:
+        title: No se pudo conectar
+        body: Volvé a Claude y probá conectar de nuevo.
+
   organizations:
     index:
       greeting:

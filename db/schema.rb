@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_28_220000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_28_220100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -116,6 +116,45 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_220000) do
     t.index ["name"], name: "index_kinds_on_name", unique: true
   end
 
+  create_table "oauth_clients", force: :cascade do |t|
+    t.string "uid", null: false
+    t.string "secret_digest"
+    t.string "name", null: false
+    t.string "redirect_uris", default: [], null: false, array: true
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["uid"], name: "index_oauth_clients_on_uid", unique: true
+  end
+
+  create_table "oauth_codes", force: :cascade do |t|
+    t.bigint "client_id", null: false
+    t.bigint "user_id", null: false
+    t.string "digest", null: false
+    t.string "redirect_uri", null: false
+    t.string "code_challenge", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["client_id"], name: "index_oauth_codes_on_client_id"
+    t.index ["digest"], name: "index_oauth_codes_on_digest", unique: true
+    t.index ["user_id"], name: "index_oauth_codes_on_user_id"
+  end
+
+  create_table "oauth_tokens", force: :cascade do |t|
+    t.bigint "client_id", null: false
+    t.bigint "user_id", null: false
+    t.string "access_digest", null: false
+    t.string "refresh_digest", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "refresh_expires_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["access_digest"], name: "index_oauth_tokens_on_access_digest", unique: true
+    t.index ["client_id"], name: "index_oauth_tokens_on_client_id"
+    t.index ["refresh_digest"], name: "index_oauth_tokens_on_refresh_digest", unique: true
+    t.index ["user_id"], name: "index_oauth_tokens_on_user_id"
+  end
+
   create_table "organizations", force: :cascade do |t|
     t.string "slug", null: false
     t.string "name", null: false
@@ -199,6 +238,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_220000) do
   add_foreign_key "assistant_messages", "assistant_conversations", column: "conversation_id"
   add_foreign_key "blocks", "topics"
   add_foreign_key "feedbacks", "users"
+  add_foreign_key "oauth_codes", "oauth_clients", column: "client_id"
+  add_foreign_key "oauth_codes", "users"
+  add_foreign_key "oauth_tokens", "oauth_clients", column: "client_id"
+  add_foreign_key "oauth_tokens", "users"
   add_foreign_key "sessions", "users"
   add_foreign_key "topic_versions", "kinds"
   add_foreign_key "topic_versions", "topics"

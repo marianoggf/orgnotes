@@ -1,0 +1,74 @@
+{
+  "ignored_warnings": [
+    {
+      "warning_type": "Redirect",
+      "warning_code": 18,
+      "fingerprint": "1a5b4e27e32586008f7aa5c5d09224adedb49f454fcfd1ecdd4df723f40350b7",
+      "check_name": "Redirect",
+      "message": "Possible unprotected redirect",
+      "file": "app/controllers/oauth/authorizations_controller.rb",
+      "line": 11,
+      "link": "https://brakemanscanner.org/docs/warning_types/redirect/",
+      "code": "redirect_to(OAuth::Authorization.new(params.permit(:client_id, :redirect_uri, :response_type, :code_challenge, :code_challenge_method, :state, :scope, :resource)).allow(Current.user), :allow_other_host => true)",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "OAuth::AuthorizationsController",
+        "method": "create"
+      },
+      "user_input": "OAuth::Authorization.new(params.permit(:client_id, :redirect_uri, :response_type, :code_challenge, :code_challenge_method, :state, :scope, :resource)).allow(Current.user)",
+      "confidence": "Weak",
+      "cwe_id": [
+        601
+      ],
+      "note": "The address is the redirect_uri the client registered: OAuth::Authorization#problem refuses any other before this runs (decision 54)."
+    },
+    {
+      "warning_type": "Redirect",
+      "warning_code": 18,
+      "fingerprint": "31eb463b5a3180144e5d665ec84d221863c1876d8fca6d16f48099bdfe26eff3",
+      "check_name": "Redirect",
+      "message": "Possible unprotected redirect",
+      "file": "app/controllers/oauth/authorizations_controller.rb",
+      "line": 23,
+      "link": "https://brakemanscanner.org/docs/warning_types/redirect/",
+      "code": "redirect_to(OAuth::Authorization.new(params.permit(:client_id, :redirect_uri, :response_type, :code_challenge, :code_challenge_method, :state, :scope, :resource)).refusal, :allow_other_host => true)",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "OAuth::AuthorizationsController",
+        "method": "set_authorization"
+      },
+      "user_input": "OAuth::Authorization.new(params.permit(:client_id, :redirect_uri, :response_type, :code_challenge, :code_challenge_method, :state, :scope, :resource)).refusal",
+      "confidence": "Weak",
+      "cwe_id": [
+        601
+      ],
+      "note": "The address is the redirect_uri the client registered: OAuth::Authorization#problem refuses any other before this runs (decision 54)."
+    },
+    {
+      "warning_type": "Redirect",
+      "warning_code": 18,
+      "fingerprint": "ab6e01173be4f494d81658f09668d829c989b1d001b42f6221823a96b7aa3191",
+      "check_name": "Redirect",
+      "message": "Possible unprotected redirect",
+      "file": "app/controllers/oauth/authorizations_controller.rb",
+      "line": 15,
+      "link": "https://brakemanscanner.org/docs/warning_types/redirect/",
+      "code": "redirect_to(OAuth::Authorization.new(params.permit(:client_id, :redirect_uri, :response_type, :code_challenge, :code_challenge_method, :state, :scope, :resource)).deny, :allow_other_host => true)",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "OAuth::AuthorizationsController",
+        "method": "destroy"
+      },
+      "user_input": "OAuth::Authorization.new(params.permit(:client_id, :redirect_uri, :response_type, :code_challenge, :code_challenge_method, :state, :scope, :resource)).deny",
+      "confidence": "Weak",
+      "cwe_id": [
+        601
+      ],
+      "note": "The address is the redirect_uri the client registered: OAuth::Authorization#problem refuses any other before this runs (decision 54)."
+    }
+  ],
+  "brakeman_version": "8.1.1"
+}
