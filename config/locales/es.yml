@@ -243,6 +243,20 @@ es:
     show:
       title: Preguntas frecuentes
       back: ← Todas las empresas
+      welcome:
+        label: Bienvenida
+        title: Acá te contamos cómo se usa todo esto
+        body_html: >-
+          <p>Las empresas de la familia, cada una con sus tarjetas, y un asistente que las conoce de memoria. Si algo
+          no te sale, la respuesta seguramente está en la lista de al lado: elegí una pregunta y listo.</p>
+          <p class="faq-note">¿No está lo que buscás? Preguntale al asistente, o contanos desde el pie de la página.</p>
+      # An example, until the real questions are written.
+      questions:
+        new_card:
+          question: ¿Cómo agrego una tarjeta?
+          answer_html: >-
+            <p>En la página de la empresa, tocá <b>+ Agregar tarjeta</b>. Ponele un nombre y sumá partes con el
+            <b>+</b> que aparece entre ellas.</p>
 
   settings:
     show:

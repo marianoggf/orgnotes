@@ -1004,3 +1004,34 @@ html:has(.modal[open]) { overflow: hidden; }
 .feedback-thanks { text-align: center; padding: 28px 24px 20px; }
 .feedback-thanks-emoji { font-size: 34px; line-height: 1; }
 .feedback-thanks h3 { margin: 10px 0 4px; font-size: 17px; font-weight: 600; }
+
+/* ---------- the frequent questions: "Lista simple", picked from 3 proposals (decision 55) ----------
+   A card with the welcome and every question on the left, sticking as the page scrolls; the big card on the right
+   shows the one picked. */
+.wrap:has(.faq) { max-width: 1080px; }
+.faq h1 { margin-bottom: 22px; }
+.faq-layout { display: grid; grid-template-columns: 310px 1fr; gap: 20px; align-items: start; }
+.faq-side { position: sticky; top: 20px; padding: 12px; display: flex; flex-direction: column; gap: 1px; }
+.faq-link { padding: 8px 12px; border-radius: 12px; font-size: 14px; line-height: 1.35; }
+.faq-link:hover { background: var(--hover); }
+.faq-link.on { background: var(--h-bg); color: var(--h-fg); font-weight: 500; }
+.faq-divider { border: 0; border-top: 1px solid #f0f0eb; margin: 8px 12px; }
+.faq-content { border-radius: 24px; padding: 36px 44px 40px; min-height: 360px; }
+.faq-panel:not(.on) { display: none; }
+.faq-panel h2 { margin: 0 0 16px; font-size: 24px; color: var(--text); letter-spacing: -.015em; line-height: 1.25; }
+.faq-answer { font-size: 16px; line-height: 1.65; }
+.faq-answer p { margin: 0 0 12px; }
+.faq-answer b { font-weight: 600; }
+.faq-note { color: var(--muted); font-size: 14.5px; }
+/* The welcome opens under the home page's sky, at the same hour. */
+.faq-sky { position: relative; height: 120px; margin: -36px -44px 24px; border-radius: 24px 24px 0 0; overflow: hidden;
+  background: linear-gradient(var(--h-tint), var(--surface)); }
+.faq-sky .cordillera-moon-cut { fill: var(--h-tint); }
+.faq-sky .greeting { right: auto; left: 44px; top: 34px; }
+@media (max-width: 760px) {
+  .faq-layout { grid-template-columns: 1fr; }
+  .faq-side { position: static; }
+  .faq-content { padding: 28px 24px; }
+  .faq-sky { margin: -28px -24px 20px; }
+  .faq-sky .greeting { left: 24px; }
+}

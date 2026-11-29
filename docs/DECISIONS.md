@@ -1157,6 +1157,21 @@ The initials are part of how the circle looks, like its colour, so they're chang
 - It opens a page of its own, `/faq`, in the app's usual layout. What the page holds and how it looks is decided
   apart.
 
+## 55. The frequent questions: a list in a card, one answer at a time
+
+> "El sidebar tiene que ser tipo card, donde están todas las Q de FAQ. Cada vez que se hace click en una Q debería
+> cargarse el HTML correspondiente", "Tiene que tener una entrada de bienvenida", then "?o=0", "sacale esto de
+> 'tarjetas'. No va a tener subdivisión"
+
+- **A card on the left lists every question, with "Bienvenida" first and a hairline under it; a big card on the
+  right shows the one picked** ("Lista simple", picked from 3 proposals, after two rounds of 10: accordions,
+  tabs, a search box, bubbles, an index on the side or on top). The list has no themes: one plain run of questions.
+- **Every answer is already in the page, hidden**; a click shows it in place of the one showing, without a request.
+  The address keeps it (`/faq#new_card`), so a link can open one question.
+- **The page opens on the welcome**, under the home page's sky at the same hour, with its greeting (decision 27).
+- **The questions and answers are written in `es.yml`**, like every other text: a static page, nothing in the
+  database. For now there is one example; the real ones come later.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like
