@@ -1,9 +1,11 @@
-# The form saving its draft into the card, every so often while it's edited; and the card's history taking it back
-# to one of its versions, on its draft, to go on from there in the form.
+# The form saving its draft into the card, every so often while it's edited or from its floppy disk (which says so
+# with `button`); and the card's history taking it back to one of its versions, on its draft, to go on from there in
+# the form.
 class Topics::VersionsController < ApplicationController
   def create
     @topic = Topic.where(draft: true).find(params[:topic_id])
     @topic.save_card
+    @saved = params[:button] ? :button : :auto
   end
 
   def update

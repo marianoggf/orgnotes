@@ -1257,12 +1257,16 @@ The initials are part of how the circle looks, like its colour, so they're chang
 ## 58. A floppy disk saves the card now, and "Ver completo" says it saves
 
 > "Agregá un icono blanco con un disquete para guardar, como complemento al autoguardado. Cambiá "Ver completo" por
-> "Guardar y ver completo" (y que cumpla lo que dice)"
+> "Guardar y ver completo" (y que cumpla lo que dice)", "Que el icono aunque sea tenga un loader … cuando se haga el
+> autosave, que aparezca un cartel de "Guardado automáticamente" … Para el botón lo mismo pero "Guardado"
 
 - **A white circle with a floppy disk**, after undo and redo in the form's top row, saves the draft into the card
   right away, the same save the form makes by itself every 10 seconds (decision 35), so "Guardada 14:00" updates.
-  The card still saves itself: the button is for whoever wants to be sure. The FAQ no longer says there's no save
-  button.
+  The card still saves itself: the button is for whoever wants to be sure. While it saves, the disk turns into a
+  spinner. The FAQ no longer says there's no save button.
+- **Each save says so**: right after one, a note by "Guardada 14:00" says "Guardado automáticamente" (the autosave)
+  or "Guardado" (the disk), in the page's blue with a check, and fades within three seconds. It floats beside the
+  time, so nothing moves when it goes.
 - **"Ver completo" is now "Guardar y ver completo"**, which is what it did: it waits for what's still being typed,
   saves the draft into the card one last time, and opens the card.
 

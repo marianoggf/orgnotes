@@ -11,7 +11,16 @@ class Topics::VersionsControllerTest < ActionDispatch::IntegrationTest
 
     assert_equal "Papeles al día", topics(:papers).reload.title
     assert_select "turbo-stream[action=replace][target=card_history]"
+    assert_select "turbo-stream[action=replace][target=card_history] template .saved-note[role=status]", "Guardado automáticamente"
     assert_select "turbo-stream[action=replace][target=card_view] template", text: /Guardar y ver completo/
+  end
+
+  test "from the floppy disk the note says just \"Guardado\"" do
+    draft = topics(:papers).edit_draft
+
+    post topic_versions_url(draft), params: { button: true }, as: :turbo_stream
+
+    assert_select "turbo-stream[target=card_history] template .saved-note", "Guardado"
   end
 
   test "going back to a version from the card's history opens the form there" do

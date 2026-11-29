@@ -753,6 +753,23 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .card-menu .me-menu { width: 240px; }
 .history form:has(.card-save) { display: contents; }
 .card-save .t-ico { width: 17px; height: 17px; }
+/* While it saves, the disk turns into a spinner (Turbo marks the form busy). */
+.history form[aria-busy="true"] .card-save .t-ico { display: none; }
+.history form[aria-busy="true"] .card-save::after {
+  content: ""; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--h-fg);
+  animation: ai-spin .8s linear infinite;
+}
+/* "Guardado automáticamente" or "Guardado", by the time, right after a save: it shows, then fades within seconds. It
+   floats to the left of the time, so nothing moves when it goes. */
+.history { position: relative; }
+.saved-note {
+  position: absolute; right: calc(100% + 10px); display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+  font-size: 13px; color: var(--h-fg); pointer-events: none; animation: saved-note 3s ease-in forwards;
+}
+.saved-note .t-ico { width: 14px; height: 14px; }
+@keyframes saved-note { 0% { opacity: 0; transform: translateX(4px); } 8%, 60% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .saved-note { animation: saved-note-still 3s forwards; } }
+@keyframes saved-note-still { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
 .card-menu form, .card-view { display: contents; }
 .me-item.danger, .me-item.danger .t-ico { color: #b3261e; }
 

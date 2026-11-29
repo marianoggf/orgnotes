@@ -107,6 +107,7 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
       assert_select "form[action='#{topic_undo_path(topics(:new_draft))}'] button[disabled][aria-label=Deshacer]"
       assert_select "form[action='#{topic_redo_path(topics(:new_draft))}'] button[disabled][aria-label=Rehacer]"
       assert_select "form[action='#{topic_versions_path(topics(:new_draft))}'] button.card-save[aria-label=Guardar][data-action='flush#go'] svg.t-ico"
+      assert_select "form[action='#{topic_versions_path(topics(:new_draft))}'] input[name=button][value=true]"
     end
   end
 

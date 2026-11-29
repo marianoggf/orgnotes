@@ -165,6 +165,8 @@ es:
       undo: Deshacer
       redo: Rehacer
       save: Guardar
+      saved_auto: Guardado automáticamente
+      saved_button: Guardado
 
   blocks:
     types:
