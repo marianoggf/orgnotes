@@ -342,7 +342,7 @@ es:
         assistant:
           question: ¿Puede el asistente escribir en una tarjeta por mí?
           answer_html: >-
-            <p class="faq-lead">¡Sí, y es lo mejor de la app! Le decís lo que querés, como se lo dirías a una persona, y
+            <p class="faq-lead">¡Sí, y está muy bueno! Le decís lo que querés, como se lo dirías a una persona, y
             el asistente lo escribe en la tarjeta por vos.</p>
             <ol class="faq-steps">
             <li>Abrí la tarjeta con <span class="faq-btn">%{edit}Editar</span>, o creá una con
@@ -364,10 +364,8 @@ es:
               - Contratar la mudadora
               - Dar de baja internet en el local viejo
           more_html: >-
-            <p>Mientras trabaja, abajo del campo te cuenta qué está haciendo, y lo que escribe va apareciendo en la
-            tarjeta, ahí delante tuyo. Y no se queda en escribir: le pone título y tipo, suma, cambia o saca partes,
-            busca lo que haga falta en internet y hasta trae una foto de la web. Si le falta un dato, te pregunta en
-            una burbuja arriba del campo, y le contestás ahí mismo.</p>
+            <p>Vas viendo cómo arma la tarjeta: le pone título, suma, cambia o saca partes, busca en internet y hasta
+            trae fotos. Si le falta un dato, te pregunta.</p>
             <p>Y la tarjeta sigue siendo tuya: cuando termina, la cambiás a mano como siempre, tachás, agregás o
             corregís lo que quieras, y le podés pedir otra cosa cuando se te ocurra.</p>
             <p class="faq-tip">%{info}¿No era lo que querías? <span class="faq-btn">%{undo}Deshacer</span>, arriba a la
@@ -469,7 +467,7 @@ es:
             <p class="faq-lead">Nadie más que nosotros, y sí, es seguro.</p>
             <p>Primero lo técnico, las medidas que la protegen:</p>
           more_html: >-
-            <p>En criollo: para entrar hay que hacerlo con una cuenta de Google que esté en la lista de la familia;
+            <p>Dicho simple: para entrar hay que hacerlo con una cuenta de Google que esté en la lista de la familia;
             cualquier otra, aunque tenga el enlace, se queda en la puerta con un “Esa cuenta no tiene acceso”. No hay
             registro, ni invitaciones, ni forma de pedir permiso desde afuera.</p>
             <ul class="faq-points">
