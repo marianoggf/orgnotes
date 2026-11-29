@@ -33,3 +33,15 @@ shed_numbers:
   type: Block::Number
   position: 1
   content: [["$1.200.000", "el alquiler"]]
+
+idea_text:
+  topic: idea
+  type: Block::Text
+  position: 1
+  content: Poner paneles solares en el techo del galpón.
+
+others_idea_text:
+  topic: others_idea
+  type: Block::Text
+  position: 1
+  content: Subir el alquiler en marzo.

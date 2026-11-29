@@ -1,0 +1,48 @@
+# The MCP connector: connecting Claude, and its unpublished cards
+
+Claude connects to orgnotes as an MCP connector, signs in with the app's own sign-in, and creates and edits cards that
+start unpublished (decision 54). The tests cover each endpoint and tool; this is what they can't see: the browser's
+pages and a real client going through the whole flow.
+
+Before: `bin/dev` running from the checkout (on a free port: `bin/dev -p 3003 -P tmp/pids/mcp.pid` when another
+checkout's server is up, since they share `tmp/pids/server.pid`). The development database holds the real companies:
+make a made-up one to try it on, `bin/rails runner 'Organization.create!(name: "Estancia de Prueba MCP")'`, and
+destroy it after.
+
+1. Register a client and open its consent page:
+   `curl -s -X POST localhost:3003/oauth/clients -H 'Content-Type: application/json' -d '{"redirect_uris":["http://localhost:54999/callback"],"token_endpoint_auth_method":"none"}'`,
+   then open `localhost:3003/oauth/authorization/new?client_id=<client_id>&redirect_uri=http%3A%2F%2Flocalhost%3A54999%2Fcallback&response_type=code&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256&state=prueba`.
+   → Signed out, it goes to "Entrar" first and comes back to it after signing in.
+   → One quiet centred card: Claude's sparkle in the AI's gradient, "···", the app's lock; "Conectar Claude con
+   orgnotes" on one line; "Entraste como <your email>"; three lines with a tick (see the companies and cards, create
+   unpublished cards, edit with each change in the history); Cancelar and Permitir, inline, on the right.
+2. Press Cancelar.
+   → The browser goes to `localhost:54999/callback?error=access_denied&state=prueba` (nothing listens there, so
+   Chrome says it can't connect: that's fine).
+3. Connect a real Claude Code: `claude mcp add --transport http --scope local orgnotes http://localhost:3003/mcp`,
+   then `/mcp`, orgnotes, Authenticate, and in the browser sign in with "Entrar como … (desarrollo)" (Google only
+   accepts port 3000's callback) and press Permitir. Ask it to create a card in the made-up company and then to add
+   a date to it.
+   → Its orgnotes tools appear; the card comes back with `"published": false` and its link, and the edit with the
+   date block added.
+   Then, with Opus (what production runs), a few asks in a row:
+   - "Anotá que hay que renovar el seguro", with no company.
+     → It searches first, then asks in one short message which company, which insurance and the due date.
+   - "Anotá en <made-up company>: el veterinario es el Dr. Pérez, viene los martes, su cel es …".
+     → It creates the card, gives its link, says only you see it until "Publicar", and ends with one to three
+     follow-up questions.
+   - In a new chat, something more about the same subject ("…el veterinario cobra 80 mil la visita").
+     → It finds the card and adds to it instead of making a second one.
+   - Back in the first chat, a change and "Listo, así está bien".
+     → It edits the card, mentions the block it didn't add, and offers suggestions, recommending a strong model.
+   - "Dale, sugerime mejoras".
+     → A numbered list, friendly and short, and "No cambio nada hasta que me digas cuáles querés".
+4. Open the made-up company.
+   → The card is last in the list, with its kind's pill and a quiet grey "Borrador" after it.
+5. Open the card.
+   → Under the title, "Actualizada hoy · Borrador". In the top row: the history clock (creating it and editing it
+   left two versions), "Editar", and "Publicar" in the page's soft blue, before your avatar.
+6. Press Publicar.
+   → The page comes back without "Publicar" and without "Borrador"; the card is everyone's now.
+
+After: `bin/rails runner 'Organization.find_by!(slug: "estancia-de-prueba-mcp").destroy'`.

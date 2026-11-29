@@ -245,4 +245,60 @@ class TopicTest < ActiveSupport::TestCase
     assert_equal original, copy.publish
     assert_equal [ "Con quién hablar", 1 ], [ original.reload.title, original.blocks.count ]
   end
+
+  test "a card from the connector is seen only by its creator until it's made public, which isn't an edit" do
+    idea = topics(:idea)
+
+    assert_includes Topic.visible_to(users(:mariano)), idea
+    assert_not_includes Topic.visible_to(users(:ana)), idea
+    assert idea.visible_to?(users(:mariano))
+    assert_not idea.visible_to?(users(:ana))
+    assert topics(:shed).visible_to?(users(:ana))
+
+    assert_no_changes -> { idea.reload.updated_at } do
+      idea.make_public
+    end
+    assert idea.published?
+    assert idea.visible_to?(users(:ana))
+  end
+
+  test "a draft is seen by whoever sees the card it edits" do
+    draft = topics(:idea).edit_draft
+
+    assert draft.visible_to?(users(:mariano))
+    assert_not draft.visible_to?(users(:ana))
+    assert topics(:new_draft).visible_to?(users(:ana))
+  end
+
+  test "the assistant reads that a card is unpublished, and its organization only with the cards the user sees" do
+    assert topics(:idea).to_assistant[:unpublished]
+    assert_not topics(:shed).to_assistant.key?(:unpublished)
+
+    assert_equal [ "El galpón", "Una idea suelta" ], organizations(:bosque).to_assistant(user: users(:mariano))[:topics].pluck(:title)
+    assert_equal [ "El galpón", "La idea de Ana" ], organizations(:bosque).to_assistant(user: users(:ana))[:topics].pluck(:title)
+  end
+
+  test "revising a card in place keeps it as it was and as it is, drops what was undone, and brings a draft left open to it" do
+    card = topics(:people)
+    draft = card.edit_draft
+
+    assert card.revise { card.update!(title: "Con quién") }
+    assert_equal [ "Con quién hablar", "Con quién" ], card.versions.map(&:title)
+    assert_equal "Con quién", draft.reload.title
+    assert_equal 2, draft.blocks.first.content.size
+
+    draft.undo
+    assert card.reload.versions.undone.any?
+    assert card.revise { card.blocks.first.destroy! }
+    assert card.versions.undone.none?
+    assert_equal [ "Con quién hablar", "Con quién hablar" ], card.versions.reload.map(&:title)
+    assert_empty draft.reload.blocks
+  end
+
+  test "a revision that changes nothing keeps no version after the first" do
+    card = topics(:people)
+
+    assert_not card.revise { card.update!(title: "Con quién hablar") }
+    assert_equal 1, card.versions.count
+  end
 end

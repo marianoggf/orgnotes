@@ -4,18 +4,26 @@
 # (its `original`, the card). Drafts never show in the organization's list and the assistant only ever changes
 # drafts. A draft saves itself into its card every so often while it's edited (`save_card`), and each save that
 # changes the card is a version of it, to undo and redo. "Ver completo" saves it one last time (`publish`).
+#
+# A card is published, seen by everyone, unless it came from the connector (the MCP server): then it's
+# unpublished, seen only by its creator, until they press "Publicar" on its page (`make_public`). Not to be confused
+# with `draft` and `publish`, which are the form's working copy and "Ver completo" (decision 54).
 class Topic < ApplicationRecord
   include Positionable
 
   belongs_to :organization
   belongs_to :kind
   belongs_to :original, class_name: "Topic", optional: true
+  # Who made it, for the cards that came from the connector; cards made in the app have none (decision 54).
+  belongs_to :creator, class_name: "User", optional: true
   has_one :draft_copy, class_name: "Topic", foreign_key: :original_id, inverse_of: :original, dependent: :destroy
   has_many :blocks, -> { ordered }, dependent: :destroy
   has_many :conversations, class_name: "Assistant::Conversation", dependent: :destroy
   has_many :versions, -> { order(:id) }, dependent: :destroy
 
   scope :saved, -> { where(draft: false) }
+  # The cards `user` sees: the published ones and their own unpublished ones.
+  scope :visible_to, ->(user) { where(published: true).or(where(creator: user)) }
 
   before_create :place_last, unless: -> { draft? || position? }
 
@@ -97,6 +105,38 @@ class Topic < ApplicationRecord
     true
   end
 
+  # Whether `user` may see it: a draft goes by the card it edits.
+  def visible_to?(user)
+    card = draft? ? original : self
+    card.nil? || card.published? || card.creator_id == user.id
+  end
+
+  # "Publicar", on an unpublished card's page: everyone sees it from now on. It isn't an edit, so "Actualizada" stays.
+  def make_public
+    self.published = true
+    save!(touch: false)
+  end
+
+  # Changes a card in place from outside its form (the connector's edit_card): what the block does is one version, to
+  # undo in the app as a save from the form is, with the card as it was before as the first version when it had none.
+  # A draft left open on it is brought to the card as it ends up, so its next save doesn't take the card back.
+  # Returns whether the card changed.
+  def revise
+    before = [ title, kind_id, blocks.map(&:to_version) ]
+    transaction do
+      keep_version if versions.none? && (title.present? || blocks.any?)
+      yield
+      blocks.reset
+      next false if [ title, kind_id, blocks.map(&:to_version) ] == before
+
+      touch
+      versions.undone.destroy_all
+      keep_version
+      draft_copy&.fill(title, kind, blocks.map(&:to_version))
+      true
+    end
+  end
+
   # Gives the topic `title`, `kind` and new blocks made from what versions keep of them (Block#to_version).
   def fill(title, kind, kept)
     update!(title: title, kind: kind, updated_at: Time.current)
@@ -118,7 +158,8 @@ class Topic < ApplicationRecord
 
   # The topic the way the assistant reads it.
   def to_assistant
-    { topic_id: id, title: title, kind: kind.name, updated: updated_at.to_date.iso8601, blocks: blocks.map(&:to_assistant) }
+    { topic_id: id, title: title, kind: kind.name, updated: updated_at.to_date.iso8601, **(published? ? {} : { unpublished: true }),
+      blocks: blocks.map(&:to_assistant) }
   end
 
   # One line of it for the organization's list: its first text, or else its first block's lines.

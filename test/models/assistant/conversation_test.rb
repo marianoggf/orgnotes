@@ -376,6 +376,14 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
     assert_match "You help the user fill in a card", Assistant::Prompt.new(@form).to_s
   end
 
+  test "the prompt has the user's own unpublished cards, marked, and never someone else's" do
+    conversation = Assistant::Conversation.create!(user: users(:mariano), organization: organizations(:bosque))
+    prompt = Assistant::Prompt.new(conversation).to_s
+
+    assert_match %("title":"Una idea suelta","kind":"General","updated":"#{Date.current.iso8601}","unpublished":true), prompt
+    assert_no_match "La idea de Ana", prompt
+  end
+
   test "from the card's field, the run shows its steps in the bar, then empties it: the answer isn't shown" do
     conversation = @form
     instruction = conversation.ask("Una lista de tareas")

@@ -27,3 +27,20 @@ shed:
   title: El galpón
   draft: false
   position: 1
+
+# Unpublished cards come from the connector: only their creator sees them, until they press "Publicar".
+idea:
+  organization: bosque
+  title: Una idea suelta
+  draft: false
+  published: false
+  creator: mariano
+  position: 2
+
+others_idea:
+  organization: bosque
+  title: La idea de Ana
+  draft: false
+  published: false
+  creator: ana
+  position: 3

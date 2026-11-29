@@ -1,0 +1,11 @@
+# Claude Code registers as a public client (PKCE only), claude.ai as a confidential one with a secret ("secreto").
+claude_code:
+  uid: claude-code-client
+  name: Claude Code (orgnotes)
+  redirect_uris: [ "http://localhost:54321/callback" ]
+
+claude_web:
+  uid: claude-web-client
+  name: Claude
+  secret_digest: <%= OAuth.digest("secreto") %>
+  redirect_uris: [ "https://claude.ai/api/mcp/auth_callback" ]

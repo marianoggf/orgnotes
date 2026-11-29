@@ -91,7 +91,8 @@ db/seeds.rb
 - **Backups:** `BackupJob`, nightly through `config/recurring.yml`: a `pg_dump` and a copy of the storage folder,
   keeping the last 30.
 - **Search:** `Organization::Search` and `SearchesController` (decision 30).
-- **Not yet:** the MCP connector, deployment.
+- **MCP connector:** built (decision 54): an OAuth 2.1 server by hand, a stateless MCP endpoint at `/mcp`, six tools.
+- **Not yet:** deployment (claude.ai and the phone need the app online).
 
 ## Order of work
 

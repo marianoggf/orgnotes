@@ -699,6 +699,12 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 /* A card's "Editar", with its pencil, just before you; and the form's "Ver completo", with an eye, in its place. */
 .show-edit { display: inline-flex; align-items: center; gap: 6px; }
 .show-edit svg { width: 15px; height: 15px; }
+/* An unpublished card, which only its creator sees (decision 54): a quiet word after its kind in the list and after
+   "Actualizada" on its page, and "Publicar" in the page's top row, in the page's soft blue. */
+.unpublished { flex: none; font-size: 12px; font-weight: 500; color: var(--faint); white-space: nowrap; }
+.show-updated .unpublished { font-size: inherit; }
+.add-card.publish { background: var(--h-bg); color: var(--h-fg); font-weight: 500; }
+.add-card.publish:hover { color: var(--h-fg); filter: brightness(.97); }
 /* A card's history, from the clock before "Editar": its versions on the left, the one picked as it was on the right. */
 .page-top .card-more .t-ico { width: 18px; height: 18px; }
 .versions { display: grid; grid-template-columns: 220px 1fr; gap: 20px; padding: 16px; max-height: min(560px, 100dvh - 200px); }
@@ -1067,6 +1073,21 @@ html:has(.modal[open]) { overflow: hidden; }
 .sign-in .btn { display: flex; width: 100%; height: 46px; padding-top: 0; padding-bottom: 0; }
 .sign-in form + form .btn { margin-top: 10px; }
 .btn-developer { font-size: 13px; color: var(--muted); }
+
+/* The connector's consent page (decision 54), a sibling of the sign-in card: Claude's sparkle in the AI's colours and
+   the app's lock, what Claude will be able to do, and Cancelar and Permitir inline. */
+.connect { max-width: 440px; margin: 14vh auto 0; padding: 36px 32px 30px; text-align: center; }
+.connect h1 { font-size: 24px; }
+.connect .sign-in-lock { margin: 0; }
+.connect > .sign-in-lock { margin: 0 auto 16px; }
+.connect-pair { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 18px; }
+.connect-claude { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; background: var(--ai-mix); color: #fff; }
+.connect-claude .t-ico { width: 20px; height: 20px; }
+.connect-dots { color: var(--faint); letter-spacing: 2px; }
+.connect-can { list-style: none; margin: 0 0 26px; padding: 0; text-align: left; display: grid; gap: 10px; font-size: 14.5px; }
+.connect-can li { display: flex; gap: 10px; align-items: flex-start; }
+.connect-can .t-ico { flex: none; width: 18px; height: 18px; margin-top: 1px; color: var(--accent); }
+.connect-actions { display: flex; justify-content: flex-end; gap: 10px; }
 .btn-google { gap: 12px; padding: 11px 22px 11px 16px; background: #131314; color: #e3e3e3; }
 .btn-google:hover { background: #2a2a2c; }
 .btn-google svg { width: 20px; height: 20px; flex: none; }

@@ -4,7 +4,7 @@ class TopicsController < ApplicationController
   # "+ Agregar tarjeta" and the pencil: a draft to fill in, new or a copy of the topic to edit.
   def create
     organization = Organization.find_by!(slug: params[:organization_id])
-    draft = params[:original_id] ? organization.topics.saved.find(params[:original_id]).edit_draft : organization.new_draft
+    draft = params[:original_id] ? organization.topics.saved.visible_to(Current.user).find(params[:original_id]).edit_draft : organization.new_draft
     redirect_to edit_topic_path(draft)
   end
 
@@ -46,8 +46,10 @@ class TopicsController < ApplicationController
   end
 
   private
+    # Someone else's unpublished card, or a draft of one, isn't there for anyone but its creator.
     def set_topic
       @topic = Topic.find(params[:id])
+      raise ActiveRecord::RecordNotFound unless @topic.visible_to?(Current.user)
     end
 
     def publish

@@ -283,4 +283,41 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     get edit_topic_url(topics(:people).edit_draft)
     assert_select "body[data-depth='3']"
   end
+
+  test "an unpublished card's page says so, with Publicar for its creator, and a published one has neither" do
+    get topic_url(topics(:idea))
+
+    assert_select ".show-updated .unpublished", "Borrador"
+    assert_select ".page-top form[action='#{topic_publication_path(topics(:idea))}'] button.add-card.publish", "Publicar"
+
+    get topic_url(topics(:shed))
+
+    assert_select ".unpublished", 0
+    assert_select "button.publish", 0
+  end
+
+  test "someone else's unpublished card isn't there, nor is a copy of it to edit" do
+    get topic_url(topics(:others_idea))
+    assert_response :not_found
+
+    assert_no_difference "Topic.count" do
+      post organization_topics_url(organizations(:bosque)), params: { original_id: topics(:others_idea).id }
+    end
+    assert_response :not_found
+
+    get edit_topic_url(topics(:others_idea).edit_draft)
+    assert_response :not_found
+  end
+
+  test "its creator edits an unpublished card like any other, and it stays unpublished" do
+    post organization_topics_url(organizations(:bosque)), params: { original_id: topics(:idea).id }
+    draft = topics(:idea).draft_copy
+    draft.update!(title: "Paneles solares")
+
+    patch topic_url(draft), params: { publish: true }
+
+    assert_redirected_to topic_url(topics(:idea))
+    assert_equal "Paneles solares", topics(:idea).reload.title
+    assert_not topics(:idea).published?
+  end
 end

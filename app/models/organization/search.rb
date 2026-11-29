@@ -21,8 +21,10 @@ class Organization::Search
 
   attr_reader :organization, :query, :error
 
-  def initialize(organization, query)
+  # `user` is who searches: only the cards they see are read and picked.
+  def initialize(organization, query, user:)
     @organization = organization
+    @user = user
     @query = query.to_s.squish.first(LONGEST)
   end
 
@@ -38,7 +40,7 @@ class Organization::Search
 
       text = response.content.filter_map { |block| block.text if block.type == :text }.join
       picks = JSON.parse(text).fetch("cards").uniq { |pick| pick["topic_id"] }
-      topics = organization.topics.saved.includes(:kind).where(id: picks.map { |pick| pick["topic_id"] }).index_by(&:id)
+      topics = organization.topics.saved.visible_to(@user).includes(:kind).where(id: picks.map { |pick| pick["topic_id"] }).index_by(&:id)
       picks.filter_map { |pick| Result.new(topics[pick["topic_id"]], pick["reason"].to_s.strip) if topics[pick["topic_id"]] }
     rescue JSON::ParserError, KeyError
       failed(:failed)
@@ -81,7 +83,7 @@ class Organization::Search
 
         Today is #{Date.current.iso8601}. The cards, inside the organization's profile, as topics with their topic_id:
         <organization>
-        #{organization.to_assistant.to_json}
+        #{organization.to_assistant(user: @user).to_json}
         </organization>
       PROMPT
     end

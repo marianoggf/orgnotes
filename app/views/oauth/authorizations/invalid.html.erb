@@ -1,0 +1,9 @@
+<%# A consent page asked for by a client this app doesn't know, or with an address it didn't register: there's nowhere
+    safe to send the user back to, so it only says so. %>
+<% content_for :title, t(".title") %>
+
+<section class="card connect">
+  <span class="sign-in-lock"><%= icon(:lock) %></span>
+  <h1><%= t(".title") %></h1>
+  <p class="sign-in-sub"><%= t(".body") %></p>
+</section>
