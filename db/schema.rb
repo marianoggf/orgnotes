@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_28_210607) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_28_220000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -171,6 +171,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_210607) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "kind_id", default: 1, null: false
+    t.boolean "published", default: true, null: false
+    t.bigint "creator_id"
+    t.index ["creator_id"], name: "index_topics_on_creator_id"
     t.index ["kind_id"], name: "index_topics_on_kind_id"
     t.index ["organization_id", "position"], name: "index_topics_on_organization_id_and_position"
     t.index ["organization_id"], name: "index_topics_on_organization_id"
@@ -202,4 +205,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_210607) do
   add_foreign_key "topics", "kinds"
   add_foreign_key "topics", "organizations"
   add_foreign_key "topics", "topics", column: "original_id"
+  add_foreign_key "topics", "users", column: "creator_id"
 end

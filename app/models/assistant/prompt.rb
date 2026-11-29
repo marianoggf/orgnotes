@@ -59,9 +59,9 @@ class Assistant::Prompt
       <<~PROMPT.strip
         Today is #{Date.current.iso8601}. Write dates like "15 ene 2027". The organization is #{@organization.name} (organization_id #{@organization.slug}). The organizations in the app: #{others}.
 
-        What you already know of #{@organization.name}: its profile, then every topic it has, in its order.#{editing}
+        What you already know of #{@organization.name}: its profile, then every topic it has, in its order.#{editing} A topic marked unpublished is the user's own: only they see it until they press "Publicar" on its page.
         <organization>
-        #{@organization.to_assistant(except: (editing_card_id if editing)).to_json}
+        #{@organization.to_assistant(user: @conversation.user, except: (editing_card_id if editing)).to_json}
         </organization>
       PROMPT
     end

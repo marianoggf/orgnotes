@@ -10,6 +10,7 @@ Rails.application.routes.draw do
   # The instruction is where the assistant's field under a draft's card stands, for a form that missed its stream;
   # destroying it stops the assistant while it works.
   # A search is what the user sends from the box over an organization's cards: Claude picks the cards it means.
+  # A publication is "Publicar" on an unpublished card's page, the ones that come from the connector.
   resources :organizations, only: %i[ index show update ] do
     resources :searches, only: :create
     resources :topics, only: %i[ create show edit update destroy ], shallow: true do
@@ -19,6 +20,7 @@ Rails.application.routes.draw do
         resource :undo, only: :create
         resource :redo, only: :create
         resource :instruction, only: %i[ show destroy ]
+        resource :publication, only: :create
       end
     end
   end

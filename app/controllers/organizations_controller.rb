@@ -6,7 +6,7 @@ class OrganizationsController < ApplicationController
   end
 
   def show
-    @topics = @organization.topics.saved.ordered.includes(:kind, blocks: { files_attachments: :blob })
+    @topics = @organization.topics.saved.visible_to(Current.user).ordered.includes(:kind, blocks: { files_attachments: :blob })
   end
 
   # The details form, and the logo and cover: a colour, or an image (an empty one removes it). A blank name keeps

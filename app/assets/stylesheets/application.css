@@ -593,6 +593,12 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 /* A card's "Editar", with its pencil, just before you; and the form's "Ver completo", with an eye, in its place. */
 .show-edit { display: inline-flex; align-items: center; gap: 6px; }
 .show-edit svg { width: 15px; height: 15px; }
+/* An unpublished card, which only its creator sees (decision 54): a quiet word after its kind in the list and after
+   "Actualizada" on its page, and "Publicar" in the page's top row, in the page's soft blue. */
+.unpublished { flex: none; font-size: 12px; font-weight: 500; color: var(--faint); white-space: nowrap; }
+.show-updated .unpublished { font-size: inherit; }
+.add-card.publish { background: var(--h-bg); color: var(--h-fg); font-weight: 500; }
+.add-card.publish:hover { color: var(--h-fg); filter: brightness(.97); }
 /* A card's history, from the clock before "Editar": its versions on the left, the one picked as it was on the right. */
 .page-top .card-more .t-ico { width: 18px; height: 18px; }
 .versions { display: grid; grid-template-columns: 220px 1fr; gap: 20px; padding: 16px; max-height: min(560px, 100dvh - 200px); }

@@ -26,6 +26,6 @@ class Assistant::MessagesController < ApplicationController
 
     # The card whose page the question comes from.
     def open_topic
-      @conversation.organization.topics.saved.find_by(id: params[:open_topic_id]) if params[:open_topic_id].present?
+      @conversation.organization.topics.saved.visible_to(Current.user).find_by(id: params[:open_topic_id]) if params[:open_topic_id].present?
     end
 end

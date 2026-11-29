@@ -98,9 +98,14 @@ module ActiveSupport
 end
 
 class ActionDispatch::IntegrationTest
-  # Signs in through the Google callback, the only way in.
+  # Signs in through the Google callback, the only way in. A fixture user's email is let in for it, so a test can be
+  # someone else than the one allowed email.
   def sign_in_as(user)
+    allowed = Rails.configuration.x.allowed_emails
+    Rails.configuration.x.allowed_emails = allowed | [ user.email ]
     OmniAuth.config.mock_auth[:google_oauth2] = google_auth(email: user.email, name: user.name)
     get omniauth_callback_path(:google_oauth2)
+  ensure
+    Rails.configuration.x.allowed_emails = allowed
   end
 end

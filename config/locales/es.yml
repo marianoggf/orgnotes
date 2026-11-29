@@ -104,6 +104,7 @@ es:
       save: Guardar
 
   topics:
+    unpublished: Borrador
     list:
       find: ¿Qué tarjeta estás buscando?
       none: En %{organization}, ninguna tarjeta coincide con “%{query}”.
@@ -112,6 +113,7 @@ es:
       updated: Actualizada %{ago}
       edit: Editar %{title}
       edit_button: Editar
+      publish: Publicar
       see_picture: Ver la imagen
       history: Historial
     versions:

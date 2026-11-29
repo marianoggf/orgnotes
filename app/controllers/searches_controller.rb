@@ -2,6 +2,6 @@
 # Turbo Stream that takes the list's place.
 class SearchesController < ApplicationController
   def create
-    @search = Organization::Search.new(Organization.find_by!(slug: params[:organization_id]), params[:query])
+    @search = Organization::Search.new(Organization.find_by!(slug: params[:organization_id]), params[:query], user: Current.user)
   end
 end
