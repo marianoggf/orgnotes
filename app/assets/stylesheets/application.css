@@ -1093,7 +1093,11 @@ html:has(.modal[open]) { overflow: hidden; }
 .faq-kinds { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px !important; }
 .faq-kinds .kind-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 4px 11px 4px 9px; }
 .faq-kinds .t-ico { width: 15px; height: 15px; }
-.faq-answer .faq-parts { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 22px; padding: 0; }
+/* The chips stay in view while the card goes by (sticky up to its end), so any part can be pointed at from them. */
+.faq-answer .faq-parts {
+  list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 22px; padding: 10px 0;
+  position: sticky; top: 0; z-index: 3; background: var(--surface);
+}
 .faq-parts li {
   display: inline-flex; align-items: center; gap: 7px; margin: 0; padding: 4px 12px 4px 4px; border-radius: 99px;
   background: var(--surface); border: 1px solid var(--line); cursor: help; transition: background .15s, border-color .15s;
@@ -1103,19 +1107,18 @@ html:has(.modal[open]) { overflow: hidden; }
 .faq-parts b { font-size: 14px; font-weight: 600; color: var(--text); }
 .faq-parts li.on { background: var(--h-bg); border-color: var(--h-fg); }
 .faq-parts li:focus-visible { outline: 3px solid var(--h-bg); }
-/* The card with one of each part: every part is outlined in dashes so it reads as something to point at, and the
-   one pointed at (here or at its chip) fills and shows its tip above it. */
+/* The card with one of each part: the part pointed at (here or at its chip) fills and shows its tip above it. */
 .faq-anatomy-label { font-weight: 600; color: var(--text); margin: 0 0 10px !important; }
 .faq-anatomy-label span { font-weight: 400; color: var(--muted); font-size: 14px; margin-left: 4px; }
-.faq-anatomy-card { max-width: 560px; margin: 0 0 24px; padding: 22px 26px 26px; background: var(--surface); box-shadow: var(--shadow); }
+.faq-anatomy-card { max-width: 560px; margin: 0 0 24px; padding: 22px 26px 26px; background: var(--surface);
+  box-shadow: 0 1px 2px rgb(0 0 0 / .06), 0 8px 24px rgb(0 0 0 / .10), 0 24px 48px -12px rgb(0 0 0 / .12); border: 1px solid var(--line); }
 .faq-anatomy-card h2 { margin: 10px 0 4px !important; }
 .faq-anatomy-card .kind-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 4px 11px 4px 9px; }
 .faq-anatomy-card .kind-pill .t-ico { width: 15px; height: 15px; }
 .faq-anatomy-part {
-  position: relative; margin: 6px -10px 0; padding: 8px 10px; border-radius: 12px; outline: 1.5px dashed transparent;
-  outline-color: color-mix(in srgb, var(--h-fg) 22%, transparent); cursor: help; transition: background .15s, outline-color .15s;
+  position: relative; margin: 6px -10px 0; padding: 8px 10px; border-radius: 12px; cursor: help; transition: background .15s;
 }
-.faq-anatomy-part.on { background: var(--h-tint); outline-color: var(--h-fg); z-index: 2; }
+.faq-anatomy-part.on { background: var(--h-tint); z-index: 2; }
 .faq-anatomy-tip {
   position: absolute; left: 10px; bottom: calc(100% + 8px); width: max-content; max-width: 300px; display: none;
   gap: 6px; align-items: baseline; flex-wrap: wrap; padding: 8px 12px; border-radius: 10px;
