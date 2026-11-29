@@ -151,4 +151,15 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to new_session_url
   end
+
+  test "the assistant is on the page, about the app, and the welcome invites to ask it" do
+    sign_in_as users(:mariano)
+
+    get faq_url
+
+    assert_select ".faq .ai textarea[placeholder='Preguntame cómo se usa']"
+    assert_select ".ai input[name=faq]"
+    assert_select ".ai input[name=organization_id]", 0
+    assert_select ".faq-welcome .faq-note", /Preguntale al asistente/
+  end
 end

@@ -9,6 +9,8 @@ class Assistant::Prompt
   end
 
   def to_s
+    return faq if @conversation.on_faq?
+
     [ @conversation.on_form? ? form : questions, context ].join("\n\n")
   end
 
@@ -45,6 +47,41 @@ class Assistant::Prompt
         - For another organization, use read_organization.
         - Answer in Spanish, short and direct, in plain text (no Markdown: no asterisks, no headings, no tables). A short list with "•" is fine when there are several things. Name the card where you found something when that helps them find it, by its title in quotes. If the question isn't clear, ask one short question.
       PROMPT
+    end
+
+    # On the frequent questions page: which question to read, or how the app works when none says. It knows only
+    # what the questions say (faqs.show.questions), so it promises nothing they don't.
+    def faq
+      <<~PROMPT.strip
+        You help the user of Empresas, a small private app where each organization (a family company) has topics, shown as cards, and a card is a title plus blocks. They are on its frequent questions page, which lists the questions below with their answers, and they ask in Spanish, often by voice, so expect transcription slips. They may not be used to technology: be kind and plain.
+
+        How to work:
+        - When a question below answers what they ask, say so in one or two sentences and point to it by writing its key in double brackets, like [[recover]]: the page turns it into a link that opens that question. Point to at most two.
+        - When none answers it, answer from what the questions below say about how the app works. What the app does, keeps or promises (security, backups, undo, the assistant, search) comes only from there: never make up a feature or a promise. When they don't say, say you don't know.
+        - When they ask for something the app doesn't do, say so plainly, and that they can send it as an idea from "Contanos", at the foot of the page.
+        - You can't see or change their organizations or cards here: for questions about a company, they open it and use the assistant on its page.
+        - Answer in Spanish, short and direct, in plain text (no Markdown: no asterisks, no headings, no tables). If the question isn't clear, ask one short question.
+
+        The frequent questions, each with its key:
+        <faq>
+        #{faq_questions}
+        </faq>
+      PROMPT
+    end
+
+    def faq_questions
+      I18n.t("faqs.show.questions").map do |key, question|
+        answer = texts(question.except(:question, :demo)).join(" ").gsub(/%\{\w+\}/, "")
+        "[[#{key}]] #{question[:question]}\n#{ActionController::Base.helpers.strip_tags(answer).squish}"
+      end.join("\n\n")
+    end
+
+    # Every text of an answer, in its order: its paragraphs, and the lists shown beside them (the security measures).
+    def texts(value)
+      case value
+      when Hash, Array then (value.is_a?(Hash) ? value.values : value).flat_map { |item| texts(item) }
+      else [ value.to_s ]
+      end
     end
 
     # The card the draft on the form saves into, read afresh: a new card's draft gets one at its first save.

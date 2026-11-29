@@ -4,5 +4,5 @@
 <% else %>
   <% request = message.file_request if message == message.conversation.waiting %>
   <% pdf = request&.dig("input", "kind") == "pdf" %>
-  <div class="ai-msg ai-it"><%= message.text %><% if request %><div><%= tag.button t(pdf ? "assistant.upload_pdf" : "assistant.upload_image"), type: "button", class: "btn ai-upload", data: { action: "assistant#upload", assistant_accept_param: pdf ? "application/pdf" : "image/*" } %></div><% end %></div>
+  <div class="ai-msg ai-it"><%= assistant_text(message) %><% if request %><div><%= tag.button t(pdf ? "assistant.upload_pdf" : "assistant.upload_image"), type: "button", class: "btn ai-upload", data: { action: "assistant#upload", assistant_accept_param: pdf ? "application/pdf" : "image/*" } %></div><% end %></div>
 <% end %>

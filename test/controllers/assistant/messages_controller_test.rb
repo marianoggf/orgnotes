@@ -68,4 +68,15 @@ class Assistant::MessagesControllerTest < ActionDispatch::IntegrationTest
     get organization_url(organizations(:aldea))
     assert_select ".ai textarea[placeholder='Preguntame sobre Aldea S.A.']"
   end
+
+  test "on the frequent questions a first message starts a conversation with no organization" do
+    assert_enqueued_with(job: Assistant::ReplyJob) do
+      post assistant_messages_url, params: { faq: true, text: "¿Cómo busco?" }, as: :turbo_stream
+    end
+
+    conversation = Assistant::Conversation.last
+    assert_equal [ nil, nil ], [ conversation.organization, conversation.topic ]
+    assert_equal "¿Cómo busco?", conversation.messages.last.content.last["text"]
+    assert_select "turbo-stream[target=assistant_thread] .ai-me", "¿Cómo busco?"
+  end
 end
