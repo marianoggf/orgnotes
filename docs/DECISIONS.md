@@ -398,7 +398,8 @@ to the prototype and to the sections above.
 **Signing in (step 2)**
 
 - **The allowed emails live in `config/application.rb`** (`config.x.allowed_emails`): the list isn't a secret, and
-  it reads better there than in the credentials. Only `marianoggf@gmail.com` for now.
+  it reads better there than in the credentials. Mariano's, and since MAR-32 Cris's, Nati's and Mauri's Google
+  accounts, so they can get in when they sign up.
 - **Google's email must be verified**, and Google always asks which account to use (`prompt: select_account`).
 - **The sign-in page** is one quiet centred card (option 9, "Private", picked from a page of alternatives): a small
   lock in a soft accent circle, "Entrar", and a muted "Solo para la familia" under it, then the full-width dark
