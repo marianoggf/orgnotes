@@ -58,7 +58,7 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       assert_select ".faq-checks ~ .faq-points li", /no lo usa para entrenar su IA y lo elimina/
       assert_select ".faq-checks ~ .faq-note", /Contanos, al pie de cada página/
       assert_select ".faq-demo-contanos + .faq-note", "o con los pulgares del asistente,"
-      assert_select ".faq-demo-thumbs ~ .faq-note", /únicamente a Mariano.*micrófono/m
+      assert_select ".faq-demo-thumbs ~ .faq-note", /todo este feedback le llega únicamente al Mariano/
       assert_select ".faq-demo-contanos[aria-hidden='true']" do
         assert_select ".faq-demo-foot .site-foot-link", "Contanos"
         assert_select ".modal-title", "Enviar una idea o un problema"

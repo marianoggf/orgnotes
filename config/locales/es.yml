@@ -481,8 +481,8 @@ es:
           feedback_thumbs_html: >-
             <p class="faq-note">o con los pulgares del asistente,</p>
           feedback_end_html: >-
-            <p class="faq-note">le llega únicamente a Mariano, y nadie más lo puede ver. Y si usás el micrófono, el
-            navegador manda el audio a Google o a Apple para pasarlo a texto.</p>
+            <p class="faq-note">Tené en cuenta que todo este feedback le llega únicamente al Mariano, y nadie más lo
+            puede ver.</p>
           demo:
             idea: Estaría bueno poder ordenar las tarjetas por fecha
             up: Me armó la lista en un segundo
