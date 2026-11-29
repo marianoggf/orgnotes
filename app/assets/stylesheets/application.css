@@ -1000,6 +1000,7 @@ html:has(.modal[open]) { overflow: hidden; }
 .modal-close svg { width: 18px; height: 18px; }
 .modal-body { padding: 24px; }
 .modal-body p { margin: 0; line-height: 1.6; color: var(--muted); }
+.modal-body p + p { margin-top: 12px; }
 .modal-foot {
   display: flex; gap: 10px; justify-content: flex-end;
   padding: 14px 20px; background: #fafaf7; border-top: 1px solid #f0f0eb;
