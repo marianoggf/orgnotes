@@ -55,6 +55,7 @@ es:
       footer: "Pedido %{id} · versión %{revision} · %{date}"
   me:
     settings: Configuración
+    faq: Preguntas frecuentes
     sign_out: Cerrar sesión
 
   sessions:
@@ -237,6 +238,11 @@ es:
       remove_block: Saco una parte
       read_organization: Miro otra empresa
       request_file: Te pido un archivo
+
+  faqs:
+    show:
+      title: Preguntas frecuentes
+      back: ← Todas las empresas
 
   settings:
     show:

@@ -1146,6 +1146,17 @@ The initials are part of how the circle looks, like its colour, so they're chang
 - Not now: sending it through the assistant (decision 17 holds: the assistant never saves), screenshots, and
   telling the sender what came of it.
 
+## 54. The frequent questions are reached from the avatar menu
+
+> "Sección de preguntas frecuentes (FAQ) sobre cómo usar la app" (MAR-35), option 4, "Avatar menu"
+
+- **"Preguntas frecuentes", with a ? icon, is the avatar menu's second item, right under "Configuración"** and in
+  the same group ("Avatar menu", picked from 10 proposals: footer links, a ? or "Ayuda" by the avatar, a floating
+  pill, a hint under the search). The menu is now your name and email, *Configuración*, *Preguntas frecuentes*, a
+  hairline, *Cerrar sesión* (decision 29 had kept it to Configuración alone).
+- It opens a page of its own, `/faq`, in the app's usual layout. What the page holds and how it looks is decided
+  apart.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

@@ -14,11 +14,12 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".settings form[action='#{session_path}'] button", /Cerrar sesión/
   end
 
-  test "the menu goes to settings, with no separate account page" do
+  test "the menu goes to settings, with no separate account page, and then to the frequent questions" do
     get settings_url
 
-    assert_select ".me-menu a.me-item", count: 1
-    assert_select ".me-menu a.me-item[href='#{settings_path}']", /Configuración/
+    assert_select ".me-menu a.me-item", count: 2
+    assert_select ".me-menu a.me-item:nth-of-type(1)[href='#{settings_path}']", /Configuración/
+    assert_select ".me-menu a.me-item:nth-of-type(2)[href='#{faq_path}']", /Preguntas frecuentes/
   end
 
   test "a picture is uploaded and shows instead of the initials, and the initials take its place again" do
