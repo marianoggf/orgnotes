@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 // The frequent questions: a click on a question shows its answer, already in the page, in place of the one showing.
-// The address keeps it (#new_card), so a link to one question opens it.
+// The address keeps it (#search), so a link to one question opens it.
 export default class extends Controller {
   static targets = [ "link", "panel" ]
 

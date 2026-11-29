@@ -1167,10 +1167,20 @@ The initials are part of how the circle looks, like its colour, so they're chang
   right shows the one picked** ("Lista simple", picked from 3 proposals, after two rounds of 10: accordions,
   tabs, a search box, bubbles, an index on the side or on top). The list has no themes: one plain run of questions.
 - **Every answer is already in the page, hidden**; a click shows it in place of the one showing, without a request.
-  The address keeps it (`/faq#new_card`), so a link can open one question.
+  The address keeps it (`/faq#search`), so a link can open one question.
 - **The page opens on the welcome**, under the home page's sky at the same hour, with its greeting (decision 27).
 - **The questions and answers are written in `es.yml`**, like every other text: a static page, nothing in the
-  database. For now there is one example; the real ones come later.
+  database. An answer that needs more than text has a partial in `faqs/answers`, shown between its text and the
+  rest of it.
+- **The first five questions**, in this order: what a card is (its kinds and every part it can hold, read from
+  the app itself, with the form's icons), whether the assistant can write on a card for you, how to get back what
+  was deleted or changed by mistake (undo and redo, the history, the nightly backup), how to find something in a
+  company (the search), and who can see all this (only the allowed accounts, what goes out to Claude, Linear and
+  the browser's speech service, and the app's security measures, each checked in the code).
+- **Two answers play what they say**: the assistant's and the search's each carry a small animation on copies of
+  the real pieces (the card form with its field and bar; the search box with its list), with the real texts.
+  Pure CSS, no controller: they loop calmly, start over when their answer opens, and with reduced motion stay at
+  how they end.
 
 ## Standing rules that came out of all this
 

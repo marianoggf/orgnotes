@@ -17,9 +17,56 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     get faq_url
 
     assert_select ".faq-side a.faq-link.on[href='#bienvenida']", "Bienvenida"
-    assert_select ".faq-side a.faq-link[href='#new_card']", "¿Cómo agrego una tarjeta?"
     assert_select ".faq-panel.on[data-id='bienvenida'] .greeting"
-    assert_select ".faq-panel:not(.on)[data-id='new_card'] .faq-answer b", "+ Agregar tarjeta"
+    assert_select ".faq-side a.faq-link", 6
+    {
+      "cards" => "¿Qué es una tarjeta?",
+      "assistant" => "¿Puede el asistente escribir en una tarjeta por mí?",
+      "recover" => "Borré o cambié algo sin querer, ¿lo puedo recuperar?",
+      "search" => "¿Cómo encuentro algo dentro de una empresa?",
+      "privacy" => "¿Quién puede ver todo esto?"
+    }.each do |key, question|
+      assert_select ".faq-side a.faq-link[href='##{key}']", question
+      assert_select ".faq-panel:not(.on)[data-id='#{key}'] h2", question
+    end
+    assert_select ".faq-panel[data-id='recover'] .faq-answer", /todas las noches se hace una copia de seguridad/
+    assert_select ".faq-panel[data-id='privacy'] .faq-answer li", minimum: 5
+  end
+
+  test "what a card is shows every kind and every part a card can have" do
+    sign_in_as users(:mariano)
+
+    get faq_url
+
+    assert_select ".faq-panel[data-id='cards']" do
+      assert_select ".faq-kinds .kind-pill", Kind.count
+      assert_select ".faq-kinds .kind-pill", kinds(:general).name
+      assert_select ".faq-parts li", Block::TYPES.size
+      assert_select ".faq-parts li b", "Tareas"
+    end
+  end
+
+  test "the assistant's and the search's answers each play an animation of the real pieces, with nothing to press" do
+    sign_in_as users(:mariano)
+
+    get faq_url
+
+    assert_select ".faq-panel[data-id='assistant'] .faq-demo-assistant[aria-hidden='true']" do
+      assert_select ".builder .card-name", "Mudanza de la oficina"
+      assert_select ".ai-field .faq-demo-placeholder", "Decime qué agregar o cambiar"
+      assert_select ".ai-field .faq-demo-ask", "Sumá las tareas para la mudanza"
+      assert_select ".faq-demo-new .line", 3
+      assert_select ".instruction-bar", "Armo una lista de tareas…"
+      assert_select ".faq-demo-undo"
+    end
+    assert_select ".faq-panel[data-id='search'] .faq-demo-search[aria-hidden='true']" do
+      assert_select ".ai-field .faq-demo-placeholder", "¿Qué tarjeta estás buscando?"
+      assert_select ".ai-field .faq-demo-ask", "¿A quién llamo si se corta la luz?"
+      assert_select ".faq-demo-all .entry", 4
+      assert_select ".faq-demo-found .entry", 2
+      assert_select ".faq-demo-found .entry-peek", "Juan Pérez arregla la instalación eléctrica del local"
+    end
+    assert_select ".faq-demo a, .faq-demo button, .faq-demo input, .faq-demo textarea", 0
   end
 
   test "the frequent questions ask you to sign in first" do

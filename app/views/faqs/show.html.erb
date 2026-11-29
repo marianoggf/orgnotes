@@ -1,6 +1,7 @@
 <%# The frequent questions ("Lista simple", picked from 3 proposals, decision 55): a card listing them on the left, with
     the welcome first, and one big card on the right showing the one picked. Every answer is in the page, hidden
-    until its question is clicked. %>
+    until its question is clicked. An answer with more than text (the parts of a card, an animation) has a partial in
+    faqs/answers, shown between its text and the rest of it (more_html). %>
 <% content_for :title, t(".title") %>
 <% part = part_of_day %>
 
@@ -29,7 +30,11 @@
       <% t(".questions").each_key do |key| %>
         <article class="faq-panel" data-faq-target="panel" data-id="<%= key %>">
           <h2><%= t(".questions.#{key}.question") %></h2>
-          <div class="faq-answer"><%= t(".questions.#{key}.answer_html") %></div>
+          <div class="faq-answer">
+            <%= t(".questions.#{key}.answer_html") %>
+            <%= render "faqs/answers/#{key}" if lookup_context.exists?(key, [ "faqs/answers" ], true) %>
+            <%= t(".questions.#{key}.more_html", default: "") %>
+          </div>
         </article>
       <% end %>
     </div>

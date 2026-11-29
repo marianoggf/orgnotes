@@ -1,0 +1,42 @@
+<%# The assistant writing on a card, played in CSS on a copy of the card form's look (decision 55): an instruction is
+    typed in the field under the card, the field works while the bar says the step, a list of tasks is typed into the
+    card, and Deshacer takes it away again. It loops; with reduced motion it stays at the card with the list. %>
+<% demo = "faqs.show.questions.assistant.demo" %>
+<% instruction = t("#{demo}.instruction") %>
+<div class="faq-demo faq-demo-assistant" aria-hidden="true">
+  <div class="faq-demo-top">
+    <span class="undo-redo"><span class="faq-demo-undo"><%= icon(:undo) %></span><span><%= icon(:redo) %></span></span>
+  </div>
+  <div class="card section builder">
+    <span class="kind-button" style="--kind: #2c7a7b"><%= t("#{demo}.kind") %><%= icon(:down) %></span>
+    <div class="card-name"><%= t("#{demo}.title") %></div>
+    <div class="parts">
+      <div class="part"><div class="part-text"><%= t("#{demo}.text") %></div></div>
+      <div class="faq-demo-new">
+        <div>
+          <div class="part">
+            <% t("#{demo}.todos").each_with_index do |todo, index| %>
+              <div class="line faq-demo-typed" style="--chars: <%= todo.length %>; --line: <%= index %>"><span class="faq-demo-check"></span><span><%= todo %></span></div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="instruction">
+    <div class="ai-field">
+      <span class="ai-field-badge"><%= icon(:spark) %><i class="ai-field-spin"></i></span>
+      <span class="faq-demo-input">
+        <span class="faq-demo-placeholder"><%= t("topics.edit.instruct") %></span>
+        <span class="faq-demo-ask" style="--chars: <%= instruction.length %>"><%= instruction %></span>
+      </span>
+      <span class="faq-demo-end">
+        <span class="ai-field-mic"><%= icon(:mic) %><%= icon(:stop) %></span>
+        <span class="ai-field-stop"><%= icon(:remove) %></span>
+      </span>
+    </div>
+  </div>
+  <div class="instruction-bar" data-state="working">
+    <span class="instruction-say"><i class="instruction-spin"></i><em><%= t("assistant.steps.add_block.todo") %>…</em></span>
+  </div>
+</div>

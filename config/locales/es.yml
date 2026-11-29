@@ -250,13 +250,128 @@ es:
           <p>Las empresas de la familia, cada una con sus tarjetas, y un asistente que las conoce de memoria. Si algo
           no te sale, la respuesta seguramente está en la lista de al lado: elegí una pregunta y listo.</p>
           <p class="faq-note">¿No está lo que buscás? Preguntale al asistente, o contanos desde el pie de la página.</p>
-      # An example, until the real questions are written.
+      # Each question's answer_html, then its partial in faqs/answers if it has one, then more_html.
       questions:
-        new_card:
-          question: ¿Cómo agrego una tarjeta?
+        cards:
+          question: ¿Qué es una tarjeta?
           answer_html: >-
-            <p>En la página de la empresa, tocá <b>+ Agregar tarjeta</b>. Ponele un nombre y sumá partes con el
-            <b>+</b> que aparece entre ellas.</p>
+            <p>Es donde vive lo que sabemos de una empresa, un tema por tarjeta: una para el contador, otra para el
+            alquiler, otra para lo que se decidió en la última reunión. Cada empresa tiene su lista, y cada tarjeta es
+            un título con las partes que haga falta debajo.</p>
+            <p>Además, cada tarjeta tiene un tipo, que se ve al lado del título y ayuda a ubicarla de un vistazo:</p>
+          parts_html: <p>Y estas son las partes que le podés poner, todas las que quieras y en el orden que quieras:</p>
+          part_kinds:
+            text: Un párrafo, para contar lo que haga falta.
+            list: Ítems sueltos, uno abajo del otro.
+            todo: Cosas por hacer, que se tachan cuando están hechas.
+            people: Quién es quién, con su nombre y su rol.
+            event: Lo que pasó o lo que viene, con su fecha.
+            link: Páginas web, a un clic.
+            number: Una cifra y de qué es, como un monto o una cuota.
+            picture: Fotos a todo el ancho, que se abren en grande.
+            video: Se miran ahí mismo, sin salir de la tarjeta.
+            document: PDFs y otros archivos, a mano para abrirlos.
+            place: Una dirección y qué hay ahí, con su mapa.
+          more_html: >-
+            <p>Para crear una, tocá <b>+ Agregar tarjeta</b> en la página de la empresa; para cambiarla, <b>Editar</b>.
+            Las partes se suman con el <b>+</b> que aparece entre ellas y se ordenan arrastrándolas de los puntitos de
+            la izquierda. No busques el botón de guardar: la tarjeta se guarda sola mientras escribís.</p>
+        assistant:
+          question: ¿Puede el asistente escribir en una tarjeta por mí?
+          answer_html: >-
+            <p>Sí, y es la mejor parte. Abrí la tarjeta con <b>Editar</b> (o creá una con <b>+ Agregar tarjeta</b>) y
+            debajo vas a ver el campo <b>Decime qué agregar o cambiar</b>. Escribile lo que querés, o tocá el micrófono
+            y decíselo (en Chrome o Safari), y mandalo con Enter.</p>
+          demo:
+            kind: Trámites
+            title: Mudanza de la oficina
+            text: Nos mudamos al local nuevo el 1 de marzo.
+            instruction: Sumá las tareas para la mudanza
+            todos:
+              - Avisar al banco del cambio de domicilio
+              - Contratar la mudadora
+              - Dar de baja internet en el local viejo
+          more_html: >-
+            <p>Mientras trabaja, abajo del campo te cuenta qué está haciendo, y lo que escribe va apareciendo en la
+            tarjeta. Puede ponerle título y tipo, sumar, cambiar o sacar partes, buscar algo en internet o traer una
+            foto de la web. Si le falta un dato, te pregunta en una burbuja arriba del campo, y le contestás ahí
+            mismo.</p>
+            <p>¿No era lo que querías? <b>Deshacer</b>, arriba a la derecha, se lleva todo lo que hizo de una sola vez.
+            Y si se está yendo por las ramas, lo frenás con la <b>×</b> del campo o con Esc.</p>
+        recover:
+          question: Borré o cambié algo sin querer, ¿lo puedo recuperar?
+          answer_html: >-
+            <p>Casi seguro que sí. Mientras editás una tarjeta, arriba a la derecha tenés las flechitas de
+            <b>Deshacer</b> y <b>Rehacer</b>: van y vienen entre las versiones guardadas, así que una parte borrada o un
+            texto pisado vuelven con un clic.</p>
+            <p>Si ya saliste de la edición, entrá a la tarjeta y tocá el relojito que está antes de <b>Editar</b>. Es
+            el <b>Historial</b>: las últimas 20 versiones, cada una con su día y su hora. Elegí la que querías y tocá
+            <b>Volver a esta versión</b>.</p>
+            <p>¿Y si borraste la tarjeta entera? Eso no se deshace desde la app (por eso te pregunta antes). Pero todas
+            las noches se hace una copia de seguridad de todo, así que avisale a Mariano y la recupera de ahí.</p>
+        search:
+          question: ¿Cómo encuentro algo dentro de una empresa?
+          answer_html: >-
+            <p>En la página de la empresa, arriba de las tarjetas, está el buscador: <b>¿Qué tarjeta estás
+            buscando?</b> Escribí lo que necesitás, o dictáselo con el micrófono, y apretá Enter.</p>
+          demo:
+            query: ¿A quién llamo si se corta la luz?
+            cards:
+              - title: Reunión de socios
+                kind: Decisiones
+                peek: Se aprueba el presupuesto de 2027 · Próxima reunión en marzo
+                when: hace 3 días
+              - title: Electricista de confianza
+                kind: General
+                peek: Juan Pérez · Arregla la instalación del local
+                when: hace un mes
+              - title: Alquiler del local
+                kind: Propiedades
+                peek: El contrato vence en junio · Ajusta cada 4 meses
+                when: hace 2 semanas
+              - title: Servicios de la oficina
+                kind: Trámites
+                peek: Agua, gas y electricidad · Números de cliente
+                when: hace 2 meses
+            reasons:
+              - Juan Pérez arregla la instalación eléctrica del local
+              - Tiene el número de reclamos de la distribuidora eléctrica
+          more_html: >-
+            <p>No busca palabras exactas: lee todas las tarjetas de la empresa y entiende lo que le preguntás. Por eso
+            podés escribir como hablás (“¿quién lleva los números?”, “lo del alquiler”, “las decisiones de este año”)
+            y encuentra la tarjeta aunque diga “contadora” y no “números”. Te muestra pocas, la más probable primero, y
+            en cada una te dice en una línea por qué la eligió.</p>
+            <p>Para volver a ver todas, borrá lo que escribiste. Y si lo que querés es una respuesta y no una tarjeta,
+            preguntale al asistente: el botón redondo de abajo a la derecha.</p>
+        privacy:
+          question: ¿Quién puede ver todo esto?
+          answer_html: >-
+            <p>Nadie más que nosotros. Para entrar hay que hacerlo con una cuenta de Google que esté en la lista de la
+            familia; cualquier otra, aunque tenga el enlace, se queda en la puerta con un “Esa cuenta no tiene
+            acceso”. No hay registro, ni invitaciones, ni forma de pedir permiso desde afuera.</p>
+            <p>Lo que sí sale de la app, para que funcione: lo que le pedís al asistente o al buscador viaja a Claude,
+            la IA de Anthropic, junto con las tarjetas que tiene que leer; lo que mandás desde <b>Contanos</b> o con un
+            pulgar abajo le llega a Mariano por Linear; y si usás el micrófono, el navegador manda el audio a Google o
+            a Apple para pasarlo a texto.</p>
+            <p>Y por si te interesa lo técnico, esto es lo que la cuida:</p>
+            <ul>
+            <li><b>Entrar con Google, sin contraseñas.</b> La app no guarda ninguna: quien confirma que sos vos es
+            Google, y solo vale un email que Google tenga verificado.</li>
+            <li><b>Una lista cerrada de cuentas.</b> Solo entran los emails escritos en la configuración de la app.</li>
+            <li><b>Cada página pide haber entrado.</b> Sin sesión, te lleva a la pantalla de entrada.</li>
+            <li><b>Una sesión que no se puede falsificar.</b> Va en una cookie firmada que JavaScript no puede leer, y
+            <b>Cerrar sesión</b> la borra también del servidor.</li>
+            <li><b>Protección contra CSRF</b>, la de Rails: cada formulario lleva un código que otra página no puede
+            copiar, así nadie puede hacer cambios en tu nombre desde otro sitio.</li>
+            <li><b>Los secretos van cifrados.</b> Las claves de Claude y de Google están en las credenciales cifradas de
+            Rails, nunca en el código.</li>
+            <li><b>Los registros no guardan datos sensibles.</b> Emails, claves y tokens se tapan antes de
+            escribirse.</li>
+            <li><b>El asistente solo trae fotos de la web pública</b>, nunca de la red donde corre la app.</li>
+            <li><b>Revisión automática en cada cambio.</b> Brakeman busca fallas de seguridad en el código, bundler-audit
+            e importmap audit avisan si alguna librería tiene una vulnerabilidad conocida, y Dependabot propone
+            actualizarlas cada semana.</li>
+            </ul>
 
   settings:
     show:

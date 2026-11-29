@@ -1,0 +1,16 @@
+<%# What a card is: the kinds a card can have, as their pills, and every part it can hold, with the icon the card form
+    gives it. Both come from the app itself, so the answer stays true when a kind or a part is added. %>
+<p class="faq-kinds">
+  <% Kind.ordered.each do |kind| %>
+    <span class="kind-pill" style="--kind: <%= kind.color %>"><%= icon(kind.icon) %><%= kind.name %></span>
+  <% end %>
+</p>
+<%= t("faqs.show.questions.cards.parts_html") %>
+<ul class="faq-parts">
+  <% Block::TYPES.each do |type| %>
+    <li>
+      <span class="type-tile"><%= icon(type) %></span>
+      <span><b><%= t("blocks.types.#{type}") %></b><%= t("faqs.show.questions.cards.part_kinds.#{type}") %></span>
+    </li>
+  <% end %>
+</ul>
