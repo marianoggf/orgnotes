@@ -1202,7 +1202,8 @@ The initials are part of how the circle looks, like its colour, so they're chang
   It starts as the usual sun and stays a moment; turns round slowly where it is, showing it had its back to you
   and wears sunglasses; rises out of the mountains growing to about twice the size; takes its time taking the
   glasses off; tilts its face (not the circle) as if sizing you up and straightens back; asks; and a few seconds later a smile forms
-  slowly. During the welcome it's always the sun, at any hour; the usual sun or moon comes back when it's over.
+  slowly. It starts and ends as the hour's own sun, in its place and colour (low and orange at dusk, pale at night),
+  and is the day's sun while it's up; when it's over the usual sun or moon fades back in where it is.
 - **What it says**, in the user's words: "Esto es nuevo para vos y sé que por ahí la tecnología no es lo tuyo.
   ¿Por qué no mirás *esta página* primero?", the link going to the frequent questions (decision 55).
 - **You answer from two bubbles of your own** under its question, each coming out of your circle as in the menu,

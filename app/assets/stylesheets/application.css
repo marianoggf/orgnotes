@@ -74,11 +74,11 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
 [data-part="night"] .cordillera-near { fill: #b3bfd6; }
 [data-part="night"] .greeting { color: #7d89ad; }
 /* The welcome (decision 56). The sun is a character: it starts as the usual one, seen from behind, turns round (its
-   face slides in, sunglasses on), rises and grows, takes the glasses off, tilts its head and smiles slowly. Its
+   face slides in, sunglasses on), rises and grows, takes the glasses off, tilts its face and smiles slowly. Its
    bubbles come out under it. The steps are classes the welcome controller puts on the header; without it, only the
    first bubble. Transforms are written with the origin at 0 0 in the drawing's own units: the body starts at the
-   usual sun's place and size (700,58, r26) and ends at 750,44, r46. The bubbles float over the page, which doesn't
-   move for them. */
+   usual sun's place and size (700,58, r26, or 700,82 at dusk) and ends at 750,44, r46. The bubbles float over the
+   page, which doesn't move for them. */
 /* Until the sun is back in its place, nothing but the bubbles can be clicked: not even your menu, which sits above
    everything else. */
 .welcome-shield { position: fixed; inset: 0; z-index: 70; }
@@ -93,11 +93,16 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
 .is-returning .sun-buddy { transition-duration: 2.2s; }
 .sun-buddy-body { transform: translate(254.35px, 31.39px) scale(.5652); transition: transform 1.9s cubic-bezier(.35, 0, .25, 1); }
 .is-returning .sun-buddy-body { transition-duration: 2.2s; }
+[data-part="evening"] .sun-buddy-body { transform: translate(254.35px, 55.39px) scale(.5652); }
 .is-up .sun-buddy-body { transform: none; }
 /* Only the face tilts, the circle stays put. */
 .sun-buddy-look { transform-box: fill-box; transform-origin: center; transition: transform 1.2s ease-in-out; }
 .is-tilted .sun-buddy-look { transform: rotate(-14deg); transition-duration: .9s; }
-.sun-buddy-face { fill: #f6d9a8; }
+/* It starts and ends with the colour of the hour's own sun (or moon), and is the day's sun while it's up. */
+.sun-buddy-face { fill: #f6d9a8; transition: fill 1.9s; }
+[data-part="evening"] .sun-buddy-face { fill: #f4a66e; }
+[data-part="night"] .sun-buddy-face { fill: #e6e9f2; }
+.is-up .sun-buddy-face { fill: #f6d9a8; }
 .sun-buddy-features { transform: translateX(96px); transition: transform 2.6s ease-in-out; }
 .is-turned .sun-buddy-features { transform: none; }
 .sun-buddy-eyes { fill: #5b3a1e; transform-box: fill-box; transform-origin: center; animation: sun-blink 4.5s infinite 12s; }
@@ -117,7 +122,7 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
 .is-reaching .sun-buddy-arms { opacity: 1; transform: none; }
 .is-away .scene { z-index: 3; }
 .is-down .sun-buddy-ground { display: none; }
-.is-done .sun-buddy { opacity: 0; transition: none; }
+.is-done .sun-buddy { opacity: 0; transition: opacity .8s; }
 [data-controller~="welcome"]:not(.is-done) :is(.cordillera-sun, .cordillera-moon-cut) { opacity: 0; }
 .cordillera-sun, .cordillera-moon-cut { transition: opacity .8s; }
 @keyframes sun-blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(.1); } }
