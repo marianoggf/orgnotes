@@ -48,10 +48,13 @@ class Topic < ApplicationRecord
     end
   end
 
-  # A proposal, accepted: it's saved into its card as one version and goes. Returns the card.
+  # A proposal, accepted: it's saved into its card as one version and goes. A draft of the card left from editing it
+  # before is brought up to the card, or opening the form would show the card without the proposal, and its next save
+  # would take it away again. Returns the card.
   def accept
     transaction do
       card = save_card
+      card.draft_copy&.fill(card.title, card.kind, card.blocks.map(&:to_version))
       destroy!
       card
     end

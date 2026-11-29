@@ -290,6 +290,23 @@ class TopicTest < ActiveSupport::TestCase
     assert_nil card.reload.proposal_copy
   end
 
+  test "accepting a proposal brings a draft left from editing the card up to it, so the form shows it" do
+    card = topics(:about)
+    draft = card.edit_draft
+    card.propose(users(:mariano))
+    proposal = card.reload.proposal_copy
+    proposal.update!(title: "Engorde en Mendoza")
+    proposal.blocks.first.update!(content: "Engordan ganado en un campo de Mendoza.")
+
+    proposal.accept
+
+    assert_equal draft, card.reload.edit_draft
+    assert_equal [ "Engorde en Mendoza", "Engordan ganado en un campo de Mendoza." ], [ draft.reload.title, draft.blocks.first.content ]
+    assert_no_difference "card.versions.count" do
+      draft.save_card
+    end
+  end
+
   test "a proposal tells what isn't on the card as it is" do
     card = topics(:about)
     card.propose(users(:mariano))

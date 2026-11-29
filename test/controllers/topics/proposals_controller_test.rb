@@ -79,7 +79,8 @@ class Topics::ProposalsControllerTest < ActionDispatch::IntegrationTest
     assert_nil @card.proposal_copy
   end
 
-  test "Aceptar y editar saves it into the card and opens the card's form" do
+  test "Aceptar y editar saves it into the card and opens the card's form, even with a draft left from before" do
+    @card.edit_draft
     finished_proposal.update!(title: "Engorde")
 
     patch topic_proposal_url(@card), params: { edit: true }
