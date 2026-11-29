@@ -1,0 +1,30 @@
+<%# The assistant's widget, played in CSS on a copy of its look (decision 55): the round button is pressed, the panel
+    opens, a question is typed and sent, the dots show while it thinks, and its answer arrives naming the card it read.
+    Then the button closes it. It loops; with reduced motion it stays open at the answer. %>
+<% demo = "faqs.show.questions.widget.demo" %>
+<% question = t("#{demo}.question") %>
+<div class="faq-demo faq-demo-widget" aria-hidden="true">
+  <div class="ai faq-demo-ai">
+    <section class="ai-panel">
+      <header class="ai-head"><%= icon(:spark) %><%= t("assistant.name") %></header>
+      <div class="ai-thread">
+        <div class="ai-msg ai-me"><%= question %></div>
+        <div class="faq-demo-reply">
+          <span class="ai-typing"><i></i><i></i><i></i></span>
+          <div class="ai-msg ai-it"><%= t("#{demo}.answer") %></div>
+        </div>
+      </div>
+      <div class="ai-bar">
+        <div class="ai-field">
+          <span class="ai-field-badge"><%= icon(:spark) %></span>
+          <span class="faq-demo-input">
+            <span class="faq-demo-placeholder"><%= t("assistant.ask_placeholder", organization: t("#{demo}.organization")) %></span>
+            <span class="faq-demo-ask" style="--chars: <%= question.length %>"><%= question %></span>
+          </span>
+          <span class="ai-field-mic"><%= icon(:mic) %><%= icon(:stop) %></span>
+        </div>
+      </div>
+    </section>
+    <span class="ai-launcher"><span class="ai-chat"><%= icon(:spark) %></span><span class="ai-x"><%= icon(:remove) %></span></span>
+  </div>
+</div>

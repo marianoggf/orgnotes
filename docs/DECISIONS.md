@@ -1147,6 +1147,51 @@ The initials are part of how the circle looks, like its colour, so they're chang
 - Not now: sending it through the assistant (decision 17 holds: the assistant never saves), screenshots, and
   telling the sender what came of it.
 
+## 54. The frequent questions are reached from the avatar menu
+
+> "Sección de preguntas frecuentes (FAQ) sobre cómo usar la app" (MAR-35), option 4, "Avatar menu"
+
+- **"Preguntas frecuentes", with a ? icon, is the avatar menu's second item, right under "Configuración"** and in
+  the same group ("Avatar menu", picked from 10 proposals: footer links, a ? or "Ayuda" by the avatar, a floating
+  pill, a hint under the search). The menu is now your name and email, *Configuración*, *Preguntas frecuentes*, a
+  hairline, *Cerrar sesión* (decision 29 had kept it to Configuración alone).
+- It opens a page of its own, `/faq`, in the app's usual layout. What the page holds and how it looks is decided
+  apart.
+
+## 55. The frequent questions: a list in a card, one answer at a time
+
+> "El sidebar tiene que ser tipo card, donde están todas las Q de FAQ. Cada vez que se hace click en una Q debería
+> cargarse el HTML correspondiente", "Tiene que tener una entrada de bienvenida", then "?o=0", "sacale esto de
+> 'tarjetas'. No va a tener subdivisión"
+
+- **A card on the left lists every question, with "Bienvenida" first and a hairline under it; a big card on the
+  right shows the one picked** ("Lista simple", picked from 3 proposals, after two rounds of 10: accordions,
+  tabs, a search box, bubbles, an index on the side or on top). The list has no themes: one plain run of questions.
+- **Every answer is already in the page, hidden**; a click shows it in place of the one showing, without a request.
+  The address keeps it (`/faq#search`), so a link can open one question.
+- **The page opens on the welcome**, under the home page's sky at the same hour, with its greeting (decision 27).
+- **The questions and answers are written in `es.yml`**, like every other text: a static page, nothing in the
+  database. An answer that needs more than text has a partial in `faqs/answers`, shown between its text and the
+  rest of it.
+- **The first five questions**, in this order: what a card is (its kinds and every part it can hold, read from
+  the app itself, with the form's icons), whether the assistant can write on a card for you, how to get back what
+  was deleted or changed by mistake (undo and redo, the history, the nightly backup), how to find something in a
+  company (the search), and who can see all this and whether it's safe (only the allowed accounts; what goes out
+  to Claude, and that Anthropic doesn't train on it and deletes it; the app's security measures, each checked in the
+  code; and, last and quieter, what goes to Linear and the browser's speech service). > "que quede claro que es para cualquier
+  cosa": a card is a blank page for anything about a company.
+- **The text reads like the app**: a button named in an answer is a small chip like the real one, with its icon
+  (`FaqsHelper` lets es.yml show the app's icons as `%{undo}`, `%{edit}`…), keys are keys, how-tos are numbered
+  steps, a tip sits on the soft blue's tint, and the security measures are a list of checks.
+- **Three answers play what they say**, each with a small animation on copies of the real pieces and the real
+  texts: the assistant's (the card form, its field and bar: it writes a list, then you tick a task and type another
+  by hand, and the card saves itself), the undo's (a part taken away with its × and brought back with Deshacer) and
+  the search's (the box and its list). Pure CSS, no controller: they loop calmly, start over when their answer
+  opens, and with reduced motion stay at how they end.
+- **The tone sells it a little**, without overdoing it: the assistant is "lo mejor de la app", the autosave is good
+  news in a banner, and the search gets a teleshopping line ("¿No estás cansado de no acordarte la palabra
+  exacta?").
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

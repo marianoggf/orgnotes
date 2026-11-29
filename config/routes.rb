@@ -23,6 +23,8 @@ Rails.application.routes.draw do
     end
   end
   resource :settings, only: %i[ show update ]
+  # How the app is used, from the avatar menu.
+  resource :faq, only: :show
   # An idea or a problem, from the footer of every page.
   resources :feedbacks, only: :create
   # The model's slider beside the assistant's button, to try things out on a cheaper model: never in production.
