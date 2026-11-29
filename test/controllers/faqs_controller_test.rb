@@ -55,11 +55,11 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     get faq_url
 
     assert_select ".faq-panel[data-id='privacy']" do
-      assert_select ".faq-points li", /no lo usa para entrenar su IA y lo elimina/
+      assert_select ".faq-checks ~ .faq-points li", /no lo usa para entrenar su IA y lo elimina/
       assert_select ".faq-checks ~ .faq-note", /Linear.*micrófono/m
       assert_select ".faq-checks li", I18n.t("faqs.show.questions.privacy.measures").size
       assert_select ".faq-checks li .faq-check svg", I18n.t("faqs.show.questions.privacy.measures").size
-      assert_select ".faq-checks li b", "Los archivos, también."
+      assert_select ".faq-checks li b", "Archivos protegidos por la misma sesión."
     end
   end
 

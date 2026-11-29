@@ -467,58 +467,58 @@ es:
           question: ¿Quién puede ver todo esto? ¿Es seguro?
           answer_html: >-
             <p class="faq-lead">Nadie más que nosotros, y sí, es seguro.</p>
-            <p>Para entrar hay que hacerlo con una cuenta de Google que esté en la lista de la familia; cualquier otra,
-            aunque tenga el enlace, se queda en la puerta con un “Esa cuenta no tiene acceso”. No hay registro, ni
-            invitaciones, ni forma de pedir permiso desde afuera.</p>
+            <p>Primero lo técnico, las medidas que la protegen:</p>
+          more_html: >-
+            <p>En criollo: para entrar hay que hacerlo con una cuenta de Google que esté en la lista de la familia;
+            cualquier otra, aunque tenga el enlace, se queda en la puerta con un “Esa cuenta no tiene acceso”. No hay
+            registro, ni invitaciones, ni forma de pedir permiso desde afuera.</p>
             <ul class="faq-points">
             <li><i>%{spark}</i>Lo que le pedís al asistente o al buscador viaja a Claude, la IA de Anthropic, junto con
             las tarjetas que tiene que leer. Y Anthropic tampoco se lo queda: no lo usa para entrenar su IA y lo
             elimina.</li>
             </ul>
-            <p>Y para los que les gusta lo técnico, esto es lo que la cuida:</p>
-          more_html: >-
             <p class="faq-note">Dos detalles más: lo que mandás desde <b>Contanos</b> o con un pulgar abajo le llega a
             Mariano por Linear (tu comentario y un resumen, nunca tus tarjetas), y si usás el micrófono, el navegador
             manda el audio a Google o a Apple para pasarlo a texto.</p>
           # The security measures, each checked against the code: shown as a list with checks (faqs/answers/_privacy).
           measures:
-            - title: Entrar con Google, sin contraseñas.
-              text: La app no guarda ninguna. Quien confirma que sos vos es Google, y solo vale un email que Google tenga verificado.
-            - title: A Google solo le pide tu nombre y tu email.
-              text: Nada de tu correo, tus archivos ni tus contactos.
-            - title: Una lista cerrada de cuentas.
-              text: Solo entran los emails escritos en la configuración de la app.
-            - title: Cada página pide haber entrado.
-              text: Sin sesión, te lleva a la pantalla de entrada.
-            - title: Los archivos, también.
-              text: Las fotos, los videos y los documentos que subís solo se abren con la sesión iniciada.
-            - title: Una sesión que no se puede falsificar.
-              text: Va en una cookie firmada que JavaScript no puede leer.
-            - title: Cada sesión queda registrada.
-              text: Con su dispositivo y su IP, y Cerrar sesión la borra también del servidor.
+            - title: Autenticación federada con Google (OAuth 2.0), sin contraseñas.
+              text: La app no almacena credenciales. Google verifica la identidad y solo se acepta un email verificado.
+            - title: Principio de mínimo privilegio en los scopes de OAuth.
+              text: Solo se piden nombre y email (scopes profile y email). Nada de tu correo, tus archivos ni tus contactos.
+            - title: Control de acceso por allowlist.
+              text: Solo entran los emails declarados en la configuración de la app.
+            - title: Autenticación obligatoria en cada endpoint.
+              text: Toda request sin sesión válida se redirige a la pantalla de entrada.
+            - title: Archivos protegidos por la misma sesión.
+              text: Fotos, videos y documentos solo se sirven a usuarios autenticados.
+            - title: Cookie de sesión firmada con HMAC, HttpOnly y SameSite.
+              text: No se puede falsificar ni leer desde JavaScript.
+            - title: Sesiones auditadas y revocables del lado del servidor.
+              text: Cada una queda registrada con su user agent y su IP, y Cerrar sesión la invalida en el servidor.
             - title: Protección contra CSRF.
-              text: Cada formulario lleva un código que otra página no puede copiar, y entrar y salir también son formularios, así nadie puede actuar en tu nombre desde otro sitio.
-            - title: Nadie puede colar código.
-              text: Todo lo que se escribe se muestra como texto, las consultas a la base de datos van armadas de forma segura y cada formulario solo puede cambiar sus propios campos.
-            - title: Los enlaces se abren aparte.
+              text: Cada formulario lleva un token que otro sitio no puede obtener, y el login y el logout también van por POST, así nadie puede actuar en tu nombre desde otra página.
+            - title: Defensas contra inyección (XSS, SQL injection, mass assignment).
+              text: Todo el contenido se escapa al mostrarse, las consultas a la base de datos van parametrizadas y cada formulario usa strong parameters para cambiar solo sus propios campos.
+            - title: Enlaces externos aislados (rel="noopener").
               text: Una página que abrís desde una tarjeta no tiene acceso a la app.
-            - title: El asistente solo trae fotos de la web pública.
-              text: Imágenes de hasta 5 MB, nunca de la red donde corre la app.
-            - title: En la página de la empresa, el asistente solo lee.
+            - title: Protección contra SSRF en las imágenes que trae el asistente.
+              text: Solo URLs de la web pública, de hasta 5 MB, nunca de la red interna donde corre la app.
+            - title: El asistente de la empresa tiene permisos de solo lectura.
               text: Escribe únicamente en la tarjeta que tenés abierta, y todo lo que hace se puede deshacer.
-            - title: Los secretos van cifrados.
-              text: Las claves de Claude, Google y Linear están en las credenciales cifradas de Rails, nunca en el código.
-            - title: Los registros no guardan datos sensibles.
-              text: Emails, claves y tokens se tapan antes de escribirse.
-            - title: Sin detalles técnicos a la vista.
-              text: Si algo falla, la app muestra un aviso y no cómo está hecha por dentro.
-            - title: Los atajos de prueba no existen en la app real.
-              text: Entrar sin Google o elegir otro modelo de IA solo se puede en la computadora de desarrollo.
-            - title: Solo navegadores actualizados.
-              text: Un navegador viejo, sin los arreglos de seguridad de hoy, no entra.
-            - title: Revisión automática en cada cambio.
-              text: Brakeman busca fallas de seguridad en el código, bundler-audit e importmap audit avisan si alguna librería tiene una vulnerabilidad conocida, y Dependabot propone actualizarlas cada semana.
-            - title: Una copia de seguridad cada noche.
+            - title: Secretos cifrados con AES-128-GCM.
+              text: Las API keys de Claude, Google y Linear están en las credenciales cifradas de Rails, nunca en el código.
+            - title: Logs con filtrado de datos sensibles.
+              text: Emails, claves y tokens se enmascaran antes de escribirse.
+            - title: Sin filtración de información en los errores.
+              text: Si algo falla, la app muestra un aviso genérico, nunca stack traces ni detalles internos.
+            - title: Los bypass de desarrollo no existen en producción.
+              text: Entrar sin Google o elegir otro modelo de IA solo funciona en el entorno de desarrollo.
+            - title: Solo navegadores modernos.
+              text: Un navegador desactualizado, sin los parches de seguridad actuales, se bloquea.
+            - title: Análisis de seguridad automático en cada cambio (CI).
+              text: Brakeman hace análisis estático (SAST) del código, bundler-audit e importmap audit buscan dependencias con CVE conocidos, y Dependabot propone actualizarlas cada semana.
+            - title: Backups automáticos cada noche.
               text: De la base de datos y de todos los archivos.
 
   settings:
