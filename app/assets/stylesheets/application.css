@@ -773,7 +773,7 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .card-menu form, .card-view { display: contents; }
 .me-item.danger, .me-item.danger .t-ico { color: #b3261e; }
 
-/* Under a card, a quiet note offers the assistant's proposal (decision 57), between the card and the page's footer.
+/* Under a card, a quiet note offers the assistant's proposal (decision 58), between the card and the page's footer.
    It's a non-modal dialog that × closes without JavaScript, until the page is opened again. It says so while a
    proposal waits. */
 .offer {
@@ -796,7 +796,7 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .offer-x .t-ico { width: 15px; height: 15px; }
 @media (max-width: 560px) { .offer { flex-wrap: wrap; } .offer-text { flex-basis: calc(100% - 60px); } .offer .btn { margin-left: 30px; } }
 
-/* The assistant's proposal beside the card ("Side by side", picked from 10 proposals, decision 57): the card as it is,
+/* The assistant's proposal beside the card ("Side by side", picked from 10 proposals, decision 58): the card as it is,
    a little faded, and the proposal with a lilac edge, what it changes tinted in the AI's palest lilac. Under the
    proposal, the assistant's field, then Descartar and Aceptar, which wait while it writes. On a phone, one under the
    other. */

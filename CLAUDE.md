@@ -22,7 +22,11 @@ screens.
   Spanish, and it lives in `config/locales/es.yml`, never hard-coded in views.
 - Hotwire (Turbo + Stimulus) with importmap. No Node, no build step.
 - Minitest with fixtures. Every model and controller change comes with its tests.
-- Pull request descriptions follow `.github/pull_request_template.md` (decision 22).
+- Pull request descriptions follow `.github/pull_request_template.md` (decision 22). Use the template for both
+  creation and updates; project hooks reject incomplete `gh pr create` and body-changing `gh pr edit` commands, and
+  the PR description check catches changes made outside the CLI hooks.
+- Orgnotes ideas and feedback go to Mariano's personal Linear workspace (`marianoggf`), never GitHub issues. Use
+  `.claude/skills/orgnotes-linear-backlog`; the global `feature-idea` skill routes this repo there too.
 - `docs/qa/` holds the paths to try by hand, one checklist per flow: numbered steps, each with what should be seen.
   A change that makes one wrong fixes it in the same commit. Add a step or a checklist only for what the tests
   can't reach (a real outside service, what the browser shows) or for a bug that got past them, never for every

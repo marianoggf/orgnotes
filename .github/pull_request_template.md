@@ -1,6 +1,6 @@
 ## Issue
 
-What this comes from: the ask, the options page and the number picked, or the bug.
+<!-- Link the Linear issue when there is one, then say what the change comes from. -->
 
 > [!NOTE]
 > **The one thing a reviewer must not miss**, such as what stays as it is or what ships first. Delete this note when there is none.

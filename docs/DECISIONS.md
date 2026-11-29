@@ -488,8 +488,8 @@ Picked from 10 proposals, each one the shape of a real Smile pull request, appli
 - **Issue** (what it comes from), an optional `[!NOTE]` for the one thing not to miss, the **Stakes** and
   **Confidence** checkboxes with a line each, **Description** as bold-led bullets, **Screenshots** as a Before/After
   table, **How has this been tested?** (automated, then manual, saying what wasn't run) and **Dependencies**.
-- It lives in `.github/pull_request_template.md`, so GitHub fills it in for every new pull request.
-- No ticket line: orgnotes has no tracker.
+- It lives in `.github/pull_request_template.md`. The Issue section links the Linear ticket when there is one and
+  says what the change comes from. Agents copy and complete the template when creating or updating a pull request.
 
 ## 23. The topics' search box looks like the AI's
 
@@ -1227,7 +1227,21 @@ The initials are part of how the circle looks, like its colour, so they're chang
 - With reduced motion it's the end of the start at once: the sun up, facing you, no glasses, smiling, the bubble
   showing.
 
-## 57. The assistant proposes improvements to a card, beside it, offered under every card
+## 57. Orgnotes pull request descriptions follow the template
+
+MAR-44 follows the PR 42 failure: its description had only a ticket line and omitted the chosen "Stakes & confidence"
+sections.
+
+- **The repository template is the source of truth.** Claude Code and Codex project hooks block `gh pr create` and
+  body-changing `gh pr edit` calls unless the body has every required section, one selected Stakes and Confidence
+  level, a bold-led change bullet, both test subsections, and no template placeholders. Screenshots stays optional.
+- **A GitHub Actions check validates the description when a PR opens or its body changes.** This covers PRs created or
+  edited outside the local hooks; the check fails until the body follows the template.
+- **In orgnotes, feature ideas go through `/orgnotes-linear-backlog` to Mariano's `marianoggf` Linear workspace.** The
+  global `feature-idea` skill keeps its GitHub behavior in other repositories and routes orgnotes to that project
+  skill. No open GitHub issues remained when this was checked for MAR-44.
+
+## 58. The assistant proposes improvements to a card, beside it, offered under every card
 
 > "Que el asistente proponga una mejora de una tarjeta, con el antes y después, y se le puedan pedir cambios"
 > (MAR-13), "?o=1 sin dudas", "Vamos con la nueve"
@@ -1254,7 +1268,7 @@ The initials are part of how the circle looks, like its colour, so they're chang
 - Not now: the assistant offering it on its own on cards that could be better, proposing one part only, and the
   model's effort, which stays `low` like the rest of the assistant.
 
-## 58. A floppy disk saves the card now, and "Ver completo" says it saves
+## 59. A floppy disk saves the card now, and "Ver completo" says it saves
 
 > "Agregá un icono blanco con un disquete para guardar, como complemento al autoguardado. Cambiá "Ver completo" por
 > "Guardar y ver completo" (y que cumpla lo que dice)", "Que el icono aunque sea tenga un loader … cuando se haga el
