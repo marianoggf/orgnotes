@@ -774,14 +774,17 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .me-item.danger, .me-item.danger .t-ico { color: #b3261e; }
 
 /* Under a card, a quiet note offers the assistant's proposal (decision 58), between the card and the page's footer.
-   It's a non-modal dialog that × closes without JavaScript, until the page is opened again. It says so while a
-   proposal waits. */
+   On a card taller than the window it floats at the window's foot until the card's end scrolls into view, and then
+   rests under it. It's a non-modal dialog that × closes without JavaScript, until the page is opened again. It says
+   so while a proposal waits. */
 .offer {
-  position: static; box-sizing: border-box; display: flex; align-items: center; gap: 12px; width: 100%; margin: 16px 0 0;
+  position: sticky; bottom: 16px; z-index: 30; box-sizing: border-box; display: flex; align-items: center; gap: 12px; width: 100%; margin: 16px 0 0;
   padding: 12px 10px 12px 18px; border: 0; border-radius: 20px; background: var(--surface); color: var(--text);
   font-size: 14px; line-height: 1.4; box-shadow: var(--shadow), 0 0 0 1px #ece9f6;
 }
 .offer:not([open]) { display: none; }
+/* Where the window is narrow, the assistant's round button shares its corner: the note floats above it. */
+@media (max-width: 1100px) { .offer { bottom: 92px; } }
 .offer > .t-ico { flex: none; width: 18px; height: 18px; color: var(--ai-violet); }
 .offer-text { flex: 1; min-width: 0; }
 .offer-text strong { display: block; font-weight: 600; }

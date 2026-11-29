@@ -15,6 +15,8 @@ apart, so the other app signs you out mid-flow and Proponer fails with a bad CSR
    proponga mejoras generales?", a grey line on what it may do, Proponer and ×.
 2. Press ×, then reload the page.
    → The note goes, and comes back with the page.
+   Open a card taller than the window (one with a big picture).
+   → The note floats at the window's foot; scrolled to the end, it rests under the card, above the footer.
 3. Proponer.
    → A page with "Ahora" on the left and "Propuesta" on the right, the same card in both at first. While the
    assistant writes, a sheen crosses the proposal, the field shows a ×, the bar under it says the step it's on, and
