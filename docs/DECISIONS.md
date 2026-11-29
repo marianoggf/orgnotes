@@ -1197,11 +1197,11 @@ The initials are part of how the circle looks, like its colour, so they're chang
 > "Banner de bienvenida con acceso a FAQ" (MAR-37), "En el home. Que sea bonito, sobre todo en el contexto de la
 > página", then the sun: "Cómo saliendo de las montañas con gafas de sol…"
 
-- **A speech bubble under the mountains** ("Bubble on the mountains", picked from 10 proposals: a handwritten line
-  in the sky, a soft card above the list, the bubble, each with three texts), brought by **the sun as a character**.
-  It starts as the usual sun and stays a moment; turns round slowly where it is, showing it had its back to you
-  and wears sunglasses; rises out of the mountains growing to about twice the size; takes its time taking the
-  glasses off; tilts its face (not the circle) as if sizing you up and straightens back; asks; and a few seconds later a smile forms
+- **A speech bubble under the mountains** ("Bubble on the mountains", picked from 10 proposals: a handwritten line in
+  the sky, a soft card above the list, the bubble, each with three texts), brought by **the sun as a character**. It
+  starts as the usual sun and stays a moment; turns round slowly where it is, showing it had its back to you and wears
+  sunglasses; rises out of the mountains growing to about twice the size; takes its time taking the glasses off; tilts
+  its face (not the circle) as if sizing you up and straightens back; asks; and a few seconds later a smile forms
   slowly. It starts and ends as the hour's own sun, in its place and colour (low and orange at dusk, pale at night),
   and is the day's sun while it's up; when it's over the usual sun or moon fades back in where it is.
 - **What it says**, in the user's words: "Esto es nuevo para vos y sé que por ahí la tecnología no es lo tuyo.
