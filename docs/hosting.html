@@ -12,11 +12,18 @@
     --text: #1d1d1b;
     --muted: #6b6b66;
     --faint: #9a9a94;
-    --line: #e6e6e1;
-    --hover: #f4f4f0;
+    --line: #ecece7;
+    --hover: #fafaf7;
     --accent: #3d5a80;
     --accent-soft: #e8edf3;
+    --good: #2f7a4f;
+    --good-soft: #e6f2ea;
+    --bad: #a5513a;
+    --bad-soft: #f6e9e4;
+    --gold: #a07a1f;
+    --gold-soft: #f6efdc;
     --shadow: 0 1px 3px rgba(30,30,20,.04), 0 8px 28px rgba(30,30,20,.05);
+    --radius: 18px;
   }
 
   * { box-sizing: border-box; }
@@ -24,383 +31,421 @@
   body {
     background: var(--bg);
     color: var(--text);
-    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
+    font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
-  main { max-width: 1180px; margin: 0 auto; padding: 40px 16px 64px; }
-  h1 { font-size: 26px; margin: 0 0 6px; letter-spacing: -.01em; }
-  h2 { font-size: 18px; margin: 40px 0 6px; }
-  p, li { color: var(--text); }
-  .lead { color: var(--muted); margin: 0 0 24px; max-width: 760px; }
-  .note { color: var(--muted); font-size: 13px; margin: 6px 0 12px; }
-  ul.summary { background: var(--surface); box-shadow: var(--shadow); border-radius: 14px; padding: 18px 22px 18px 38px; margin: 0 0 8px; max-width: 860px; }
-  ul.summary li { margin: 4px 0; }
+  a { color: var(--accent); text-decoration-color: rgba(61,90,128,.35); text-underline-offset: 2px; }
+  code { font: 13px/1 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--accent-soft); color: var(--accent); padding: 2px 6px; border-radius: 6px; }
+  main { max-width: 1120px; margin: 0 auto; padding: 56px 16px 80px; }
 
-  .table-wrap { background: var(--surface); box-shadow: var(--shadow); border-radius: 14px; overflow-x: auto; }
-  table { border-collapse: collapse; width: 100%; min-width: 860px; }
-  th, td { text-align: left; vertical-align: top; padding: 12px 14px; border-bottom: 1px solid var(--line); }
-  tr:last-child td { border-bottom: 0; }
-  th { position: sticky; top: 0; background: var(--surface); font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  /* Header */
+  .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0 0 10px; }
+  h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.1; letter-spacing: -.025em; margin: 0 0 14px; }
+  .lead { font-size: 17px; color: var(--muted); max-width: 720px; margin: 0 0 22px; }
+  .needs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 44px; padding: 0; list-style: none; }
+  .needs li { font-size: 13px; color: var(--muted); background: var(--surface); box-shadow: var(--shadow); border-radius: 999px; padding: 6px 13px; }
+  .needs li strong { color: var(--text); font-weight: 600; }
+
+  /* Summary cards */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 0 0 64px; }
+  .card {
+    display: block; text-decoration: none; color: inherit;
+    background: var(--surface); box-shadow: var(--shadow); border-radius: var(--radius); padding: 22px 22px 20px;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 2px 6px rgba(30,30,20,.05), 0 14px 36px rgba(30,30,20,.08); }
+  .card .icon { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--accent-soft); font-size: 19px; margin-bottom: 14px; }
+  .card h3 { font-size: 16px; margin: 0 0 4px; }
+  .card p { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+  .card .pick { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; border-top: 1px solid var(--line); padding-top: 14px; }
+  .card .pick span { font-size: 12px; color: var(--faint); display: block; }
+  .card .pick b { font-size: 15px; }
+  .card .pick em { font-style: normal; font-weight: 600; color: var(--accent); white-space: nowrap; }
+
+  /* Case sections */
+  section.case { margin: 0 0 64px; scroll-margin-top: 24px; }
+  .case-head { display: flex; gap: 16px; align-items: flex-start; margin: 0 0 18px; }
+  .case-head .num {
+    flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--accent); color: #fff; font-weight: 700; font-size: 15px; margin-top: 2px;
+  }
+  .case-head h2 { font-size: 23px; letter-spacing: -.015em; margin: 0 0 4px; }
+  .case-head p { margin: 0; color: var(--muted); max-width: 760px; }
+
+  /* Tables */
+  .table-wrap { background: var(--surface); box-shadow: var(--shadow); border-radius: var(--radius); overflow: hidden; }
+  table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+  thead th:nth-child(1) { width: 21%; }
+  thead th:nth-child(2), thead th:nth-child(3) { width: 31%; }
+  thead th:nth-child(4) { width: 17%; }
+  th, td { text-align: left; vertical-align: top; padding: 18px 20px; }
+  thead th { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--faint); padding-top: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
   th button {
     all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
     padding: 4px 8px; margin: -4px -8px; border-radius: 8px;
   }
-  th button:hover, th button:focus-visible { background: var(--hover); color: var(--text); }
-  th button::after { content: "↕"; color: var(--faint); font-size: 12px; }
-  th[aria-sort="ascending"] button, th[aria-sort="descending"] button { color: var(--accent); }
-  th[aria-sort="ascending"] button::after { content: "↑"; color: var(--accent); }
-  th[aria-sort="descending"] button::after { content: "↓"; color: var(--accent); }
-  td:first-child { font-weight: 600; white-space: nowrap; }
-  td:first-child small { display: block; font-weight: 400; color: var(--muted); white-space: normal; }
-  td ul { margin: 0; padding-left: 18px; }
-  td li { margin: 2px 0; }
-  td:nth-child(2), td:nth-child(3) { width: 34%; }
-  td:last-child { white-space: nowrap; }
-  td:last-child small { display: block; color: var(--muted); white-space: normal; max-width: 200px; }
+  th button:hover, th button:focus-visible { background: var(--accent-soft); color: var(--accent); }
+  th button::after { content: "↕"; font-size: 11px; opacity: .6; }
+  th[aria-sort] button { color: var(--accent); }
+  th[aria-sort="ascending"] button::after { content: "↑"; opacity: 1; }
+  th[aria-sort="descending"] button::after { content: "↓"; opacity: 1; }
+  tbody tr + tr td { border-top: 1px solid var(--line); }
   tbody tr:hover { background: var(--hover); }
 
-  .sources { font-size: 13px; color: var(--muted); columns: 2 320px; }
-  .sources a { color: var(--accent); }
+  td.name .rank {
+    display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .03em; border-radius: 999px;
+    padding: 2px 9px; margin-bottom: 8px; background: var(--accent-soft); color: var(--accent);
+  }
+  td.name .rank.top { background: var(--gold-soft); color: var(--gold); }
+  td.name b { display: block; font-size: 16px; }
+  td.name small { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+
+  td ul { list-style: none; margin: 0; padding: 0; }
+  td li { position: relative; padding-left: 26px; margin: 0 0 7px; font-size: 14px; }
+  td li:last-child { margin-bottom: 0; }
+  td li::before {
+    position: absolute; left: 0; top: 2px; width: 17px; height: 17px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 10px; font-weight: 700;
+  }
+  td.pros li::before { content: "✓"; background: var(--good-soft); color: var(--good); }
+  td.cons li::before { content: "–"; background: var(--bad-soft); color: var(--bad); }
+
+  td.price .amount { display: inline-block; font-weight: 700; font-size: 15px; background: var(--accent-soft); color: var(--accent); border-radius: 10px; padding: 4px 10px; white-space: nowrap; }
+  td.price .amount.free { background: var(--good-soft); color: var(--good); }
+  td.price small { display: block; color: var(--muted); font-size: 13px; margin-top: 8px; }
+
+  /* Footer notes */
+  .aside { background: var(--accent-soft); border-radius: var(--radius); padding: 20px 24px; margin: 0 0 56px; color: var(--text); }
+  .aside h3 { margin: 0 0 6px; font-size: 15px; color: var(--accent); }
+  .aside p { margin: 0; font-size: 14px; }
+  details.sources { color: var(--muted); font-size: 13px; }
+  details.sources summary { cursor: pointer; font-weight: 600; color: var(--text); font-size: 14px; }
+  details.sources ul { columns: 2 300px; padding-left: 18px; margin: 12px 0 0; }
+  details.sources li { margin: 3px 0; }
+  .stamp { color: var(--faint); font-size: 12px; margin-top: 18px; }
+
+  /* Phones: each row becomes a card */
+  @media (max-width: 760px) {
+    main { padding-top: 36px; }
+    thead { display: none; }
+    .table-wrap { background: none; box-shadow: none; overflow: visible; }
+    table, tbody, tr, td { display: block; width: auto !important; }
+    tbody tr { background: var(--surface); box-shadow: var(--shadow); border-radius: var(--radius); margin-bottom: 14px; }
+    tbody tr + tr td { border-top: 0; }
+    td { padding: 14px 18px 0; }
+    td:last-child { padding-bottom: 18px; }
+    td.pros::before, td.cons::before, td.price::before {
+      display: block; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--faint); margin-bottom: 8px;
+    }
+    td.pros::before { content: "Ventajas"; }
+    td.cons::before { content: "Desventajas"; }
+    td.price::before { content: "Precio"; }
+    .sorter { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+  }
+  @media (min-width: 761px) { .sorter { display: none; } }
+  .sorter button { all: unset; cursor: pointer; font-size: 13px; color: var(--muted); background: var(--surface); box-shadow: var(--shadow); border-radius: 999px; padding: 5px 12px; }
+  .sorter button[aria-pressed="true"] { color: var(--accent); background: var(--accent-soft); }
 </style>
 </head>
 <body>
 <main>
+  <p class="eyebrow">orgnotes · MAR-41</p>
   <h1>Dónde alojar orgnotes</h1>
   <p class="lead">
-    Servicios donde poner orgnotes en producción, primero los gratuitos. Precios y límites a noviembre de 2026;
-    cambian seguido (Oracle, Hetzner y Fly.io los cambiaron este año). Tocá el título de una columna para ordenar
-    alfabéticamente; tocalo otra vez para invertir el orden.
+    Tres casos y tres opciones para cada uno, todas de proveedores grandes y conocidos. La primera de cada caso es
+    la recomendada. Tocá el título de una columna para ordenar la tabla alfabéticamente; tocalo otra vez para
+    invertir el orden.
   </p>
-
-  <p class="note">
-    Lo que necesita la app: Rails 8 con PostgreSQL (cuatro bases: la principal, Solid Cache, Solid Queue y Solid
-    Cable), los jobs del asistente dentro de Puma, y un disco que persista para los archivos subidos (Active Storage
-    en disco local). Ya tiene <code>Dockerfile</code> y config de Kamal: cualquier servidor con Docker sirve tal cual.
-  </p>
-
-  <h2>Lectura rápida</h2>
-  <ul class="summary">
-    <li><strong>Gratis y que alcance de verdad hay dos:</strong> la VM Always Free de Oracle Cloud y un servidor en
-      casa con un túnel. Las dos funcionan con Kamal sin cambiar nada; las dos tienen un riesgo (Oracle puede
-      reclamar la VM o recortar el plan otra vez; en casa dependés de la luz y la conexión).</li>
-    <li><strong>Los PaaS gratuitos (Render, Railway, Heroku, Koyeb, Northflank) no sirven así como están:</strong>
-      apagan la app cuando no se usa, borran el disco, vencen la base o no se pueden usar en producción.</li>
-    <li><strong>Pagando poco, lo más simple es un VPS</strong> (Hetzner, Netcup, DigitalOcean): unos 5 a 7 por mes,
-      Postgres en el mismo servidor, Kamal tal cual.</li>
-    <li><strong>Los backups</strong> (<a href="https://linear.app/marianoggf/issue/MAR-34">MAR-34</a>) van aparte en
-      cualquier opción: Cloudflare R2 da 10 GB gratis para guardarlos fuera del servidor.</li>
+  <ul class="needs">
+    <li><strong>Rails 8</strong> con Docker y Kamal</li>
+    <li><strong>PostgreSQL</strong>, cuatro bases</li>
+    <li><strong>Jobs</strong> del asistente dentro de Puma</li>
+    <li><strong>Disco que persista</strong> para los archivos</li>
   </ul>
 
-  <h2>Dónde correr la app</h2>
-  <div class="table-wrap">
-    <table class="sortable">
-      <thead>
-        <tr>
-          <th scope="col"><button type="button">Nombre</button></th>
-          <th scope="col"><button type="button">Ventajas</button></th>
-          <th scope="col"><button type="button">Desventajas</button></th>
-          <th scope="col"><button type="button">Precio</button></th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>Oracle Cloud Always Free<small>VM Ampere A1 (Arm)</small></td>
-          <td><ul>
-            <li>Una VM de verdad, siempre encendida: 2 OCPU y 12 GB de RAM.</li>
-            <li>200 GB de disco, que persiste: Postgres y los archivos en el mismo lugar.</li>
-            <li>Kamal y el Dockerfile tal cual; 10 TB de tráfico por mes.</li>
-            <li>Regiones cerca: São Paulo, Vinhedo, Santiago.</li>
-          </ul></td>
-          <td><ul>
-            <li>En 2026 bajó a la mitad (antes 4 OCPU y 24 GB); puede volver a cambiar.</li>
-            <li>Reclama VMs ociosas: 7 días con CPU, red y memoria bajo 20%. Una app familiar con poco uso puede caer ahí.</li>
-            <li>Crear la VM suele fallar por falta de capacidad; la región se elige al registrarse y no se cambia.</li>
-            <li>No hay Postgres gestionado gratis: lo instalás, actualizás y respaldás vos.</li>
-          </ul></td>
-          <td>Gratis<small>Pide tarjeta para verificar la cuenta.</small></td>
-        </tr>
-        <tr>
-          <td>Servidor en casa<small>Raspberry Pi o una Mac/PC vieja + túnel</small></td>
-          <td><ul>
-            <li>Los datos quedan en casa: nadie más los tiene.</li>
-            <li>Kamal tal cual; Postgres y archivos en el disco propio.</li>
-            <li>Sin abrir puertos del router: Cloudflare Tunnel o Tailscale Funnel.</li>
-            <li>Tailscale Funnel da un subdominio <code>*.ts.net</code> gratis.</li>
-          </ul></td>
-          <td><ul>
-            <li>Se cae con un corte de luz o de internet, o si alguien apaga la máquina.</li>
-            <li>Cloudflare Tunnel con URL fija pide un dominio propio en Cloudflare (unos US$ 10 por año).</li>
-            <li>Tailscale Funnel es para uso personal no comercial y no recomienda exponer datos sensibles.</li>
-            <li>El hardware, el sistema y los backups fuera de casa los mantenés vos.</li>
-          </ul></td>
-          <td>Gratis<small>Si ya está el hardware; si no, una Raspberry Pi 5.</small></td>
-        </tr>
-        <tr>
-          <td>Google Cloud Free Tier<small>VM e2-micro</small></td>
-          <td><ul>
-            <li>Una VM siempre encendida, gratis para siempre.</li>
-            <li>30 GB de disco que persiste; IP pública sin cargo.</li>
-            <li>Kamal tal cual.</li>
-          </ul></td>
-          <td><ul>
-            <li>1 GB de RAM y CPU compartida: Rails, Solid Queue y Postgres juntos no entran bien (necesita swap y va lento).</li>
-            <li>Solo en Estados Unidos (Oregon, Iowa, Carolina del Sur).</li>
-            <li>1 GB de tráfico de salida gratis por mes; lo que pase se cobra.</li>
-          </ul></td>
-          <td>Gratis<small>US$ 300 de crédito los primeros 90 días.</small></td>
-        </tr>
-        <tr>
-          <td>AWS<small>Free plan, EC2 o Lightsail</small></td>
-          <td><ul>
-            <li>US$ 100 de crédito al registrarse y hasta US$ 100 más.</li>
-            <li>Región en São Paulo.</li>
-            <li>Sirve como VM con Kamal, o con RDS para Postgres.</li>
-          </ul></td>
-          <td><ul>
-            <li>El plan gratis dura 6 meses o hasta gastar el crédito; después cierran la cuenta si no pasás a pago.</li>
-            <li>Facturación compleja: fácil que aparezca un cargo inesperado.</li>
-          </ul></td>
-          <td>Gratis 6 meses<small>Después, pago por uso.</small></td>
-        </tr>
-        <tr>
-          <td>Azure<small>Cuenta gratis, VM B1s o B2pts v2</small></td>
-          <td><ul>
-            <li>750 horas por mes de VM chica: alcanza para una encendida todo el mes.</li>
-            <li>US$ 200 de crédito el primer mes.</li>
-            <li>Región en São Paulo.</li>
-          </ul></td>
-          <td><ul>
-            <li>Las VMs gratis son por 12 meses; después se pagan.</li>
-            <li>B1s tiene 1 GB de RAM: justo para Rails con Postgres.</li>
-            <li>Hay que pasar a pago por uso a los 30 días para seguir con lo gratis.</li>
-          </ul></td>
-          <td>Gratis 12 meses<small>Después, pago por uso.</small></td>
-        </tr>
-        <tr>
-          <td>Render</td>
-          <td><ul>
-            <li>Despliega desde GitHub con un clic; HTTPS y subdominio <code>onrender.com</code>.</li>
-            <li>Postgres gestionado con backups en los planes pagos.</li>
-          </ul></td>
-          <td><ul>
-            <li>Gratis: la app se apaga tras 15 minutos sin uso y tarda hasta un minuto en volver.</li>
-            <li>Gratis: el disco se borra en cada reinicio (los archivos subidos se pierden) y no admite disco persistente.</li>
-            <li>El Postgres gratis vence a los 30 días y no tiene backups.</li>
-          </ul></td>
-          <td>US$ 13/mes<small>Starter US$ 7 + Postgres US$ 6, más disco a US$ 0,25 por GB. Gratis no sirve.</small></td>
-        </tr>
-        <tr>
-          <td>Railway</td>
-          <td><ul>
-            <li>Despliega desde GitHub o el Dockerfile; Postgres y volúmenes en el mismo proyecto.</li>
-            <li>Subdominio <code>up.railway.app</code> gratis.</li>
-            <li>Cobra por lo que se usa, por segundo.</li>
-          </ul></td>
-          <td><ul>
-            <li>Prueba de 30 días con US$ 5; después el plan gratis da US$ 1 por mes y duerme la app.</li>
-            <li>Para que quede encendida hace falta Hobby, y Rails con Postgres suele pasar los US$ 5 incluidos.</li>
-          </ul></td>
-          <td>US$ 5/mes<small>Hobby, incluye US$ 5 de uso; lo que pase se cobra.</small></td>
-        </tr>
-        <tr>
-          <td>Fly.io</td>
-          <td><ul>
-            <li>Corre el Dockerfile directo; volúmenes que persisten.</li>
-            <li>Región en São Paulo.</li>
-            <li>Subdominio <code>fly.dev</code> con HTTPS.</li>
-          </ul></td>
-          <td><ul>
-            <li>Ya no tiene plan gratis para cuentas nuevas: solo 2 horas o 7 días de prueba.</li>
-            <li>El Postgres gestionado arranca en US$ 38 por mes; si no, lo corrés vos en otra máquina.</li>
-            <li>En octubre de 2026 subió la memoria un 20%.</li>
-          </ul></td>
-          <td>US$ 7/mes aprox.<small>Máquina de 1 GB (~US$ 6,70) + volumen; Postgres aparte.</small></td>
-        </tr>
-        <tr>
-          <td>Heroku</td>
-          <td><ul>
-            <li>El PaaS clásico para Rails: <code>git push</code> y listo.</li>
-            <li>Postgres gestionado con backups.</li>
-          </ul></td>
-          <td><ul>
-            <li>No tiene plan gratis.</li>
-            <li>Los dynos Eco duermen sin uso; el disco se borra, así que los archivos van a S3 o R2.</li>
-            <li>Cada base se paga aparte: con las cuatro de Rails sube, o comparten una sola.</li>
-          </ul></td>
-          <td>US$ 10/mes<small>Dyno Eco US$ 5 + Postgres Essential-0 US$ 5 (1 GB).</small></td>
-        </tr>
-        <tr>
-          <td>Koyeb</td>
-          <td><ul>
-            <li>Corre el Dockerfile; tenía instancia y Postgres gratis.</li>
-          </ul></td>
-          <td><ul>
-            <li>Mistral lo compró en 2026; las cuentas nuevas ya no tienen plan gratis.</li>
-            <li>El Postgres gratis daba solo 5 horas de cómputo por mes.</li>
-          </ul></td>
-          <td>US$ 29/mes<small>Plan Pro, incluye US$ 10 de cómputo.</small></td>
-        </tr>
-        <tr>
-          <td>Northflank<small>Plan Sandbox</small></td>
-          <td><ul>
-            <li>Gratis: 2 servicios, 2 jobs y 1 base de datos.</li>
-            <li>Corre el Dockerfile.</li>
-          </ul></td>
-          <td><ul>
-            <li>Su propia documentación dice que el Sandbox no es para producción.</li>
-            <li>Una sola base: las cuatro de Rails tendrían que compartirla.</li>
-            <li>Pide tarjeta para crear recursos.</li>
-          </ul></td>
-          <td>Gratis<small>No apto para producción; pago por uso aparte.</small></td>
-        </tr>
-        <tr>
-          <td>Hetzner Cloud<small>VPS CX23 o CAX11</small></td>
-          <td><ul>
-            <li>2 vCPU y 4 GB de RAM: Rails, jobs y Postgres sobrados.</li>
-            <li>Kamal tal cual: es el servidor para el que está pensada esa config.</li>
-            <li>Empresa europea (GDPR); backups automáticos por un 20% más.</li>
-          </ul></td>
-          <td><ul>
-            <li>En 2026 subió los precios tres veces.</li>
-            <li>Los planes baratos (CX, CAX) a veces no se pueden pedir por falta de stock.</li>
-            <li>Servidores en Europa y Estados Unidos, lejos de Argentina.</li>
-          </ul></td>
-          <td>€ 6/mes<small>CX23 € 5,49 + IPv4 € 0,50; CAX11 € 5,99.</small></td>
-        </tr>
-        <tr>
-          <td>Netcup / Contabo<small>VPS alemanes baratos</small></td>
-          <td><ul>
-            <li>Lo más barato por GB de RAM: 4 a 8 GB por unos € 5.</li>
-            <li>Kamal tal cual; disco grande.</li>
-          </ul></td>
-          <td><ul>
-            <li>El precio de Contabo es pagando 12 o 24 meses.</li>
-            <li>Contabo tiene fama de servidores sobrevendidos y soporte lento.</li>
-            <li>Servidores en Europa.</li>
-          </ul></td>
-          <td>€ 5/mes aprox.<small>Netcup 4 GB ~€ 4,49; Contabo 8 GB ~€ 4,40 a 12 meses.</small></td>
-        </tr>
-        <tr>
-          <td>DigitalOcean<small>Droplet</small></td>
-          <td><ul>
-            <li>Simple y conocido; US$ 200 de crédito los primeros 60 días.</li>
-            <li>Kamal tal cual; backups y Postgres gestionado si se quieren.</li>
-          </ul></td>
-          <td><ul>
-            <li>El de US$ 4 tiene 512 MB: no alcanza para Rails con Postgres; hace falta uno de 1 o 2 GB.</li>
-            <li>Sin región en Sudamérica.</li>
-          </ul></td>
-          <td>US$ 4/mes<small>512 MB; 1 GB alrededor de US$ 6 a 7.</small></td>
-        </tr>
-      </tbody>
-    </table>
+  <div class="cards">
+    <a class="card" href="#gratis">
+      <div class="icon">🎁</div>
+      <h3>Gratis</h3>
+      <p>Una VM en una nube grande, sin pagar. Kamal tal cual.</p>
+      <div class="pick"><div><span>Recomendado</span><b>Oracle Cloud</b></div><em>Gratis</em></div>
+    </a>
+    <a class="card" href="#vps">
+      <div class="icon">🖥️</div>
+      <h3>Pagando poco: un VPS</h3>
+      <p>Un servidor propio y estable. Kamal tal cual, Postgres adentro.</p>
+      <div class="pick"><div><span>Recomendado</span><b>Hetzner Cloud</b></div><em>€ 6/mes</em></div>
+    </a>
+    <a class="card" href="#paas">
+      <div class="icon">☁️</div>
+      <h3>Sin administrar servidor</h3>
+      <p>Un PaaS: subís el código y ellos se ocupan del resto.</p>
+      <div class="pick"><div><span>Recomendado</span><b>Render</b></div><em>US$ 13/mes</em></div>
+    </a>
   </div>
 
-  <h2>Complementos: base y archivos afuera</h2>
-  <p class="note">
-    Para un servicio que no da Postgres o que borra el disco. Con una VM o un VPS no hacen falta, salvo R2 para los
-    backups.
-  </p>
-  <div class="table-wrap">
-    <table class="sortable">
-      <thead>
-        <tr>
-          <th scope="col"><button type="button">Nombre</button></th>
-          <th scope="col"><button type="button">Ventajas</button></th>
-          <th scope="col"><button type="button">Desventajas</button></th>
-          <th scope="col"><button type="button">Precio</button></th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>Cloudflare R2<small>Archivos y backups</small></td>
-          <td><ul>
-            <li>10 GB gratis por mes y sin costo de salida.</li>
-            <li>Compatible con S3: Active Storage lo usa con su servicio S3.</li>
-            <li>Buen lugar para los backups fuera del servidor (<a href="https://linear.app/marianoggf/issue/MAR-34">MAR-34</a>).</li>
-          </ul></td>
-          <td><ul>
-            <li>Suma la gema <code>aws-sdk-s3</code> si los archivos de la app van ahí.</li>
-            <li>Pasados los 10 GB, US$ 0,015 por GB al mes.</li>
-          </ul></td>
-          <td>Gratis<small>Hasta 10 GB.</small></td>
-        </tr>
-        <tr>
-          <td>Neon<small>Postgres gestionado</small></td>
-          <td><ul>
-            <li>Postgres gratis para siempre, sin tarjeta.</li>
-            <li>1 GB por proyecto y 100 horas de cómputo por mes.</li>
-          </ul></td>
-          <td><ul>
-            <li>Se apaga a los 5 minutos sin consultas y no se puede evitar en el plan gratis: Solid Queue lo despierta todo el tiempo y gasta las horas.</li>
-            <li>1 GB puede quedar chico con el tiempo.</li>
-          </ul></td>
-          <td>Gratis<small>Pago desde US$ 0,106 por hora de cómputo.</small></td>
-        </tr>
-        <tr>
-          <td>Supabase<small>Postgres gestionado</small></td>
-          <td><ul>
-            <li>Postgres gratis con 500 MB.</li>
-            <li>Panel cómodo para ver los datos.</li>
-          </ul></td>
-          <td><ul>
-            <li>Pausa el proyecto tras una semana con poca actividad.</li>
-            <li>Sin backups automáticos en el plan gratis; solo 2 proyectos.</li>
-          </ul></td>
-          <td>Gratis<small>Hasta 500 MB.</small></td>
-        </tr>
-      </tbody>
-    </table>
+  <section class="case" id="gratis">
+    <div class="case-head">
+      <div class="num">1</div>
+      <div>
+        <h2>Gratis</h2>
+        <p>Solo Oracle da una VM gratis para siempre que alcance de verdad. Google es gratis para siempre pero muy
+          chica; Azure alcanza un año.</p>
+      </div>
+    </div>
+    <div class="sorter" aria-label="Ordenar por"></div>
+    <div class="table-wrap">
+      <table class="sortable">
+        <thead>
+          <tr>
+            <th scope="col"><button type="button">Nombre</button></th>
+            <th scope="col"><button type="button">Ventajas</button></th>
+            <th scope="col"><button type="button">Desventajas</button></th>
+            <th scope="col"><button type="button">Precio</button></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="name" data-sort="Oracle Cloud"><span class="rank top">1º recomendado</span><b>Oracle Cloud</b><small>Always Free, VM Ampere A1</small></td>
+            <td class="pros"><ul>
+              <li>Una VM de verdad, siempre encendida: 2 OCPU y 12 GB de RAM.</li>
+              <li>200 GB de disco que persiste: Postgres y los archivos en el mismo lugar.</li>
+              <li>Regiones cerca: São Paulo, Vinhedo, Santiago.</li>
+            </ul></td>
+            <td class="cons"><ul>
+              <li>En 2026 bajó a la mitad (antes 4 OCPU y 24 GB); puede volver a cambiar.</li>
+              <li>Reclama VMs ociosas: 7 días con CPU, red y memoria bajo 20%.</li>
+              <li>Crear la VM suele fallar por falta de capacidad.</li>
+            </ul></td>
+            <td class="price"><span class="amount free">Gratis</span><small>Para siempre. Pide tarjeta para verificar.</small></td>
+          </tr>
+          <tr>
+            <td class="name" data-sort="Google Cloud"><span class="rank">2º</span><b>Google Cloud</b><small>Free Tier, VM e2-micro</small></td>
+            <td class="pros"><ul>
+              <li>Gratis para siempre y siempre encendida.</li>
+              <li>30 GB de disco que persiste; IP pública sin cargo.</li>
+              <li>US$ 300 de crédito los primeros 90 días.</li>
+            </ul></td>
+            <td class="cons"><ul>
+              <li>1 GB de RAM: Rails, jobs y Postgres juntos van justos y lentos.</li>
+              <li>Solo en Estados Unidos.</li>
+              <li>1 GB de tráfico de salida gratis por mes.</li>
+            </ul></td>
+            <td class="price"><span class="amount free">Gratis</span><small>Para siempre.</small></td>
+          </tr>
+          <tr>
+            <td class="name" data-sort="Microsoft Azure"><span class="rank">3º</span><b>Microsoft Azure</b><small>Cuenta gratis, VM B-series</small></td>
+            <td class="pros"><ul>
+              <li>750 horas por mes de VM chica: una encendida todo el mes.</li>
+              <li>US$ 200 de crédito el primer mes.</li>
+              <li>Región en São Paulo.</li>
+            </ul></td>
+            <td class="cons"><ul>
+              <li>Gratis solo 12 meses; después se paga.</li>
+              <li>1 GB de RAM, igual que Google.</li>
+            </ul></td>
+            <td class="price"><span class="amount free">Gratis 12 meses</span><small>Después, pago por uso.</small></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="case" id="vps">
+    <div class="case-head">
+      <div class="num">2</div>
+      <div>
+        <h2>Pagando poco: un VPS</h2>
+        <p>Lo más simple si lo gratis no alcanza: un servidor con Docker, Postgres en el mismo servidor y la config de
+          Kamal que ya está.</p>
+      </div>
+    </div>
+    <div class="sorter" aria-label="Ordenar por"></div>
+    <div class="table-wrap">
+      <table class="sortable">
+        <thead>
+          <tr>
+            <th scope="col"><button type="button">Nombre</button></th>
+            <th scope="col"><button type="button">Ventajas</button></th>
+            <th scope="col"><button type="button">Desventajas</button></th>
+            <th scope="col"><button type="button">Precio</button></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="name" data-sort="Hetzner Cloud"><span class="rank top">1º recomendado</span><b>Hetzner Cloud</b><small>CX23 o CAX11</small></td>
+            <td class="pros"><ul>
+              <li>2 vCPU y 4 GB de RAM: la app entra sobrada.</li>
+              <li>Lo que más da por el precio entre los conocidos.</li>
+              <li>Empresa europea (GDPR); backups automáticos por un 20% más.</li>
+            </ul></td>
+            <td class="cons"><ul>
+              <li>Subió los precios tres veces en 2026.</li>
+              <li>Los planes baratos a veces no tienen stock.</li>
+              <li>Servidores en Europa y Estados Unidos.</li>
+            </ul></td>
+            <td class="price"><span class="amount">€ 6/mes</span><small>CX23 € 5,49 + IPv4 € 0,50; CAX11 € 5,99.</small></td>
+          </tr>
+          <tr>
+            <td class="name" data-sort="DigitalOcean"><span class="rank">2º</span><b>DigitalOcean</b><small>Droplet Basic</small></td>
+            <td class="pros"><ul>
+              <li>Muy conocido y simple de usar.</li>
+              <li>US$ 200 de crédito los primeros 60 días.</li>
+              <li>Backups y Postgres gestionado si se quieren.</li>
+            </ul></td>
+            <td class="cons"><ul>
+              <li>Por el mismo precio da menos RAM que Hetzner.</li>
+              <li>El de US$ 4 (512 MB) no alcanza; hace falta el de 2 GB.</li>
+              <li>Sin región en Sudamérica.</li>
+            </ul></td>
+            <td class="price"><span class="amount">US$ 12/mes</span><small>Aproximado, droplet de 2 GB.</small></td>
+          </tr>
+          <tr>
+            <td class="name" data-sort="Akamai Cloud"><span class="rank">3º</span><b>Akamai Cloud</b><small>Ex Linode, Shared 2 GB</small></td>
+            <td class="pros"><ul>
+              <li>Región en São Paulo: los datos cerca.</li>
+              <li>De Akamai, una de las redes más grandes.</li>
+              <li>2 GB de RAM y 50 GB de disco.</li>
+            </ul></td>
+            <td class="cons"><ul>
+              <li>En São Paulo cuesta un 40% más.</li>
+              <li>Menos herramientas que DigitalOcean.</li>
+            </ul></td>
+            <td class="price"><span class="amount">US$ 12/mes</span><small>US$ 16,80 en São Paulo.</small></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="case" id="paas">
+    <div class="case-head">
+      <div class="num">3</div>
+      <div>
+        <h2>Sin administrar servidor</h2>
+        <p>Nadie actualiza el sistema ni Postgres: lo hace el proveedor. Cuesta más, y los planes gratis no sirven
+          (apagan la app, borran el disco o vencen la base).</p>
+      </div>
+    </div>
+    <div class="sorter" aria-label="Ordenar por"></div>
+    <div class="table-wrap">
+      <table class="sortable">
+        <thead>
+          <tr>
+            <th scope="col"><button type="button">Nombre</button></th>
+            <th scope="col"><button type="button">Ventajas</button></th>
+            <th scope="col"><button type="button">Desventajas</button></th>
+            <th scope="col"><button type="button">Precio</button></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="name" data-sort="Render"><span class="rank top">1º recomendado</span><b>Render</b><small>Starter + Postgres</small></td>
+            <td class="pros"><ul>
+              <li>Despliega desde GitHub; HTTPS y subdominio gratis.</li>
+              <li>Postgres gestionado con backups.</li>
+              <li>Disco persistente para los archivos, sin cambiar la app.</li>
+            </ul></td>
+            <td class="cons"><ul>
+              <li>El plan gratis apaga la app y borra el disco: hay que pagar.</li>
+              <li>512 MB de RAM en Starter.</li>
+            </ul></td>
+            <td class="price"><span class="amount">US$ 13/mes</span><small>Starter US$ 7 + Postgres US$ 6, más disco.</small></td>
+          </tr>
+          <tr>
+            <td class="name" data-sort="Heroku"><span class="rank">2º</span><b>Heroku</b><small>Basic + Postgres Essential</small></td>
+            <td class="pros"><ul>
+              <li>El PaaS clásico de Rails, de Salesforce.</li>
+              <li>Postgres gestionado con backups.</li>
+            </ul></td>
+            <td class="cons"><ul>
+              <li>Sin disco persistente: los archivos tienen que ir a S3 o R2.</li>
+              <li>Cada base se paga aparte.</li>
+            </ul></td>
+            <td class="price"><span class="amount">US$ 12/mes</span><small>Dyno Basic US$ 7 + Essential-0 US$ 5.</small></td>
+          </tr>
+          <tr>
+            <td class="name" data-sort="Railway"><span class="rank">3º</span><b>Railway</b><small>Plan Hobby</small></td>
+            <td class="pros"><ul>
+              <li>Despliega el Dockerfile; Postgres y volúmenes en el mismo proyecto.</li>
+              <li>Cobra por lo que se usa, por segundo.</li>
+            </ul></td>
+            <td class="cons"><ul>
+              <li>El costo varía con el uso: difícil saberlo de antemano.</li>
+              <li>Más joven que Render y Heroku.</li>
+            </ul></td>
+            <td class="price"><span class="amount">US$ 5/mes + uso</span><small>Incluye US$ 5 de uso.</small></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="aside">
+    <h3>Backups, en cualquier caso</h3>
+    <p>Van aparte (<a href="https://linear.app/marianoggf/issue/MAR-34">MAR-34</a>). Cloudflare R2 da 10 GB gratis
+      para guardarlos fuera del servidor.</p>
   </div>
 
-  <h2>Fuentes</h2>
-  <ul class="sources">
-    <li><a href="https://docs.oracle.com/en-us/iaas/Content/FreeTier/resourceref.htm">Oracle: Always Free Resources</a></li>
-    <li><a href="https://www.linuxtoday.com/blog/oracle-quietly-cuts-free-tier-ampere-a1-resources-in-half/">Oracle recorta el A1 a la mitad</a></li>
-    <li><a href="https://cloud.google.com/free/docs/compute-getting-started">Google Cloud: Free Tier de Compute Engine</a></li>
-    <li><a href="https://aws.amazon.com/free/faqs/">AWS Free Tier FAQs</a></li>
-    <li><a href="https://azure.microsoft.com/en-us/free/virtual-machines/">Azure: VMs gratis</a></li>
-    <li><a href="https://render.com/docs/free">Render: Deploy for Free</a></li>
-    <li><a href="https://render.com/pricing">Render: precios</a></li>
-    <li><a href="https://docs.railway.com/pricing/plans">Railway: planes</a></li>
-    <li><a href="https://fly.io/pricing-update/">Fly.io: actualización de precios 2026</a></li>
-    <li><a href="https://fly.io/docs/mpg">Fly.io: Managed Postgres</a></li>
-    <li><a href="https://devcenter.heroku.com/articles/usage-and-billing">Heroku: Usage &amp; Billing</a></li>
-    <li><a href="https://www.koyeb.com/docs/faqs/pricing">Koyeb: precios</a></li>
-    <li><a href="https://northflank.com/docs/v1/application/billing/pricing-on-northflank">Northflank: precios</a></li>
-    <li><a href="https://www.bitdoze.com/hetzner-cloud-cost-optimized-plans/">Hetzner: precios y stock 2026</a></li>
-    <li><a href="https://wz-it.com/en/blog/hetzner-price-increase-june-2026-cpx-ccx-alternatives/">Hetzner: aumento de junio 2026</a></li>
-    <li><a href="https://findstack.com/resources/cheapest-vps-hosting">VPS más baratos por GB de RAM</a></li>
-    <li><a href="https://www.digitalocean.com/pricing/droplets">DigitalOcean: Droplets</a></li>
-    <li><a href="https://tailscale.com/docs/features/tailscale-funnel">Tailscale Funnel</a></li>
-    <li><a href="https://flaviocopes.com/cloudflare-tunnel/">Guía de Cloudflare Tunnel</a></li>
-    <li><a href="https://developers.cloudflare.com/r2/pricing">Cloudflare R2: precios</a></li>
-    <li><a href="https://neon.com/faqs/free-plan-limits-and-quotas">Neon: límites del plan gratis</a></li>
-    <li><a href="https://supabase.com/docs/guides/platform/project-pausing">Supabase: pausa de proyectos</a></li>
-  </ul>
+  <details class="sources">
+    <summary>Fuentes</summary>
+    <ul>
+      <li><a href="https://docs.oracle.com/en-us/iaas/Content/FreeTier/resourceref.htm">Oracle: Always Free Resources</a></li>
+      <li><a href="https://www.linuxtoday.com/blog/oracle-quietly-cuts-free-tier-ampere-a1-resources-in-half/">Oracle recorta el A1 a la mitad</a></li>
+      <li><a href="https://cloud.google.com/free/docs/compute-getting-started">Google Cloud: Free Tier de Compute Engine</a></li>
+      <li><a href="https://azure.microsoft.com/en-us/free/virtual-machines/">Azure: VMs gratis</a></li>
+      <li><a href="https://www.bitdoze.com/hetzner-cloud-cost-optimized-plans/">Hetzner: precios y stock 2026</a></li>
+      <li><a href="https://wz-it.com/en/blog/hetzner-price-increase-june-2026-cpx-ccx-alternatives/">Hetzner: aumento de junio 2026</a></li>
+      <li><a href="https://www.digitalocean.com/pricing/droplets">DigitalOcean: Droplets</a></li>
+      <li><a href="https://www.akamai.com/cloud/pricing">Akamai Cloud: precios</a></li>
+      <li><a href="https://render.com/pricing">Render: precios</a></li>
+      <li><a href="https://render.com/docs/free">Render: plan gratis</a></li>
+      <li><a href="https://www.salesforce.com/heroku/pricing/">Heroku: precios</a></li>
+      <li><a href="https://devcenter.heroku.com/articles/usage-and-billing">Heroku: Usage &amp; Billing</a></li>
+      <li><a href="https://docs.railway.com/pricing/plans">Railway: planes</a></li>
+      <li><a href="https://developers.cloudflare.com/r2/pricing">Cloudflare R2: precios</a></li>
+    </ul>
+  </details>
+  <p class="stamp">Precios y límites a noviembre de 2026.</p>
 </main>
 
 <script>
   // Click a column's title to sort its table alphabetically by that column; click again to reverse.
+  // On phones the header is hidden, so the same titles show as buttons above each table.
   const collator = new Intl.Collator("es", { numeric: true, sensitivity: "base" })
+  const sortText = cell => (cell.dataset.sort ?? cell.textContent).trim()
 
   document.querySelectorAll("table.sortable").forEach(table => {
     const headers = [ ...table.querySelectorAll("thead th") ]
     const body = table.tBodies[0]
+    const sorter = table.closest("section").querySelector(".sorter")
+
+    const sortBy = column => {
+      const ascending = headers[column].getAttribute("aria-sort") !== "ascending"
+      headers.forEach(header => header.removeAttribute("aria-sort"))
+      headers[column].setAttribute("aria-sort", ascending ? "ascending" : "descending")
+      sorter.querySelectorAll("button").forEach((button, index) => {
+        button.setAttribute("aria-pressed", index === column)
+        button.textContent = headers[index].textContent + (index === column ? (ascending ? " ↑" : " ↓") : "")
+      })
+
+      const rows = [ ...body.rows ]
+      rows.sort((a, b) => {
+        const order = collator.compare(sortText(a.cells[column]), sortText(b.cells[column]))
+        return ascending ? order : -order
+      })
+      body.append(...rows)
+    }
 
     headers.forEach((header, column) => {
-      header.querySelector("button").addEventListener("click", () => {
-        const ascending = header.getAttribute("aria-sort") !== "ascending"
-        headers.forEach(other => other.removeAttribute("aria-sort"))
-        header.setAttribute("aria-sort", ascending ? "ascending" : "descending")
+      header.querySelector("button").addEventListener("click", () => sortBy(column))
 
-        const rows = [ ...body.rows ]
-        rows.sort((a, b) => {
-          const order = collator.compare(a.cells[column].textContent.trim(), b.cells[column].textContent.trim())
-          return ascending ? order : -order
-        })
-        body.append(...rows)
-      })
+      const button = document.createElement("button")
+      button.type = "button"
+      button.textContent = header.textContent
+      button.setAttribute("aria-pressed", "false")
+      button.addEventListener("click", () => sortBy(column))
+      sorter.append(button)
     })
   })
 </script>
