@@ -22,7 +22,12 @@ module Orgnotes
     config.time_zone = "Buenos Aires"
 
     # Who may sign in. Everyone in the list has the same permissions.
-    config.x.allowed_emails = %w[ marianoggf@gmail.com ]
+    config.x.allowed_emails = %w[
+      marianoggf@gmail.com
+      crisnamama@gmail.com
+      nataliagonzalezferrari@gmail.com
+      mauricio_201@gmail.com
+    ]
     # The code's revision, kept with what users report: Kamal sets it on the server; in development it's the checkout's.
     config.x.revision = ENV.fetch("KAMAL_VERSION") { `git rev-parse --short HEAD 2>/dev/null`.strip.presence }
     # Where a thumb down for the assistant (Assistant::Feedback::Issue) and what a user sends from the footer
