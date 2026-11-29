@@ -73,6 +73,112 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
 [data-part="night"] .cordillera-far { fill: #cfd6e6; }
 [data-part="night"] .cordillera-near { fill: #b3bfd6; }
 [data-part="night"] .greeting { color: #7d89ad; }
+/* The welcome (decision 56). The sun is a character: it starts as the usual one, seen from behind, turns round (its
+   face slides in, sunglasses on), rises and grows, takes the glasses off, tilts its face and smiles slowly. Its
+   bubbles come out under it. The steps are classes the welcome controller puts on the header; without it, only the
+   first bubble. Transforms are written with the origin at 0 0 in the drawing's own units: the body starts at the
+   usual sun's place and size (700,58, r26, or 700,82 at dusk) and ends at 750,44, r46. The bubbles float over the
+   page, which doesn't move for them. */
+/* Until the sun is back in its place, nothing but the bubbles can be clicked: not even your menu, which sits above
+   everything else. */
+.welcome-shield { position: fixed; inset: 0; z-index: 70; }
+/* 3 seconds after the sun points at the frequent questions, those and the bubble's × are the only way out. */
+.is-armed .welcome-shield { z-index: 50; }
+.is-armed :is(.me-btn, .me-menu .me-item:not([href="/faq"])) { pointer-events: none; }
+.welcome[data-bubble="point"] .welcome-close { display: none; }
+.is-armed .welcome[data-bubble="point"] .welcome-close { display: block; }
+[data-controller~="welcome"] .cordillera { overflow: visible; }
+.sun-buddy, .sun-buddy-body { transform-box: view-box; transform-origin: 0 0; }
+.sun-buddy { transition: transform 1.4s cubic-bezier(.45, 0, .3, 1), opacity .6s; }
+.is-returning .sun-buddy { transition-duration: 2.2s; }
+.sun-buddy-body { transform: translate(254.35px, 31.39px) scale(.5652); transition: transform 1.9s cubic-bezier(.35, 0, .25, 1); }
+.is-returning .sun-buddy-body { transition-duration: 2.2s; }
+[data-part="evening"] .sun-buddy-body { transform: translate(254.35px, 55.39px) scale(.5652); }
+.is-up .sun-buddy-body { transform: none; }
+/* Only the face tilts, the circle stays put. */
+.sun-buddy-look { transform-box: fill-box; transform-origin: center; transition: transform 1.2s ease-in-out; }
+.is-tilted .sun-buddy-look { transform: rotate(-14deg); transition-duration: .9s; }
+/* It starts and ends with the colour of the hour's own sun (or moon), and is the day's sun while it's up. */
+.sun-buddy-face { fill: #f6d9a8; transition: fill 1.9s; }
+[data-part="evening"] .sun-buddy-face { fill: #f4a66e; }
+[data-part="night"] .sun-buddy-face { fill: #e6e9f2; }
+.is-up .sun-buddy-face { fill: #f6d9a8; }
+.sun-buddy-features { transform: translateX(96px); transition: transform 2.6s ease-in-out; }
+.is-turned .sun-buddy-features { transform: none; }
+.sun-buddy-eyes { fill: #5b3a1e; transform-box: fill-box; transform-origin: center; animation: sun-blink 4.5s infinite 12s; }
+.sun-buddy-smile {
+  fill: none; stroke: #8a5a2b; stroke-width: 3.5; stroke-linecap: round;
+  transform-box: fill-box; transform-origin: center top; transform: scaleY(.08); transition: transform 2.8s ease-in-out;
+}
+.is-smiling .sun-buddy-smile { transform: none; }
+.sun-buddy-glasses { fill: #2b2b33; stroke: #2b2b33; stroke-width: 3; stroke-linecap: round;
+  transform-box: fill-box; transform-origin: center; transition: transform 1.4s ease-in-out, opacity 1.4s ease-in-out; }
+.is-unglassed .sun-buddy-glasses { transform: translate(40px, -60px) rotate(25deg); opacity: 0; }
+.sun-buddy-arms {
+  fill: #ecb862; stroke: #ecb862; stroke-width: 6; stroke-linecap: round; opacity: 0;
+  transform-box: fill-box; transform-origin: left center; transform: scaleX(0); transition: transform 1s ease-out, opacity .3s;
+}
+.sun-buddy-arms path { fill: none; }
+.is-reaching .sun-buddy-arms { opacity: 1; transform: none; }
+.is-away .scene { z-index: 3; }
+.is-down .sun-buddy-ground { display: none; }
+.is-done .sun-buddy { opacity: 0; transition: opacity .8s; }
+[data-controller~="welcome"]:not(.is-done) :is(.cordillera-sun, .cordillera-moon-cut) { opacity: 0; }
+.cordillera-sun, .cordillera-moon-cut { transition: opacity .8s; }
+@keyframes sun-blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(.1); } }
+
+.welcome {
+  display: none; position: absolute; z-index: 71; right: 16px; top: 92px; width: 380px; padding: 12px 34px 12px 16px;
+  background: var(--surface); border-radius: 16px; box-shadow: var(--shadow), 0 0 0 1px var(--line);
+  font-size: 14px; line-height: 1.45; transform-origin: 70% 0; animation: welcome-pop .35s cubic-bezier(.3, 1.4, .5, 1);
+}
+.welcome::before {
+  content: ""; position: absolute; top: -7px; right: 89px; width: 14px; height: 14px; background: var(--surface);
+  transform: rotate(45deg); box-shadow: -1px -1px 0 var(--line);
+}
+.welcome[data-bubble="ask"], [data-showing="ask"] .welcome[data-bubble="ask"], [data-showing="tease"] .welcome[data-bubble="tease"],
+[data-showing="point"] .welcome[data-bubble="point"] { display: block; }
+[data-showing]:not([data-showing="ask"]) .welcome[data-bubble="ask"] { display: none; }
+.welcome[data-bubble="tease"] { width: auto; }
+.welcome[data-bubble="point"] { width: 300px; }
+.welcome p { margin: 0; }
+/* Your answers under the sun's question, on the right as in a chat: your circle, as in the menu, and a bubble out
+   of it, its tip on the right. */
+.welcome-replies { position: absolute; top: calc(100% + 14px); right: 0; display: grid; gap: 10px; justify-items: end; }
+.welcome-reply {
+  display: flex; flex-direction: row-reverse; align-items: center; gap: 14px;
+  animation: welcome-pop .35s cubic-bezier(.3, 1.4, .5, 1) both; transform-origin: 100% 50%;
+}
+.welcome-reply:nth-child(1) { animation-delay: .7s; }
+.welcome-reply:nth-child(2) { animation-delay: 1s; }
+.welcome .welcome-say {
+  position: relative; display: block; padding: 9px 16px; border: 0; border-radius: 16px; background: var(--surface);
+  box-shadow: var(--shadow), 0 0 0 1px var(--line); font: inherit; font-size: 14px; font-weight: 400; color: var(--text);
+  white-space: nowrap; cursor: pointer;
+}
+.welcome-say::before {
+  content: ""; position: absolute; right: -6px; top: 50%; width: 12px; height: 12px; margin-top: -6px;
+  background: inherit; transform: rotate(45deg); box-shadow: 1px -1px 0 var(--line);
+}
+.welcome .welcome-say:hover { background: var(--hover); text-decoration: none; }
+.welcome a { color: var(--accent); font-weight: 600; }
+.welcome a:hover { text-decoration: underline; }
+.welcome-close {
+  position: absolute; top: 6px; right: 6px; border: 0; background: none; cursor: pointer; color: var(--faint);
+  font-size: 18px; line-height: 1; padding: 2px 6px; border-radius: 99px;
+}
+.welcome-close:hover { background: var(--hover); color: var(--muted); }
+.welcome-close:focus-visible { outline: 3px solid var(--accent-soft); }
+@keyframes welcome-pop { from { opacity: 0; transform: scale(.7); } }
+@media (max-width: 560px) {
+  .welcome { left: 0; right: 0; width: auto; }
+  .welcome::before { right: 96px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sun-buddy, .sun-buddy-body, .sun-buddy-look, .sun-buddy-features, .sun-buddy-smile, .sun-buddy-glasses,
+  .sun-buddy-arms, .welcome, .welcome-reply { transition: none; animation: none; }
+  .sun-buddy-eyes { animation: none; }
+}
 .search {
   position: relative; z-index: 1;
   width: 100%; font: inherit; font-size: 16px; color: var(--text);
@@ -1025,3 +1131,544 @@ html:has(.modal[open]) { overflow: hidden; }
 .feedback-thanks { text-align: center; padding: 28px 24px 20px; }
 .feedback-thanks-emoji { font-size: 34px; line-height: 1; }
 .feedback-thanks h3 { margin: 10px 0 4px; font-size: 17px; font-weight: 600; }
+
+/* ---------- the frequent questions: "Lista simple", picked from 3 proposals (decision 55) ----------
+   A card with the welcome and every question on the left, sticking as the page scrolls; the big card on the right
+   shows the one picked. */
+.wrap:has(.faq) { max-width: 1080px; }
+.faq h1 { margin-bottom: 22px; }
+.faq-layout { display: grid; grid-template-columns: 310px minmax(0, 1fr); gap: 20px; align-items: start; }
+.faq-side { position: sticky; top: 20px; padding: 12px; display: flex; flex-direction: column; gap: 1px; }
+.faq-link { padding: 8px 12px; border-radius: 12px; font-size: 14px; line-height: 1.35; }
+.faq-link:hover { background: var(--hover); }
+.faq-link.on { background: var(--h-bg); color: var(--h-fg); font-weight: 500; }
+.faq-divider { border: 0; border-top: 1px solid #f0f0eb; margin: 8px 12px; }
+.faq-content { border-radius: 24px; padding: 36px 44px 40px; min-height: 360px; }
+.faq-panel:not(.on) { display: none; }
+.faq-panel h2 { margin: 0 0 16px; font-size: 24px; color: var(--text); letter-spacing: -.015em; line-height: 1.25; }
+.faq-answer { font-size: 16px; line-height: 1.65; }
+.faq-answer p { margin: 0 0 12px; }
+.faq-answer b { font-weight: 600; }
+.faq-note { color: var(--muted); font-size: 14.5px; }
+/* The answers' text reads like the app: a softer, bigger first line; buttons named as small chips like the real ones,
+   with their icons; keys as keys; the AI's field as a tiny copy of it; steps with numbers in the soft blue; a tip
+   on the blue's tint; key points with an icon each; and the security measures as a list of checks. */
+.faq-answer .faq-lead { font-size: 18px; line-height: 1.5; color: var(--text); font-weight: 500; letter-spacing: -.005em; }
+.faq-btn {
+  display: inline-flex; align-items: center; gap: 5px; vertical-align: 1px; white-space: nowrap; padding: 1px 10px;
+  border-radius: 999px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgba(30,30,20,.06);
+  font-size: 13.5px; font-weight: 500; line-height: 1.6; color: var(--text);
+}
+.faq-btn svg { width: 14px; height: 14px; flex: none; color: var(--muted); }
+.faq-btn-round { justify-content: center; width: 24px; height: 24px; padding: 0; vertical-align: -6px; }
+.faq-btn-round svg { width: 15px; height: 15px; }
+.faq-btn-ai { background: #f3f0fe; box-shadow: none; }
+.faq-btn-ai svg { color: var(--ai-violet); }
+.faq-answer kbd {
+  display: inline-block; vertical-align: 1px; padding: 0 7px; border-radius: 6px; background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line), 0 2px 0 var(--line); font-family: inherit; font-size: 12.5px; font-weight: 500;
+  line-height: 1.6; color: var(--muted);
+}
+.faq-field {
+  display: inline-flex; align-items: center; gap: 7px; vertical-align: 0; white-space: nowrap; padding: 1px 12px 1px 2px;
+  border-radius: 999px; border: 1px solid #e1e1da; background: linear-gradient(90deg, #edf1fc 0%, #f5f0fe 35%, var(--surface) 75%);
+  font-size: 13.5px; line-height: 1.6; color: var(--muted);
+}
+.faq-field i { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 999px; background: var(--ai-mix); }
+.faq-field svg { width: 11px; height: 11px; stroke: #fff; fill: #fff; }
+.faq-answer .faq-steps { list-style: none; counter-reset: faq-step; margin: 4px 0 16px; padding: 0; }
+.faq-steps li { counter-increment: faq-step; position: relative; padding-left: 40px; }
+.faq-steps li + li { margin-top: 10px; }
+.faq-steps li::before {
+  content: counter(faq-step); position: absolute; left: 0; top: 1px; display: grid; place-items: center; width: 26px; height: 26px;
+  border-radius: 999px; background: var(--h-bg); color: var(--h-fg); font-size: 13px; font-weight: 600;
+}
+.faq-answer .faq-tip { position: relative; margin: 16px 0; padding: 13px 18px 13px 48px; border-radius: 16px; background: var(--h-tint); }
+.faq-tip > svg:first-child { position: absolute; left: 18px; top: 16px; width: 18px; height: 18px; color: var(--h-fg); }
+/* Good news: a banner on the soft blue, with a check in a blue circle and the news in bold. */
+.faq-answer .faq-news {
+  position: relative; margin: 18px 0 4px; padding: 16px 20px 16px 64px; border-radius: 18px;
+  background: linear-gradient(120deg, var(--h-bg) 0%, var(--h-tint) 100%); color: var(--text);
+}
+.faq-news > svg:first-child {
+  position: absolute; left: 18px; top: 50%; translate: 0 -50%; box-sizing: content-box; width: 18px; height: 18px; padding: 7px;
+  border-radius: 999px; background: var(--h-fg); color: #fff; stroke-width: 2.6; box-shadow: 0 0 0 5px rgba(255,255,255,.7);
+}
+.faq-news b { display: block; font-size: 17px; color: var(--h-fg); }
+/* A pitch, said with a smile: a little bigger, the punchline in the soft blue. */
+.faq-answer .faq-pitch { font-size: 17px; line-height: 1.55; }
+.faq-pitch b { color: var(--h-fg); }
+.faq-answer .faq-points { list-style: none; margin: 4px 0 16px; padding: 0; }
+.faq-points li { position: relative; padding-left: 44px; min-height: 30px; }
+.faq-points li + li { margin-top: 12px; }
+.faq-points i {
+  position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px;
+  background: var(--h-tint); color: var(--h-fg);
+}
+.faq-points svg { width: 16px; height: 16px; }
+.faq-answer .faq-checks {
+  list-style: none; columns: 2 250px; column-gap: 22px;
+  margin: 8px 0 4px; padding: 0;
+}
+.faq-checks li { break-inside: avoid; margin-bottom: 14px; display: flex; align-items: flex-start; gap: 10px; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+.faq-check { flex: none; display: grid; place-items: center; width: 22px; height: 22px; margin-top: 1px; border-radius: 999px;
+  background: var(--h-bg); color: var(--h-fg); }
+.faq-check svg { width: 13px; height: 13px; stroke-width: 2.4; }
+.faq-checks b { display: block; font-size: 14.5px; color: var(--text); }
+.faq-answer .faq-checks + .faq-note { margin-top: 24px; }
+.faq-answer .faq-checks + p { margin-top: 18px; padding-top: 22px; border-top: 1px solid var(--line); }
+.faq-answer .faq-points + .faq-note { margin-top: 22px; }
+/* What a card is: the kinds as their pills, with their icons, and the parts in a grid with the card form's tiles. */
+.faq-kinds { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px !important; }
+.faq-kinds .kind-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 4px 11px 4px 9px; }
+.faq-kinds .t-ico { width: 15px; height: 15px; }
+/* The chips stay in view while the card goes by (sticky up to its end), so any part can be pointed at from them. */
+.faq-answer .faq-parts {
+  list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 22px; padding: 10px 0;
+  position: sticky; top: 0; z-index: 3; background: var(--surface);
+}
+.faq-parts li {
+  display: inline-flex; align-items: center; gap: 7px; margin: 0; padding: 4px 12px 4px 4px; border-radius: 99px;
+  background: var(--surface); border: 1px solid var(--line); cursor: pointer; transition: background .15s, border-color .15s;
+}
+.faq-parts .type-tile { width: 26px; height: 26px; border-radius: 99px; }
+.faq-parts .type-tile svg { width: 15px; height: 15px; }
+.faq-parts b { font-size: 14px; font-weight: 600; color: var(--text); }
+.faq-parts li.on { background: var(--h-bg); border-color: var(--h-fg); }
+.faq-parts li:focus-visible { outline: 3px solid var(--h-bg); }
+/* The card with one of each part: the part pointed at (here or at its chip) fills and shows its tip above it. */
+.faq-anatomy-label { font-weight: 600; color: var(--text); margin: 0 0 10px !important; }
+.faq-anatomy-label span { font-weight: 400; color: var(--muted); font-size: 14px; margin-left: 4px; }
+.faq-anatomy-card { max-width: 560px; margin: 0 0 24px; padding: 22px 26px 26px; background: var(--surface);
+  box-shadow: 0 1px 2px rgb(0 0 0 / .06), 0 8px 24px rgb(0 0 0 / .10), 0 24px 48px -12px rgb(0 0 0 / .12); border: 1px solid var(--line); }
+.faq-anatomy-card h2 { margin: 10px 0 4px !important; }
+.faq-anatomy-card .kind-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 4px 11px 4px 9px; }
+.faq-anatomy-card .kind-pill .t-ico { width: 15px; height: 15px; }
+.faq-anatomy-part {
+  position: relative; margin: 6px -10px 0; padding: 8px 10px; border-radius: 12px; cursor: help; transition: background .15s;
+}
+.faq-anatomy-part.on { background: var(--h-tint); z-index: 2; }
+.faq-anatomy-tip {
+  position: absolute; left: 10px; bottom: calc(100% + 8px); width: max-content; max-width: 300px; display: none;
+  gap: 6px; align-items: baseline; flex-wrap: wrap; padding: 8px 12px; border-radius: 10px;
+  background: var(--text); color: var(--surface); font-size: 13.5px; line-height: 1.4; box-shadow: var(--shadow);
+}
+.faq-anatomy-tip::after { content: ""; position: absolute; left: 18px; top: 100%; border: 6px solid transparent; border-top-color: var(--text); }
+.faq-anatomy-tip svg { width: 14px; height: 14px; align-self: center; }
+.faq-anatomy-part.on .faq-anatomy-tip { display: flex; }
+.faq-anatomy-pic { height: 130px; border-radius: 14px; background: linear-gradient(#cfe0f5, #eef3fa 60%, #d9cfbf 60%); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 18px; }
+.faq-anatomy-video { height: 120px; border-radius: 14px; background: #2b2f36; display: grid; place-items: center; position: relative; }
+.faq-anatomy-video i { width: 48px; height: 48px; border-radius: 50%; background: #fffd; display: grid; place-items: center; }
+.faq-anatomy-video i::after { content: ""; margin-left: 4px; border-left: 15px solid #2b2f36; border-top: 9px solid transparent; border-bottom: 9px solid transparent; }
+.faq-anatomy-video span { position: absolute; left: 14px; bottom: 10px; color: #fffc; font-size: 12px; }
+.faq-anatomy-address { color: var(--h-fg); }
+
+/* The answers that play what they say, in CSS on copies of the real pieces (the card form, the search over a
+   company's cards, the widget), on the page's grey. Every piece runs on its demo's clock, so they stay in step, and they start
+   over when the answer is opened. With reduced motion nothing moves: the rules outside the keyframes are how each
+   demo ends. */
+.faq-demo {
+  margin: 22px 0 24px; padding: 22px; border-radius: 20px; background: var(--bg); font-size: 15px; line-height: 1.5;
+  pointer-events: none; user-select: none;
+}
+.faq-demo-input { display: grid; grid-template-columns: minmax(0, 1fr); flex: 1; min-width: 0; padding: 6px; }
+.faq-demo-input > * { grid-area: 1 / 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.faq-demo-placeholder { color: var(--faint); opacity: 0; }
+/* Typed out: the text uncovers a letter at a time. */
+.faq-demo-ask { width: fit-content; max-width: 100%; }
+
+/* The assistant (22 seconds): the card form's card, the field under it and the bar under that. An instruction is
+   typed and sent, the field works while the bar says the step, a list of tasks is typed into a new part, which
+   lights up. Then the card is still yours: a task is ticked and another typed by hand, and "Guardada" shows. */
+.faq-demo-assistant { --clock: 22s; }
+.faq-demo-assistant .faq-demo-placeholder { animation: faq-ask-placeholder var(--clock) infinite both; }
+.faq-demo-assistant .faq-demo-ask {
+  animation: faq-ask var(--clock) steps(var(--chars)) infinite both, faq-sent var(--clock) infinite both;
+}
+.faq-demo-top { display: flex; justify-content: flex-end; align-items: center; min-height: 36px; margin-bottom: 12px; }
+.faq-demo .faq-demo-top .undo-redo { box-shadow: 0 1px 2px rgba(30,30,20,.06); }
+.faq-demo .undo-redo > span { display: inline-flex; align-items: center; padding: 0 11px; color: var(--muted); opacity: .4; }
+.faq-demo .undo-redo > span:first-child { padding-left: 13px; }
+.faq-demo .undo-redo > span + span { padding-right: 13px; border-left: 1px solid #f0f0eb; }
+.faq-demo-assistant .undo-redo > .faq-demo-undo { opacity: 1; animation: faq-undo var(--clock) infinite both; }
+.faq-demo-assistant .faq-demo-saved { animation: faq-saved var(--clock) infinite both; }
+.faq-demo .builder { padding: 18px 32px 16px; }
+.faq-demo .kind-button { margin-bottom: 8px; }
+.faq-demo .part-text { white-space: normal; }
+.faq-demo :is(.parts, .faq-demo-new, .faq-demo-gone, .faq-demo-more) { grid-template-columns: minmax(0, 1fr); }
+.faq-demo-new { display: grid; margin-top: -14px; animation: faq-new var(--clock) infinite both; }
+.faq-demo-new > div, .faq-demo-gone > div { min-height: 0; overflow: hidden; margin: 0 -12px 0 -26px; }
+.faq-demo-new .part { margin: 14px 0 0; animation: faq-writing var(--clock) infinite both; }
+.faq-demo-typed {
+  width: fit-content; max-width: 100%;
+  animation: faq-typed var(--clock) steps(var(--chars)) infinite both; animation-delay: calc(var(--line) * .9s);
+}
+.faq-demo-check {
+  flex: none; display: grid; place-items: center; width: 15px; height: 15px; border-radius: 4px;
+  box-shadow: inset 0 0 0 1.5px #8f8f89; color: #fff;
+}
+.faq-demo-check .t-ico { width: 12px; height: 12px; stroke-width: 2.6; opacity: 0; }
+.faq-demo .faq-demo-ticked { background: var(--h-fg); box-shadow: none; animation: faq-tick var(--clock) infinite both; }
+.faq-demo-ticked .t-ico { opacity: 1; animation: faq-tick-mark var(--clock) infinite both; }
+.faq-demo .line span:last-child { min-width: 0; color: var(--text); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* Who's writing: a tag in the part's corner, the assistant's while it writes, yours while you do. */
+.faq-demo-who {
+  position: absolute; top: -11px; right: 14px; display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px;
+  border-radius: 999px; font-size: 12px; font-weight: 500; opacity: 0;
+}
+.faq-demo-who .t-ico { width: 12px; height: 12px; }
+.faq-demo-who-ai { background: var(--ai-mix); color: #fff; animation: faq-who-ai var(--clock) infinite both; }
+.faq-demo-who-ai .t-ico { fill: #fff; }
+.faq-demo-who-you { background: var(--h-bg); color: var(--h-fg); animation: faq-who-you var(--clock) infinite both; }
+.faq-demo-more { display: grid; animation: faq-more var(--clock) infinite both; }
+.faq-demo-more > div { min-height: 0; overflow: hidden; }
+.faq-demo-by-hand { width: fit-content; max-width: 100%; }
+.faq-demo-by-hand span:last-child { animation: faq-by-hand var(--clock) steps(var(--chars)) infinite both; }
+.faq-demo-assistant .ai-field { animation: faq-busy var(--clock) infinite both; }
+.faq-demo .ai-field-badge > * { grid-area: 1 / 1; }
+.faq-demo-assistant .ai-field-badge .t-ico { animation: faq-idle var(--clock) infinite both; }
+.faq-demo-assistant .ai-field-spin {
+  display: block; opacity: 0; animation: ai-spin .8s linear infinite, faq-working var(--clock) infinite both;
+}
+.faq-demo-end { display: grid; flex: none; }
+.faq-demo-end > * { grid-area: 1 / 1; }
+.faq-demo-end .ai-field-mic { animation: faq-idle var(--clock) infinite both; }
+.faq-demo-end .ai-field-stop { display: grid; opacity: 0; animation: faq-working var(--clock) infinite both; }
+.faq-demo .instruction-bar { opacity: 0; animation: faq-bar var(--clock) ease-out infinite both; }
+@keyframes faq-ask-placeholder { 0%, 4% { opacity: 1; } 4.01%, 43.99% { opacity: 0; } 44%, 100% { opacity: 1; } }
+@keyframes faq-ask {
+  0%, 4.5% { clip-path: inset(0 100% 0 0); } 17.5%, 43% { clip-path: inset(0); } 43.01%, 100% { clip-path: inset(0 100% 0 0); }
+}
+@keyframes faq-sent { 0%, 19.9% { color: var(--text); } 20%, 100% { color: var(--muted); } }
+@keyframes faq-busy {
+  0%, 19.9%, 43.01%, 100% { border-color: #e1e1da; box-shadow: 0 1px 2px rgba(0,0,0,.03); }
+  20%, 43% { border-color: #d6cff6; box-shadow: 0 0 0 4px rgba(176,153,239,.12); }
+}
+@keyframes faq-idle { 0%, 19.9%, 43.01%, 100% { opacity: 1; } 20%, 43% { opacity: 0; } }
+@keyframes faq-working { 0%, 19.9%, 43.01%, 100% { opacity: 0; } 20%, 43% { opacity: 1; } }
+@keyframes faq-bar { 0%, 20%, 43.5%, 100% { opacity: 0; transform: translateY(-4px); } 21.5%, 42% { opacity: 1; transform: none; } }
+@keyframes faq-new {
+  0%, 22% { grid-template-rows: 0fr; opacity: 0; } 24%, 93% { grid-template-rows: 1fr; opacity: 1; }
+  97%, 100% { grid-template-rows: 0fr; opacity: 0; }
+}
+@keyframes faq-writing {
+  0%, 42% { background: #fbfaff; box-shadow: 0 0 0 1.5px #e4ddfb; }
+  44% { background: var(--h-bg); box-shadow: none; } 52%, 55% { background: var(--surface); box-shadow: none; }
+  57%, 80% { background: #fafaf7; box-shadow: none; } 83%, 100% { background: var(--surface); box-shadow: none; }
+}
+@keyframes faq-typed { 0%, 24.5% { clip-path: inset(0 100% 0 0); } 28.5%, 100% { clip-path: inset(0); } }
+@keyframes faq-who-ai { 0%, 23%, 43.5%, 100% { opacity: 0; } 24.5%, 42% { opacity: 1; } }
+@keyframes faq-who-you { 0%, 55%, 81%, 100% { opacity: 0; } 56.5%, 79.5% { opacity: 1; } }
+@keyframes faq-tick {
+  0%, 59.9%, 97%, 100% { background: transparent; box-shadow: inset 0 0 0 1.5px #8f8f89; }
+  60%, 96.9% { background: var(--h-fg); box-shadow: none; }
+}
+@keyframes faq-tick-mark { 0%, 59.9%, 97%, 100% { opacity: 0; } 60%, 96.9% { opacity: 1; } }
+@keyframes faq-more { 0%, 63% { grid-template-rows: 0fr; } 65%, 100% { grid-template-rows: 1fr; } }
+@keyframes faq-by-hand { 0%, 65% { clip-path: inset(0 100% 0 0); } 76%, 100% { clip-path: inset(0); } }
+@keyframes faq-saved { 0%, 81% { opacity: 0; } 82.5%, 95% { opacity: 1; } 97%, 100% { opacity: 0; } }
+@keyframes faq-undo { 0%, 44%, 97%, 100% { opacity: .4; } 45%, 96% { opacity: 1; } }
+
+/* Undo (11 seconds): a part on the card form shows its grip and ×, the × takes it away, Deshacer is pressed and the
+   part comes back, lit up. */
+.faq-demo-recover { --clock: 11s; }
+.faq-demo-name { flex: none; white-space: nowrap; color: var(--text); }
+.faq-demo .line .faq-demo-role { color: var(--muted); font-size: 14px; }
+.faq-demo-gone { display: grid; margin-top: -14px; animation: faq-gone var(--clock) infinite both; }
+.faq-demo-gone .part { margin: 14px 0 0; animation: faq-doomed var(--clock) infinite both; }
+.faq-demo-gone :is(.part-grip, .part-remove) { animation: faq-hovered var(--clock) infinite both; }
+.faq-demo-gone .part-remove { animation-name: faq-hovered, faq-press-x; }
+.faq-demo-recover .undo-redo > .faq-demo-undo { animation: faq-recover-undo var(--clock) infinite both; }
+.faq-demo-recover .undo-redo > .faq-demo-redo { opacity: 1; animation: faq-recover-redo var(--clock) infinite both; }
+@keyframes faq-gone {
+  0%, 20% { grid-template-rows: 1fr; opacity: 1; } 25%, 45% { grid-template-rows: 0fr; opacity: 0; }
+  50%, 100% { grid-template-rows: 1fr; opacity: 1; }
+}
+@keyframes faq-doomed {
+  0%, 9% { background: var(--surface); } 11%, 20% { background: #fafaf7; } 25%, 47% { background: var(--surface); }
+  49% { background: var(--h-bg); } 64%, 100% { background: var(--surface); }
+}
+@keyframes faq-hovered { 0%, 9%, 24%, 100% { opacity: 0; } 11%, 21% { opacity: 1; } }
+@keyframes faq-press-x {
+  0%, 15.9%, 21%, 100% { background: transparent; color: var(--faint); } 16%, 20% { background: var(--hover); color: var(--text); }
+}
+@keyframes faq-recover-undo {
+  0%, 24%, 47%, 100% { opacity: .4; background: transparent; color: var(--muted); }
+  26%, 37.9% { opacity: 1; background: transparent; color: var(--muted); }
+  38%, 45% { opacity: 1; background: var(--hover); color: var(--text); }
+}
+@keyframes faq-recover-redo { 0%, 46.9%, 97%, 100% { opacity: .4; } 47%, 96% { opacity: 1; } }
+
+/* Adding a card (16 seconds), with the step it plays lit above it: on the company page + Agregar tarjeta is pressed
+   (1); on the card form a title is typed, and the + after the last part adds a text and then a person (2); the
+   person is dragged by its grip above the text (3). Both parts are one line high, so the drag moves each by one
+   part and its gap. */
+.faq-demo-add { --clock: 16s; --swap: 54px; }
+.faq-demo-steps { display: flex; gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; }
+.faq-demo-steps li {
+  display: grid; place-items: center; width: 26px; height: 26px; border-radius: 999px; background: var(--surface);
+  color: var(--faint); font-size: 13px; font-weight: 600; box-shadow: 0 1px 2px rgba(30,30,20,.06);
+}
+.faq-demo-step-1 { animation: faq-add-step-1 var(--clock) infinite both; }
+.faq-demo-step-2 { animation: faq-add-step-2 var(--clock) infinite both; }
+.faq-demo .faq-demo-step-3 { background: var(--h-bg); color: var(--h-fg); animation: faq-add-step-3 var(--clock) infinite both; }
+.faq-demo-scenes { display: grid; }
+.faq-demo-scenes > * { grid-area: 1 / 1; align-self: start; }
+.faq-demo-page { opacity: 0; visibility: hidden; animation: faq-add-page var(--clock) infinite both; }
+.faq-demo-page .page-top { margin-bottom: 16px; }
+.faq-demo-page .add-card { animation: faq-add-press var(--clock) infinite both; }
+.faq-demo-form { animation: faq-add-form var(--clock) infinite both; }
+.faq-demo-form .faq-demo-input { padding: 0; }
+.faq-demo-form .faq-demo-placeholder { animation: faq-add-placeholder var(--clock) infinite both; }
+.faq-demo-form .card-name .faq-demo-ask { animation: faq-add-title var(--clock) steps(var(--chars)) infinite both; }
+.faq-demo-added { display: grid; margin-top: -14px; }
+.faq-demo-added > div { min-height: 0; margin: 0 -12px 0 -26px; }
+.faq-demo-added .part { height: 40px; margin: 14px 0 0; white-space: nowrap; }
+.faq-demo-added .part-text, .faq-demo-added .line { overflow: hidden; text-overflow: ellipsis; padding: 0; }
+.faq-demo-added .line { height: 24px; }
+.faq-demo-added .line-av { width: 24px; height: 24px; font-size: 10px; }
+.faq-demo-added-text { animation: faq-add-text var(--clock) infinite both; }
+.faq-demo-added-text > div, .faq-demo-added-people > div { animation: faq-add-clip var(--clock) infinite both; }
+.faq-demo-added-text .faq-demo-ask { animation: faq-add-typed var(--clock) steps(var(--chars)) infinite both; }
+.faq-demo-added-people { animation: faq-add-people var(--clock) infinite both; }
+.faq-demo .faq-demo-below { transform: translateY(var(--swap)); animation: faq-add-below var(--clock) infinite both; }
+.faq-demo .faq-demo-dragged { transform: translateY(calc(-1 * var(--swap))); animation: faq-add-dragged var(--clock) infinite both; }
+.faq-demo-dragged .part-grip { animation: faq-add-grip var(--clock) infinite both; }
+.faq-demo .part-insert-last { margin-top: 14px; }
+.faq-demo .part-insert-btn { animation: faq-add-plus var(--clock) infinite both; }
+@keyframes faq-add-step-1 {
+  0%, 12.9%, 100% { background: var(--h-bg); color: var(--h-fg); } 13%, 99.9% { background: var(--surface); color: var(--faint); }
+}
+@keyframes faq-add-step-2 {
+  0%, 12.9%, 62%, 100% { background: var(--surface); color: var(--faint); } 13%, 61.9% { background: var(--h-bg); color: var(--h-fg); }
+}
+@keyframes faq-add-step-3 {
+  0%, 61.9%, 99.9% { background: var(--surface); color: var(--faint); } 62%, 99.8% { background: var(--h-bg); color: var(--h-fg); }
+}
+@keyframes faq-add-page {
+  0%, 11% { opacity: 1; visibility: visible; } 13%, 97% { opacity: 0; visibility: hidden; } 100% { opacity: 1; visibility: visible; }
+}
+@keyframes faq-add-form {
+  0%, 11% { opacity: 0; visibility: hidden; } 13%, 97% { opacity: 1; visibility: visible; } 100% { opacity: 0; visibility: hidden; }
+}
+@keyframes faq-add-press {
+  0%, 4% { color: var(--muted); transform: none; } 6%, 8% { color: var(--text); box-shadow: 0 3px 10px rgba(30,30,20,.08); transform: none; }
+  9% { color: var(--text); transform: scale(.94); } 10.5%, 100% { color: var(--text); transform: none; }
+}
+@keyframes faq-add-placeholder { 0%, 16% { opacity: 1; } 16.01%, 100% { opacity: 0; } }
+@keyframes faq-add-title { 0%, 16% { clip-path: inset(0 100% 0 0); } 25%, 100% { clip-path: inset(0); } }
+@keyframes faq-add-plus {
+  0%, 28%, 32%, 44%, 48%, 100% { background: var(--surface); transform: translateX(-50%); }
+  29.5%, 30.5%, 45.5%, 46.5% { background: var(--h-tint); transform: translateX(-50%) scale(.9); }
+}
+@keyframes faq-add-text { 0%, 31% { grid-template-rows: 0fr; opacity: 0; } 34%, 100% { grid-template-rows: 1fr; opacity: 1; } }
+@keyframes faq-add-people { 0%, 47% { grid-template-rows: 0fr; opacity: 0; } 50%, 100% { grid-template-rows: 1fr; opacity: 1; } }
+@keyframes faq-add-clip { 0%, 54.9% { overflow: hidden; } 55%, 100% { overflow: visible; } }
+@keyframes faq-add-typed { 0%, 34% { clip-path: inset(0 100% 0 0); } 42%, 100% { clip-path: inset(0); } }
+@keyframes faq-add-below {
+  0%, 31% { background: var(--surface); transform: none; } 34% { background: var(--h-bg); transform: none; }
+  42%, 68% { background: var(--surface); transform: none; } 78%, 100% { background: var(--surface); transform: translateY(var(--swap)); }
+}
+@keyframes faq-add-dragged {
+  0%, 47% { background: var(--surface); box-shadow: none; transform: none; } 50% { background: var(--h-bg); box-shadow: none; transform: none; }
+  58%, 62% { background: var(--surface); box-shadow: none; transform: none; }
+  64%, 66% { background: #fafaf7; box-shadow: none; transform: none; }
+  68%, 78% { background: var(--surface); box-shadow: 0 12px 32px rgba(30,30,20,.14), 0 0 0 2px var(--h-bg); }
+  68% { transform: none; } 78% { transform: translateY(calc(-1 * var(--swap))); }
+  81%, 100% { background: var(--surface); box-shadow: none; transform: translateY(calc(-1 * var(--swap))); }
+}
+@keyframes faq-add-grip {
+  0%, 63%, 82%, 100% { opacity: 0; background: transparent; } 65%, 66.9% { opacity: 1; background: transparent; }
+  67%, 80% { opacity: 1; background: var(--hover); color: var(--text); }
+}
+
+/* The search (14 seconds): the box over a company's cards and its list. A question is typed and sent, the box works,
+   and the cards found take the list's place, each with its reason; then the box empties and the list comes back. */
+.faq-demo-search { --clock: 14s; }
+.faq-demo-search .ai-field { margin-bottom: 14px; }
+.faq-demo-search .faq-demo-placeholder { animation: faq-query-placeholder var(--clock) infinite both; }
+.faq-demo-search .faq-demo-ask {
+  animation: faq-query var(--clock) steps(var(--chars)) infinite both, faq-searching var(--clock) infinite both;
+}
+.faq-demo-searching {
+  position: absolute; left: 24px; right: 24px; bottom: 0; height: 2px; border-radius: 2px; opacity: 0;
+  background: linear-gradient(90deg, var(--ai-blue), var(--ai-violet), var(--ai-lilac)) no-repeat -60% 0 / 35% 100%, #ece8fb;
+  animation: search-bar 1.3s ease-in-out infinite, faq-search-bar var(--clock) infinite both;
+}
+.faq-demo-search .ai-field-mic { animation: faq-search-mic var(--clock) infinite both; }
+.faq-demo-found .entry-peek { white-space: normal; }
+.faq-demo-lists { display: grid; }
+.faq-demo-lists > * { grid-area: 1 / 1; align-self: start; }
+.faq-demo-all { opacity: 0; visibility: hidden; animation: faq-all var(--clock) infinite both; }
+.faq-demo-found { animation: faq-found var(--clock) infinite both; }
+.faq-demo-found .entry { animation: faq-found-row var(--clock) infinite both; }
+.faq-demo-found .entry + .entry { animation-delay: .25s; }
+@keyframes faq-query-placeholder { 0%, 5% { opacity: 1; } 5.01%, 88.99% { opacity: 0; } 89%, 100% { opacity: 1; } }
+@keyframes faq-query {
+  0%, 6% { clip-path: inset(0 100% 0 0); } 24%, 88% { clip-path: inset(0); } 88.01%, 100% { clip-path: inset(0 100% 0 0); }
+}
+@keyframes faq-searching { 0%, 27.9%, 42%, 100% { color: var(--text); } 28%, 41.9% { color: #b9b9b0; } }
+@keyframes faq-search-mic { 0%, 27.9%, 42%, 100% { opacity: 1; } 28%, 41.9% { opacity: 0; } }
+@keyframes faq-search-bar { 0%, 27.9%, 42%, 100% { opacity: 0; } 28%, 41.9% { opacity: 1; } }
+@keyframes faq-all {
+  0%, 42% { opacity: 1; visibility: visible; } 44%, 89% { opacity: 0; visibility: hidden; }
+  92%, 100% { opacity: 1; visibility: visible; }
+}
+@keyframes faq-found { 0%, 42% { opacity: 0; } 44%, 88% { opacity: 1; } 90%, 100% { opacity: 0; } }
+@keyframes faq-found-row { 0%, 43% { opacity: 0; transform: translateY(6px); } 46%, 100% { opacity: 1; transform: none; } }
+/* The widget (14 seconds): its round button and its panel. The button is pressed and the panel opens, a question is
+   typed and sent, the dots show, the answer arrives, and the button closes it again. */
+.faq-demo-widget { --clock: 14s; }
+.faq-demo .faq-demo-ai { position: relative; right: auto; bottom: auto; z-index: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 16px; }
+.faq-demo-ai .ai-panel {
+  position: static; display: flex; width: min(380px, 100%); height: auto; animation: faq-widget-panel var(--clock) infinite both;
+}
+.faq-demo-ai .ai-thread { flex: none; height: 200px; justify-content: flex-end; overflow: hidden; }
+.faq-demo-ai .ai-me { animation: faq-widget-me var(--clock) infinite both; }
+.faq-demo-reply { display: grid; }
+.faq-demo-reply > * { grid-area: 1 / 1; justify-self: start; align-self: end; }
+.faq-demo-ai .ai-typing { display: flex; opacity: 0; animation: faq-widget-typing var(--clock) infinite both; }
+.faq-demo-ai .ai-it { animation: faq-widget-answer var(--clock) infinite both; }
+.faq-demo-ai .ai-field { align-items: center; }
+.faq-demo-ai .faq-demo-placeholder { opacity: 1; animation: faq-widget-placeholder var(--clock) infinite both; }
+.faq-demo-ai .faq-demo-ask {
+  clip-path: inset(0 100% 0 0); animation: faq-widget-ask var(--clock) steps(var(--chars)) infinite both;
+}
+.faq-demo-ai .ai-launcher { display: grid; animation: faq-widget-press var(--clock) infinite both; }
+.faq-demo-ai .ai-launcher > * { grid-area: 1 / 1; display: grid; }
+.faq-demo-ai .ai-chat { opacity: 0; animation: faq-widget-chat var(--clock) infinite both; }
+.faq-demo-ai .ai-x { opacity: 1; animation: faq-widget-x var(--clock) infinite both; }
+@keyframes faq-widget-panel {
+  0%, 6% { opacity: 0; visibility: hidden; transform: translateY(8px) scale(.98); }
+  8%, 85% { opacity: 1; visibility: visible; transform: none; }
+  87%, 100% { opacity: 0; visibility: hidden; transform: translateY(8px) scale(.98); }
+}
+@keyframes faq-widget-press {
+  0%, 4.5%, 7%, 83.5%, 86%, 100% { transform: none; } 5.5%, 84.5% { transform: scale(.9); }
+}
+@keyframes faq-widget-chat { 0%, 6.9% { opacity: 1; } 7%, 85.9% { opacity: 0; } 86%, 100% { opacity: 1; } }
+@keyframes faq-widget-x { 0%, 6.9% { opacity: 0; } 7%, 85.9% { opacity: 1; } 86%, 100% { opacity: 0; } }
+@keyframes faq-widget-placeholder { 0%, 11% { opacity: 1; } 11.01%, 31.99% { opacity: 0; } 32%, 100% { opacity: 1; } }
+@keyframes faq-widget-ask {
+  0%, 12% { clip-path: inset(0 100% 0 0); } 28%, 31.99% { clip-path: inset(0); } 32%, 100% { clip-path: inset(0 100% 0 0); }
+}
+@keyframes faq-widget-me { 0%, 31.99% { opacity: 0; transform: translateY(6px); } 33.5%, 100% { opacity: 1; transform: none; } }
+@keyframes faq-widget-typing { 0%, 33.99% { opacity: 0; } 35%, 49.99% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes faq-widget-answer { 0%, 49.99% { opacity: 0; transform: translateY(6px); } 51.5%, 100% { opacity: 1; transform: none; } }
+/* Contanos (14 seconds): the end of a page with the footer's line. Contanos is pressed and its modal opens, an idea is
+   typed and sent, the spinner works and the modal says thanks; Listo closes it. */
+.faq-demo-contanos { --clock: 14s; }
+.faq-demo-screen { position: relative; display: grid; min-height: 390px; border-radius: 14px; overflow: hidden; }
+.faq-demo-screen > * { grid-area: 1 / 1; }
+.faq-demo-backdrop { background: rgba(40,35,20,.2); opacity: 0; animation: faq-contanos-backdrop var(--clock) infinite both; }
+.faq-demo .faq-demo-modal {
+  position: relative; align-self: start; justify-self: center; margin-top: 20px; width: min(400px, calc(100% - 32px)); max-height: none; overflow: hidden;
+  opacity: 1; transform: none; transition: none; animation: faq-contanos-modal var(--clock) infinite both;
+}
+.faq-demo-modal .modal-close { cursor: default; }
+.faq-demo-views { display: grid; }
+.faq-demo-views > * { grid-area: 1 / 1; }
+.faq-demo-form-view { visibility: hidden; animation: faq-contanos-form var(--clock) infinite both; }
+.faq-demo-thanks-view { animation: faq-contanos-thanks var(--clock) infinite both; }
+.faq-demo-box {
+  position: relative; grid-column: 1 / -1; display: flex; min-height: 7.5em; padding: 9px 12px; border: 1px solid var(--h-fg);
+  border-radius: 12px; background: var(--surface); box-shadow: 0 0 0 3px var(--h-bg);
+}
+.faq-demo-box .faq-demo-input { align-self: start; padding: 0; }
+.faq-demo-box .faq-demo-placeholder { white-space: normal; opacity: 1; animation: faq-contanos-placeholder var(--clock) infinite both; }
+.faq-demo-box .faq-demo-ask { animation: faq-contanos-ask var(--clock) steps(var(--chars)) infinite both; }
+.faq-demo-box .faq-demo-input { animation: faq-contanos-busy var(--clock) infinite both; }
+.faq-demo-spinner {
+  position: absolute; inset: 0; margin: auto; width: 28px; height: 28px; border-radius: 50%; opacity: 0;
+  border: 3px solid var(--accent-soft); border-top-color: var(--accent);
+  animation: ai-spin .8s linear infinite, faq-contanos-spinner var(--clock) infinite both;
+}
+.faq-demo-contanos .faq-demo-send { display: inline-grid; animation: faq-contanos-send var(--clock) infinite both; }
+.faq-demo-contanos .faq-demo-send > * { grid-area: 1 / 1; }
+.faq-demo-contanos .faq-demo-send > :last-child { opacity: 0; animation: faq-contanos-sending var(--clock) infinite both; }
+.faq-demo-contanos .faq-demo-send > :first-child { animation: faq-contanos-send-label var(--clock) infinite both; }
+.faq-demo-done { animation: faq-contanos-done var(--clock) infinite both; }
+.faq-demo-foot { align-self: end; margin: 0 0 14px; }
+.faq-demo-foot .site-foot-link { animation: faq-contanos-link var(--clock) infinite both; }
+@keyframes faq-contanos-link {
+  0%, 3% { text-decoration: none; transform: none; } 4%, 8% { text-decoration: underline; transform: none; }
+  6% { text-decoration: underline; transform: scale(.94); } 9%, 100% { text-decoration: none; transform: none; }
+}
+@keyframes faq-contanos-backdrop { 0%, 8% { opacity: 0; } 10%, 83% { opacity: 1; } 85%, 100% { opacity: 0; } }
+@keyframes faq-contanos-modal {
+  0%, 8% { opacity: 0; transform: translateY(8px) scale(.98); } 10%, 83% { opacity: 1; transform: none; }
+  85%, 100% { opacity: 0; transform: translateY(8px) scale(.98); }
+}
+@keyframes faq-contanos-form { 0%, 58.9% { visibility: visible; } 59%, 100% { visibility: hidden; } }
+@keyframes faq-contanos-thanks { 0%, 58.9% { visibility: hidden; } 59%, 100% { visibility: visible; } }
+@keyframes faq-contanos-placeholder { 0%, 14% { opacity: 1; } 14.01%, 100% { opacity: 0; } }
+@keyframes faq-contanos-ask { 0%, 14% { clip-path: inset(0 100% 0 0); } 36%, 100% { clip-path: inset(0); } }
+@keyframes faq-contanos-busy { 0%, 46.9% { visibility: visible; } 47%, 100% { visibility: hidden; } }
+@keyframes faq-contanos-spinner { 0%, 46.9%, 59%, 100% { opacity: 0; } 47%, 58.9% { opacity: 1; } }
+@keyframes faq-contanos-send { 0%, 43%, 47%, 100% { transform: none; } 45% { transform: scale(.94); } }
+@keyframes faq-contanos-send-label { 0%, 46.9%, 59%, 100% { opacity: 1; } 47%, 58.9% { opacity: 0; } }
+@keyframes faq-contanos-sending { 0%, 46.9%, 59%, 100% { opacity: 0; } 47%, 58.9% { opacity: 1; } }
+@keyframes faq-contanos-done { 0%, 78%, 82%, 100% { transform: none; } 80% { transform: scale(.94); } }
+
+/* The thumbs (16 seconds): the line under a card's field. A thumb up opens its card, a comment is typed and sent, and
+   the line says thanks; then the same with a thumb down. */
+.faq-demo-thumbs { --clock: 16s; }
+.faq-demo-thumbs .feedback { margin: 0; }
+.faq-demo-q { display: grid; margin-right: 4px; }
+.faq-demo-q > * { grid-area: 1 / 1; justify-self: end; }
+.faq-demo-q > :first-child { opacity: 0; animation: faq-thumbs-question var(--clock) infinite both; }
+.faq-demo-q > :last-child { animation: faq-thumbs-thanks var(--clock) infinite both; }
+.faq-demo-vote-up { animation: faq-thumbs-up var(--clock) infinite both; }
+.faq-demo-vote-down { animation: faq-thumbs-down var(--clock) infinite both; }
+.faq-demo-cards { display: grid; }
+.faq-demo-cards > * { grid-area: 1 / 1; display: grid; grid-template-rows: 0fr; opacity: 0; }
+.faq-demo-cards > * > div { min-height: 0; overflow: hidden; margin: 0 -12px; padding: 0 12px 12px; }
+.faq-demo-card-up { animation: faq-thumbs-card-up var(--clock) infinite both; }
+.faq-demo-card-down { animation: faq-thumbs-card-down var(--clock) infinite both; }
+.faq-demo .feedback-card { animation: none; }
+.faq-demo-thumbs .faq-demo-input { padding: 0; min-height: 44px; font-size: 14px; }
+.faq-demo-thumbs .faq-demo-placeholder { opacity: 1; animation: faq-thumbs-placeholder var(--clock) infinite both; }
+.faq-demo-thumbs .faq-demo-ask { animation: faq-thumbs-ask var(--clock) steps(var(--chars)) infinite both; }
+.faq-demo-card-down :is(.faq-demo-placeholder, .faq-demo-ask, .faq-demo-send) { animation-delay: calc(var(--clock) / -2); }
+.faq-demo-thumbs .faq-demo-send { animation: faq-thumbs-send var(--clock) infinite both; }
+@keyframes faq-thumbs-question { 0%, 27.9%, 46%, 77.9%, 96%, 100% { opacity: 1; } 28%, 45.9%, 78%, 95.9% { opacity: 0; } }
+@keyframes faq-thumbs-thanks { 0%, 27.9%, 46%, 77.9%, 96%, 100% { opacity: 0; } 28%, 45.9%, 78%, 95.9% { opacity: 1; } }
+@keyframes faq-thumbs-up {
+  0%, 3.9%, 28%, 100% { background: transparent; color: var(--faint); transform: none; }
+  4%, 27.9% { background: var(--hover); color: var(--text); } 4% { transform: scale(.9); } 6% { transform: none; }
+}
+@keyframes faq-thumbs-down {
+  0%, 53.9%, 78%, 100% { background: transparent; color: var(--faint); transform: none; }
+  54%, 77.9% { background: var(--hover); color: var(--text); } 54% { transform: scale(.9); } 56% { transform: none; }
+}
+@keyframes faq-thumbs-card-up {
+  0%, 4% { grid-template-rows: 0fr; opacity: 0; } 7%, 27% { grid-template-rows: 1fr; opacity: 1; }
+  29%, 100% { grid-template-rows: 0fr; opacity: 0; }
+}
+@keyframes faq-thumbs-card-down {
+  0%, 54% { grid-template-rows: 0fr; opacity: 0; } 57%, 77% { grid-template-rows: 1fr; opacity: 1; }
+  79%, 100% { grid-template-rows: 0fr; opacity: 0; }
+}
+@keyframes faq-thumbs-placeholder { 0%, 9% { opacity: 1; } 9.01%, 49.99% { opacity: 0; } 50%, 100% { opacity: 1; } }
+@keyframes faq-thumbs-ask { 0%, 9% { clip-path: inset(0 100% 0 0); } 20%, 49.99% { clip-path: inset(0); } 50%, 100% { clip-path: inset(0 100% 0 0); } }
+@keyframes faq-thumbs-send { 0%, 23%, 27%, 100% { transform: none; } 25% { transform: scale(.94); } }
+@media (prefers-reduced-motion: reduce) {
+  .faq-demo *, .faq-demo .ai-field::before { animation: none !important; }
+  .faq-demo .instruction-bar { display: none; }
+}
+/* The welcome opens under the home page's sky, at the same hour. */
+.faq-sky { position: relative; height: 120px; margin: -36px -44px 24px; border-radius: 24px 24px 0 0; overflow: hidden;
+  background: linear-gradient(var(--h-tint), var(--surface)); }
+.faq-sky .cordillera-moon-cut { fill: var(--h-tint); }
+.faq-sky .greeting { right: auto; left: 44px; top: 34px; }
+@media (max-width: 760px) {
+  .faq-layout { grid-template-columns: minmax(0, 1fr); }
+  .faq-side { position: static; }
+  .faq-content { padding: 28px 24px; }
+  .faq-sky { margin: -28px -24px 20px; }
+  .faq-sky .greeting { left: 24px; }
+  .faq-demo { padding: 14px; margin-left: -10px; margin-right: -10px; }
+  .faq-demo .builder { padding: 16px 18px 14px 28px; }
+  .faq-demo .entry { padding: 12px 12px 12px 14px; gap: 12px; }
+  .faq-demo .entry-when { display: none; }
+}

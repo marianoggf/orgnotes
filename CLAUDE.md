@@ -22,7 +22,11 @@ screens.
   Spanish, and it lives in `config/locales/es.yml`, never hard-coded in views.
 - Hotwire (Turbo + Stimulus) with importmap. No Node, no build step.
 - Minitest with fixtures. Every model and controller change comes with its tests.
-- Pull request descriptions follow `.github/pull_request_template.md` (decision 22).
+- Pull request descriptions follow `.github/pull_request_template.md` (decision 22). Use the template for both
+  creation and updates; project hooks reject incomplete `gh pr create` and body-changing `gh pr edit` commands, and
+  the PR description check catches changes made outside the CLI hooks.
+- Orgnotes ideas and feedback go to Mariano's personal Linear workspace (`marianoggf`), never GitHub issues. Use
+  `.claude/skills/orgnotes-linear-backlog`; the global `feature-idea` skill routes this repo there too.
 - `docs/qa/` holds the paths to try by hand, one checklist per flow: numbered steps, each with what should be seen.
   A change that makes one wrong fixes it in the same commit. Add a step or a checklist only for what the tests
   can't reach (a real outside service, what the browser shows) or for a bug that got past them, never for every
@@ -32,6 +36,12 @@ screens.
   `TODO: try … — would …` in the checklist, saying what to try and what it would change, add or remove. When
   `/merge-and-close` runs, before merging, tell the user about every such TODO (`grep -rn TODO docs/qa`), marking
   the ones this branch added, and ask whether to merge anyway.
+- The FAQ (`/faq`, `faqs.show` in `config/locales/es.yml`) tells the users how the app works and what it promises.
+  A change to what users see or to what the FAQ promises (security, backups, the assistant, search, undo) updates
+  the FAQ answer it makes wrong or incomplete, in the same branch, unless the branch already did. When
+  `/merge-and-close` runs, before merging, take a short look: read the question titles in `faqs.show.questions`
+  against `git diff --stat origin/main...HEAD`, and only open an answer whose topic the diff touches. Fix what
+  it now gets wrong, or say in one line that nothing needed changing.
 - `bin/ci` must pass before a commit: RuboCop (omakase), Brakeman, bundler-audit, tests, seeds.
 - Once `bin/ci` passes, commit and push without asking, on any branch (plain pushes, no force-push or rebase).
   Opening, merging or closing a pull request still needs an explicit ask.

@@ -1,0 +1,80 @@
+<%# What a card is: the kinds a card can have, as their pills, and every part it can hold, with the icon the card form
+    gives it. Both come from the app itself, so the answer stays true when a kind or a part is added. %>
+<p class="faq-kinds">
+  <% Kind.ordered.each do |kind| %>
+    <span class="kind-pill" style="--kind: <%= kind.color %>"><%= icon(kind.icon) %><%= kind.name %></span>
+  <% end %>
+</p>
+<%= faq_t("faqs.show.questions.cards.parts_html") %>
+<%# The parts as chips, and below them a card that has one of each. Pointing at a chip or at a part of the card
+    lights both and shows what the part is for (the anatomy controller). %>
+<% anatomy = "faqs.show.questions.cards.anatomy" %>
+<div class="faq-anatomy" data-controller="anatomy">
+  <ul class="faq-parts">
+    <% Block::TYPES.each do |type| %>
+      <li tabindex="0" data-part="<%= type %>" data-action="mouseenter->anatomy#show mouseleave->anatomy#hide focus->anatomy#show blur->anatomy#hide click->anatomy#reveal">
+        <span class="type-tile"><%= icon(type) %></span><b><%= t("blocks.types.#{type}") %></b>
+      </li>
+    <% end %>
+  </ul>
+  <p class="faq-anatomy-label"><%= t("#{anatomy}.label") %> <span><%= t("#{anatomy}.hint") %></span></p>
+  <section class="card section faq-anatomy-card">
+    <span class="kind-pill" style="--kind: #9c5b2e"><%= icon(:house) %><%= t("#{anatomy}.kind") %></span>
+    <h2><%= t("#{anatomy}.title") %></h2>
+    <% Block::TYPES.each do |type| %>
+      <div class="card-part faq-anatomy-part" data-part="<%= type %>" data-action="mouseenter->anatomy#show mouseleave->anatomy#hide click->anatomy#show">
+        <span class="faq-anatomy-tip" role="tooltip"><%= icon(type) %><b><%= t("blocks.types.#{type}") %></b><%= t("faqs.show.questions.cards.part_kinds.#{type}") %></span>
+        <%= render "faqs/answers/anatomy/#{type}", content: t("#{anatomy}.parts.#{type}") %>
+      </div>
+    <% end %>
+  </section>
+</div>
+<%= faq_t("faqs.show.questions.cards.steps_html") %>
+<%# Adding a card, played in CSS on copies of the company page and the card form (decision 55), with the step it
+    plays lit above it: + Agregar tarjeta is pressed (1), a title is typed and two parts are added with the + after
+    the last one (2), and the second is dragged above the first by its grip (3). It loops; with reduced motion it
+    stays at the card as it ends. %>
+<% demo = "faqs.show.questions.cards.demo" %>
+<% title = t("#{demo}.title") %>
+<% text = t("#{demo}.text") %>
+<% person = t("#{demo}.person") %>
+<div class="faq-demo faq-demo-add" aria-hidden="true">
+  <ol class="faq-demo-steps">
+    <% 1.upto(3) do |step| %><li class="faq-demo-step-<%= step %>"><%= step %></li><% end %>
+  </ol>
+  <div class="faq-demo-scenes">
+    <div class="faq-demo-page">
+      <div class="page-top"><span class="back"><%= t("organizations.show.back") %></span><span class="add-card"><%= t("organizations.show.add_topic") %></span></div>
+      <ol class="entry-list">
+        <% t("#{demo}.existing").zip([ [ "#b83280", :decision ], [ "#6b6b66", :info ] ]).each do |card, (color, icon_name)| %>
+          <%= render "faqs/demo_entry", card: card, color: color, icon_name: icon_name, peek: card[:peek] %>
+        <% end %>
+      </ol>
+    </div>
+    <div class="card section builder faq-demo-form">
+      <span class="kind-button" style="--kind: #9c5b2e"><%= t("#{demo}.kind") %><%= icon(:down) %></span>
+      <div class="card-name faq-demo-input">
+        <span class="faq-demo-placeholder"><%= t("topics.edit.name") %></span>
+        <span class="faq-demo-ask" style="--chars: <%= title.length %>"><%= title %></span>
+      </div>
+      <div class="parts">
+        <div class="faq-demo-added faq-demo-added-text">
+          <div>
+            <div class="part faq-demo-below">
+              <div class="part-text"><span class="faq-demo-ask" style="--chars: <%= text.length %>"><%= text %></span></div>
+            </div>
+          </div>
+        </div>
+        <div class="faq-demo-added faq-demo-added-people">
+          <div>
+            <div class="part faq-demo-dragged">
+              <span class="part-grip"><%= icon(:grip) %></span>
+              <div class="line"><span class="monogram line-av"><%= initials_for(person) %></span><span class="faq-demo-name"><%= person %></span><span class="faq-demo-role"><%= t("#{demo}.role") %></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="part-insert part-insert-last"><span class="part-insert-btn"><%= icon(:plus) %></span></div>
+    </div>
+  </div>
+</div>
