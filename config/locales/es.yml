@@ -394,6 +394,12 @@ es:
             <span class="faq-btn faq-btn-round faq-btn-ai">%{mic}</span>.</li>
             <li>Mandala con <kbd>Enter</kbd>. Te contesta en una burbuja, y podés seguir preguntando.</li>
             </ol>
+          demo:
+            organization: El Ombú
+            question: ¿Quién nos lleva los balances?
+            answer: >-
+              Marta Ruiz, la contadora del estudio: lleva los balances y presenta las declaraciones juradas. Está en la
+              tarjeta Contador.
           more_html: >-
             <p>Se sabe de memoria todas las tarjetas de la empresa, así que no hace falta que le expliques nada:
             “¿quién es nuestro contador?”, “¿cuándo vence el alquiler?”, “¿qué decidimos en la última reunión?”. Te

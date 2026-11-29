@@ -76,7 +76,7 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the assistant's, the search's and the undo's answers each play an animation of the real pieces, with nothing to press" do
+  test "the assistant's, the search's, the undo's and the widget's answers each play an animation of the real pieces, with nothing to press" do
     sign_in_as users(:mariano)
 
     get faq_url
@@ -106,6 +106,14 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       assert_select ".line-av", "MR"
       assert_select ".faq-demo-gone .part-remove"
       assert_select ".faq-demo-undo"
+    end
+    assert_select ".faq-panel[data-id='widget'] .faq-demo-widget[aria-hidden='true']" do
+      assert_select ".ai-launcher .ai-chat"
+      assert_select ".ai-head", "Asistente"
+      assert_select ".ai-me", "¿Quién nos lleva los balances?"
+      assert_select ".ai-it", /Está en la tarjeta Contador/
+      assert_select ".ai-field .faq-demo-placeholder", "Preguntame sobre El Ombú"
+      assert_select ".ai-field .faq-demo-ask", "¿Quién nos lleva los balances?"
     end
     assert_select ".faq-demo a, .faq-demo button, .faq-demo input, .faq-demo textarea", 0
   end
