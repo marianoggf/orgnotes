@@ -1,13 +1,15 @@
 <% content_for :depth, 0 %>
 <div data-controller="filter">
   <% part = part_of_day %>
-  <div class="list-head" data-part="<%= part %>">
+  <% welcome = !Current.user.welcome_closed_at? %>
+  <div class="list-head" data-part="<%= part %>"
+    <%= tag.attributes(data: { controller: "welcome", welcome_faq_value: faq_path }) if welcome %>>
     <%= render "shared/me" %>
     <div class="scene">
-      <%= render "organizations/cordillera", part: part %>
+      <%= render "organizations/cordillera", part: part, welcome: welcome %>
       <p class="greeting"><%= t(".greeting.#{part}") %></p>
     </div>
-    <%= render "organizations/welcome" unless Current.user.welcome_closed_at? %>
+    <%= render "organizations/welcome" if welcome %>
     <h1><%= t(".question") %></h1>
     <input class="search" type="search" placeholder="<%= t(".search") %>" aria-label="<%= t(".search") %>"
       data-filter-target="input" data-action="input->filter#filter">

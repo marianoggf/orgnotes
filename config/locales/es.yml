@@ -71,9 +71,11 @@ es:
 
   organizations:
     welcome:
-      intro: "Esto es nuevo para vos: las empresas de la familia, sus tarjetas y un asistente que las conoce de memoria."
-      nudge_html: "Sé que por ahí la tecnología no es lo tuyo. ¿Por qué no mirás %{link} primero?"
+      ask_html: "Esto es nuevo para vos y sé que por ahí la tecnología no es lo tuyo. ¿Por qué no mirás %{link} primero?"
       link: esta página
+      tease: "¿Sos medio cabeza de termo, ah?"
+      regret: Si te arrepentís, acá está el botón para ir a esa página y aprender más de la app.
+      point: Acá, ese. Siempre va a estar disponible para cuando lo necesites.
       close: Cerrar
     index:
       greeting:

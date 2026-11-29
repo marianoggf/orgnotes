@@ -73,32 +73,64 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
 [data-part="night"] .cordillera-far { fill: #cfd6e6; }
 [data-part="night"] .cordillera-near { fill: #b3bfd6; }
 [data-part="night"] .greeting { color: #7d89ad; }
-/* The welcome, a bubble out of the mountains, under the sun, until it's closed (decision 56). The question and the
-   search move down to make room for it. */
-.list-head:has(.welcome) h1 { margin: 64px 0 76px; }
+/* The welcome (decision 56): a sun with a face rises with sunglasses, takes them off and smiles, and its bubbles come
+   out under it. The steps are classes the welcome controller puts on the header; without it, only the first bubble.
+   The question and the search move down to make room. */
+.list-head:not(.is-done):has(.welcome) h1 { margin: 64px 0 76px; }
+.list-head h1 { transition: margin .6s ease; }
+.sun-buddy { transition: transform .9s cubic-bezier(.3, .7, .3, 1), opacity .6s; }
+.sun-buddy-body { transform: translateY(130px); transition: transform 1.6s cubic-bezier(.2, .8, .3, 1); }
+.is-up .sun-buddy-body { transform: none; }
+.sun-buddy-face { fill: #f6d39a; }
+.sun-buddy-eyes { fill: #5b3a1e; transform-box: fill-box; transform-origin: center; animation: sun-blink 4s infinite 3.4s; }
+.sun-buddy-mouth, .sun-buddy-smile { fill: none; stroke: #8a5a2b; stroke-width: 3.5; stroke-linecap: round; transition: opacity .5s; }
+.sun-buddy-smile, .is-smiling .sun-buddy-mouth { opacity: 0; }
+.is-smiling .sun-buddy-smile { opacity: 1; }
+.sun-buddy-glasses { fill: #2b2b33; stroke: #2b2b33; stroke-width: 3; stroke-linecap: round;
+  transform-box: fill-box; transform-origin: center; transition: transform .8s ease-in, opacity .8s ease-in; }
+.is-unglassed .sun-buddy-glasses { transform: translate(40px, -60px) rotate(25deg); opacity: 0; }
+.sun-buddy-arms { fill: #ecb862; stroke: #ecb862; stroke-width: 6; stroke-linecap: round; opacity: 0; transition: opacity .4s; }
+.sun-buddy-arms path { fill: none; }
+.is-pointing .sun-buddy-arms { opacity: 1; transition-delay: .8s; }
+.is-pointing .scene { z-index: 3; }
+.is-pointing .sun-buddy-ground { display: none; }
+[data-controller~="welcome"] .cordillera { overflow: visible; }
+.is-done .sun-buddy { opacity: 0; }
+[data-controller~="welcome"]:not(.is-done) :is(.cordillera-sun, .cordillera-moon-cut) { opacity: 0; }
+.cordillera-sun, .cordillera-moon-cut { transition: opacity .8s .3s; }
+@keyframes sun-blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(.1); } }
+
 .welcome {
-  position: absolute; z-index: 2; right: 3%; top: 92px; width: 380px; padding: 12px 34px 12px 16px;
+  display: none; position: absolute; z-index: 4; right: 16px; top: 92px; width: 380px; padding: 12px 34px 12px 16px;
   background: var(--surface); border-radius: 16px; box-shadow: var(--shadow), 0 0 0 1px var(--line);
-  font-size: 14px; line-height: 1.45;
+  font-size: 14px; line-height: 1.45; transform-origin: 70% 0; animation: welcome-pop .35s cubic-bezier(.3, 1.4, .5, 1);
 }
 .welcome::before {
-  content: ""; position: absolute; top: -7px; right: 26%; width: 14px; height: 14px; background: var(--surface);
+  content: ""; position: absolute; top: -7px; right: 89px; width: 14px; height: 14px; background: var(--surface);
   transform: rotate(45deg); box-shadow: -1px -1px 0 var(--line);
 }
+.welcome[data-bubble="ask"], [data-showing="ask"] .welcome[data-bubble="ask"], [data-showing="tease"] .welcome[data-bubble="tease"],
+[data-showing="regret"] .welcome[data-bubble="regret"], [data-showing="point"] .welcome[data-bubble="point"] { display: block; }
+[data-showing]:not([data-showing="ask"]) .welcome[data-bubble="ask"] { display: none; }
+.welcome[data-bubble="tease"] { width: auto; }
+.welcome[data-bubble="point"] { width: 260px; z-index: 61; }
 .welcome p { margin: 0; }
-.welcome p + p { margin-top: 6px; }
 .welcome a { color: var(--accent); font-weight: 600; }
 .welcome a:hover { text-decoration: underline; }
 .welcome-close {
-  position: absolute; top: 6px; right: 6px; border: 0; background: none; cursor: pointer; color: var(--faint); font-size: 18px; line-height: 1;
-  padding: 2px 6px; border-radius: 99px;
+  position: absolute; top: 6px; right: 6px; border: 0; background: none; cursor: pointer; color: var(--faint);
+  font-size: 18px; line-height: 1; padding: 2px 6px; border-radius: 99px;
 }
 .welcome-close:hover { background: var(--hover); color: var(--muted); }
 .welcome-close:focus-visible { outline: 3px solid var(--accent-soft); }
+@keyframes welcome-pop { from { opacity: 0; transform: scale(.7); } }
 @media (max-width: 560px) {
-  .list-head:has(.welcome) h1 { margin: 0; }
-  .welcome { position: relative; right: auto; top: auto; width: auto; margin-top: 96px; }
-  .welcome::before { right: 22%; }
+  .welcome { left: 0; right: 0; width: auto; }
+  .welcome::before { right: 96px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sun-buddy, .sun-buddy-body, .sun-buddy-glasses, .welcome { transition: none; animation: none; }
+  .sun-buddy-eyes { animation: none; }
 }
 .search {
   position: relative; z-index: 1;

@@ -1192,21 +1192,29 @@ The initials are part of how the circle looks, like its colour, so they're chang
   news in a banner, and the search gets a teleshopping line ("¿No estás cansado de no acordarte la palabra
   exacta?").
 
-## 56. A welcome bubble on the home page leads to the frequent questions
+## 56. A welcome on the home page: the sun brings the frequent questions
 
 > "Banner de bienvenida con acceso a FAQ" (MAR-37), "En el home. Que sea bonito, sobre todo en el contexto de la
-> página"
+> página", then the sun: "Cómo saliendo de las montañas con gafas de sol…"
 
-- **A speech bubble comes out of the mountains, under the sun**, on the home page only ("Bubble on the mountains",
-  picked from 10 proposals: a handwritten line in the sky, a soft card above the list, the bubble, each with three
-  texts). The question and the search move down to make room for it; on a phone it sits in the flow, under the sky.
-- **What it says**, in the user's words: "Esto es nuevo para vos: las empresas de la familia, sus tarjetas y un
-  asistente que las conoce de memoria." and "Sé que por ahí la tecnología no es lo tuyo. ¿Por qué no mirás *esta
-  página* primero?", the link going to the frequent questions (decision 55).
-- **It's closed for good, per user, in the database** (`users.welcome_closed_at`), not in the browser, so it doesn't
-  come back on another device. It closes from its × and from its link. A change to the frequent questions doesn't
-  bring it back.
-- Closing it is `DELETE /welcome`, back home from the ×, on to `/faq` from the link.
+- **A speech bubble under the mountains** ("Bubble on the mountains", picked from 10 proposals: a handwritten line
+  in the sky, a soft card above the list, the bubble, each with three texts), brought by **a sun with a face**: it
+  rises from behind the mountains with sunglasses, takes them off, looks at you, the bubble comes out of it and it
+  smiles while it waits. During the welcome it's always this sun, at any hour, about twice the usual size; the
+  usual sun or moon comes back when it's over.
+- **What it says**, in the user's words: "Esto es nuevo para vos y sé que por ahí la tecnología no es lo tuyo.
+  ¿Por qué no mirás *esta página* primero?", the link going to the frequent questions (decision 55).
+- **Its × doesn't end it**: "¿Sos medio cabeza de termo, ah?"; that one's ×: "Si te arrepentís, acá está el botón
+  para ir a esa página y aprender más de la app."; and that one's × opens your menu, the sun comes down beside it,
+  points at *Preguntas frecuentes* with both hands and says "Acá, ese. Siempre va a estar disponible para cuando
+  lo necesites." Its ×, or a click anywhere else, closes the menu and the sun goes back up as the usual one. On a
+  phone, where there's no room beside the menu, the sun stays put and the last bubble sits under the menu.
+- **It's closed for good, per user, in the database** (`users.welcome_closed_at`), at the first × or at the link,
+  not in the browser, so it doesn't come back on another device. The rest plays out in that same visit and never
+  again. A change to the frequent questions doesn't bring it back.
+- Closing it is `DELETE /welcome`: back home from the × without JavaScript, on to `/faq` from the link, and in the
+  background (JSON) when the sun still has things to say. Without JavaScript it's only the first bubble.
+- With reduced motion it's the end of the rise at once: the sun up, no glasses, smiling, the bubble showing.
 
 ## Standing rules that came out of all this
 

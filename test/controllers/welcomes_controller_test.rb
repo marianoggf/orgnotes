@@ -11,6 +11,31 @@ class WelcomesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".welcome form[action='#{welcome_path}'] button.welcome-close[aria-label=Cerrar]"
   end
 
+  test "the sun that brings it, and what it says after the ×, are on the page for the welcome controller" do
+    get root_url
+
+    assert_select ".list-head[data-controller=welcome][data-welcome-faq-value='#{faq_path}']"
+    assert_select ".cordillera .sun-buddy[data-welcome-target=sun] .sun-buddy-glasses"
+    assert_select ".welcome[data-bubble=tease]", /cabeza de termo/
+    assert_select ".welcome[data-bubble=regret]", /Si te arrepentís/
+    assert_select ".welcome[data-bubble=point][data-welcome-target=point]", /Acá, ese/
+  end
+
+  test "once it's closed, the sky is the usual one" do
+    users(:mariano).update!(welcome_closed_at: Time.current)
+    get root_url
+
+    assert_select ".list-head[data-controller]", count: 0
+    assert_select ".sun-buddy", count: 0
+  end
+
+  test "the home page's script closes it in the background, without leaving the page" do
+    delete welcome_url, as: :json
+
+    assert_response :no_content
+    assert users(:mariano).reload.welcome_closed_at?
+  end
+
   test "closing it from the × goes back home, and it doesn't come back" do
     delete welcome_url
 
