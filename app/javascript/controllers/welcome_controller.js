@@ -4,8 +4,8 @@ import { Controller } from "@hotwired/stimulus"
 // The sun starts as the usual one, seen from behind; it turns round (sunglasses on), rises and grows, takes the
 // glasses off, tilts its head looking at you, straightens up and asks, and a while later smiles.
 // The ×: the welcome is saved as closed, the sun teases, goes to your avatar, presses it, and points at the frequent
-// questions in the menu. A click anywhere but a link sends it back the way it came, and the usual sun takes over.
-// Until then a shield over the page leaves only the bubbles (and the menu, while the sun points at it) to click.
+// questions in the menu. A click anywhere sends it back the way it came, and the usual sun takes over.
+// Until the sun is back in its place a shield over the page, menu included, leaves only the bubbles to click.
 export default class extends Controller {
   static targets = [ "sun", "point" ]
   static values = { faq: String }
@@ -102,7 +102,7 @@ export default class extends Controller {
     this.pointTarget.style.top = `${y + radius + 26 - head.top}px`
     this.pointTarget.style.right = `${head.right - x - 130}px`
     this.show("point")
-    this.returnOnClick = (event) => { if (!event.target.closest("a[href], form button")) this.goBack() }
+    this.returnOnClick = (event) => { if (event.target === this.shield) this.goBack() }
     document.addEventListener("click", this.returnOnClick)
   }
 
