@@ -465,8 +465,8 @@ es:
           answer_html: >-
             <p class="faq-lead">Nadie más que nosotros, y sí, es seguro.</p>
             <p>¿Qué medidas protegen la app?</p>
-          # After the measures (faqs/answers/_privacy), with the footer's and the thumbs' animations between
-          # feedback_html and feedback_end_html.
+          # After the measures (faqs/answers/_privacy): feedback_html, the footer's animation, feedback_thumbs_html,
+          # the thumbs' animation, and feedback_end_html.
           simple_html: >-
             <p>Dicho simple: para entrar hay que hacerlo con una cuenta de Google que esté en la lista de la familia;
             cualquier otra, aunque tenga el enlace, se queda en la puerta con un “Esa cuenta no tiene acceso”. No hay
@@ -477,8 +477,9 @@ es:
             elimina.</li>
             </ul>
           feedback_html: >-
-            <p class="faq-note">Dos detalles más. Lo que mandás desde <b>Contanos</b>, al pie de cada página, o con los
-            pulgares del asistente:</p>
+            <p class="faq-note">Dos detalles más. Lo que mandás desde <b>Contanos</b>, al pie de cada página,</p>
+          feedback_thumbs_html: >-
+            <p class="faq-note">o con los pulgares del asistente,</p>
           feedback_end_html: >-
             <p class="faq-note">le llega únicamente a Mariano, y nadie más lo puede ver. Y si usás el micrófono, el
             navegador manda el audio a Google o a Apple para pasarlo a texto.</p>
