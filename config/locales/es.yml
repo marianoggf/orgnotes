@@ -383,6 +383,26 @@ es:
             una línea por qué la eligió.</p>
             <p class="faq-tip">%{info}Para volver a ver todas, borrá lo que escribiste. Y si lo que querés es una
             respuesta y no una tarjeta, preguntale al asistente: el botón redondo de abajo a la derecha.</p>
+        widget:
+          question: ¿Le puedo preguntar algo al asistente sobre una empresa?
+          answer_html: >-
+            <p class="faq-lead">Sí: es el botón redondo <span class="faq-btn faq-btn-round faq-btn-ai">%{spark}</span>
+            de abajo a la derecha, en la página de cada empresa y de cada tarjeta.</p>
+            <ol class="faq-steps">
+            <li>Tocalo y se abre la charla con el <b>Asistente</b>.</li>
+            <li>Escribí tu pregunta como se la harías a una persona, o dictásela con el micrófono
+            <span class="faq-btn faq-btn-round faq-btn-ai">%{mic}</span>.</li>
+            <li>Mandala con <kbd>Enter</kbd>. Te contesta en una burbuja, y podés seguir preguntando.</li>
+            </ol>
+          more_html: >-
+            <p>Se sabe de memoria todas las tarjetas de la empresa, así que no hace falta que le expliques nada:
+            “¿quién es nuestro contador?”, “¿cuándo vence el alquiler?”, “¿qué decidimos en la última reunión?”. Te
+            dice en qué tarjeta lo encontró, y si las tarjetas no lo dicen, te lo dice en vez de inventar. También busca
+            en internet lo que esté al día, como un precio o una norma, y si le hace falta un archivo te lo pide.</p>
+            <p>Dentro de una tarjeta te contesta primero sobre esa tarjeta: “¿esto está pago?” se entiende solo.</p>
+            <p class="faq-tip">%{info}Acá solo responde: no cambia ninguna tarjeta. Para que escriba en una, abrila con
+            <span class="faq-btn">%{edit}Editar</span> y pedíselo en el campo de abajo. Lo cerrás con la
+            <span class="faq-btn faq-btn-round">%{remove}</span>, con <kbd>Esc</kbd> o tocando afuera.</p>
         privacy:
           question: ¿Quién puede ver todo esto? ¿Es seguro?
           answer_html: >-

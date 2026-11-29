@@ -18,12 +18,13 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".faq-side a.faq-link.on[href='#bienvenida']", "Bienvenida"
     assert_select ".faq-panel.on[data-id='bienvenida'] .greeting"
-    assert_select ".faq-side a.faq-link", 6
+    assert_select ".faq-side a.faq-link", 7
     {
       "cards" => "¿Qué es una tarjeta?",
       "assistant" => "¿Puede el asistente escribir en una tarjeta por mí?",
       "recover" => "Borré o cambié algo sin querer, ¿lo puedo recuperar?",
       "search" => "¿Cómo encuentro algo dentro de una empresa?",
+      "widget" => "¿Le puedo preguntar algo al asistente sobre una empresa?",
       "privacy" => "¿Quién puede ver todo esto? ¿Es seguro?"
     }.each do |key, question|
       assert_select ".faq-side a.faq-link[href='##{key}']", question
