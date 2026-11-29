@@ -1,0 +1,7 @@
+<%# The welcome, a bubble out of the mountains ("Bubble on the mountains", picked from 10 proposals, decision 56),
+    until it's closed: from its × or from its link to the frequent questions. %>
+<div class="welcome" role="note">
+  <p><%= t(".intro") %></p>
+  <p><%= t(".nudge_html", link: link_to(t(".link"), welcome_path(to: "faq"), data: { turbo_method: :delete })) %></p>
+  <%= button_to "×", welcome_path, method: :delete, class: "welcome-close", aria: { label: t(".close") } %>
+</div>

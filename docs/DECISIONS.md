@@ -1192,6 +1192,22 @@ The initials are part of how the circle looks, like its colour, so they're chang
   news in a banner, and the search gets a teleshopping line ("¿No estás cansado de no acordarte la palabra
   exacta?").
 
+## 56. A welcome bubble on the home page leads to the frequent questions
+
+> "Banner de bienvenida con acceso a FAQ" (MAR-37), "En el home. Que sea bonito, sobre todo en el contexto de la
+> página"
+
+- **A speech bubble comes out of the mountains, under the sun**, on the home page only ("Bubble on the mountains",
+  picked from 10 proposals: a handwritten line in the sky, a soft card above the list, the bubble, each with three
+  texts). The question and the search move down to make room for it; on a phone it sits in the flow, under the sky.
+- **What it says**, in the user's words: "Esto es nuevo para vos: las empresas de la familia, sus tarjetas y un
+  asistente que las conoce de memoria." and "Sé que por ahí la tecnología no es lo tuyo. ¿Por qué no mirás *esta
+  página* primero?", the link going to the frequent questions (decision 55).
+- **It's closed for good, per user, in the database** (`users.welcome_closed_at`), not in the browser, so it doesn't
+  come back on another device. It closes from its × and from its link. A change to the frequent questions doesn't
+  bring it back.
+- Closing it is `DELETE /welcome`, back home from the ×, on to `/faq` from the link.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

@@ -70,6 +70,11 @@ es:
       not_allowed: Esa cuenta no tiene acceso.
 
   organizations:
+    welcome:
+      intro: "Esto es nuevo para vos: las empresas de la familia, sus tarjetas y un asistente que las conoce de memoria."
+      nudge_html: "Sé que por ahí la tecnología no es lo tuyo. ¿Por qué no mirás %{link} primero?"
+      link: esta página
+      close: Cerrar
     index:
       greeting:
         day: "¡Buen día!"

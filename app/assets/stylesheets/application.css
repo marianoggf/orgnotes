@@ -73,6 +73,33 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
 [data-part="night"] .cordillera-far { fill: #cfd6e6; }
 [data-part="night"] .cordillera-near { fill: #b3bfd6; }
 [data-part="night"] .greeting { color: #7d89ad; }
+/* The welcome, a bubble out of the mountains, under the sun, until it's closed (decision 56). The question and the
+   search move down to make room for it. */
+.list-head:has(.welcome) h1 { margin: 64px 0 76px; }
+.welcome {
+  position: absolute; z-index: 2; right: 3%; top: 92px; width: 380px; padding: 12px 34px 12px 16px;
+  background: var(--surface); border-radius: 16px; box-shadow: var(--shadow), 0 0 0 1px var(--line);
+  font-size: 14px; line-height: 1.45;
+}
+.welcome::before {
+  content: ""; position: absolute; top: -7px; right: 26%; width: 14px; height: 14px; background: var(--surface);
+  transform: rotate(45deg); box-shadow: -1px -1px 0 var(--line);
+}
+.welcome p { margin: 0; }
+.welcome p + p { margin-top: 6px; }
+.welcome a { color: var(--accent); font-weight: 600; }
+.welcome a:hover { text-decoration: underline; }
+.welcome-close {
+  position: absolute; top: 6px; right: 6px; border: 0; background: none; cursor: pointer; color: var(--faint); font-size: 18px; line-height: 1;
+  padding: 2px 6px; border-radius: 99px;
+}
+.welcome-close:hover { background: var(--hover); color: var(--muted); }
+.welcome-close:focus-visible { outline: 3px solid var(--accent-soft); }
+@media (max-width: 560px) {
+  .list-head:has(.welcome) h1 { margin: 0; }
+  .welcome { position: relative; right: auto; top: auto; width: auto; margin-top: 96px; }
+  .welcome::before { right: 22%; }
+}
 .search {
   position: relative; z-index: 1;
   width: 100%; font: inherit; font-size: 16px; color: var(--text);

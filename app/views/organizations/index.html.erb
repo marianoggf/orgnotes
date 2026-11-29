@@ -7,6 +7,7 @@
       <%= render "organizations/cordillera", part: part %>
       <p class="greeting"><%= t(".greeting.#{part}") %></p>
     </div>
+    <%= render "organizations/welcome" unless Current.user.welcome_closed_at? %>
     <h1><%= t(".question") %></h1>
     <input class="search" type="search" placeholder="<%= t(".search") %>" aria-label="<%= t(".search") %>"
       data-filter-target="input" data-action="input->filter#filter">
