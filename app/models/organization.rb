@@ -22,10 +22,11 @@ class Organization < ApplicationRecord
     slug
   end
 
-  # A draft for a new topic. One left untouched from before is used again, so opening the form and leaving
-  # doesn't pile up empty drafts.
-  def new_draft
-    topics.where(draft: true, original: nil, title: "").where.missing(:blocks).first || topics.create!(draft: true)
+  # A draft for a new topic, `creator`'s and unpublished, like the card it makes (decision 63). One of theirs left
+  # untouched from before is used again, so opening the form and leaving doesn't pile up empty drafts.
+  def new_draft(creator)
+    topics.where(draft: true, original: nil, title: "", creator: creator).where.missing(:blocks).first ||
+      topics.create!(draft: true, published: false, creator: creator)
   end
 
   # The organization the way the assistant reads it: its profile, then every saved topic `user` sees, in order (their

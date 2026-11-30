@@ -411,6 +411,9 @@ es:
           more_html: >-
             <p class="faq-news">%{check}<b>Buena noticia: acá no hay botón de guardar.</b> No lo necesitás: la tarjeta
             se guarda sola mientras escribís, así que escribí sin miedo.</p>
+            <p class="faq-tip">%{info}Una tarjeta nueva arranca como <b>Borrador</b>: solo la ves vos, en la lista de
+            la empresa, hasta que la terminás, entrás a la tarjeta y tocás <span class="faq-btn">Publicar</span>. Recién
+            ahí la ven todos.</p>
         assistant:
           question: ¿Puede el asistente escribir en una tarjeta por mí?
           answer_html: >-

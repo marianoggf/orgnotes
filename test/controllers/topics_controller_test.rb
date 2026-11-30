@@ -180,6 +180,18 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a.back", "← Aldea S.A."
   end
 
+  test "someone else's new card is theirs alone: adding one opens your own draft, and theirs isn't there" do
+    sign_in_as users(:ana)
+
+    assert_difference "Topic.count" do
+      post organization_topics_url(organizations(:aldea))
+    end
+    assert_equal users(:ana), Topic.last.creator
+
+    get edit_topic_url(topics(:new_draft))
+    assert_response :not_found
+  end
+
   test "the pencil opens a copy of the topic" do
     assert_difference "Topic.count" do
       post organization_topics_url(organizations(:aldea)), params: { original_id: topics(:papers).id }
@@ -255,7 +267,7 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "A qué se dedican", topics(:about).reload.title
   end
 
-  test "saving a new draft opens its page, and it goes last in the organization" do
+  test "saving a new draft opens its page, unpublished with Publicar, and it goes last in the organization" do
     topics(:new_draft).update!(title: "Vacas")
 
     patch topic_url(topics(:new_draft)), params: { publish: true }
@@ -265,6 +277,14 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to topic_url(card)
     follow_redirect!
     assert_select ".card-new h2", "Vacas"
+    assert_select ".show-updated .unpublished", "Borrador"
+    assert_select "form[action='#{topic_publication_path(card)}'] button", "Publicar"
+
+    sign_in_as users(:ana)
+    get organization_url(organizations(:aldea))
+    assert_select ".entry", text: /Vacas/, count: 0
+    get topic_url(card)
+    assert_response :not_found
   end
 
   test "saving a copy goes back to the topic" do

@@ -1375,6 +1375,25 @@ closed button and a line under the field.
   or new field in a section's content) updates the CSV in the same branch, so nothing gets lost from the download
   or comes out wrong. A test fails when a block type is neither turned into text nor left out on purpose.
 
+## 63. A new card starts unpublished, the app's too, until its creator presses "Publicar"
+
+> "Que al crear una tarjeta, arranque en modo 'sin publicar', así nadie la puede ver hasta que esté terminada."
+
+MAR-47. A new card used to be everyone's from its first save, ten seconds in (35), while it was still being written.
+Of the options for its open questions, the owner picked these:
+
+- **Decision 58's "Publicar" makes it public**, on the card's page after "Editar", as for the connector's cards.
+  "Ver completo" stays what it was: the last save, then the card's page.
+- **Only new cards.** Editing a published card still saves into it every 10 seconds, seen at once (35). Keeping the
+  old version up until an edit is finished would need a second copy of the card beside its versions.
+- **Nothing else changes while it's unpublished**: it saves itself with versions to undo and redo, its creator sees it
+  in the list with the grey "Borrador", in the search and in the assistant, and one left behind stays until deleted.
+
+How: a new card's draft is made `published: false` with its creator (`Organization#new_draft(user)`), and its first
+save makes the card the same way (`Topic#save_card`). Everything else is decision 58's. A new draft goes by itself
+for who may see it, so someone else's isn't there for anyone else either, and an untouched one is reused only by its
+own creator. This widens 58's "only the connector's cards start unpublished".
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like
