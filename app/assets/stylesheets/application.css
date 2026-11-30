@@ -749,6 +749,13 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 }
 /* The form's history, before its menu: when the card was last saved, undo and redo in one pill, and the floppy disk. */
 .history { display: flex; align-items: center; gap: 10px; }
+/* On a phone the form's top row doesn't fit in one line: back and the buttons stay in the first, and the history (the
+   time, undo and redo, the disk) goes under them on the right, with room on its left for its note. */
+@media (max-width: 560px) {
+  .page-top:has(.history) { flex-wrap: wrap; }
+  .page-top:has(.history)::after { content: ""; order: 1; flex-basis: 100%; }
+  .page-top:has(.history) > .history { order: 2; margin: 12px 0 0 auto; }
+}
 .saved-at { font-size: 13px; color: var(--faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .undo-redo {
   display: inline-flex; align-items: stretch; height: 36px; border-radius: 999px; overflow: hidden; flex: none;

@@ -1440,6 +1440,9 @@ Of the options for its open questions, the owner picked these:
   pill, "Publicar | ?". And from the first round, the grey word after the saved time: "Guardada 16:24 · Borrador".
   The tooltip shows on hover, and on focus, which a tap gives. Pressing Publicar saves the draft one last time, as
   "Guardar y ver completo" does, publishes the card and opens its page.
+- **On a phone the form's top row takes two lines**: with the disk (64) and "Publicar | ?" it no longer fit in one, and
+  the buttons ran off the screen. Back, Publicar, the menu and the avatar stay in the first; the time, undo and redo
+  and the disk go under them on the right.
 - **A toast says it's published**: > "Mostrá un toaster cuando se haya públicado". On the card's page, from either
   Publicar: a pill centred at the foot, clear of the assistant's corner, "✓ Publicada. Ahora la ven todos.". Green
   (> "Puede ser verde?"): soft green with dark green text and a white check in a green circle, the app's first green.
