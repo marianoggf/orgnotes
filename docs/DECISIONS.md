@@ -26,7 +26,7 @@ because they hold the real data; the prototype's `app/` is `prototype/` there.
 - **Round 2** (`explorations/companies-alternatives-2`, 11 options): "Use it as base, keep the heaeder".
   **Picked 11, "Big & airy"**: larger rounded-square avatars (56px), bigger names, more space, in one soft shadowed
   panel.
-- Result: "Hi there 👋 / Which company are we looking at?" (the greeting is now the sky's, decision 27), a round search (gone since decision 66), then rows with a monogram (or the logo
+- Result: "Hi there 👋 / Which company are we looking at?" (the greeting is now the sky's, decision 27), a round search (gone since decision 67), then rows with a monogram (or the logo
   if the company has one), name, tagline, industry pill and chevron.
 
 ## 2. Company page: "Cover" profile
@@ -1461,7 +1461,66 @@ save makes the card the same way (`Topic#save_card`). Everything else is decisio
 for who may see it, so someone else's isn't there for anyone else either, and an untouched one is reused only by its
 own creator. This widens 58's "only the connector's cards start unpublished".
 
-## 66. The home page has no search box
+## 66. The Andes at the foot of every page, with a condor
+
+For the app to feel friendlier, with details in the background that never compete with the content (MAR-53).
+"Cordillera al pie", picked from 10 proposals (a local options page on a copy of the home page: clouds, a condor in
+the header's sky, a glowing sun, a kite, a breathing gradient, the companies' colours floating, grass in the wind,
+dandelion seeds and cloud shadows). The condor was asked for on top of it, flying over these mountains rather than
+the header's, "porque todo esto va a ser para todas las páginas".
+
+- **Two pale ranges fixed at the foot of every page** (`shared/_landscape`, in the layout, the sign-in page
+  included), behind everything: the page's boxes and text go over them. In the hour's colours, the same three as
+  the home page's sky (decision 27).
+- **Mist drifts between the two ranges**, slowly (70 and 95 seconds across).
+- **A condor circles up a thermal: "Térmica"**, picked from 10 proposals of how it flies (a three-quarter glide,
+  bouts of wingbeats, right to left, close and big, along the ridge, a pair, a climb, there and back). A first one,
+  seen from the front and crossing in a straight line, was "una especie de cosa mágica": it has to fly, with a
+  direction, and move its wings. So it's a small 3D model (body, tail, the white ruff, a bare head, broad wings with
+  six fingers and the pale band) seen in three quarters, projected into CSS keyframes by `script/condor.py`
+  (`condor.css`). It glides in, circles twice climbing, banked into the turn and bigger as it comes closer, and
+  leaves with two wingbeats, in 44 seconds.
+- **Now and then, not on a loop:** once every 3 to 7 minutes, at random (the landscape controller). In development
+  the first flight comes 5 seconds after a page loads, to see it without waiting.
+- **It flies away from the pointer**, "como si no quisiera que lo toquen", but calmly: while the pointer is near it
+  keeps veering off, with some inertia and a little tilt, at most 70 px a second and 150 px off its path, and drifts
+  back once it's gone. The first version, a quick push, was "waaay" too much; a small nudge didn't "try to escape".
+- **It beats its wings while it flees**, one quick deep beat a second, "para que dé más la impresión de que se quiere
+  escapar". The same flight is projected a second time with the wings beating the whole way, only the wings, and
+  while it flees those show over the gliding ones. It goes back to gliding at mid-beat, when the two are closest, in
+  one frame: a cross-fade there showed the two wings blended. Ten moments a beat instead of fourteen keep condor.css
+  at about 460 KB (93 KB compressed).
+- **It doesn't start over on each page.** The drawing is `data-turbo-permanent`, but the browser starts the
+  animations of an element again when Turbo moves it, so the landscape controller keeps a clock on the element and
+  puts every animation back where it was on each page. Its hour is the one of the last full page load.
+- **While a page slides to another, only the content slides** (`main` and the footer, decision 32), a window's width,
+  and the landscape stays still behind it. Sliding the whole window, as before, either covered the company being
+  opened with the landscape (when the landscape had its own layer) or turned the sky white for the slide (the
+  window's picture is opaque). Checked in a slowed-down slide in headless Chrome, at night and by day. While it
+  slides, what overflows the content is cut 16px out (`:active-view-transition`): otherwise the content's picture
+  sat 2px off and the page jumped when the slide ended, seen in a recording and then in Chrome itself. The leaving
+  page's picture keeps its slide's last frame (`animation-fill-mode: forwards`): without it, for an instant at the
+  end, it went back into place and the page that was left showed behind the new one.
+- **"Reducir movimiento" stops it all**, as everything else that moves.
+- **A sky at the top of every page: "Cielo arriba"**, picked from 10 proposals of colour in the background
+  (washes, the companies' pastels floating, a wandering light, haze over the mountains, a diagonal veil, a glow
+  behind the list, poplar fluff, poplar and vine leaves falling). A tint that fades out halfway down the page and is
+  always moving between two colours, a minute each way. It lives in the same permanent drawing as the mountains, so
+  it doesn't start over on each page.
+- **The sky follows the sun in Mendoza** (`Sky`, with sunrise and sunset worked out from the NOAA's solar equations,
+  no gem). Dawn, from an hour before sunrise to an hour after, and dusk, the same around sunset: between a rosy red
+  and a faint orange. Day: a sky blue that leans to white. Night: a deep night blue, from #334c94 to #4d5ba8 (picked
+  with a slider on the options page), with 64 stars that twinkle, a few of them flashing a cross of light. The
+  mountains keep their three hours (`part_of_day`).
+- **Now and then a shooting star at night**, every 8 to 25 seconds: a streak that crosses the top of the sky in a
+  second, at one steady speed (the first one sped up and slowed down, which looked odd); only its light comes and
+  goes.
+- **The home page's greeting is light like the moon over the night sky**, which hid the dark one. It follows the sky
+  (`:has(.landscape[data-sky=night])`), not its own hour.
+- **The home page's moon is now cut with a mask** instead of a circle painted in the page's colour, which showed
+  as a pale disc over the pink sky.
+
+## 67. The home page has no search box
 
 MAR-54. The round box under "¿Qué empresa vamos a ver?" narrowed the companies by name, industry or city as you
 typed. Of 10 proposals on the real home page (`~/general/home-search-alternatives`: a magnifier that opens it, the

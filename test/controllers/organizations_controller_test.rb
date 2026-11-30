@@ -28,6 +28,35 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".cordillera-moon-cut"
   end
 
+  test "every page has the Andes at its foot, in the hour's colours, with the condor" do
+    travel_to Time.zone.parse("2026-11-27 22:00") do
+      get root_url
+    end
+
+    assert_select ".landscape#landscape[data-turbo-permanent][data-part=night][data-sky=night][aria-hidden=true]" \
+      "[data-controller=landscape]" do
+      assert_select ".landscape-sky[data-landscape-target=sky] + svg.landscape-hills"
+      assert_select ".landscape-sky .landscape-stars i", 64
+      assert_select ".landscape-far + .landscape-mist + .landscape-mist + .condor-dodge[data-landscape-target=dodge]"
+      assert_select ".condor-dodge > .condor[data-landscape-target=bird] path", 11
+      assert_select ".condor-dodge + .landscape-near"
+    end
+
+    get organization_url(organizations(:aldea))
+
+    assert_select ".landscape .condor"
+  end
+
+  test "the sky follows the sun in Mendoza: dawn, day, dusk" do
+    { "06:00" => "dawn", "12:00" => "day", "20:40" => "dusk" }.each do |hour, sky|
+      travel_to Time.zone.parse("2026-11-27 #{hour}") do
+        get root_url
+      end
+
+      assert_select ".landscape[data-sky=#{sky}]"
+    end
+  end
+
   test "an organization's page has its profile and its saved topics in order" do
     get organization_url(organizations(:aldea))
 
