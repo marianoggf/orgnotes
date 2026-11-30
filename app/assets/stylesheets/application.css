@@ -749,6 +749,23 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .undo-redo .t-ico { width: 16px; height: 16px; }
 /* The form's three dots, a white circle like the pill beside it, opening the card's menu (the avatar's, smaller). */
 .card-menu { position: relative; flex: none; }
+
+/* A new card's "Publicar" in the form's top row, with a "?" before it whose tooltip says what a borrador is
+   (decision 63): on hover, or on focus, which a tap gives too. */
+.card-publication { display: contents; }
+.card-publication form { display: contents; }
+.publish-help { position: relative; flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 999px;
+  color: var(--faint); cursor: help; outline: none; transition: color .15s; }
+.publish-help .t-ico { width: 18px; height: 18px; }
+.publish-help:is(:hover, :focus) { color: var(--muted); }
+.publish-help:focus-visible { outline: 3px solid var(--h-bg); }
+.publish-tip {
+  position: absolute; z-index: 70; top: calc(100% + 10px); right: -8px; width: 260px; display: none; padding: 9px 12px;
+  border-radius: 10px; background: var(--text); color: var(--surface); font-size: 13.5px; line-height: 1.4;
+  text-align: left; cursor: default; box-shadow: var(--shadow);
+}
+.publish-tip::after { content: ""; position: absolute; right: 16px; bottom: 100%; border: 6px solid transparent; border-bottom-color: var(--text); }
+.publish-help:is(:hover, :focus) .publish-tip { display: block; }
 .card-more {
   all: unset; box-sizing: border-box; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 999px;
   cursor: pointer; color: var(--muted); background: var(--surface); box-shadow: 0 1px 2px rgba(30,30,20,.06);

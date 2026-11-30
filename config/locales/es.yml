@@ -187,6 +187,10 @@ es:
       add_part: Agregar una parte
     kind:
       label: "Tipo de tarjeta: %{kind}. Cambiarlo"
+    publication:
+      publish: Publicar
+      help: ¿Qué es un borrador?
+      tip: Es un borrador. Se guarda sola mientras escribís, pero solo vos la ves. Cuando esté lista, tocá Publicar y la ven todos.
     history:
       saved_at: Guardada %{time}
       saved_on: Guardada el %{date}
@@ -412,8 +416,8 @@ es:
             <p class="faq-news">%{check}<b>Buena noticia: acá no hay botón de guardar.</b> No lo necesitás: la tarjeta
             se guarda sola mientras escribís, así que escribí sin miedo.</p>
             <p class="faq-tip">%{info}Una tarjeta nueva arranca como <b>Borrador</b>: solo la ves vos, en la lista de
-            la empresa, hasta que la terminás, entrás a la tarjeta y tocás <span class="faq-btn">Publicar</span>. Recién
-            ahí la ven todos.</p>
+            la empresa, hasta que la terminás y tocás <span class="faq-btn">Publicar</span>, arriba a la derecha
+            mientras la escribís o en la tarjeta. Recién ahí la ven todos.</p>
         assistant:
           question: ¿Puede el asistente escribir en una tarjeta por mí?
           answer_html: >-

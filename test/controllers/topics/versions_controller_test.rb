@@ -12,6 +12,19 @@ class Topics::VersionsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Papeles al día", topics(:papers).reload.title
     assert_select "turbo-stream[action=replace][target=card_history]"
     assert_select "turbo-stream[action=replace][target=card_view] template", text: /Ver completo/
+    assert_select "turbo-stream[action=replace][target=card_publication] template button", 0, "a published card has no Publicar"
+  end
+
+  test "a new card's first save brings Publicar and its ? to the form" do
+    draft = topics(:new_draft)
+    draft.update!(title: "Vacas")
+
+    post topic_versions_url(draft), as: :turbo_stream
+
+    assert_select "turbo-stream[action=replace][target=card_publication] template" do
+      assert_select "form[action='#{topic_publication_path(draft)}'] button.publish", "Publicar"
+      assert_select ".publish-help[aria-label=?] [role=tooltip]", "¿Qué es un borrador?", text: /solo vos la ves/
+    end
   end
 
   test "going back to a version from the card's history opens the form there" do

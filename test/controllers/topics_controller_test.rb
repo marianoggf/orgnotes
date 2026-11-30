@@ -192,6 +192,20 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
+  test "a new card's form has Publicar once it's saved, and the form of a published one doesn't" do
+    get edit_topic_url(topics(:new_draft))
+    assert_select "#card_publication button", 0
+
+    topics(:new_draft).update!(title: "Vacas")
+    topics(:new_draft).save_card
+    get edit_topic_url(topics(:new_draft))
+    assert_select "#card_publication form[action='#{topic_publication_path(topics(:new_draft))}'] button.publish", "Publicar"
+    assert_select "#card_publication .publish-help #publish_tip[role=tooltip]"
+
+    get edit_topic_url(topics(:papers).edit_draft)
+    assert_select "#card_publication button", 0
+  end
+
   test "the pencil opens a copy of the topic" do
     assert_difference "Topic.count" do
       post organization_topics_url(organizations(:aldea)), params: { original_id: topics(:papers).id }
