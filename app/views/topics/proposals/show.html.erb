@@ -1,0 +1,69 @@
+<% title = @topic.title.presence || t("untitled") %>
+<% content_for :title, t(".title", title: title) %>
+<% content_for :depth, 3 %>
+
+<%= turbo_stream_from Current.user, @proposal %>
+
+<%# The assistant's proposal beside the card ("Side by side", picked from 10 proposals, decision 63): the card as it is
+    on the left, the proposal on the right with what changes tinted, and under the proposal the assistant's field to
+    ask for changes to it, then Descartar, Aceptar and Aceptar y editar, which opens the card's form. While the assistant writes, the proposal is locked and the bar
+    says what it's doing; × or Esc stops it, as on the card form. %>
+<div class="company show proposal-page" data-controller="modal">
+  <div class="page-top">
+    <%= link_to "← #{title}", @topic, class: "back" %>
+    <span class="proposal-badge"><%= icon(:spark) %><%= t(".badge") %></span>
+    <%= render "shared/me" %>
+  </div>
+
+  <div class="proposal-cols" data-controller="instruction" data-action="keydown.esc@document->instruction#interrupt"
+    data-instruction-placeholder-value="<%= t(".ask") %>" data-instruction-answer-value="<%= t("topics.edit.answer") %>"
+    data-instruction-state-url-value="<%= topic_instruction_path(@proposal) %>">
+    <div class="proposal-now">
+      <div class="proposal-label"><%= t(".now") %></div>
+      <section class="card section">
+        <h2><%= title %></h2>
+        <% @topic.blocks.each do |block| %>
+          <div class="card-part"><%= render "blocks/#{block.type_key}", block: block %></div>
+        <% end %>
+      </section>
+    </div>
+
+    <div class="proposal-new">
+      <%= render "topics/proposals/card", proposal: @proposal %>
+      <%= form_with url: assistant_messages_path, class: "instruction", data: { instruction_target: "form", action: "submit->instruction#send" } do |form| %>
+        <%= form.hidden_field :topic_id, value: @proposal.id, id: nil %>
+        <% if (waiting = @conversation&.waiting) %>
+          <%= render "assistant/messages/question", text: waiting.text, file_request: waiting.file_request %>
+        <% else %>
+          <%= render "assistant/messages/question" %>
+        <% end %>
+        <%= render layout: "shared/ai_field" do %>
+          <%= form.text_area :text, rows: 1, placeholder: t("topics.proposals.show.ask"), autocomplete: "off", id: nil,
+            aria: { label: t("topics.proposals.show.ask") }, data: { instruction_target: "input", action: "keydown.enter->instruction#enter" } %>
+          <%= tag.button icon(:remove), type: "button", class: "ai-field-stop", title: t("assistant.stop"), aria: { label: t("assistant.stop") },
+            data: { action: "instruction#interrupt" } %>
+        <% end %>
+        <%= form.file_field :file, hidden: true, id: nil, data: { instruction_target: "file", action: "change->instruction#send" } %>
+      <% end %>
+      <% if @conversation&.state == :working %>
+        <%= render "assistant/messages/bar", state: :working, text: t("assistant.steps.working") %>
+      <% else %>
+        <%= render "assistant/messages/bar" %>
+      <% end %>
+      <div class="proposal-actions">
+        <%= button_to t(".discard"), topic_proposal_path(@topic), method: :delete, class: "btn", form: { style: "display: contents" } %>
+        <%# Aceptar and Aceptar y editar, one button group in the same colour. %>
+        <span class="proposal-accept">
+          <%= button_to t(".accept"), topic_proposal_path(@topic), method: :patch, class: "btn primary", form: { style: "display: contents" } %>
+          <%= button_to t(".accept_and_edit"), topic_proposal_path(@topic), method: :patch, params: { edit: true }, class: "btn primary",
+            form: { style: "display: contents" } %>
+        </span>
+      </div>
+      <%= render "assistant/feedbacks/form", topic: @proposal %>
+    </div>
+  </div>
+
+  <%= render layout: "shared/modal", locals: { id: "picture-modal", title: "", style: "width: min(980px, 100vw - 32px)" } do %>
+    <div class="modal-body"><img class="pic-big" alt="" data-modal-target="picture"></div>
+  <% end %>
+</div>

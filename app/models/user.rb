@@ -4,7 +4,7 @@ class User < ApplicationRecord
   has_many :sessions, dependent: :destroy
   has_many :feedbacks, dependent: :destroy
   has_many :conversations, class_name: "Assistant::Conversation", dependent: :destroy
-  # The cards they made from the connector. The unpublished ones go with them, since nobody else could ever see them;
+  # The cards they made, in the app or from the connector. The unpublished ones go with them, since nobody else could ever see them;
   # the published ones stay, without a creator.
   before_destroy { created_topics.where(published: false).destroy_all }
   has_many :created_topics, class_name: "Topic", foreign_key: :creator_id, inverse_of: :creator, dependent: :nullify

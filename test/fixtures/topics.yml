@@ -17,10 +17,13 @@ papers:
   draft: false
   position: 3
 
+# A new card's draft is its creator's, and unpublished like the card it makes.
 new_draft:
   organization: aldea
   title: ""
   draft: true
+  published: false
+  creator: mariano
 
 shed:
   organization: bosque

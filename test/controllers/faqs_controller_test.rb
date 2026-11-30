@@ -33,9 +33,10 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".faq-side a.faq-link.on[href='#bienvenida']", "Bienvenida"
     assert_select ".faq-panel.on[data-id='bienvenida'] .greeting"
-    assert_select ".faq-side a.faq-link", 8
+    assert_select ".faq-side a.faq-link", 9
     {
       "cards" => "¿Qué es una tarjeta?",
+      "drafts" => "¿Quién ve una tarjeta mientras la escribo?",
       "assistant" => "¿Puede el asistente escribir en una tarjeta por mí?",
       "recover" => "Borré o cambié algo sin querer, ¿lo puedo recuperar?",
       "search" => "¿Cómo encuentro algo dentro de una empresa?",
@@ -48,6 +49,8 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     end
     assert_select ".faq-panel[data-id='recover'] .faq-tip", /todas las noches se hace una copia de seguridad de todo, y las copias se guardan por meses/
     assert_select ".faq-panel[data-id='assistant'] .faq-answer", /todas las noches se hace una copia de seguridad/
+    assert_select ".faq-panel[data-id='drafts'] .faq-answer", /Guardada 16:24 · Borrador/
+    assert_select ".faq-panel[data-id='drafts'] .faq-btn-round svg.t-ico"
   end
 
   test "the answers name the app's buttons with their own icons, and its keys as keys" do
@@ -59,7 +62,7 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       assert_select "svg.t-ico"
     end
     assert_select ".faq-panel[data-id='cards'] .faq-steps li", 3
-    assert_select ".faq-panel[data-id='cards'] .faq-news b", "Buena noticia: acá no hay botón de guardar."
+    assert_select ".faq-panel[data-id='cards'] .faq-news b", "Buena noticia: la tarjeta se guarda sola."
     assert_select ".faq-panel[data-id='assistant'] .faq-field", "Decime qué agregar o cambiar"
     assert_select ".faq-panel[data-id='search'] kbd", "Enter"
     assert_select ".faq-answer", text: /%\{/, count: 0

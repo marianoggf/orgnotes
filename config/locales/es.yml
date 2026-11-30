@@ -165,8 +165,15 @@ es:
       edit: Editar %{title}
       edit_button: Editar
       publish: Publicar
+      published: Publicada. Ahora la ven todos.
       see_picture: Ver la imagen
       history: Historial
+      offer: ¿Querés que el asistente proponga mejoras generales?
+      offer_what: Puede revisar la redacción, el título y el orden de las partes, juntar lo que se repite, pasar datos a listas, fechas o tareas, y sumar lo que sabe de otras tarjetas de la empresa.
+      offer_go: Proponer
+      offer_waiting: El asistente tiene una propuesta para esta tarjeta.
+      offer_see: Ver propuesta
+      offer_close: Cerrar
     versions:
       title: Historial
       current: Actual
@@ -174,7 +181,7 @@ es:
     edit:
       new_title: Nueva tarjeta · %{organization}
       edit_title: Editar · %{title}
-      view: Ver completo
+      view: Guardar y ver completo
       more: Más opciones
       delete: Eliminar tarjeta
       delete_confirm: "“%{title}” se elimina con todas sus versiones. No se puede deshacer."
@@ -185,13 +192,42 @@ es:
       answer: Respondele acá
       instruction: Indicaciones para el asistente
       add_part: Agregar una parte
+    proposals:
+      instruction: Proponé mejoras generales para esta tarjeta.
+      show:
+        title: Propuesta · %{title}
+        badge: Propuesta del asistente
+        now: Ahora
+        proposed: Propuesta
+        ask: Pedile cambios a la propuesta
+        accept: Aceptar
+        accept_and_edit: Aceptar y editar
+        discard: Descartar
+      card:
+        see_changes:
+          one: Ver el cambio
+          other: Ver los %{count} cambios
+        changes: Qué cambia
+        title: Título
+        changed: Cambia · %{type}
+        added: Nueva parte · %{type}
+        removed: Sale · %{type}
+        before: Antes
+        after: Después
     kind:
       label: "Tipo de tarjeta: %{kind}. Cambiarlo"
+    publication:
+      publish: Publicar
+      help: ¿Qué es un borrador?
+      tip: Es un borrador. Se guarda sola mientras escribís, pero solo vos la ves. Cuando esté lista, tocá Publicar y la ven todos.
     history:
       saved_at: Guardada %{time}
       saved_on: Guardada el %{date}
       undo: Deshacer
       redo: Rehacer
+      save: Guardar
+      saved_auto: Guardado automáticamente
+      saved_button: Guardado
 
   blocks:
     types:
@@ -409,8 +445,29 @@ es:
             person: Laura Gómez
             role: Dueña del local
           more_html: >-
-            <p class="faq-news">%{check}<b>Buena noticia: acá no hay botón de guardar.</b> No lo necesitás: la tarjeta
-            se guarda sola mientras escribís, así que escribí sin miedo.</p>
+            <p class="faq-news">%{check}<b>Buena noticia: la tarjeta se guarda sola.</b> Se guarda mientras escribís,
+            así que escribí sin miedo. Y si querés guardarla en el momento, tocá el disquete
+            <span class="faq-btn faq-btn-round">%{save}</span> de arriba a la derecha.</p>
+        drafts:
+          question: ¿Quién ve una tarjeta mientras la escribo?
+          answer_html: >-
+            <p class="faq-lead">Solo vos, hasta que la publicás.</p>
+            <p>Una tarjeta nueva arranca como <b>Borrador</b>. Se guarda sola mientras escribís, con su
+            <span class="faq-btn">%{undo}Deshacer</span> y su historial como cualquier otra, pero nadie más la ve: ni en
+            la lista de la empresa, ni en el buscador, ni en lo que responde el asistente. Vos sí la ves en la lista,
+            con un “Borrador” gris al lado.</p>
+            <ol class="faq-steps">
+            <li>Mientras la escribís, arriba a la derecha dice <b>Guardada 16:24 · Borrador</b>.</li>
+            <li>Cuando esté lista, tocá <span class="faq-btn">Publicar</span> ahí mismo, o en la tarjeta. El
+            <span class="faq-btn faq-btn-round">%{faq}</span> de al lado te lo recuerda.</li>
+            <li>Listo: desde ese momento la ven todos.</li>
+            </ol>
+          more_html: >-
+            <p>Lo que Claude anota desde el conector también arranca como Borrador, y se publica igual. Una tarjeta
+            sin publicar queda ahí hasta que la publicás o la borrás.</p>
+            <p class="faq-tip">%{info}Esto es solo para las tarjetas nuevas. Si editás una que ya está publicada, los
+            cambios se guardan solos y los ven todos al momento. Si algo salió mal,
+            <span class="faq-btn">%{undo}Deshacer</span> lo arregla.</p>
         assistant:
           question: ¿Puede el asistente escribir en una tarjeta por mí?
           answer_html: >-
@@ -443,6 +500,10 @@ es:
             <p class="faq-tip">%{info}¿No era lo que querías? <span class="faq-btn">%{undo}Deshacer</span>, arriba a la
             derecha, se lleva todo lo que hizo de una sola vez. Y si se está yendo por las ramas, lo frenás con la
             <span class="faq-btn faq-btn-round faq-btn-ai">%{remove}</span> del campo o con <kbd>Esc</kbd>.</p>
+            <p>También te puede proponer mejoras para una tarjeta que ya existe: debajo de cada una, tocá
+            <span class="faq-btn">Proponer</span>. Ves la tarjeta como está al lado de su propuesta, con lo que cambia
+            marcado, le pedís cambios si querés, y la aceptás o la descartás. Hasta que la aceptás, la tarjeta no
+            cambia.</p>
             <p class="faq-note">Y por las dudas, todas las noches se hace una copia de seguridad de todo.</p>
         recover:
           question: Borré o cambié algo sin querer, ¿lo puedo recuperar?
