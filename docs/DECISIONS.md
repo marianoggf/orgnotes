@@ -1471,8 +1471,8 @@ search, and finding something inside a company is that company's AI search (deci
 
 - The box, its Stimulus `filter` controller, its "nothing matches" line and their strings are gone.
 - Without the box the header got shorter and the mountains of the sky (decision 27) ran over the top of the list,
-  so the header keeps the mountains' height (`min-height` on `.list-head`) and they sit on the list's top edge:
-  > "the mountains should be sticked to the card".
+  so the list moved up to where the box was, 20px under the question, and goes over the foot of the mountains as
+  the box did: > "Subí un poco la tarjeta, aunque en algún grado la base de la montaña queden atrás de la tarjeta".
 
 ## Standing rules that came out of all this
 
