@@ -1489,7 +1489,7 @@ the header's, "porque todo esto va a ser para todas las páginas".
   it doesn't start over on each page.
 - **The sky follows the sun in Mendoza** (`Sky`, with sunrise and sunset worked out from the NOAA's solar equations,
   no gem). Dawn, from an hour before sunrise to an hour after, and dusk, the same around sunset: between a rosy red
-  and a faint orange. Day: a sky blue that leans to white. Night: a night blue, never dark, with stars that twinkle,
+  and a faint orange. Day: a sky blue that leans to white. Night: a night blue, a little dark but never black, with 64 stars that twinkle,
   a few of them flashing a cross of light. The mountains keep their three hours (`part_of_day`).
 - **The home page's moon is now cut with a mask** instead of a circle painted in the page's colour, which showed
   as a pale disc over the pink sky.

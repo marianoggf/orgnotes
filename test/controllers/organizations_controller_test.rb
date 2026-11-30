@@ -35,7 +35,7 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".landscape#landscape[data-turbo-permanent][data-part=night][data-sky=night][aria-hidden=true]" do
       assert_select ".landscape-sky + svg.landscape-hills"
-      assert_select ".landscape-sky .landscape-stars i", 30
+      assert_select ".landscape-sky .landscape-stars i", 64
       assert_select ".landscape-far + .landscape-mist + .landscape-mist + .condor"
       assert_select ".condor + .landscape-near"
     end

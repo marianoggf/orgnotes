@@ -74,7 +74,7 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
 [data-part="night"] .cordillera-sun { fill: #e6e9f2; }
 [data-part="night"] .cordillera-far { fill: #cfd6e6; }
 [data-part="night"] .cordillera-near { fill: #b3bfd6; }
-[data-part="night"] .greeting { color: #7d89ad; }
+[data-part="night"] .greeting { color: #4f5b85; }
 /* The welcome (decision 56). The sun is a character: it starts as the usual one, seen from behind, turns round (its
    face slides in, sunglasses on), rises and grows, takes the glasses off, tilts its face and smiles slowly. Its
    bubbles come out under it. The steps are classes the welcome controller puts on the header; without it, only the
@@ -195,7 +195,7 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
 @property --landscape-sky { syntax: "<color>"; inherits: false; initial-value: #e2eaf6; }
 .landscape { --sky-a: #e2eaf6; --sky-b: #eef2f8; }
 .landscape:is([data-sky="dawn"], [data-sky="dusk"]) { --sky-a: #f5d3da; --sky-b: #f8dcc4; }
-.landscape[data-sky="night"] { --sky-a: #aebbdc; --sky-b: #bcc3e2; }
+.landscape[data-sky="night"] { --sky-a: #93a2cc; --sky-b: #a1a9d4; }
 .landscape-sky {
   position: absolute; inset: 0 0 auto; height: 65vh;
   background: linear-gradient(to bottom, var(--landscape-sky), transparent);
