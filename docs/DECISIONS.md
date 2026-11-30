@@ -1480,18 +1480,24 @@ the header's, "porque todo esto va a ser para todas las páginas".
   six fingers and the pale band) seen in three quarters, projected into CSS keyframes by `script/condor.py`
   (`condor.css`). It glides in, circles twice climbing, banked into the turn and bigger as it comes closer, and
   leaves with two wingbeats, in 44 seconds.
-- **Now and then, not on a loop:** once every 3 to 7 minutes, at random (the condor controller). In development
+- **Now and then, not on a loop:** once every 3 to 7 minutes, at random (the landscape controller). In development
   the first flight comes 5 seconds after a page loads, to see it without waiting.
 - **It flies away from the pointer**, "como si no quisiera que lo toquen", but calmly: while the pointer is near it
   keeps veering off, with some inertia and a little tilt, at most 70 px a second and 150 px off its path, and drifts
   back once it's gone. The first version, a quick push, was "waaay" too much; a small nudge didn't "try to escape".
+- **It beats its wings while it flees**, one quick deep beat a second, "para que dé más la impresión de que se quiere
+  escapar". The same flight is projected a second time with the wings beating the whole way, only the wings, and
+  while it flees those show over the gliding ones. It goes back to gliding at mid-beat, when the two are closest, in
+  one frame: a cross-fade there showed the two wings blended. Ten moments a beat instead of fourteen keep condor.css
+  at about 460 KB (93 KB compressed).
 - **It doesn't start over on each page.** The drawing is `data-turbo-permanent`, but the browser starts the
-  animations of an element again when Turbo moves it, so the condor controller keeps a clock on the element and
+  animations of an element again when Turbo moves it, so the landscape controller keeps a clock on the element and
   puts every animation back where it was on each page. It has its own view-transition name, so it stays put while
   the page slides. Its hour is the one of the last full page load.
 - **While the page slides, the landscape stays under it.** At first it covered the company being opened during the
-  slide: a named view-transition group is drawn over the page's. The page's group is lifted over it now (sending the landscape below zero turned the sky white for the slide), and the page's colour
-  is painted by the landscape instead of the body, so the sliding page is see-through around its cards.
+  slide: a named view-transition group is drawn over the page's. The page's group is lifted over it now (sending
+  the landscape below zero turned the sky white for the slide), and the page's colour is painted by the landscape
+  instead of the body, so the sliding page is see-through around its cards.
 - **"Reducir movimiento" stops it all**, as everything else that moves.
 - **A sky at the top of every page: "Cielo arriba"**, picked from 10 proposals of colour in the background
   (washes, the companies' pastels floating, a wandering light, haze over the mountains, a diagonal veil, a glow
@@ -1500,8 +1506,14 @@ the header's, "porque todo esto va a ser para todas las páginas".
   it doesn't start over on each page.
 - **The sky follows the sun in Mendoza** (`Sky`, with sunrise and sunset worked out from the NOAA's solar equations,
   no gem). Dawn, from an hour before sunrise to an hour after, and dusk, the same around sunset: between a rosy red
-  and a faint orange. Day: a sky blue that leans to white. Night: a night blue, a little dark but never black, with 64 stars that twinkle,
-  a few of them flashing a cross of light. The mountains keep their three hours (`part_of_day`).
+  and a faint orange. Day: a sky blue that leans to white. Night: a deep night blue, from #334c94 to #4d5ba8 (picked
+  with a slider on the options page), with 64 stars that twinkle, a few of them flashing a cross of light. The
+  mountains keep their three hours (`part_of_day`).
+- **Now and then a shooting star at night**, every 8 to 25 seconds: a streak that crosses the top of the sky in a
+  second, at one steady speed (the first one sped up and slowed down, which looked odd); only its light comes and
+  goes.
+- **The home page's greeting is light like the moon over the night sky**, which hid the dark one. It follows the sky
+  (`:has(.landscape[data-sky=night])`), not its own hour.
 - **The home page's moon is now cut with a mask** instead of a circle painted in the page's colour, which showed
   as a pale disc over the pink sky.
 

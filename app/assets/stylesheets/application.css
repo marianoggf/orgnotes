@@ -75,6 +75,9 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
 [data-part="night"] .cordillera-far { fill: #cfd6e6; }
 [data-part="night"] .cordillera-near { fill: #b3bfd6; }
 [data-part="night"] .greeting { color: #4f5b85; }
+/* Over the night sky behind every page (decision 66), the greeting is light like the moon. It follows the sky, not
+   its own hour: the sky turns to night with the sun. */
+body:has(.landscape[data-sky="night"]) .greeting { color: #eef1fb; text-shadow: 0 1px 8px rgba(25, 35, 80, .35); }
 /* The welcome (decision 56). The sun is a character: it starts as the usual one, seen from behind, turns round (its
    face slides in, sunglasses on), rises and grows, takes the glasses off, tilts its face and smiles slowly. Its
    bubbles come out under it. The steps are classes the welcome controller puts on the header; without it, only the
@@ -184,7 +187,7 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
 /* ---------- the Andes at the foot of every page: "Cordillera al pie", picked from 10 proposals (decision 66) ----------
    Fixed behind everything (z-index -1, under the page's own boxes and text), and it paints the page's colour. Two pale
    ranges in the hour's colours, as the home page's sky; mist drifts between them, and every 3 to 7 minutes a condor
-   circles up a thermal over the far range (condor.css, and the condor controller). */
+   circles up a thermal over the far range (condor.css, and the landscape controller). */
 .landscape {
   position: fixed; z-index: -1; inset: 0; pointer-events: none; background: var(--bg); view-transition-name: landscape;
 }
@@ -195,7 +198,7 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
 @property --landscape-sky { syntax: "<color>"; inherits: false; initial-value: #e2eaf6; }
 .landscape { --sky-a: #e2eaf6; --sky-b: #eef2f8; }
 .landscape:is([data-sky="dawn"], [data-sky="dusk"]) { --sky-a: #f5d3da; --sky-b: #f8dcc4; }
-.landscape[data-sky="night"] { --sky-a: #93a2cc; --sky-b: #a1a9d4; }
+.landscape[data-sky="night"] { --sky-a: #334c94; --sky-b: #4d5ba8; }
 .landscape-sky {
   position: absolute; inset: 0 0 auto; height: 65vh;
   background: linear-gradient(to bottom, var(--landscape-sky), transparent);
@@ -222,6 +225,19 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
 @keyframes landscape-twinkle {
   0%, 100% { opacity: .25; transform: scale(.7); }
   50% { opacity: 1; transform: scale(1.15); }
+}
+/* Now and then a shooting star (the landscape controller sends it): a streak of light that crosses the top of the
+   night sky in a second, at one steady speed; only its light comes and goes. */
+.landscape-shooting {
+  position: absolute; width: 120px; height: 1.5px; border-radius: 1px; opacity: 0; rotate: var(--angle);
+  background: linear-gradient(to right, transparent, rgba(255, 255, 255, .95));
+  filter: drop-shadow(0 0 3px rgba(255, 255, 255, .8));
+  animation: landscape-shooting 1s linear forwards;
+}
+@keyframes landscape-shooting {
+  0% { translate: 0 0; opacity: 0; }
+  15%, 65% { opacity: 1; }
+  100% { translate: calc(340px * cos(var(--angle))) calc(340px * sin(var(--angle))); opacity: 0; }
 }
 .landscape-hills { position: absolute; left: 0; bottom: 0; width: 100%; height: 150px; overflow: visible; }
 .landscape-hills * { transform-box: view-box; transform-origin: 0 0; }

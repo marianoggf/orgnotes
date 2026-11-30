@@ -1,33 +1,38 @@
 import { Controller } from "@hotwired/stimulus"
 
-// The landscape behind every page (decision 66): sends the condor up now and then, moves it out of the pointer's
-// way, and keeps every animation in the landscape going from one page to the next.
+// The landscape behind every page (decision 66): sends the condor up now and then, has it beat its wings and fly away
+// from the pointer, sends a shooting star across the night sky now and then, and keeps every animation in the
+// landscape going from one page to the next.
 //
 // The landscape is permanent, so Turbo carries the same element over, but the browser starts its animations again
 // when it's moved. Its clock lives on the element, and on each connect every animation is put back where it was.
 const MIN_WAIT = 3 * 60_000, MAX_WAIT = 7 * 60_000
-const REACH = 120, FLEE = 70, BACK = 18, FAR = 150
+const REACH = 120, FLEE = 70, BACK = 18, FAR = 150, STILL_BEATING = 900
+const STAR_MIN = 8_000, STAR_MAX = 25_000
 
 export default class extends Controller {
-  static targets = [ "dodge", "bird" ]
+  static targets = [ "dodge", "bird", "sky" ]
   static values = { first: Number }
 
   connect() {
-    this.clock = this.element.condorClock ||= { epoch: Date.now(), due: null, flight: null }
+    this.clock = this.element.landscapeClock ||= { epoch: Date.now(), due: null, flight: null }
     this.sync()
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return
 
     this.offset = { x: 0, y: 0 }
     this.velocity = { x: 0, y: 0 }
+    this.fledAt = -Infinity
     this.watch = (event) => this.follow(event)
     document.addEventListener("pointermove", this.watch)
 
     if (this.clock.flight) this.waitToLand()
     else this.schedule(this.clock.due ? this.clock.due - Date.now() : this.firstValue * 1000 || null)
+    this.nextStar()
   }
 
   disconnect() {
     clearTimeout(this.timer)
+    clearTimeout(this.starTimer)
     cancelAnimationFrame(this.frame)
     this.frame = null
     document.removeEventListener("pointermove", this.watch)
@@ -36,11 +41,15 @@ export default class extends Controller {
   sync() {
     const now = Date.now()
     this.element.getAnimations({ subtree: true }).forEach((animation) => {
-      const flying = animation.animationName?.startsWith("condor-")
+      if (!animation.animationName || animation.animationName === "landscape-shooting") return
+
+      const flying = animation.animationName.startsWith("condor-")
       if (flying && !this.clock.flight) return
       animation.currentTime = now - (flying ? this.clock.flight : this.clock.epoch)
     })
   }
+
+  // ---------- the condor's flights
 
   schedule(wait) {
     wait ??= MIN_WAIT + Math.random() * (MAX_WAIT - MIN_WAIT)
@@ -52,14 +61,13 @@ export default class extends Controller {
   fly() {
     this.clock.due = null
     this.clock.flight = Date.now()
-    this.element.classList.add("is-flying")
     this.waitToLand()
   }
 
   waitToLand() {
     this.element.classList.add("is-flying")
     this.sync()
-    const flight = this.birdTarget.getAnimations().find((animation) => animation.animationName === "condor-pos")
+    const flight = this.flight("condor-pos", this.birdTarget)
     if (!flight) return this.land()
 
     flight.finished.then(() => { if (flight.playState === "finished") this.land() }, () => {})
@@ -67,13 +75,20 @@ export default class extends Controller {
 
   land() {
     this.clock.flight = null
-    this.element.classList.remove("is-flying")
+    this.element.classList.remove("is-flying", "is-fleeing")
     this.settle()
     this.schedule()
   }
 
-  // Flying away from the pointer: while it's near, the condor keeps veering off, with some inertia, tilting a little
-  // as it climbs or drops, at most 70 px a second and 150 px off its path. Once the pointer is gone it drifts back.
+  flight(name, element) {
+    return element.getAnimations().find((animation) => animation.animationName === name)
+  }
+
+  // ---------- out of the pointer's way
+  // While the pointer is near, the condor keeps veering off, with some inertia, tilting a little as it climbs or
+  // drops, at most 70 px a second and 150 px off its path, beating its wings. Once the pointer is gone it glides again
+  // and drifts back.
+
   follow(event) {
     this.pointer = { x: event.clientX, y: event.clientY }
     if (this.clock.flight && !this.frame) {
@@ -88,7 +103,8 @@ export default class extends Controller {
 
     const dt = Math.min(0.05, (now - (this.last ?? now)) / 1000)
     this.last = now
-    const want = this.urge()
+    const want = this.urge(now)
+    this.beat(now)
     const ease = 1 - Math.exp(-dt * 2.5)
     this.velocity.x += (want.x - this.velocity.x) * ease
     this.velocity.y += (want.y - this.velocity.y) * ease
@@ -98,18 +114,20 @@ export default class extends Controller {
     if (far > FAR) { this.offset.x *= FAR / far; this.offset.y *= FAR / far }
 
     const still = Math.hypot(this.offset.x, this.offset.y) < 0.3 && Math.hypot(this.velocity.x, this.velocity.y) < 0.3
-    if (still && !want.x && !want.y) return this.settle()
+    const calm = !this.element.classList.contains("is-fleeing")
+    if (still && calm && !want.x && !want.y) return this.settle()
 
     this.place()
     this.frame = requestAnimationFrame((time) => this.step(time))
   }
 
-  urge() {
+  urge(now) {
     const box = this.birdTarget.getBoundingClientRect()
     if (box.width && this.pointer) {
       const dx = box.left + box.width / 2 - this.pointer.x, dy = box.top + box.height / 2 - this.pointer.y
       const distance = Math.hypot(dx, dy) || 1
       if (distance < REACH) {
+        this.fledAt = now
         const urge = FLEE * Math.sqrt(1 - distance / REACH)
         return { x: (dx / distance) * urge, y: (dy / distance) * urge - urge * 0.2 }
       }
@@ -119,6 +137,22 @@ export default class extends Controller {
 
     const speed = Math.min(BACK, away * 0.5)
     return { x: (-this.offset.x / away) * speed, y: (-this.offset.y / away) * speed }
+  }
+
+  // It beats its wings while it flees and for a moment after, and glides again at mid-beat, the moment the beating
+  // wings are closest to the gliding ones, in one frame, so the two never show blended.
+  beat(now) {
+    if (now - this.fledAt < STILL_BEATING) return this.element.classList.add("is-fleeing")
+    if (!this.element.classList.contains("is-fleeing")) return
+
+    const beating = this.flight("condor-flap-fw", this.birdTarget.querySelector(".condor-fw2"))
+    const phase = beating ? (beating.currentTime / 1000) % 1 : 0.5
+    if (Math.abs(phase - 0.5) > 0.04) return
+
+    this.element.classList.add("is-settling")
+    this.element.classList.remove("is-fleeing")
+    getComputedStyle(this.element).opacity
+    requestAnimationFrame(() => requestAnimationFrame(() => this.element.classList.remove("is-settling")))
   }
 
   // The offset is in screen pixels; the drawing's units are the landscape's viewBox (1600 wide, sliced to cover).
@@ -137,6 +171,26 @@ export default class extends Controller {
     this.velocity = { x: 0, y: 0 }
     cancelAnimationFrame(this.frame)
     this.frame = null
+    this.element.classList.remove("is-fleeing")
     this.dodgeTarget.style.transform = ""
+  }
+
+  // ---------- shooting stars at night: a streak of light across the top of the sky, every 8 to 25 seconds
+
+  nextStar() {
+    clearTimeout(this.starTimer)
+    this.starTimer = setTimeout(() => { this.shoot(); this.nextStar() }, STAR_MIN + Math.random() * (STAR_MAX - STAR_MIN))
+  }
+
+  shoot() {
+    if (this.element.dataset.sky !== "night") return
+
+    const star = document.createElement("i")
+    star.className = "landscape-shooting"
+    star.style.left = `${10 + Math.random() * 65}%`
+    star.style.top = `${2 + Math.random() * 22}%`
+    star.style.setProperty("--angle", `${18 + Math.random() * 20}deg`)
+    star.addEventListener("animationend", () => star.remove())
+    this.skyTarget.append(star)
   }
 }
