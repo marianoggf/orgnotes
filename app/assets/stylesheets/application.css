@@ -51,12 +51,13 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
 
 /* ---------- the home page's sky: "The sky greets you", picked from 3 proposals (decision 27) ----------
    The Andes on the right of the header, and the greeting in a handwritten italic next to the sun. Day: a pale sun
-   high up. Evening: an orange sun low down, rosy mountains. Night: a moon (a circle cut by one the colour of the
-   page), bluer mountains. */
+   high up. Evening: an orange sun low down, rosy mountains. Night: a moon (a circle with a bite taken out),
+   bluer mountains. */
 .scene { position: absolute; z-index: 0; right: 0; top: -20px; width: 72%; height: 120px; pointer-events: none; }
 .cordillera { display: block; width: 100%; height: 100%; }
 .cordillera-sun { fill: #f6d9a8; }
-.cordillera-moon-cut { fill: var(--bg); }
+/* The bite is a mask, so the sky behind the moon shows through it (decision 63). */
+.cordillera-moon-cut { fill: #000; }
 .cordillera-far { fill: #dfe6f0; }
 .cordillera-snow { fill: #fff; }
 .cordillera-near { fill: #c9d5e6; }
@@ -183,11 +184,18 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
    Fixed behind everything (z-index -1, under the page's own boxes and text, over the page's colour). Two pale
    ranges in the hour's colours, as the home page's sky; mist drifts between them, and every minute and a half a
    condor glides over the far range, banking a little, its wings barely flexing. */
-.landscape {
-  position: fixed; z-index: -1; left: 0; bottom: 0; width: 100%; height: 150px; pointer-events: none;
-  view-transition-name: landscape;
+.landscape { position: fixed; z-index: -1; inset: 0; pointer-events: none; view-transition-name: landscape; }
+/* "Cielo arriba", picked from 10 proposals: a tint that fades out halfway down the page, always on the move between a
+   pink you notice and a faint sky blue, a minute each way. */
+@property --landscape-sky { syntax: "<color>"; inherits: false; initial-value: #f5d3da; }
+.landscape-sky {
+  position: absolute; inset: 0 0 auto; height: 65vh;
+  background: linear-gradient(to bottom, var(--landscape-sky), transparent);
+  animation: landscape-sky 60s ease-in-out infinite alternate;
 }
-.landscape * { transform-box: view-box; transform-origin: 0 0; }
+@keyframes landscape-sky { from { --landscape-sky: #f5d3da; } to { --landscape-sky: #e1ebf7; } }
+.landscape-hills { position: absolute; left: 0; bottom: 0; width: 100%; height: 150px; overflow: visible; }
+.landscape-hills * { transform-box: view-box; transform-origin: 0 0; }
 .landscape-far { fill: #e8ecf2; }
 .landscape-near { fill: #dfe5ee; }
 .landscape[data-part="evening"] .landscape-far { fill: #f1e5ea; }
@@ -214,8 +222,8 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
 }
 @keyframes condor-flex { 0%, 70%, 100% { transform: none; } 80% { transform: scaleY(.8); } 90% { transform: scaleY(1.06); } }
 ::view-transition-group(landscape) { animation: none; }
-@media (max-width: 560px) { .landscape { height: 110px; } }
-@media (prefers-reduced-motion: reduce) { .landscape-mist, .condor, .condor-bank, .condor-wings { animation: none; } }
+@media (max-width: 560px) { .landscape-hills { height: 110px; } }
+@media (prefers-reduced-motion: reduce) { .landscape-sky, .landscape-mist, .condor, .condor-bank, .condor-wings { animation: none; } }
 
 .search {
   position: relative; z-index: 1;

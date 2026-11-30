@@ -6,8 +6,10 @@
 <% far = "M380 160 L520 52 L575 92 L640 30 L720 96 L780 62 L900 140 L900 160Z" %>
 <% near = "M300 160 L450 90 L520 120 L610 70 L700 128 L790 100 L900 160Z" %>
 <svg class="cordillera" viewBox="0 0 900 160" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
-  <circle class="cordillera-sun" cx="700" cy="<%= part == "evening" ? 82 : 58 %>" r="26"/>
-  <% if part == "night" %><circle class="cordillera-moon-cut" cx="712" cy="50" r="22"/><% end %>
+  <% if part == "night" %>
+    <mask id="cordillera-moon"><rect width="900" height="160" fill="#fff"/><circle class="cordillera-moon-cut" cx="712" cy="50" r="22"/></mask>
+  <% end %>
+  <circle class="cordillera-sun" cx="700" cy="<%= part == "evening" ? 82 : 58 %>" r="26" <%= tag.attributes(mask: ("url(#cordillera-moon)" if part == "night")) %>/>
   <path class="cordillera-far" d="<%= far %>"/>
   <path class="cordillera-snow" d="M622 44 L640 30 L660 46 L648 44 L640 52 L632 44Z"/>
   <path class="cordillera-near" d="<%= near %>"/>

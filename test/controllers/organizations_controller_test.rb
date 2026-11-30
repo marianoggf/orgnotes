@@ -33,14 +33,15 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
       get root_url
     end
 
-    assert_select "svg.landscape#landscape[data-turbo-permanent][data-part=night][aria-hidden=true]" do
+    assert_select ".landscape#landscape[data-turbo-permanent][data-part=night][aria-hidden=true]" do
+      assert_select ".landscape-sky + svg.landscape-hills"
       assert_select ".landscape-far + .landscape-mist + .landscape-mist + .condor"
       assert_select ".condor + .landscape-near"
     end
 
     get organization_url(organizations(:aldea))
 
-    assert_select "svg.landscape .condor"
+    assert_select ".landscape .condor"
   end
 
   test "an organization's page has its profile and its saved topics in order" do

@@ -1393,6 +1393,13 @@ the header's, "porque todo esto va a ser para todas las páginas".
   from where they were, and it has its own view-transition name, so it stays put while the page slides. Its hour
   is the one of the last full page load.
 - **"Reducir movimiento" stops it all**, as everything else that moves.
+- **A sky at the top of every page: "Cielo arriba"**, picked from 10 proposals of colour in the background
+  (washes, the companies' pastels floating, a wandering light, haze over the mountains, a diagonal veil, a glow
+  behind the list, poplar fluff, poplar and vine leaves falling). A tint that fades out halfway down the page and is
+  always moving, a minute each way, "desde la rosadita que se nota hasta un sutil color cielo". The same at every
+  hour. It lives in the same permanent drawing as the mountains, so it doesn't start over on each page.
+- **The home page's moon is now cut with a mask** instead of a circle painted in the page's colour, which showed
+  as a pale disc over the pink sky.
 
 ## Standing rules that came out of all this
 

@@ -1,8 +1,10 @@
-<%# The Andes at the foot of every page, with mist drifting between the two ranges and a condor that glides over them
-    now and then ("Cordillera al pie", decision 63). Behind everything, in the hour's colours, as the home page's sky.
-    Permanent, so the condor keeps flying from one page to the next instead of starting over. %>
-<svg class="landscape" id="landscape" data-turbo-permanent data-part="<%= part_of_day %>"
-  viewBox="0 0 1600 140" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<%# Behind every page: a sky at the top that goes from pink to sky blue and back, and the Andes at the foot, with mist
+    drifting between the two ranges and a condor that glides over them now and then (decision 63). The mountains take
+    the hour's colours, as the home page's sky. Permanent, so the sky and the condor carry on from one page to the
+    next instead of starting over. %>
+<div class="landscape" id="landscape" data-turbo-permanent data-part="<%= part_of_day %>" aria-hidden="true">
+<div class="landscape-sky"></div>
+<svg class="landscape-hills" viewBox="0 0 1600 140" preserveAspectRatio="xMidYMax slice">
   <path class="landscape-far" d="M0 140 L0 96 L120 60 L210 88 L330 40 L430 84 L560 52 L700 92 L820 46 L940 80 L1060 30 L1180 78 L1300 56 L1420 90 L1520 62 L1600 80 L1600 140Z"/>
   <ellipse class="landscape-mist" cx="0" cy="98" rx="260" ry="16"/>
   <ellipse class="landscape-mist" cx="0" cy="110" rx="200" ry="12"/>
@@ -14,3 +16,4 @@
   </g></g></g>
   <path class="landscape-near" d="M0 140 L0 116 L160 92 L300 118 L470 88 L640 120 L800 96 L980 122 L1140 90 L1320 118 L1480 100 L1600 112 L1600 140Z"/>
 </svg>
+</div>
