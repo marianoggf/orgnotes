@@ -1343,6 +1343,10 @@ html:has(.modal[open]) { overflow: hidden; }
 @keyframes slide-out-right { to { transform: translateX(100vw); } }
 @keyframes slide-in-from-left { from { transform: translateX(-100vw); } }
 .wrap { view-transition-name: page; }
+/* While it slides, what overflows the content (shadows, the avatar) is cut 16px out, so its picture is the content's
+   own box: otherwise the picture sat 2px off and the page jumped when the slide ended. Only then, so a menu that
+   opens past the content's end is never cut. */
+:root:active-view-transition .wrap { overflow: clip; overflow-clip-margin: 16px; }
 .site-foot { view-transition-name: page-foot; }
 .ai { view-transition-name: assistant; }
 .slider { view-transition-name: model-slider; }
