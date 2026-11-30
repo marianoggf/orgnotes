@@ -1392,6 +1392,10 @@ Of the options for its open questions, the owner picked these:
   pill, "Publicar | ?". And from the first round, the grey word after the saved time: "Guardada 16:24 · Borrador".
   The tooltip shows on hover, and on focus, which a tap gives. Pressing Publicar saves the draft one last time, as
   "Ver completo" does, publishes the card and opens its page.
+- **A toast says it's published**: > "Mostrá un toaster cuando se haya públicado". On the card's page, from either
+  Publicar: a dark pill centred at the foot, clear of the assistant's corner, "✓ Publicada. Ahora la ven todos.". It
+  rises, stays about four seconds and goes on its own, with CSS alone, and it's a `role="status"` for screen readers.
+  The app's first toast, so there was none to copy; a direct ask, so no options round.
 - **The FAQ has its own question for it**, "¿Quién ve una tarjeta mientras la escribo?", after "¿Qué es una
   tarjeta?": who sees a borrador, where it says so, how to publish it, that the connector's start the same way, and
   that it's only new cards.

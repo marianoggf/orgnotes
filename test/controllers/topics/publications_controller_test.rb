@@ -11,6 +11,10 @@ class Topics::PublicationsControllerTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_select ".card.card-new"
     assert_select "button.publish", 0
+    assert_select ".toast[role=status]", "Publicada. Ahora la ven todos."
+
+    get topic_url(topics(:idea))
+    assert_select ".toast", 0, "only once, right after publishing"
   end
 
   test "only its creator publishes an unpublished card" do
@@ -33,6 +37,7 @@ class Topics::PublicationsControllerTest < ActionDispatch::IntegrationTest
     assert_not Topic.exists?(draft.id), "the draft goes, as with Ver completo"
     follow_redirect!
     assert_select ".card.card-new h2", "Vacas lecheras"
+    assert_select ".toast[role=status]", "Publicada. Ahora la ven todos."
   end
 
   test "a draft of someone else's card, or of a published one, isn't published from the form" do

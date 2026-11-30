@@ -7,6 +7,7 @@ class Topics::PublicationsController < ApplicationController
     topic.publish if topic.draft?
     card.reload.make_public
     flash[:fresh] = card.id
+    flash[:published] = true
     redirect_to card
   end
 end

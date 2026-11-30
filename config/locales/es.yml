@@ -165,6 +165,7 @@ es:
       edit: Editar %{title}
       edit_button: Editar
       publish: Publicar
+      published: Publicada. Ahora la ven todos.
       see_picture: Ver la imagen
       history: Historial
     versions:
