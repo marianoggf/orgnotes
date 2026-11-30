@@ -1490,7 +1490,7 @@ the header's, "porque todo esto va a ser para todas las páginas".
   puts every animation back where it was on each page. It has its own view-transition name, so it stays put while
   the page slides. Its hour is the one of the last full page load.
 - **While the page slides, the landscape stays under it.** At first it covered the company being opened during the
-  slide: a named view-transition group is drawn over the page's. Its group goes below now, and the page's colour
+  slide: a named view-transition group is drawn over the page's. The page's group is lifted over it now (sending the landscape below zero turned the sky white for the slide), and the page's colour
   is painted by the landscape instead of the body, so the sliding page is see-through around its cards.
 - **"Reducir movimiento" stops it all**, as everything else that moves.
 - **A sky at the top of every page: "Cielo arriba"**, picked from 10 proposals of colour in the background
