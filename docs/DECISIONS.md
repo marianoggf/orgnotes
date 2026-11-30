@@ -26,7 +26,7 @@ because they hold the real data; the prototype's `app/` is `prototype/` there.
 - **Round 2** (`explorations/companies-alternatives-2`, 11 options): "Use it as base, keep the heaeder".
   **Picked 11, "Big & airy"**: larger rounded-square avatars (56px), bigger names, more space, in one soft shadowed
   panel.
-- Result: "Hi there 👋 / Which company are we looking at?" (the greeting is now the sky's, decision 27), a round search, then rows with a monogram (or the logo
+- Result: "Hi there 👋 / Which company are we looking at?" (the greeting is now the sky's, decision 27), a round search (gone since decision 67), then rows with a monogram (or the logo
   if the company has one), name, tagline, industry pill and chevron.
 
 ## 2. Company page: "Cover" profile
@@ -586,8 +586,8 @@ Three rounds of options on the real home page (`~/general/home-header-alternativ
 How it works:
 - No greeting line above the question any more: "¡Buen día!", "¡Buenas tardes!" or "¡Buenas noches!" sits next to
   the sun, in a handwritten italic, and the question is the only heading.
-- The part of the day is Buenos Aires time, worked out on the server (`part_of_day`): day from 6 am, evening from
-  1 pm, night from 8 pm. Evening brings the sun down and turns it orange, and the mountains rosy; night is a moon
+- The part of the day is worked out on the server (`part_of_day`): day in the morning, evening from 1 pm, night
+  once it's dark in Mendoza (decision 68; it was 8 pm to 6 am). Evening brings the sun down and turns it orange, and the mountains rosy; night is a moon
   and bluer mountains. The page comes with its scene drawn; nothing changes while it's open.
 
 ## 28. A microphone at the end of the AI's text field
@@ -1519,6 +1519,35 @@ the header's, "porque todo esto va a ser para todas las páginas".
   (`:has(.landscape[data-sky=night])`), not its own hour.
 - **The home page's moon is now cut with a mask** instead of a circle painted in the page's colour, which showed
   as a pale disc over the pink sky.
+
+## 67. The home page has no search box
+
+MAR-54. The round box under "¿Qué empresa vamos a ver?" narrowed the companies by name, industry or city as you
+typed. Of 10 proposals on the real home page (`~/general/home-search-alternatives`: a magnifier that opens it, the
+box inside the list, the question as the box, industry chips, type anywhere, a pill in the corner, a box that also
+finds cards, the AI's field above or under the list), **picked 1, "No search"**: with four companies the list is the
+search, and finding something inside a company is that company's AI search (decision 30).
+
+- The box, its Stimulus `filter` controller, its "nothing matches" line and their strings are gone.
+- Without the box the header got shorter and the mountains of the sky (decision 27) ran over the top of the list,
+  so the list moved up to where the box was, 20px under the question, and goes over the foot of the mountains as
+  the box did: > "Subí un poco la tarjeta, aunque en algún grado la base de la montaña queden atrás de la tarjeta".
+- The mountains moved 14px in from the right, the least that keeps their slope from showing past the list's round
+  top-right corner.
+
+## 68. The greeting keeps the sky's clock
+
+> "Porque dice buenas noches y tiene los colores de la tarde?"
+
+The home page's greeting and header (27) turned on fixed hours, night from 8 pm, while the sky behind every page (66)
+follows the sun in Mendoza, dusk lasting an hour past sunset. In late November that is until about 9:30 pm, so for an
+hour and a half the page said "¡Buenas noches!" with a moon under a sunset sky.
+
+- One clock: `Sky#time_of_day`, which `part_of_day` returns. "Night" is the sky's night, from an hour after sunset to
+  an hour before sunrise; dawn is already "day" ("¡Buen día!").
+- **"¡Buenas tardes!" still from 1 pm**, as in 27, though the sky stays day-blue until dusk: by the sun alone the
+  greeting would say "¡Buen día!" at 3 pm. The owner left that to my call.
+- The Andes at the foot of every page take their colours from the same `part_of_day`, so they turn with it.
 
 ## Standing rules that came out of all this
 

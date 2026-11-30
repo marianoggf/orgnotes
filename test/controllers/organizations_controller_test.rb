@@ -8,7 +8,7 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_equal [ "Aldea S.A.", "Bosque SAS" ], css_select(".row-name").map(&:text)
-    assert_select "li[data-filter-text='aldea s.a. agropecuaria mendoza']"
+    assert_select "input[type=search]", false
   end
 
   test "the greeting and the sky follow the time of day" do
@@ -26,6 +26,15 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".list-head[data-part=night] .greeting", "¡Buenas noches!"
     assert_select ".cordillera-moon-cut"
+  end
+
+  test "at dusk the greeting is still the afternoon's, as the sky behind it" do
+    travel_to Time.zone.parse("2026-11-30 20:01") do
+      get root_url
+    end
+
+    assert_select ".landscape[data-sky=dusk][data-part=evening]"
+    assert_select ".list-head[data-part=evening] .greeting", "¡Buenas tardes!"
   end
 
   test "every page has the Andes at its foot, in the hour's colours, with the condor" do

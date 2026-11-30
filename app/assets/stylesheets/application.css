@@ -46,7 +46,12 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
 }
 
 /* ---------- list page: "Hello" header + "Big & airy" list, picked from 11 proposals each ---------- */
-.list-head { display: flex; flex-direction: column; gap: 20px; margin-bottom: 28px; padding-top: 14px; }
+/* No search box (decision 67): the list starts where the box did, 20px under the question, over the foot of the
+   mountains, which go on behind it. */
+.list-head { display: flex; flex-direction: column; gap: 20px; margin-bottom: 20px; padding-top: 14px; }
+.list-head + .panel { position: relative; z-index: 1; }
+/* 14px in from the right, so the mountains' slope ends before the list's round corner instead of showing past it. */
+.list-head .scene { right: 14px; }
 .list-head h1 { position: relative; z-index: 1; font-size: 30px; letter-spacing: -.02em; }
 
 /* ---------- the home page's sky: "The sky greets you", picked from 3 proposals (decision 27) ----------
@@ -253,13 +258,6 @@ body:has(.landscape[data-sky="night"]) .greeting { color: #eef1fb; text-shadow: 
 @media (max-width: 560px) { .landscape-hills { height: 110px; } }
 @media (prefers-reduced-motion: reduce) { .landscape-sky, .landscape-stars i, .landscape-mist { animation: none; } }
 
-.search {
-  position: relative; z-index: 1;
-  width: 100%; font: inherit; font-size: 16px; color: var(--text);
-  background: var(--surface); border: 1px solid #e1e1da; border-radius: 999px;
-  padding: 13px 20px; outline: none; box-shadow: 0 4px 18px rgba(40,60,90,.08);
-}
-.search:focus { border-color: var(--accent); }
 .panel { background: var(--surface); border-radius: 24px; padding: 10px; box-shadow: var(--shadow); }
 .rows { list-style: none; margin: 0; padding: 0; }
 .row {

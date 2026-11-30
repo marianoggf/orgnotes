@@ -26,4 +26,15 @@ class SkyTest < ActiveSupport::TestCase
     assert_equal "night", Sky.new(Time.zone.parse("2026-11-27 23:59")).part
     assert_equal "night", Sky.new(Time.zone.parse("2026-11-28 00:01")).part
   end
+
+  test "the greeting's time of day turns with the sky, and to evening at 1 pm" do
+    noon = Sky.new(Time.zone.parse("2026-11-30 12:00"))
+
+    assert_equal "night", Sky.new(noon.sunrise - 61.minutes).time_of_day
+    assert_equal "day", Sky.new(noon.sunrise - 59.minutes).time_of_day
+    assert_equal "day", Sky.new(Time.zone.parse("2026-11-30 12:59")).time_of_day
+    assert_equal "evening", Sky.new(Time.zone.parse("2026-11-30 13:00")).time_of_day
+    assert_equal "evening", Sky.new(noon.sunset + 59.minutes).time_of_day
+    assert_equal "night", Sky.new(noon.sunset + 61.minutes).time_of_day
+  end
 end

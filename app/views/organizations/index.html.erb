@@ -1,37 +1,31 @@
 <% content_for :depth, 0 %>
-<div data-controller="filter">
-  <% part = part_of_day %>
-  <% welcome = !Current.user.welcome_closed_at? %>
-  <div class="list-head" data-part="<%= part %>"
-    <%= tag.attributes(data: { controller: "welcome", welcome_faq_value: faq_path }) if welcome %>>
-    <%= render "shared/me" %>
-    <div class="scene">
-      <%= render "organizations/cordillera", part: part, welcome: welcome %>
-      <p class="greeting"><%= t(".greeting.#{part}") %></p>
-    </div>
-    <%= render "organizations/welcome" if welcome %>
-    <h1><%= t(".question") %></h1>
-    <input class="search" type="search" placeholder="<%= t(".search") %>" aria-label="<%= t(".search") %>"
-      data-filter-target="input" data-action="input->filter#filter">
+<% part = part_of_day %>
+<% welcome = !Current.user.welcome_closed_at? %>
+<div class="list-head" data-part="<%= part %>"
+  <%= tag.attributes(data: { controller: "welcome", welcome_faq_value: faq_path }) if welcome %>>
+  <%= render "shared/me" %>
+  <div class="scene">
+    <%= render "organizations/cordillera", part: part, welcome: welcome %>
+    <p class="greeting"><%= t(".greeting.#{part}") %></p>
   </div>
+  <%= render "organizations/welcome" if welcome %>
+  <h1><%= t(".question") %></h1>
+</div>
 
-  <div class="panel">
-    <ul class="rows" data-filter-target="list">
-      <% @organizations.each do |organization| %>
-        <li data-filter-target="item"
-          data-filter-text="<%= [ organization.name, organization.industry, organization.city ].join(" ").downcase %>">
-          <%= link_to organization, class: "row" do %>
-            <span class="monogram <%= "has-image" if organization.logo.attached? %>" style="<%= look_style(organization, :logo) %>"><%= organization.initials %></span>
-            <span>
-              <div class="row-name"><%= organization.name %></div>
-              <div class="row-sub"><%= organization.tagline %></div>
-            </span>
-            <span><% if organization.industry.present? %><span class="pill"><%= organization.industry %></span><% end %></span>
-            <span class="chev">›</span>
-          <% end %>
-        </li>
-      <% end %>
-    </ul>
-    <div class="empty" hidden data-filter-target="empty" data-message="<%= t(".none", query: "%{query}") %>"></div>
-  </div>
+<div class="panel">
+  <ul class="rows">
+    <% @organizations.each do |organization| %>
+      <li>
+        <%= link_to organization, class: "row" do %>
+          <span class="monogram <%= "has-image" if organization.logo.attached? %>" style="<%= look_style(organization, :logo) %>"><%= organization.initials %></span>
+          <span>
+            <div class="row-name"><%= organization.name %></div>
+            <div class="row-sub"><%= organization.tagline %></div>
+          </span>
+          <span><% if organization.industry.present? %><span class="pill"><%= organization.industry %></span><% end %></span>
+          <span class="chev">›</span>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
 </div>
