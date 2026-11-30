@@ -1352,8 +1352,11 @@ html:has(.modal[open]) { overflow: hidden; }
 .slider { view-transition-name: model-slider; }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 ::view-transition-group(page), ::view-transition-group(page-foot) { animation: none; }
+/* The leaving page stays where its slide took it: without that, in the last frame before the browser takes the
+   transition down, it went back into place and showed behind the new page. */
 ::view-transition-old(page), ::view-transition-new(page), ::view-transition-old(page-foot), ::view-transition-new(page-foot) {
   animation: none; mix-blend-mode: normal; animation-duration: .35s; animation-timing-function: cubic-bezier(.32,.72,0,1);
+  animation-fill-mode: forwards;
 }
 [data-slide=in]::view-transition-old(page), [data-slide=in]::view-transition-old(page-foot) { animation-name: slide-out-left; }
 [data-slide=in]::view-transition-new(page), [data-slide=in]::view-transition-new(page-foot) {

@@ -1498,7 +1498,9 @@ the header's, "porque todo esto va a ser para todas las páginas".
   opened with the landscape (when the landscape had its own layer) or turned the sky white for the slide (the
   window's picture is opaque). Checked in a slowed-down slide in headless Chrome, at night and by day. While it
   slides, what overflows the content is cut 16px out (`:active-view-transition`): otherwise the content's picture
-  sat 2px off and the page jumped when the slide ended, seen in a recording and then in Chrome itself.
+  sat 2px off and the page jumped when the slide ended, seen in a recording and then in Chrome itself. The leaving
+  page's picture keeps its slide's last frame (`animation-fill-mode: forwards`): without it, for an instant at the
+  end, it went back into place and the page that was left showed behind the new one.
 - **"Reducir movimiento" stops it all**, as everything else that moves.
 - **A sky at the top of every page: "Cielo arriba"**, picked from 10 proposals of colour in the background
   (washes, the companies' pastels floating, a wandering light, haze over the mountains, a diagonal veil, a glow
