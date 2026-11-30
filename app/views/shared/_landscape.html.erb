@@ -1,0 +1,30 @@
+<%# Behind every page: a sky at the top in the colours of the time of day in Mendoza (dawn, day, dusk, night, with
+    twinkling stars and now and then a shooting star at night), and the Andes at the foot, with mist drifting between
+    the two ranges and a condor that circles over them now and then and flies away from the pointer (decision 66). The
+    mountains take the hour's colours, as the home page's sky. Permanent, and the landscape controller keeps its clock,
+    so the sky and the condor carry on from one page to the next instead of starting over. In development the condor
+    first flies 5 seconds after a page loads, to see it without waiting minutes. %>
+<div class="landscape" id="landscape" data-turbo-permanent data-part="<%= part_of_day %>" data-sky="<%= Sky.new.part %>"
+  data-controller="landscape" <%= tag.attributes(data: { landscape_first_value: (5 if Rails.env.development?) }) %>
+  aria-hidden="true">
+<div class="landscape-sky" data-landscape-target="sky">
+  <div class="landscape-stars">
+    <% 64.times do |i| %>
+      <i class="<%= "is-bright" if (i % 7).zero? %>"
+        style="--x: <%= (i * 37 + i / 7 * 3 + 11) % 100 %>%; --y: <%= (i * 53 + i / 9 * 5 + 7) % 92 %>%; --d: -<%= (i * 0.73 % 5).round(2) %>s; --t: <%= 3 + i % 4 %>s"></i>
+    <% end %>
+  </div>
+</div>
+<svg class="landscape-hills" viewBox="0 0 1600 140" preserveAspectRatio="xMidYMax slice">
+  <path class="landscape-far" d="M0 140 L0 96 L120 60 L210 88 L330 40 L430 84 L560 52 L700 92 L820 46 L940 80 L1060 30 L1180 78 L1300 56 L1420 90 L1520 62 L1600 80 L1600 140Z"/>
+  <ellipse class="landscape-mist" cx="0" cy="98" rx="260" ry="16"/>
+  <ellipse class="landscape-mist" cx="0" cy="110" rx="200" ry="12"/>
+  <%# The condor, back to front, its shapes coming from condor.css while it flies: the far wing and its band, gliding
+      and beating, the body, the ruff, the head, then the near wing the same way. The outer group is what moves it out
+      of the pointer's way. %>
+  <g class="condor-dodge" data-landscape-target="dodge"><g class="condor" data-landscape-target="bird">
+    <% %w[bw bb bw2 bb2 body ruff head fw fb fw2 fb2].each do |part| %><path class="condor-<%= part %>"/><% end %>
+  </g></g>
+  <path class="landscape-near" d="M0 140 L0 116 L160 92 L300 118 L470 88 L640 120 L800 96 L980 122 L1140 90 L1320 118 L1480 100 L1600 112 L1600 140Z"/>
+</svg>
+</div>

@@ -1,0 +1,29 @@
+require "test_helper"
+
+class SkyTest < ActiveSupport::TestCase
+  test "the sun rises and sets in Mendoza when it does, in summer and in winter" do
+    summer = Sky.new(Time.zone.parse("2026-11-27 12:00"))
+    assert_in_delta Time.zone.parse("2026-11-27 06:15"), summer.sunrise, 10.minutes
+    assert_in_delta Time.zone.parse("2026-11-27 20:30"), summer.sunset, 10.minutes
+
+    winter = Sky.new(Time.zone.parse("2026-06-21 12:00"))
+    assert_in_delta Time.zone.parse("2026-06-21 08:35"), winter.sunrise, 10.minutes
+    assert_in_delta Time.zone.parse("2026-06-21 18:35"), winter.sunset, 10.minutes
+  end
+
+  test "dawn and dusk last from an hour before sunrise or sunset to an hour after" do
+    noon = Sky.new(Time.zone.parse("2026-11-27 12:00"))
+
+    assert_equal "night", Sky.new(noon.sunrise - 61.minutes).part
+    assert_equal "dawn", Sky.new(noon.sunrise - 59.minutes).part
+    assert_equal "dawn", Sky.new(noon.sunrise + 59.minutes).part
+    assert_equal "day", Sky.new(noon.sunrise + 61.minutes).part
+    assert_equal "day", noon.part
+    assert_equal "day", Sky.new(noon.sunset - 61.minutes).part
+    assert_equal "dusk", Sky.new(noon.sunset - 59.minutes).part
+    assert_equal "dusk", Sky.new(noon.sunset + 59.minutes).part
+    assert_equal "night", Sky.new(noon.sunset + 61.minutes).part
+    assert_equal "night", Sky.new(Time.zone.parse("2026-11-27 23:59")).part
+    assert_equal "night", Sky.new(Time.zone.parse("2026-11-28 00:01")).part
+  end
+end
