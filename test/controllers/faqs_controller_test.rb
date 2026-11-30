@@ -59,7 +59,7 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       assert_select "svg.t-ico"
     end
     assert_select ".faq-panel[data-id='cards'] .faq-steps li", 3
-    assert_select ".faq-panel[data-id='cards'] .faq-news b", "Buena noticia: acá no hay botón de guardar."
+    assert_select ".faq-panel[data-id='cards'] .faq-news b", "Buena noticia: la tarjeta se guarda sola."
     assert_select ".faq-panel[data-id='assistant'] .faq-field", "Decime qué agregar o cambiar"
     assert_select ".faq-panel[data-id='search'] kbd", "Enter"
     assert_select ".faq-answer", text: /%\{/, count: 0

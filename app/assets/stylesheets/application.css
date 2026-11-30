@@ -696,7 +696,7 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .show .section > h2 { font-size: 26px; font-weight: 600; letter-spacing: -.01em; margin: 0; }
 .show .section p.show-updated { margin: 2px 0 24px; }
 .show .card-part + .card-part { margin-top: 24px; }
-/* A card's "Editar", with its pencil, just before you; and the form's "Ver completo", with an eye, in its place. */
+/* A card's "Editar", with its pencil, just before you. */
 .show-edit { display: inline-flex; align-items: center; gap: 6px; }
 .show-edit svg { width: 15px; height: 15px; }
 /* An unpublished card, which only its creator sees (decision 54): a quiet word after its kind in the list and after
@@ -728,7 +728,7 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
   .versions { grid-template-columns: 1fr; max-height: none; }
   .version-list { max-height: 180px; }
 }
-/* The form's history, before "Ver completo": when the card was last saved, then undo and redo in one pill. */
+/* The form's history, before its menu: when the card was last saved, undo and redo in one pill, and the floppy disk. */
 .history { display: flex; align-items: center; gap: 10px; }
 .saved-at { font-size: 13px; color: var(--faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .undo-redo {
@@ -756,9 +756,110 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 }
 .card-more:hover, .card-more[aria-expanded="true"] { color: var(--text); box-shadow: 0 3px 10px rgba(30,30,20,.08); }
 .card-more:focus-visible { outline: 3px solid var(--h-bg); outline-offset: 1px; }
-.card-menu .me-menu { width: 210px; }
+.card-menu .me-menu { width: 240px; }
+.history form:has(.card-save) { display: contents; }
+.card-save .t-ico { width: 17px; height: 17px; }
+/* While it saves, the disk turns into a spinner (Turbo marks the form busy). */
+.history form[aria-busy="true"] .card-save .t-ico { display: none; }
+.history form[aria-busy="true"] .card-save::after {
+  content: ""; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--h-fg);
+  animation: ai-spin .8s linear infinite;
+}
+/* "Guardado automáticamente" or "Guardado", by the time, right after a save: it shows, then fades within seconds. It
+   floats to the left of the time, so nothing moves when it goes. */
+.history { position: relative; }
+.saved-note {
+  position: absolute; right: calc(100% + 10px); display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+  font-size: 13px; color: var(--h-fg); pointer-events: none; animation: saved-note 3s ease-in forwards;
+}
+.saved-note .t-ico { width: 14px; height: 14px; }
+@keyframes saved-note { 0% { opacity: 0; transform: translateX(4px); } 8%, 60% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .saved-note { animation: saved-note-still 3s forwards; } }
+@keyframes saved-note-still { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
 .card-menu form, .card-view { display: contents; }
 .me-item.danger, .me-item.danger .t-ico { color: #b3261e; }
+
+/* Under a card, a quiet note offers the assistant's proposal (decision 63), between the card and the page's footer.
+   On a card taller than the window it floats at the window's foot until the card's end scrolls into view, and then
+   rests under it. It's a non-modal dialog that × closes without JavaScript, until the page is opened again. It says
+   so while a proposal waits. */
+.offer {
+  position: sticky; bottom: 16px; z-index: 30; box-sizing: border-box; display: flex; align-items: center; gap: 12px; width: 100%; margin: 16px 0 0;
+  padding: 12px 10px 12px 18px; border: 0; border-radius: 20px; background: var(--surface); color: var(--text);
+  font-size: 14px; line-height: 1.4; box-shadow: var(--shadow), 0 0 0 1px #ece9f6;
+}
+.offer:not([open]) { display: none; }
+/* Where the window is narrow, the assistant's round button shares its corner: the note floats above it. */
+@media (max-width: 1100px) { .offer { bottom: 92px; } }
+.offer > .t-ico { flex: none; width: 18px; height: 18px; color: var(--ai-violet); }
+.offer-text { flex: 1; min-width: 0; }
+.offer-text strong { display: block; font-weight: 600; }
+.offer-text span { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); }
+.offer .btn { flex: none; padding: 8px 16px; background: var(--ai-mix); color: #fff; }
+.offer form[method="dialog"] { display: contents; }
+.offer-x {
+  all: unset; box-sizing: border-box; cursor: pointer; flex: none; display: grid; place-items: center; width: 30px; height: 30px;
+  border-radius: 999px; color: var(--faint);
+}
+.offer-x:hover { background: var(--hover); color: var(--text); }
+.offer-x .t-ico { width: 15px; height: 15px; }
+@media (max-width: 560px) { .offer { flex-wrap: wrap; } .offer-text { flex-basis: calc(100% - 60px); } .offer .btn { margin-left: 30px; } }
+
+/* The assistant's proposal beside the card ("Side by side", picked from 10 proposals, decision 63): the card as it is,
+   a little faded, and the proposal with a lilac edge, what it changes tinted in the AI's palest lilac. Under the
+   proposal, the assistant's field, then Descartar and Aceptar, which wait while it writes. On a phone, one under the
+   other. */
+body:has(.proposal-page) .wrap { max-width: 1240px; }
+.proposal-badge {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px; font-size: 14px;
+  background: #f3f0fe; color: var(--ai-violet);
+}
+.proposal-badge .t-ico, .proposal-label .t-ico { width: 15px; height: 15px; }
+.proposal-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.proposal-label { display: flex; align-items: center; gap: 6px; margin: 0 0 8px 14px; font-size: 13px; color: var(--muted); }
+.proposal-label.proposal-ai { color: var(--ai-violet); }
+/* "Ver los cambios", plain clickable text at the end of the proposal's label, opens their list in the modal. */
+.proposal-changes-link {
+  all: unset; cursor: pointer; margin-left: auto; margin-right: 14px; font-size: 13px; color: var(--ai-violet);
+  text-decoration: underline; text-decoration-color: #d6ccf8; text-underline-offset: 3px;
+}
+.proposal-changes-link:hover { text-decoration-color: currentColor; }
+.proposal-changes-link:focus-visible { outline: 2px solid #e6e1fb; outline-offset: 2px; border-radius: 4px; }
+.proposal-changes { list-style: none; margin: 0; padding: 0; }
+.proposal-changes li { display: grid; gap: 6px; padding: 12px 0; }
+.proposal-changes li + li { border-top: 1px solid #f0f0eb; }
+.proposal-change-kind { font-size: 13px; color: var(--ai-violet); }
+/* Each change, before and after: how it was, faded, and how it would be, on the AI's palest lilac. */
+.proposal-change-side { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; padding: 8px 12px; border-radius: 12px; line-height: 1.5; }
+.proposal-change-side b { font-weight: 500; font-size: 12px; color: var(--faint); padding-top: 2px; }
+.proposal-change-side[data-side="before"] { color: var(--muted); background: var(--bg); }
+.proposal-change-side[data-side="after"] { color: var(--text); background: #f7f5fe; }
+.proposal-change-side[data-side="after"] b { color: var(--ai-violet); }
+.proposal-changes li[data-kind="removed"] [data-side="before"] > span { text-decoration: line-through; text-decoration-color: #c9c9c2; }
+/* The words that differ: struck in "Antes", tinted in "Después". */
+.proposal-change-side del { color: var(--text); text-decoration: line-through; text-decoration-color: #b0aca2; background: #ecebe6; border-radius: 4px; padding: 0 2px; }
+.proposal-change-side ins { text-decoration: none; background: #e4dcfc; color: #3b2f8f; border-radius: 4px; padding: 0 2px; }
+.proposal-changes li:not([data-kind="changed"]):not([data-kind="title"]) :is(del, ins) { all: unset; }
+.proposal-now .card { opacity: .8; }
+.proposal-page .section > h2 { margin-bottom: 24px; }
+.proposal-card { box-shadow: var(--shadow), 0 0 0 1.5px #ddd5fb; }
+.proposal-card .card-part.proposed { margin: 0 -14px; padding: 8px 14px; border-radius: 12px; background: #f7f5fe; }
+.proposal-card .card-part.proposed + .card-part, .proposal-card .card-part + .card-part.proposed { margin-top: 16px; }
+.proposal-card > h2.proposed { width: fit-content; margin-left: -14px; padding: 2px 14px; border-radius: 10px; background: #f7f5fe; }
+.company.locked .proposal-card { position: relative; overflow: hidden; }
+.company.locked .proposal-card::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(100deg, transparent 20%, rgba(176,153,239,.18) 45%, rgba(122,162,240,.12) 55%, transparent 80%);
+  transform: translateX(-100%); animation: proposal-sheen 1.8s ease-in-out infinite;
+}
+@keyframes proposal-sheen { to { transform: translateX(100%); } }
+.proposal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.proposal-accept { display: inline-flex; }
+.proposal-accept form:first-child .btn { border-radius: 999px 0 0 999px; }
+.proposal-accept form:last-child .btn { border-radius: 0 999px 999px 0; box-shadow: inset 1px 0 0 rgba(255,255,255,.35); }
+.company.locked .proposal-actions { opacity: .45; pointer-events: none; transition: opacity .2s; }
+@media (max-width: 860px) { .proposal-cols { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .company.locked .proposal-card::after { animation: none; } }
 
 /* ---------- the assistant on the card form (a proof of concept) ----------
    A chat widget, like Intercom's: a round button in the bottom-right corner opens a panel with the conversation

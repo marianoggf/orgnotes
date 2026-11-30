@@ -6,6 +6,9 @@
 # On the form it shows in the bar under the field instead of in bubbles: the step it's on while it works, and what
 # went wrong if it fails; its answer isn't shown, since what it did is on the card (and one undo takes it away). A
 # question (ask, or request_file for a file) shows in a bubble over the card instead, and is answered from the field.
+#
+# On a proposal (Topic#propose) it works the same way, but on the proposal beside the card: nothing is saved into
+# the card until the user accepts it, and what it changes redraws the proposal.
 class Assistant::Conversation < ApplicationRecord
   TURNS = 10
   IMAGE_TYPES = %w[ image/jpeg image/png image/gif image/webp ].freeze
@@ -18,6 +21,10 @@ class Assistant::Conversation < ApplicationRecord
 
   def on_form?
     topic.present?
+  end
+
+  def on_proposal?
+    topic&.proposal?
   end
 
   # From the frequent questions: it answers how the app works, and belongs to no organization.
@@ -55,7 +62,7 @@ class Assistant::Conversation < ApplicationRecord
     transaction do
       start_over_if_instructions_changed
       waiting = self.waiting
-      draft.save_card if on_form? && !waiting
+      draft.save_card if on_form? && !on_proposal? && !waiting
       content = []
       if waiting
         content += waiting.pending_results + [ answer_to(waiting.question, text, file, open_topic) ]
@@ -170,16 +177,22 @@ class Assistant::Conversation < ApplicationRecord
     { title: draft.title, kind: draft.kind.name, blocks: draft.blocks.map { |block| { block_id: block.id.to_s, **block.to_assistant } } }
   end
 
-  # What a tool changed, shown on the form as it happens.
+  # What a tool changed, shown on the form as it happens. On a proposal, the proposal is drawn again.
   def show_title
+    return show_proposal if on_proposal?
+
     broadcast(:replace, target: "topic_title", partial: "topics/title", locals: { topic: draft })
   end
 
   def show_kind
+    return show_proposal if on_proposal?
+
     broadcast(:replace, target: "topic_kind", partial: "topics/kind", locals: { topic: draft })
   end
 
   def show_block(block, before: nil, added: false)
+    return show_proposal if on_proposal?
+
     locals = { block: block, changed: true }
     if before
       broadcast(:before, target: ActionView::RecordIdentifier.dom_id(before), partial: "blocks/editor", locals: locals)
@@ -191,6 +204,8 @@ class Assistant::Conversation < ApplicationRecord
   end
 
   def hide_block(block)
+    return show_proposal if on_proposal?
+
     Turbo::StreamsChannel.broadcast_remove_to(stream, target: ActionView::RecordIdentifier.dom_id(block))
   end
 
@@ -342,6 +357,10 @@ class Assistant::Conversation < ApplicationRecord
     end
 
     # What the bar says while it works: the tool it's running.
+    def show_proposal
+      broadcast(:replace, target: "proposal_card", partial: "topics/proposals/card", locals: { proposal: draft.reload })
+    end
+
     def show_step(call)
       key = call["name"] == "add_block" ? "add_block.#{call.dig("input", "type")}" : call["name"]
       show_bar(:working, I18n.t("assistant.steps.#{key}", default: I18n.t("assistant.steps.working")))
@@ -353,9 +372,12 @@ class Assistant::Conversation < ApplicationRecord
     end
 
     # What the instruction changed goes into the card as one version, unless the form was closed meanwhile. The
-    # history and "Ver completo" are redrawn, since a new card's first save makes its card.
+    # history and "Guardar y ver completo" are redrawn, since a new card's first save makes its card. A proposal isn't saved:
+    # it's drawn again, unless it was accepted or discarded meanwhile.
     def save_card
       draft = Topic.where(draft: true).find_by(id: topic_id) or return
+      return show_proposal if draft.proposal?
+
       draft.save_card
       broadcast(:replace, target: "card_history", partial: "topics/history", locals: { topic: draft })
       broadcast(:replace, target: "card_view", partial: "topics/view", locals: { topic: draft })

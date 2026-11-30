@@ -1228,7 +1228,6 @@ The initials are part of how the circle looks, like its colour, so they're chang
 - With reduced motion it's the end of the start at once: the sun up, facing you, no glasses, smiling, the bubble
   showing.
 
-
 ## 57. Orgnotes pull request descriptions follow the template
 
 MAR-44 follows the PR 42 failure: its description had only a ticket line and omitted the chosen "Stakes & confidence"
@@ -1374,6 +1373,55 @@ closed button and a line under the field.
 - **The CSV follows the database.** A change to companies, entries, kinds or sections (a new section type, a renamed
   or new field in a section's content) updates the CSV in the same branch, so nothing gets lost from the download
   or comes out wrong. A test fails when a block type is neither turned into text nor left out on purpose.
+
+## 63. The assistant proposes improvements to a card, beside it, offered under every card
+
+> "Que el asistente proponga una mejora de una tarjeta, con el antes y después, y se le puedan pedir cambios"
+> (MAR-13), "?o=1 sin dudas", "Vamos con la nueve"
+
+- **Side by side** (picked from 10 proposals, `~/general/card-proposal-alternatives`): the card as it is on the
+  left, a little faded, and the proposal on the right with a lilac edge, what it changes tinted in the AI's palest
+  lilac. Under the proposal, the assistant's field ("Pedile cambios a la propuesta"), then Descartar, Aceptar and
+  Aceptar y editar, the last two one button group in the same colour, the second also opening the card's form
+  ("Que los botones sean Descartar, Aceptar y Aceptar e ir al menú de editar"). On a phone, one under the other.
+- **"Ver los cambios"**, plain clickable text at the end of the proposal's label, lists them in the modal: the
+  title, then each part changed, new or taken off, each with its "Antes" (faded) and "Después" (on lilac). They
+  come from comparing the proposal with the card: a part the card doesn't have is a change to a part of the same
+  type the proposal dropped, or else a new one.
+- **It's offered under every card** (from "Al terminar de editar", picked from 10 proposals,
+  `~/general/card-proposal-entry-alternatives`, then: "Tiene que mostrarse siempre en el show, no solo con el Ver
+  completo"): a quiet note between the card and the page's footer, as wide as the card, asks "¿Querés que el asistente proponga mejoras generales?" and lists what it may do. It never says something is
+  wrong with the card ("un título que diga de qué se trata" was taken out: it reads as an insult to whoever wrote
+  it). On a card taller than the window it floats at the window's foot ("si la tarjeta es muy grande que quede al
+  pie del viewport"), and rests under the card once its end scrolls into view. × hides it until the page is opened
+  again. A card with nothing in it has none. While a proposal waits, the
+  note leads back to it instead.
+- **A proposal is a draft copy of the card** (`proposal` on topics), written by the assistant with the same tools
+  as the form. Unlike the form's draft it never saves itself into the card (decision 35): nothing reaches the card
+  until Aceptar, which saves it as one version, to undo from the card's history. Descartar throws it away. Neither
+  works while the assistant is still writing; × or Esc stops it, as on the form (decision 43).
+- **What it proposes**: the wording, in the author's voice; the title and the kind; the order of the parts and what
+  repeats; facts loose in a paragraph as their own part (a list, dates, tasks); and what it knows of the
+  organization from its other cards. It keeps every fact and changes little when the card is good. It searches the
+  web only when asked, and can't take the card's pictures, videos or documents off.
+- Not now: the assistant offering it on its own on cards that could be better, proposing one part only, and the
+  model's effort, which stays `low` like the rest of the assistant.
+
+## 64. A floppy disk saves the card now, and "Ver completo" says it saves
+
+> "Agregá un icono blanco con un disquete para guardar, como complemento al autoguardado. Cambiá "Ver completo" por
+> "Guardar y ver completo" (y que cumpla lo que dice)", "Que el icono aunque sea tenga un loader … cuando se haga el
+> autosave, que aparezca un cartel de "Guardado automáticamente" … Para el botón lo mismo pero "Guardado"
+
+- **A white circle with a floppy disk**, after undo and redo in the form's top row, saves the draft into the card
+  right away, the same save the form makes by itself every 10 seconds (decision 35), so "Guardada 14:00" updates.
+  The card still saves itself: the button is for whoever wants to be sure. While it saves, the disk turns into a
+  spinner. The FAQ no longer says there's no save button.
+- **Each save says so**: right after one, a note by "Guardada 14:00" says "Guardado automáticamente" (the autosave)
+  or "Guardado" (the disk), in the page's blue with a check, and fades within three seconds. It floats beside the
+  time, so nothing moves when it goes.
+- **"Ver completo" is now "Guardar y ver completo"**, which is what it did: it waits for what's still being typed,
+  saves the draft into the card one last time, and opens the card.
 
 ## Standing rules that came out of all this
 

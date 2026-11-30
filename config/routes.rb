@@ -9,6 +9,8 @@ Rails.application.routes.draw do
   # Updating a version, from the card's history, takes the card back to it on a draft and opens the form.
   # The instruction is where the assistant's field under a draft's card stands, for a form that missed its stream;
   # destroying it stops the assistant while it works.
+  # A saved card's proposal is the assistant's improvements, beside it: created by asking for it, updated to accept
+  # it into the card, destroyed to discard it.
   # A search is what the user sends from the box over an organization's cards: Claude picks the cards it means.
   # A publication is "Publicar" on an unpublished card's page, the ones that come from the connector.
   resources :organizations, only: %i[ index show update ] do
@@ -20,6 +22,7 @@ Rails.application.routes.draw do
         resource :undo, only: :create
         resource :redo, only: :create
         resource :instruction, only: %i[ show destroy ]
+        resource :proposal, only: %i[ show create update destroy ]
         resource :publication, only: :create
       end
     end

@@ -15,15 +15,17 @@ class TopicsController < ApplicationController
     return redirect_to edit_topic_path(@topic) if @topic.draft?
 
     @organization = @topic.organization
+    @proposal = @topic.proposal_copy
   end
 
   def edit
     return redirect_to @topic unless @topic.draft?
+    return redirect_to topic_proposal_path(@topic.original) if @topic.proposal?
 
     @conversation = @topic.conversations.find_by(user: Current.user)
   end
 
-  # Four things: a new position (dragging it in the organization's list), "Ver completo" (publish), the draft's
+  # Four things: a new position (dragging it in the organization's list), "Guardar y ver completo" (publish), the draft's
   # title as it's typed, or the draft's kind picked from its pill, which comes back redrawn.
   def update
     if params[:position]

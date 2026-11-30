@@ -55,7 +55,7 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to edit_topic_url(topics(:new_draft))
   end
 
-  test "the form's three dots open a menu with \"Eliminar tarjeta\", which asks first, and no \"Ver completo\" before a save" do
+  test "the form's three dots open a menu with \"Eliminar tarjeta\", which asks first, and no \"Guardar y ver completo\" before a save" do
     get edit_topic_url(topics(:new_draft))
 
     assert_select ".card-menu[data-controller=menu]" do
@@ -73,12 +73,12 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "a saved card's menu has \"Ver completo\"" do
+  test "a saved card's menu has \"Guardar y ver completo\"" do
     draft = topics(:papers).edit_draft
 
     get edit_topic_url(draft)
 
-    assert_select "[role=menu] #card_view form[action='#{topic_path(draft)}'] button[role=menuitem]", text: "Ver completo"
+    assert_select "[role=menu] #card_view form[action='#{topic_path(draft)}'] button[role=menuitem]", text: "Guardar y ver completo"
   end
 
   test "deleting from the form takes the card, its draft and its versions" do
@@ -108,6 +108,8 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
       assert_select ".saved-at", count: 0
       assert_select "form[action='#{topic_undo_path(topics(:new_draft))}'] button[disabled][aria-label=Deshacer]"
       assert_select "form[action='#{topic_redo_path(topics(:new_draft))}'] button[disabled][aria-label=Rehacer]"
+      assert_select "form[action='#{topic_versions_path(topics(:new_draft))}'] button.card-save[aria-label=Guardar][data-action='flush#go'] svg.t-ico"
+      assert_select "form[action='#{topic_versions_path(topics(:new_draft))}'] input[name=button][value=true]"
     end
   end
 
@@ -265,6 +267,43 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to topic_url(card)
     follow_redirect!
     assert_select ".card-new h2", "Vacas"
+  end
+
+  test "under a card, a note offers the assistant's proposal, every time it's opened" do
+    2.times do
+      get topic_url(topics(:papers))
+
+      assert_select ".card + dialog.offer[open] strong", "¿Querés que el asistente proponga mejoras generales?"
+      assert_select "dialog.offer form[action='#{topic_proposal_path(topics(:papers))}'] button", "Proponer"
+      assert_select "dialog.offer form[method=dialog] button.offer-x[aria-label=Cerrar]"
+    end
+  end
+
+  test "a card with nothing in it has no note" do
+    topics(:papers).blocks.destroy_all
+
+    get topic_url(topics(:papers))
+
+    assert_select "dialog.offer", 0
+  end
+
+  test "while a proposal waits, the card leads back to it" do
+    topics(:papers).propose(users(:mariano))
+
+    get topic_url(topics(:papers))
+
+    assert_select "dialog.offer strong", "El asistente tiene una propuesta para esta tarjeta."
+    assert_select "dialog.offer a[href='#{topic_proposal_path(topics(:papers))}']", "Ver propuesta"
+  end
+
+  test "a proposal has no form or page of its own: it opens beside its card" do
+    topics(:papers).propose(users(:mariano))
+    proposal = topics(:papers).proposal_copy
+
+    get topic_url(proposal)
+    follow_redirect!
+
+    assert_redirected_to topic_proposal_url(topics(:papers))
   end
 
   test "saving a copy goes back to the topic" do
