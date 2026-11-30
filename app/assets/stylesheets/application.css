@@ -750,15 +750,19 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 /* The form's three dots, a white circle like the pill beside it, opening the card's menu (the avatar's, smaller). */
 .card-menu { position: relative; flex: none; }
 
-/* A new card's "Publicar" in the form's top row, with a "?" before it whose tooltip says what a borrador is
-   (decision 63): on hover, or on focus, which a tap gives too. */
+/* A new card's "Publicar" in the form's top row: one soft-blue pill, "Publicar | ?", whose "?" says what a borrador
+   is in a tooltip (decision 63), on hover or on focus, which a tap gives too. Before it, "Guardada 16:24 · Borrador". */
+.saved-at .unpublished { font-size: inherit; }
 .card-publication { display: contents; }
 .card-publication form { display: contents; }
-.publish-help { position: relative; flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 999px;
-  color: var(--faint); cursor: help; outline: none; transition: color .15s; }
-.publish-help .t-ico { width: 18px; height: 18px; }
-.publish-help:is(:hover, :focus) { color: var(--muted); }
-.publish-help:focus-visible { outline: 3px solid var(--h-bg); }
+.publish-split { position: relative; flex: none; display: inline-flex; align-items: stretch; border-radius: 999px;
+  box-shadow: 0 1px 2px rgba(30,30,20,.06); }
+.publish-split .add-card.publish { border-radius: 999px 0 0 999px; padding-right: 12px; box-shadow: none; }
+.publish-help { position: relative; flex: none; display: grid; place-items: center; width: 34px; border-radius: 0 999px 999px 0;
+  background: var(--h-bg); color: var(--h-fg); border-left: 1px solid rgba(255,255,255,.85); cursor: help; outline: none; }
+.publish-help .t-ico { width: 17px; height: 17px; opacity: .75; transition: opacity .15s; }
+.publish-help:is(:hover, :focus) .t-ico { opacity: 1; }
+.publish-help:focus-visible { outline: 3px solid var(--h-bg); outline-offset: 1px; }
 .publish-tip {
   position: absolute; z-index: 70; top: calc(100% + 10px); right: -8px; width: 260px; display: none; padding: 9px 12px;
   border-radius: 10px; background: var(--text); color: var(--surface); font-size: 13.5px; line-height: 1.4;

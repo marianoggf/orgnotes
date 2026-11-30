@@ -22,9 +22,10 @@ class Topics::VersionsControllerTest < ActionDispatch::IntegrationTest
     post topic_versions_url(draft), as: :turbo_stream
 
     assert_select "turbo-stream[action=replace][target=card_publication] template" do
-      assert_select "form[action='#{topic_publication_path(draft)}'] button.publish", "Publicar"
-      assert_select ".publish-help[aria-label=?] [role=tooltip]", "¿Qué es un borrador?", text: /solo vos la ves/
+      assert_select ".publish-split form[action='#{topic_publication_path(draft)}'] button.publish", "Publicar"
+      assert_select ".publish-split .publish-help[aria-label=?] [role=tooltip]", "¿Qué es un borrador?", text: /solo vos la ves/
     end
+    assert_select "turbo-stream[action=replace][target=card_history] template .saved-at .unpublished", "Borrador"
   end
 
   test "going back to a version from the card's history opens the form there" do

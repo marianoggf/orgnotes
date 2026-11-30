@@ -1,12 +1,14 @@
 <%# "Publicar" in the form's top row, for a new card that's still unpublished, once its first save has made it: the
-    form redraws it with the history. A "?" beside it says what a borrador is ("Publicar pill" with a tooltip, picked
-    from 10 proposals, decision 63). %>
+    form redraws it with the history. One soft-blue pill, "Publicar | ?", whose "?" says what a borrador is ("Split,
+    ? right", picked from 10 proposals, decision 63). %>
 <div id="card_publication" class="card-publication">
   <% card = topic.original %>
   <% if card && !card.published? && card.creator_id == Current.user.id %>
-    <span class="publish-help" tabindex="0" role="button" aria-label="<%= t(".help") %>" aria-describedby="publish_tip">
-      <%= icon(:faq) %><span class="publish-tip" id="publish_tip" role="tooltip"><%= t(".tip") %></span>
+    <span class="publish-split">
+      <%= button_to t(".publish"), topic_publication_path(topic), class: "add-card publish", data: { controller: "flush", action: "flush#go" } %>
+      <span class="publish-help" tabindex="0" role="button" aria-label="<%= t(".help") %>" aria-describedby="publish_tip">
+        <%= icon(:faq) %><span class="publish-tip" id="publish_tip" role="tooltip"><%= t(".tip") %></span>
+      </span>
     </span>
-    <%= button_to t(".publish"), topic_publication_path(topic), class: "add-card publish", data: { controller: "flush", action: "flush#go" } %>
   <% end %>
 </div>

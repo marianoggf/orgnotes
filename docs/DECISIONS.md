@@ -1387,9 +1387,14 @@ Of the options for its open questions, the owner picked these:
 - **"Publicar" in the form too, with a "?"**: > "Pero el usuario no tiene forma de darse cuenta!" Nothing in the form
   said the card was a borrador. Of 10 proposals on the real form, "Publicar pill": the page's soft-blue "Publicar" in
   the form's top row, before the three dots, once the first save has made the card, > "con un icono de una pregunta
-  al lado para que aparezca un tooltip que explique que significa la situación". The tooltip shows on hover, and on
-  focus, which a tap gives. Pressing it saves the draft one last time, as "Ver completo" does, publishes the card and
-  opens its page.
+  al lado para que aparezca un tooltip que explique que significa la situación". The "?" on its own read as unrelated
+  to Publicar (> "No se relaciona con el publicar ese (?)"), so of 10 more proposals, "Split, ? right": one soft-blue
+  pill, "Publicar | ?". And from the first round, the grey word after the saved time: "Guardada 16:24 · Borrador".
+  The tooltip shows on hover, and on focus, which a tap gives. Pressing Publicar saves the draft one last time, as
+  "Ver completo" does, publishes the card and opens its page.
+- **The FAQ has its own question for it**, "¿Quién ve una tarjeta mientras la escribo?", after "¿Qué es una
+  tarjeta?": who sees a borrador, where it says so, how to publish it, that the connector's start the same way, and
+  that it's only new cards.
 - **Only new cards.** Editing a published card still saves into it every 10 seconds, seen at once (35). Keeping the
   old version up until an edit is finished would need a second copy of the card beside its versions.
 - **Nothing else changes while it's unpublished**: it saves itself with versions to undo and redo, its creator sees it
