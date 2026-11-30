@@ -1,5 +1,6 @@
-<%# You: your initials at the top right of every page, opening a small menu ("Avatar, top right" and "Far right"). %>
-<div class="me" data-controller="menu" data-action="keydown.esc@document->menu#close click@document->menu#closeOutside">
+<%# You: your initials at the top right of every page, opening a small menu ("Avatar, top right" and "Far right").
+    "Descargar todo" closes it and opens a modal that says what the CSV holds before downloading it. %>
+<div class="me" data-controller="menu modal" data-action="keydown.esc@document->menu#close click@document->menu#closeOutside">
   <button class="me-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="<%= Current.user.name %>"
     data-menu-target="button" data-action="menu#toggle">
     <%= avatar_for(Current.user) %>
@@ -9,7 +10,19 @@
     <hr class="me-hr">
     <%= link_to settings_path, class: "me-item", role: "menuitem" do %><%= icon(:settings) %><%= t("me.settings") %><% end %>
     <%= link_to faq_path, class: "me-item", role: "menuitem" do %><%= icon(:faq) %><%= t("me.faq") %><% end %>
+    <button class="me-item" type="button" role="menuitem" aria-haspopup="dialog"
+      data-action="menu#close modal#open" data-modal-id-param="export-modal"><%= icon(:download) %><%= t("me.export") %></button>
     <hr class="me-hr">
     <%= button_to session_path, method: :delete, class: "me-item", role: "menuitem" do %><%= icon(:logout) %><%= t("me.sign_out") %><% end %>
   </div>
+  <%= render layout: "shared/modal", locals: { id: "export-modal", title: t("me.export_modal.title") } do %>
+    <div class="modal-body">
+      <p><%= t("me.export_modal.body") %></p>
+      <p><%= t("me.export_modal.yours") %></p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" type="button" data-action="modal#close"><%= t("me.export_modal.cancel") %></button>
+      <%= link_to t("me.export_modal.download"), export_path, class: "btn primary", data: { turbo: false, action: "modal#close" } %>
+    </div>
+  <% end %>
 </div>

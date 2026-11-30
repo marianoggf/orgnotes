@@ -1,10 +1,13 @@
 class TopicsController < ApplicationController
   before_action :set_topic, only: %i[ show edit update destroy ]
 
-  # "+ Agregar tarjeta" and the pencil: a draft to fill in, new or a copy of the topic to edit.
+  # "+ Agregar tarjeta" and the pencil: a draft to fill in, new or a copy of the topic to edit. From a button the
+  # widget offers, the instruction it carries waits in the form's field for the user to send (cut short, since the
+  # flash goes in the session's cookie).
   def create
     organization = Organization.find_by!(slug: params[:organization_id])
     draft = params[:original_id] ? organization.topics.saved.visible_to(Current.user).find(params[:original_id]).edit_draft : organization.new_draft
+    flash[:instruction] = params[:instruction].to_s.strip.first(1_000) if params[:instruction].present?
     redirect_to edit_topic_path(draft)
   end
 

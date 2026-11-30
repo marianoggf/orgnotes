@@ -1,0 +1,19 @@
+<%# Which assistant this is, in the middle of the empty conversation: an avatar, a question and one line. The
+    organization's initials and the cards it reads, the card it starts from, or the frequent questions. It goes away
+    with the first message (.ai-intro in application.css). "Presentación al centro", picked from 10 proposals
+    (decision 61). %>
+<div class="ai-intro">
+  <% if open_topic %>
+    <span class="ai-intro-av"><%= icon(:document) %></span>
+    <h3><%= t("assistant.intro.card.title") %></h3>
+    <p><%= t("assistant.intro.card.body", title: open_topic.title.presence || t("untitled")) %></p>
+  <% elsif organization %>
+    <span class="ai-intro-av"><%= organization.initials.presence || icon(:spark) %></span>
+    <h3><%= t("assistant.intro.organization.title", organization: organization.name) %></h3>
+    <p><%= t("assistant.intro.organization.body", count: organization.topics.saved.visible_to(Current.user).count) %></p>
+  <% else %>
+    <span class="ai-intro-av"><%= icon(:faq) %></span>
+    <h3><%= t("assistant.intro.faq.title") %></h3>
+    <p><%= t("assistant.intro.faq.body") %></p>
+  <% end %>
+</div>

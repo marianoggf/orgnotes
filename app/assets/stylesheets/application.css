@@ -779,7 +779,7 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .card-menu form, .card-view { display: contents; }
 .me-item.danger, .me-item.danger .t-ico { color: #b3261e; }
 
-/* Under a card, a quiet note offers the assistant's proposal (decision 60), between the card and the page's footer.
+/* Under a card, a quiet note offers the assistant's proposal (decision 63), between the card and the page's footer.
    On a card taller than the window it floats at the window's foot until the card's end scrolls into view, and then
    rests under it. It's a non-modal dialog that × closes without JavaScript, until the page is opened again. It says
    so while a proposal waits. */
@@ -805,7 +805,7 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .offer-x .t-ico { width: 15px; height: 15px; }
 @media (max-width: 560px) { .offer { flex-wrap: wrap; } .offer-text { flex-basis: calc(100% - 60px); } .offer .btn { margin-left: 30px; } }
 
-/* The assistant's proposal beside the card ("Side by side", picked from 10 proposals, decision 60): the card as it is,
+/* The assistant's proposal beside the card ("Side by side", picked from 10 proposals, decision 63): the card as it is,
    a little faded, and the proposal with a lilac edge, what it changes tinted in the AI's palest lilac. Under the
    proposal, the assistant's field, then Descartar and Aceptar, which wait while it writes. On a phone, one under the
    other. */
@@ -945,8 +945,10 @@ body:has(.proposal-page) .wrap { max-width: 1240px; }
 /* What the assistant is writing into the card, typed out as it arrives. */
 .part.writing { background: #fbfaff; box-shadow: 0 0 0 1.5px #e4ddfb; }
 .card-name.writing { box-shadow: 0 2px 0 #c9bff4; }
+/* Above your avatar menu (.me, 60): on a short window the open panel reaches the top of the page, and the avatar
+   showed over its header. Pressing the avatar closes the panel first, so its menu never opens under it. */
 .ai {
-  position: fixed; right: 24px; bottom: 24px; z-index: 40;
+  position: fixed; right: 24px; bottom: 24px; z-index: 61;
   --h-fg: var(--ai-violet); --h-bg: #e6e1fb; --h-tint: #f3f0fe;
 }
 /* The model's slider, on every page on a local machine, in the bottom-right corner: left of the assistant's button and
@@ -1012,7 +1014,21 @@ body:has(.ai) .slider { right: 94px; }
 .ai-it { align-self: flex-start; background: var(--h-tint); color: var(--text); border-bottom-left-radius: 6px; }
 .ai-it .btn { margin-top: 8px; padding: 7px 14px; background: var(--surface); color: var(--h-fg); white-space: nowrap; }
 .ai-it .btn:hover { background: var(--h-bg); }
+.ai-offers { display: flex; flex-wrap: wrap; gap: 0 8px; white-space: normal; }
+.ai-offers .btn { white-space: normal; text-align: left; }
 .ai-faq-link { color: var(--h-fg); font-weight: 600; }
+/* Which assistant this is (assistant/_intro), in the middle of the empty conversation, until the first message:
+   "Presentación al centro", picked from 10 proposals (decision 61). */
+.ai-intro { margin: auto 12px; padding-bottom: 12px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.ai-thread:has(#assistant_thread:not(:empty)) .ai-intro, .ai.working .ai-intro { display: none; }
+.ai-intro-av {
+  display: grid; place-items: center; width: 64px; height: 64px; margin-bottom: 14px; border-radius: 22px;
+  background: var(--ai-mix); color: #fff; font-size: 22px; font-weight: 600; letter-spacing: .02em;
+  box-shadow: 0 10px 28px rgba(99,90,200,.25);
+}
+.ai-intro-av .t-ico { width: 30px; height: 30px; }
+.ai-intro h3 { margin: 0 0 6px; font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
+.ai-intro p { margin: 0; max-width: 270px; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
 .ai-typing { display: none; align-self: flex-start; gap: 4px; padding: 13px 14px; border-radius: 18px 18px 18px 6px; background: var(--h-tint); }
 .ai.working .ai-typing { display: flex; }
 .ai-typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--h-fg); opacity: .35; animation: ai-dot 1.2s infinite; }
@@ -1085,6 +1101,7 @@ html:has(.modal[open]) { overflow: hidden; }
 .modal-close svg { width: 18px; height: 18px; }
 .modal-body { padding: 24px; }
 .modal-body p { margin: 0; line-height: 1.6; color: var(--muted); }
+.modal-body p + p { margin-top: 12px; }
 .modal-foot {
   display: flex; gap: 10px; justify-content: flex-end;
   padding: 14px 20px; background: #fafaf7; border-top: 1px solid #f0f0eb;

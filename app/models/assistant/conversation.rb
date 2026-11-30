@@ -1,5 +1,5 @@
 # A conversation with Claude, from the field under a draft's card (it fills the draft in through its tools, and the
-# card is saved before and after each instruction, so what it wrote is one version to undo) or from the widget on an organization's or a card's page (it only answers). Claude is called from
+# card is saved before and after each instruction, so what it wrote is one version to undo) or from the widget on an organization's or a card's page (it only answers, and offers a card's form for what the cards don't have). Claude is called from
 # Assistant::ReplyJob, never from the browser; what it says and what it changes on the form reach the page over
 # Turbo Streams.
 #
@@ -39,6 +39,11 @@ class Assistant::Conversation < ApplicationRecord
 
   def draft
     topic.tap { |draft| raise Assistant::Tools::Error, "The card was saved and closed: it can't be changed any more." unless draft&.draft? }
+  end
+
+  # A saved card of its organization that its user can see: the one open on the page, or one offered to update.
+  def visible_topic(id)
+    organization.topics.saved.visible_to(user).find_by(id: id.to_s)
   end
 
   def block(id)

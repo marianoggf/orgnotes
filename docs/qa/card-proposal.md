@@ -1,7 +1,7 @@
 # The assistant's proposal for a card
 
 The note under a card, the proposal beside the card, asking for changes, and Aceptar and Descartar
-(decision 60). The tests stub Claude; this is what they can't see: a real proposal, what the page shows while the
+(decision 63). The tests stub Claude; this is what they can't see: a real proposal, what the page shows while the
 assistant writes, and the note's ×.
 
 Before: `anthropic.api_key` in the development credentials (a worktree needs `config/master.key`), `bin/dev` running,

@@ -1317,7 +1317,64 @@ to fix, never as a protocol error.
   doesn't send anything itself.
 - **The welcome invites to ask it again**, in its `.faq-note`.
 
-## 60. The assistant proposes improvements to a card, beside it, offered under every card
+## 60. The widget offers the card to update, or a new one, for what the cards don't have
+
+> "Que el widget, cuando le contás algo que las tarjetas no tienen, ofrezca el link a la tarjeta para actualizarla o
+> sugiera crear una nueva." (MAR-45, the owner's words.)
+
+- **It still only reads: it proposes, never writes.** A tool of its own, `offer_card` (`Assistant::Tools::WIDGET`,
+  not on the card form), takes a card's `topic_id`, or none for a new card, and the instruction for that card's
+  assistant. Running it changes nothing; it checks the card is one of the organization's that the user can see.
+- **A button under the answer, like the upload button.** The bubble shows "Actualizar «título»" for each card
+  offered and "Crear tarjeta" for a new one, at most three, one per card, read back from the run's `offer_card`
+  calls (`Assistant::Message#offers`). They are the pencil and "+ Agregar tarjeta" (`topics#create`), so the draft
+  is made the way it always is. Same look as the upload button: no options round, since it's a sibling of it.
+- **What you told it goes along, but isn't sent.** The button carries the instruction; `topics#create` puts it in
+  the flash (cut at 1,000 characters, since the flash lives in the session's cookie) and the form opens with it in
+  the field, focused. You read it and send it with Enter, or change it: the assistant on the form never acts on
+  something you haven't sent. The flash means a reload doesn't bring it back.
+- **Only when it's clear you're telling it something** the cards don't have or contradict: never for a plain
+  question, nor for what the cards already say. That's in its prompt, not in code.
+
+## 61. The widget's empty conversation says which assistant it is
+
+The three assistants in the widget (the company's, the card's and the frequent questions') looked the same: only the
+field's placeholder told them apart. "Presentación al centro", picked from 10 proposals (a local options page on a
+copy of the real widget, with the company, card and FAQ assistants side by side), over a subtitle in the header, an
+intro bubble, suggested questions, a named header, a "puedo / no puedo" box, a pill with a tooltip, a teaser by the
+closed button and a line under the field.
+
+- **In the middle of the empty conversation: an avatar, a question and one line** (`assistant/_intro`). The company's
+  shows its initials and how many cards it reads, the ones the user sees (the same ones in its prompt); the card's, a
+  card and the card it starts from; the frequent questions', a question mark. In the AI's gradient (decision 23).
+- **Only while the conversation is empty.** It goes as soon as a message is sent (`.ai.working`) and stays away once
+  the thread has a bubble, in CSS alone: each visit starts a new conversation, so it's back on the next page.
+- **What each one says comes from what it can do** (`Assistant::Prompt`), nothing it doesn't: the company's reads its
+  cards and searches the web, the card's starts with the card and goes on to the others when needed, the frequent
+  questions' knows them and how the app is used.
+- **The panel is above your avatar menu.** On a short window the open panel reaches the top of the page, and the
+  avatar (`.me`, z-index 60) showed over its header. The widget is at 61: pressing the avatar closes the panel
+  first, so its menu never opens under it.
+
+## 62. Anyone can download a company's entries as a CSV, one row per entry
+
+- **Why:** the information belongs to the whole family, and anyone can take it out of the app whenever they want
+  (MAR-50). The point is data other tools can read, not a pretty backup: the nightly backup is for restoring the app.
+- **One `.csv` with every company**, from "Descargar todo" in the avatar menu, after a modal that says what it
+  holds. UTF-8 with a BOM so Excel shows accents. It opens in Excel, Sheets and Numbers with no new gem (the `csv`
+  gem no longer ships with Ruby, so the few lines of quoting are written by hand in `Organization::Export`).
+- **The cards each user sees**: saved ones, published or their own unpublished ones, like the company page.
+- **One row per entry**, whatever its sections are. Columns, in this order: company, kind, title, content, created,
+  updated, created by. The company goes first.
+- **Content is the entry's sections in order, as plain text**, one after another in the same cell: text as is,
+  lists and todos as bullets (`☐`/`☑`), a person as "name, phone, email", events with their date, links as their URL,
+  numbers and places as they read.
+- **Pictures, videos and documents stay out** in this first version.
+- **The CSV follows the database.** A change to companies, entries, kinds or sections (a new section type, a renamed
+  or new field in a section's content) updates the CSV in the same branch, so nothing gets lost from the download
+  or comes out wrong. A test fails when a block type is neither turned into text nor left out on purpose.
+
+## 63. The assistant proposes improvements to a card, beside it, offered under every card
 
 > "Que el asistente proponga una mejora de una tarjeta, con el antes y después, y se le puedan pedir cambios"
 > (MAR-13), "?o=1 sin dudas", "Vamos con la nueve"
@@ -1350,7 +1407,7 @@ to fix, never as a protocol error.
 - Not now: the assistant offering it on its own on cards that could be better, proposing one part only, and the
   model's effort, which stays `low` like the rest of the assistant.
 
-## 61. A floppy disk saves the card now, and "Ver completo" says it saves
+## 64. A floppy disk saves the card now, and "Ver completo" says it saves
 
 > "Agregá un icono blanco con un disquete para guardar, como complemento al autoguardado. Cambiá "Ver completo" por
 > "Guardar y ver completo" (y que cumpla lo que dice)", "Que el icono aunque sea tenga un loader … cuando se haga el

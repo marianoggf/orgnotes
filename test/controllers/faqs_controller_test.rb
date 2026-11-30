@@ -11,6 +11,21 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".me-menu a.me-item[href='#{faq_path}']"
   end
 
+  test "the avatar menu offers to download everything, through a modal that says what the file holds" do
+    sign_in_as users(:mariano)
+
+    get faq_url
+
+    assert_select ".me-menu button.me-item[data-modal-id-param='export-modal']", "Descargar todo"
+    assert_select ".me-menu a[href='#{export_path}']", false
+    assert_select "dialog#export-modal" do
+      assert_select ".modal-title", "Descargar todo"
+      assert_select ".modal-body p", /CSV/
+      assert_select ".modal-foot button[data-action='modal#close']", "Cancelar"
+      assert_select ".modal-foot a.btn.primary[href='#{export_path}'][data-turbo='false']", "Descargar"
+    end
+  end
+
   test "the page opens on the welcome, with every question listed and its answer hidden in the page" do
     sign_in_as users(:mariano)
 
@@ -160,6 +175,10 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".faq .ai textarea[placeholder='Preguntame cómo se usa']"
     assert_select ".ai input[name=faq]"
     assert_select ".ai input[name=organization_id]", 0
+    assert_select ".faq > .ai .ai-intro" do
+      assert_select "h3", "¿En qué te ayudo?"
+      assert_select "p", "Conozco estas preguntas frecuentes y cómo se usa la app."
+    end
     assert_select ".faq-welcome .faq-note", /Preguntale al asistente/
   end
 end

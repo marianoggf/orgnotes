@@ -57,6 +57,23 @@ es:
     settings: Configuración
     faq: Preguntas frecuentes
     sign_out: Cerrar sesión
+    export: Descargar todo
+    export_modal:
+      title: Descargar todo
+      body: Te bajás un archivo CSV, que se abre con Excel, Sheets o Numbers, con las tarjetas de todas las empresas, una por fila, con lo que dicen como texto. Las fotos, los videos y los documentos no van.
+      yours: La información es de todos, y te la podés llevar cuando quieras.
+      cancel: Cancelar
+      download: Descargar
+
+  exports:
+    columns:
+      company: Empresa
+      kind: Tipo
+      title: Título
+      content: Contenido
+      created: Creada
+      updated: Actualizada
+      created_by: Creada por
 
   sessions:
     new:
@@ -256,8 +273,26 @@ es:
     ask_placeholder: Preguntame sobre %{organization}
     card_placeholder: Preguntame sobre esta tarjeta
     faq_placeholder: Preguntame cómo se usa
+    # In the middle of the widget's empty conversation, until the first message: which assistant this is.
+    intro:
+      organization:
+        title: ¿Qué querés saber de %{organization}?
+        body:
+          zero: Todavía no tiene tarjetas, pero busco en internet lo que necesites.
+          one: Leo su tarjeta y busco en internet lo que falte.
+          other: Leo sus %{count} tarjetas y busco en internet lo que falte.
+      card:
+        title: ¿Qué querés saber de esta tarjeta?
+        body: Empiezo por «%{title}» y, si hace falta, sigo con las demás tarjetas de la empresa.
+      faq:
+        title: ¿En qué te ayudo?
+        body: Conozco estas preguntas frecuentes y cómo se usa la app.
     upload_image: Subir imagen
     upload_pdf: Subir PDF
+    # The buttons under the widget's answer when you told it something the cards don't have.
+    offer:
+      update: Actualizar «%{title}»
+      create: Crear tarjeta
     close_question: Cerrar
     stop: Interrumpir
     stopped: Interrumpiste al asistente.
@@ -531,6 +566,9 @@ es:
             dice en qué tarjeta lo encontró, y si las tarjetas no lo dicen, te lo dice en vez de inventar. También busca
             en internet lo que esté al día, como un precio o una norma, y si le hace falta un archivo te lo pide.</p>
             <p>Dentro de una tarjeta te contesta primero sobre esa tarjeta: “¿esto está pago?” se entiende solo.</p>
+            <p>Si le contás algo que las tarjetas no tienen, o que las corrige, te deja un botón para actualizar esa
+            tarjeta, o para crear una nueva si no hay ninguna que sirva. El botón abre la tarjeta con lo que le contaste
+            ya escrito en el campo del asistente: lo mandás con <kbd>Enter</kbd> si te parece bien.</p>
             <p class="faq-tip">%{info}Acá solo responde: no cambia ninguna tarjeta. Para que escriba en una, abrila con
             <span class="faq-btn">%{edit}Editar</span> y pedíselo en el campo de abajo. Lo cerrás con la
             <span class="faq-btn faq-btn-round">%{remove}</span>, con <kbd>Esc</kbd> o tocando afuera.</p>
@@ -568,6 +606,9 @@ es:
             las tarjetas que tiene que leer. Y Anthropic tampoco se lo queda: no lo usa para entrenar su IA y lo
             elimina.</li>
             </ul>
+            <p>Y lo que hay acá es de todos: tocá tu avatar, arriba a la derecha, y <b>Descargar todo</b> te baja un
+            archivo con todas las tarjetas de todas las empresas, para abrirlo en Excel o Sheets cuando quieras (sin
+            las fotos, los videos ni los documentos, por ahora).</p>
           feedback_html: >-
             <p class="faq-note">Dos detalles más. Lo que mandás desde <b>Contanos</b>, al pie de cada página,</p>
           feedback_thumbs_html: >-

@@ -13,6 +13,8 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".people li", 2
     assert_select ".ai-bar .ai-field[data-controller=microphone] textarea[placeholder='Preguntame sobre esta tarjeta']"
     assert_select ".ai input[name=open_topic_id][value='#{topics(:people).id}']"
+    assert_select ".ai-intro h3", "¿Qué querés saber de esta tarjeta?"
+    assert_select ".ai-intro p", "Empiezo por «Con quién hablar» y, si hace falta, sigo con las demás tarjetas de la empresa."
     assert_select "turbo-cable-stream-source[signed-stream-name='#{Turbo::StreamsChannel.signed_stream_name([ users(:mariano), organizations(:aldea) ])}']"
   end
 
@@ -191,6 +193,25 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input.card-name[value='Papeles']"
     assert_select "form.part", 2
     assert_select "a.back[href='#{organization_path(organizations(:aldea))}']", "← Aldea S.A."
+  end
+
+  test "from a button the widget offers, the form opens with the instruction in its field, once, to send" do
+    post organization_topics_url(organizations(:aldea)), params: { original_id: topics(:papers).id, instruction: " Agregá que el CUIT cambió " }
+    follow_redirect!
+
+    assert_select "form.instruction textarea[name=text][autofocus]", "Agregá que el CUIT cambió"
+    assert_equal 0, assistant_conversations(:on_draft).messages.count
+
+    get edit_topic_url(Topic.last)
+    assert_select "form.instruction textarea[name=text]:not([autofocus])", ""
+  end
+
+  test "a new card from the widget opens with its instruction too" do
+    post organization_topics_url(organizations(:aldea)), params: { instruction: "Anotá que compramos un tractor" }
+
+    assert_redirected_to edit_topic_url(topics(:new_draft))
+    follow_redirect!
+    assert_select "form.instruction textarea[name=text]", "Anotá que compramos un tractor"
   end
 
   test "a saved topic has no form" do

@@ -11,6 +11,8 @@ class Assistant::Message < ApplicationRecord
 
   # The tools that ask the user something: the run stops on them until the answer comes.
   QUESTIONS = %w[ ask request_file ].freeze
+  # The most cards one answer offers to update or create (offer_card).
+  OFFERS = 3
 
   validates :role, inclusion: { in: ROLES }
 
@@ -28,6 +30,24 @@ class Assistant::Message < ApplicationRecord
 
   def file_request
     question if question&.dig("name") == "request_file"
+  end
+
+  # The cards the widget offered on the way to this answer (Assistant::Tools::OfferCard), as buttons under its
+  # bubble: each with its card, or none for a new card, and the instruction for the card's assistant. One per card,
+  # OFFERS at most, and a card no longer there is left out.
+  def offers
+    return [] unless role == "assistant" && text
+
+    start = conversation.messages.where(role: "user", id: ...id).where.not(text: nil).maximum(:id)
+    calls = conversation.messages.where(role: "assistant", id: start.to_i..id).flat_map do |message|
+      message.content.select { |block| block["type"] == "tool_use" && block["name"] == "offer_card" }
+    end
+    offers = calls.filter_map do |call|
+      instruction, topic_id = call["input"].values_at("instruction", "topic_id")
+      topic = conversation.visible_topic(topic_id) if topic_id.present?
+      { topic: topic, instruction: instruction.to_s.strip } if instruction.present? && (topic || topic_id.blank?)
+    end
+    offers.uniq { |offer| offer[:topic] }.first(OFFERS)
   end
 
   # What a feedback keeps of it (Assistant::Feedback): files stay out, marked where they were.
