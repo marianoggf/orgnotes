@@ -20,6 +20,10 @@
     <%= render "shared/me" %>
   </div>
 
+  <%# Just published: a toast says so, and goes on its own (decision 65). %>
+  <% if flash[:published] %>
+    <p class="toast" role="status"><%= icon(:check) %><%= t(".published") %></p>
+  <% end %>
   <section class="card section <%= "card-new" if flash[:fresh] == @topic.id %>">
     <h2><%= title %></h2>
     <p class="updated show-updated"><%= t(".updated", ago: ago(@topic.updated_at)) %><% unless @topic.published? %> · <span class="unpublished"><%= t("topics.unpublished") %></span><% end %></p>

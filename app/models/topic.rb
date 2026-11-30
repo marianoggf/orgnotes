@@ -9,16 +9,16 @@
 # shown beside the card and never saves itself: accepting it saves it into the card as one version, to undo from the
 # card's history, and discarding it just destroys it.
 #
-# A card is published, seen by everyone, unless it came from the connector (the MCP server): then it's
-# unpublished, seen only by its creator, until they press "Publicar" on its page (`make_public`). Not to be confused
-# with `draft` and `publish`, which are the form's working copy and "Guardar y ver completo" (decision 54).
+# A new card starts unpublished, seen only by its creator, until they press "Publicar" on its page (`make_public`),
+# whether it was made in the form or by the connector (the MCP server). Not to be confused with `draft` and
+# `publish`, which are the form's working copy and "Guardar y ver completo" (decisions 58 and 65).
 class Topic < ApplicationRecord
   include Positionable
 
   belongs_to :organization
   belongs_to :kind
   belongs_to :original, class_name: "Topic", optional: true
-  # Who made it, for the cards that came from the connector; cards made in the app have none (decision 54).
+  # Who made it: a new draft's and its card's, and the connector's cards'. Cards from before have none (decision 65).
   belongs_to :creator, class_name: "User", optional: true
   has_one :draft_copy, -> { where(proposal: false) }, class_name: "Topic", foreign_key: :original_id, inverse_of: :original, dependent: :destroy
   has_one :proposal_copy, -> { where(proposal: true) }, class_name: "Topic", foreign_key: :original_id, inverse_of: :original, dependent: :destroy
@@ -91,7 +91,8 @@ class Topic < ApplicationRecord
   end
 
   # Saves a draft into its card, and it stays a draft to go on editing. Empty lines and blocks stay out of the card.
-  # The first save of a new draft makes its card, last in its organization. A draft with nothing in it leaves the
+  # The first save of a new draft makes its card, last in its organization, unpublished and the draft's creator's as
+  # the draft is. A draft with nothing in it leaves the
   # card as it was. A save that changes the card keeps it as a version, after the one from before editing, and drops
   # the versions undone. Returns the card, or nil when there's none yet.
   def save_card
@@ -99,7 +100,7 @@ class Topic < ApplicationRecord
     return original if title.blank? && kept.empty?
 
     transaction do
-      card = original || organization.topics.create!(draft: false).tap { |created| update!(original: created) }
+      card = original || organization.topics.create!(draft: false, published: published, creator: creator).tap { |created| update!(original: created) }
       card.keep_version if card.versions.none? && (card.title.present? || card.blocks.any?)
       unless card.title == title && card.kind_id == kind_id && card.blocks.map(&:to_version) == kept
         card.fill(title, kind, kept)
@@ -159,10 +160,10 @@ class Topic < ApplicationRecord
     true
   end
 
-  # Whether `user` may see it: a draft goes by the card it edits.
+  # Whether `user` may see it: a draft goes by the card it edits, and a new draft by itself.
   def visible_to?(user)
-    card = draft? ? original : self
-    card.nil? || card.published? || card.creator_id == user.id
+    card = (original if draft?) || self
+    card.published? || card.creator_id == user.id
   end
 
   # "Publicar", on an unpublished card's page: everyone sees it from now on. It isn't an edit, so "Actualizada" stays.

@@ -1423,6 +1423,44 @@ closed button and a line under the field.
 - **"Ver completo" is now "Guardar y ver completo"**, which is what it did: it waits for what's still being typed,
   saves the draft into the card one last time, and opens the card.
 
+## 65. A new card starts unpublished, the app's too, until its creator presses "Publicar"
+
+> "Que al crear una tarjeta, arranque en modo 'sin publicar', así nadie la puede ver hasta que esté terminada."
+
+MAR-47. A new card used to be everyone's from its first save, ten seconds in (35), while it was still being written.
+Of the options for its open questions, the owner picked these:
+
+- **Decision 58's "Publicar" makes it public**, on the card's page after "Editar", as for the connector's cards.
+  "Guardar y ver completo" (64) stays what it is: the last save, then the card's page.
+- **"Publicar" in the form too, with a "?"**: > "Pero el usuario no tiene forma de darse cuenta!" Nothing in the form
+  said the card was a borrador. Of 10 proposals on the real form, "Publicar pill": the page's soft-blue "Publicar" in
+  the form's top row, before the three dots, once the first save has made the card, > "con un icono de una pregunta
+  al lado para que aparezca un tooltip que explique que significa la situación". The "?" on its own read as unrelated
+  to Publicar (> "No se relaciona con el publicar ese (?)"), so of 10 more proposals, "Split, ? right": one soft-blue
+  pill, "Publicar | ?". And from the first round, the grey word after the saved time: "Guardada 16:24 · Borrador".
+  The tooltip shows on hover, and on focus, which a tap gives. Pressing Publicar saves the draft one last time, as
+  "Guardar y ver completo" does, publishes the card and opens its page.
+- **On a phone the form's top row takes two lines**: with the disk (64) and "Publicar | ?" it no longer fit in one, and
+  the buttons ran off the screen. Back, Publicar, the menu and the avatar stay in the first; the time, undo and redo
+  and the disk go under them on the right.
+- **A toast says it's published**: > "Mostrá un toaster cuando se haya públicado". On the card's page, from either
+  Publicar: a pill centred at the foot, clear of the assistant's corner, "✓ Publicada. Ahora la ven todos.". Green
+  (> "Puede ser verde?"): soft green with dark green text and a white check in a green circle, the app's first green.
+  It rises, stays about four seconds and goes on its own, with CSS alone, and it's a `role="status"` for screen
+  readers. The app's first toast, so there was none to copy; a direct ask, so no options round.
+- **The FAQ has its own question for it**, "¿Quién ve una tarjeta mientras la escribo?", after "¿Qué es una
+  tarjeta?": who sees a borrador, where it says so, how to publish it, that the connector's start the same way, and
+  that it's only new cards.
+- **Only new cards.** Editing a published card still saves into it every 10 seconds, seen at once (35). Keeping the
+  old version up until an edit is finished would need a second copy of the card beside its versions.
+- **Nothing else changes while it's unpublished**: it saves itself with versions to undo and redo, its creator sees it
+  in the list with the grey "Borrador", in the search and in the assistant, and one left behind stays until deleted.
+
+How: a new card's draft is made `published: false` with its creator (`Organization#new_draft(user)`), and its first
+save makes the card the same way (`Topic#save_card`). Everything else is decision 58's. A new draft goes by itself
+for who may see it, so someone else's isn't there for anyone else either, and an untouched one is reused only by its
+own creator. This widens 58's "only the connector's cards start unpublished".
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

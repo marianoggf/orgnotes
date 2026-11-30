@@ -13,6 +13,7 @@ class Topics::VersionsControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-stream[action=replace][target=card_history]"
     assert_select "turbo-stream[action=replace][target=card_history] template .saved-note[role=status]", "Guardado automáticamente"
     assert_select "turbo-stream[action=replace][target=card_view] template", text: /Guardar y ver completo/
+    assert_select "turbo-stream[action=replace][target=card_publication] template button", 0, "a published card has no Publicar"
   end
 
   test "from the floppy disk the note says just \"Guardado\"" do
@@ -21,6 +22,19 @@ class Topics::VersionsControllerTest < ActionDispatch::IntegrationTest
     post topic_versions_url(draft), params: { button: true }, as: :turbo_stream
 
     assert_select "turbo-stream[target=card_history] template .saved-note", "Guardado"
+  end
+
+  test "a new card's first save brings Publicar and its ? to the form" do
+    draft = topics(:new_draft)
+    draft.update!(title: "Vacas")
+
+    post topic_versions_url(draft), as: :turbo_stream
+
+    assert_select "turbo-stream[action=replace][target=card_publication] template" do
+      assert_select ".publish-split form[action='#{topic_publication_path(draft)}'] button.publish", "Publicar"
+      assert_select ".publish-split .publish-help[aria-label=?] [role=tooltip]", "¿Qué es un borrador?", text: /solo vos la ves/
+    end
+    assert_select "turbo-stream[action=replace][target=card_history] template .saved-at .unpublished", "Borrador"
   end
 
   test "going back to a version from the card's history opens the form there" do

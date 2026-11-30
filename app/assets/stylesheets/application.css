@@ -494,6 +494,25 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .docs .doc-row { display: flex; align-items: center; gap: 12px; font-size: 15px; }
 .docs .pics-add { width: 36px; height: 36px; border-radius: 10px; }
 .card-new { animation: card-new 2.4s ease-out; }
+
+/* A green toast at the foot of the page, centred clear of the assistant's corner: it rises, stays a few seconds and goes on
+   its own, for a card just published (decision 65). */
+.toast {
+  position: fixed; z-index: 80; left: 50%; bottom: 28px; display: flex; align-items: center; gap: 8px; margin: 0;
+  padding: 10px 16px 10px 13px; border-radius: 999px; background: #e3f3e8; color: #1d6b3d; font-size: 14px; font-weight: 500;
+  box-shadow: inset 0 0 0 1px #c6e6d1, 0 8px 28px rgba(30,30,20,.1); white-space: nowrap; pointer-events: none; opacity: 0; transform: translate(-50%, 0);
+  animation: toast 4.2s ease-out both;
+}
+.toast .t-ico { box-sizing: content-box; width: 13px; height: 13px; padding: 3px; border-radius: 999px; background: #2e8b57;
+  color: #fff; stroke-width: 2.6; }
+@keyframes toast {
+  0% { opacity: 0; transform: translate(-50%, 12px); }
+  8%, 85% { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; transform: translate(-50%, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  @keyframes toast { 0% { opacity: 0; } 4%, 88% { opacity: 1; } 100% { opacity: 0; } }
+}
 @keyframes card-new { from { box-shadow: var(--shadow), 0 0 0 3px var(--h-bg); } }
 
 /* ---------- the AI's text field (shared/_ai_field): "Fainter shimmer", picked from 5 rounds of proposals ----------
@@ -730,6 +749,13 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 }
 /* The form's history, before its menu: when the card was last saved, undo and redo in one pill, and the floppy disk. */
 .history { display: flex; align-items: center; gap: 10px; }
+/* On a phone the form's top row doesn't fit in one line: back and the buttons stay in the first, and the history (the
+   time, undo and redo, the disk) goes under them on the right, with room on its left for its note. */
+@media (max-width: 560px) {
+  .page-top:has(.history) { flex-wrap: wrap; }
+  .page-top:has(.history)::after { content: ""; order: 1; flex-basis: 100%; }
+  .page-top:has(.history) > .history { order: 2; margin: 12px 0 0 auto; }
+}
 .saved-at { font-size: 13px; color: var(--faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .undo-redo {
   display: inline-flex; align-items: stretch; height: 36px; border-radius: 999px; overflow: hidden; flex: none;
@@ -749,6 +775,27 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .undo-redo .t-ico { width: 16px; height: 16px; }
 /* The form's three dots, a white circle like the pill beside it, opening the card's menu (the avatar's, smaller). */
 .card-menu { position: relative; flex: none; }
+
+/* A new card's "Publicar" in the form's top row: one soft-blue pill, "Publicar | ?", whose "?" says what a borrador
+   is in a tooltip (decision 65), on hover or on focus, which a tap gives too. Before it, "Guardada 16:24 · Borrador". */
+.saved-at .unpublished { font-size: inherit; }
+.card-publication { display: contents; }
+.card-publication form { display: contents; }
+.publish-split { position: relative; flex: none; display: inline-flex; align-items: stretch; border-radius: 999px;
+  box-shadow: 0 1px 2px rgba(30,30,20,.06); }
+.publish-split .add-card.publish { border-radius: 999px 0 0 999px; padding-right: 12px; box-shadow: none; }
+.publish-help { position: relative; flex: none; display: grid; place-items: center; width: 34px; border-radius: 0 999px 999px 0;
+  background: var(--h-bg); color: var(--h-fg); border-left: 1px solid rgba(255,255,255,.85); cursor: help; outline: none; }
+.publish-help .t-ico { width: 17px; height: 17px; opacity: .75; transition: opacity .15s; }
+.publish-help:is(:hover, :focus) .t-ico { opacity: 1; }
+.publish-help:focus-visible { outline: 3px solid var(--h-bg); outline-offset: 1px; }
+.publish-tip {
+  position: absolute; z-index: 70; top: calc(100% + 10px); right: -8px; width: 260px; display: none; padding: 9px 12px;
+  border-radius: 10px; background: var(--text); color: var(--surface); font-size: 13.5px; line-height: 1.4;
+  text-align: left; cursor: default; box-shadow: var(--shadow);
+}
+.publish-tip::after { content: ""; position: absolute; right: 16px; bottom: 100%; border: 6px solid transparent; border-bottom-color: var(--text); }
+.publish-help:is(:hover, :focus) .publish-tip { display: block; }
 .card-more {
   all: unset; box-sizing: border-box; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 999px;
   cursor: pointer; color: var(--muted); background: var(--surface); box-shadow: 0 1px 2px rgba(30,30,20,.06);

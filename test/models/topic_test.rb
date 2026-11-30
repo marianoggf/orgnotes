@@ -34,12 +34,19 @@ class TopicTest < ActiveSupport::TestCase
     assert_equal [ topics(:people), topics(:papers), topics(:about) ], organizations(:aldea).topics.saved.ordered.to_a
   end
 
-  test "a new draft for an organization reuses an untouched one" do
-    assert_equal topics(:new_draft), organizations(:aldea).new_draft
+  test "a new draft for an organization reuses its creator's untouched one" do
+    assert_equal topics(:new_draft), organizations(:aldea).new_draft(users(:mariano))
     topics(:new_draft).update!(title: "Algo")
     assert_difference "Topic.count" do
-      assert organizations(:aldea).new_draft.draft?
+      assert organizations(:aldea).new_draft(users(:mariano)).draft?
     end
+  end
+
+  test "a new draft is its creator's and unpublished, and nobody else's untouched one is reused" do
+    draft = assert_difference("Topic.count") { organizations(:aldea).new_draft(users(:ana)) }
+
+    assert_not_equal topics(:new_draft), draft
+    assert_equal [ true, false, users(:ana) ], [ draft.draft?, draft.published?, draft.creator ]
   end
 
   test "saving a new draft makes its card, last, without what's empty, and the draft stays to go on editing" do
@@ -55,6 +62,8 @@ class TopicTest < ActiveSupport::TestCase
     assert draft.draft?
     assert_equal 3, draft.blocks.count, "the draft keeps its empty block while it's edited"
     assert_equal [ "Vacas", 4, false ], [ card.title, card.position, card.draft ]
+    assert_equal [ false, users(:mariano) ], [ card.published?, card.creator ], "a new card starts unpublished, its creator's"
+    assert_not card.visible_to?(users(:ana))
     assert_equal [ "Hay 120.", [ "Comprar" ] ], card.blocks.map(&:content)
     assert_equal 1, card.versions.count
   end
@@ -369,12 +378,14 @@ class TopicTest < ActiveSupport::TestCase
     assert idea.visible_to?(users(:ana))
   end
 
-  test "a draft is seen by whoever sees the card it edits" do
+  test "a draft is seen by whoever sees the card it edits, and a new one only by its creator" do
     draft = topics(:idea).edit_draft
 
     assert draft.visible_to?(users(:mariano))
     assert_not draft.visible_to?(users(:ana))
-    assert topics(:new_draft).visible_to?(users(:ana))
+    assert topics(:new_draft).visible_to?(users(:mariano))
+    assert_not topics(:new_draft).visible_to?(users(:ana)), "a new draft goes by itself"
+    assert topics(:about).edit_draft.visible_to?(users(:ana))
   end
 
   test "the assistant reads that a card is unpublished, and its organization only with the cards the user sees" do

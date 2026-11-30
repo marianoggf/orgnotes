@@ -165,6 +165,7 @@ es:
       edit: Editar %{title}
       edit_button: Editar
       publish: Publicar
+      published: Publicada. Ahora la ven todos.
       see_picture: Ver la imagen
       history: Historial
       offer: ¿Querés que el asistente proponga mejoras generales?
@@ -215,6 +216,10 @@ es:
         after: Después
     kind:
       label: "Tipo de tarjeta: %{kind}. Cambiarlo"
+    publication:
+      publish: Publicar
+      help: ¿Qué es un borrador?
+      tip: Es un borrador. Se guarda sola mientras escribís, pero solo vos la ves. Cuando esté lista, tocá Publicar y la ven todos.
     history:
       saved_at: Guardada %{time}
       saved_on: Guardada el %{date}
@@ -443,6 +448,26 @@ es:
             <p class="faq-news">%{check}<b>Buena noticia: la tarjeta se guarda sola.</b> Se guarda mientras escribís,
             así que escribí sin miedo. Y si querés guardarla en el momento, tocá el disquete
             <span class="faq-btn faq-btn-round">%{save}</span> de arriba a la derecha.</p>
+        drafts:
+          question: ¿Quién ve una tarjeta mientras la escribo?
+          answer_html: >-
+            <p class="faq-lead">Solo vos, hasta que la publicás.</p>
+            <p>Una tarjeta nueva arranca como <b>Borrador</b>. Se guarda sola mientras escribís, con su
+            <span class="faq-btn">%{undo}Deshacer</span> y su historial como cualquier otra, pero nadie más la ve: ni en
+            la lista de la empresa, ni en el buscador, ni en lo que responde el asistente. Vos sí la ves en la lista,
+            con un “Borrador” gris al lado.</p>
+            <ol class="faq-steps">
+            <li>Mientras la escribís, arriba a la derecha dice <b>Guardada 16:24 · Borrador</b>.</li>
+            <li>Cuando esté lista, tocá <span class="faq-btn">Publicar</span> ahí mismo, o en la tarjeta. El
+            <span class="faq-btn faq-btn-round">%{faq}</span> de al lado te lo recuerda.</li>
+            <li>Listo: desde ese momento la ven todos.</li>
+            </ol>
+          more_html: >-
+            <p>Lo que Claude anota desde el conector también arranca como Borrador, y se publica igual. Una tarjeta
+            sin publicar queda ahí hasta que la publicás o la borrás.</p>
+            <p class="faq-tip">%{info}Esto es solo para las tarjetas nuevas. Si editás una que ya está publicada, los
+            cambios se guardan solos y los ven todos al momento. Si algo salió mal,
+            <span class="faq-btn">%{undo}Deshacer</span> lo arregla.</p>
         assistant:
           question: ¿Puede el asistente escribir en una tarjeta por mí?
           answer_html: >-
