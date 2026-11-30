@@ -28,6 +28,15 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".cordillera-moon-cut"
   end
 
+  test "at dusk the greeting is still the afternoon's, as the sky behind it" do
+    travel_to Time.zone.parse("2026-11-30 20:01") do
+      get root_url
+    end
+
+    assert_select ".landscape[data-sky=dusk][data-part=evening]"
+    assert_select ".list-head[data-part=evening] .greeting", "¡Buenas tardes!"
+  end
+
   test "every page has the Andes at its foot, in the hour's colours, with the condor" do
     travel_to Time.zone.parse("2026-11-27 22:00") do
       get root_url

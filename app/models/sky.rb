@@ -20,6 +20,15 @@ class Sky
     end
   end
 
+  # The home page's greeting and its header's sun or moon (decision 27), on the same clock as the sky (decision 68):
+  # "night" while the sky is night, "evening" from 1 pm and at dusk, "day" otherwise, dawn included.
+  def time_of_day
+    if part == "night" then "night"
+    elsif part == "dusk" || time.hour >= 13 then "evening"
+    else "day"
+    end
+  end
+
   def sunrise
     @sunrise ||= at_minutes(720 - 4 * (LONGITUDE + hour_angle) - equation_of_time)
   end

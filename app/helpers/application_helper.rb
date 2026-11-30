@@ -52,14 +52,9 @@ module ApplicationHelper
     "#{day} #{l(time, format: "%H:%M")}"
   end
 
-  # The part of the day in Buenos Aires, for the home page's greeting: "day" from 6 am, "evening" from 1 pm, "night"
-  # from 8 pm.
+  # The part of the day for the home page's greeting and the mountains' colours, on the sky's clock (Sky#time_of_day).
   def part_of_day(time = Time.current)
-    case time.hour
-    when 6...13 then "day"
-    when 13...20 then "evening"
-    else "night"
-    end
+    Sky.new(time).time_of_day
   end
 
   # An image shown on an element as its background (a logo in a monogram, a cover), the prototype's way.
