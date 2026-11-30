@@ -33,11 +33,13 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
       get root_url
     end
 
-    assert_select ".landscape#landscape[data-turbo-permanent][data-part=night][data-sky=night][aria-hidden=true]" do
+    assert_select ".landscape#landscape[data-turbo-permanent][data-part=night][data-sky=night][aria-hidden=true]" \
+      "[data-controller=condor]" do
       assert_select ".landscape-sky + svg.landscape-hills"
       assert_select ".landscape-sky .landscape-stars i", 64
-      assert_select ".landscape-far + .landscape-mist + .landscape-mist + .condor"
-      assert_select ".condor + .landscape-near"
+      assert_select ".landscape-far + .landscape-mist + .landscape-mist + .condor-dodge[data-condor-target=dodge]"
+      assert_select ".condor-dodge > .condor[data-condor-target=bird] path", 7
+      assert_select ".condor-dodge + .landscape-near"
     end
 
     get organization_url(organizations(:aldea))

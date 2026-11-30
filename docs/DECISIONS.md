@@ -1473,11 +1473,22 @@ the header's, "porque todo esto va a ser para todas las páginas".
   included), behind everything: the page's boxes and text go over them. In the hour's colours, the same three as
   the home page's sky (decision 27).
 - **Mist drifts between the two ranges**, slowly (70 and 95 seconds across).
-- **A condor glides over the far range every 100 seconds**, banking a little, its wings barely flexing, never
-  flapping. Drawn as a condor: fingered wingtips, the white ruff, the pale band on the wings.
-- **It doesn't start over on each page.** The drawing is `data-turbo-permanent`, so the condor and the mist go on
-  from where they were, and it has its own view-transition name, so it stays put while the page slides. Its hour
-  is the one of the last full page load.
+- **A condor circles up a thermal: "Térmica"**, picked from 10 proposals of how it flies (a three-quarter glide,
+  bouts of wingbeats, right to left, close and big, along the ridge, a pair, a climb, there and back). A first one,
+  seen from the front and crossing in a straight line, was "una especie de cosa mágica": it has to fly, with a
+  direction, and move its wings. So it's a small 3D model (body, tail, the white ruff, a bare head, broad wings with
+  six fingers and the pale band) seen in three quarters, projected into CSS keyframes by `script/condor.py`
+  (`condor.css`). It glides in, circles twice climbing, banked into the turn and bigger as it comes closer, and
+  leaves with two wingbeats, in 44 seconds.
+- **Now and then, not on a loop:** once every 3 to 7 minutes, at random (the condor controller). In development
+  the first flight comes 5 seconds after a page loads, to see it without waiting.
+- **It flies away from the pointer**, "como si no quisiera que lo toquen", but calmly: while the pointer is near it
+  keeps veering off, with some inertia and a little tilt, at most 70 px a second and 150 px off its path, and drifts
+  back once it's gone. The first version, a quick push, was "waaay" too much; a small nudge didn't "try to escape".
+- **It doesn't start over on each page.** The drawing is `data-turbo-permanent`, but the browser starts the
+  animations of an element again when Turbo moves it, so the condor controller keeps a clock on the element and
+  puts every animation back where it was on each page. It has its own view-transition name, so it stays put while
+  the page slides. Its hour is the one of the last full page load.
 - **While the page slides, the landscape stays under it.** At first it covered the company being opened during the
   slide: a named view-transition group is drawn over the page's. Its group goes below now, and the page's colour
   is painted by the landscape instead of the body, so the sliding page is see-through around its cards.
