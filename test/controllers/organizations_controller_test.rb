@@ -33,8 +33,9 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
       get root_url
     end
 
-    assert_select ".landscape#landscape[data-turbo-permanent][data-part=night][aria-hidden=true]" do
+    assert_select ".landscape#landscape[data-turbo-permanent][data-part=night][data-sky=night][aria-hidden=true]" do
       assert_select ".landscape-sky + svg.landscape-hills"
+      assert_select ".landscape-sky .landscape-stars i", 30
       assert_select ".landscape-far + .landscape-mist + .landscape-mist + .condor"
       assert_select ".condor + .landscape-near"
     end
@@ -42,6 +43,16 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     get organization_url(organizations(:aldea))
 
     assert_select ".landscape .condor"
+  end
+
+  test "the sky follows the sun in Mendoza: dawn, day, dusk" do
+    { "06:00" => "dawn", "12:00" => "day", "20:40" => "dusk" }.each do |hour, sky|
+      travel_to Time.zone.parse("2026-11-27 #{hour}") do
+        get root_url
+      end
+
+      assert_select ".landscape[data-sky=#{sky}]"
+    end
   end
 
   test "an organization's page has its profile and its saved topics in order" do

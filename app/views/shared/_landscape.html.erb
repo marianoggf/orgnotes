@@ -1,9 +1,17 @@
-<%# Behind every page: a sky at the top that goes from pink to sky blue and back, and the Andes at the foot, with mist
-    drifting between the two ranges and a condor that glides over them now and then (decision 66). The mountains take
-    the hour's colours, as the home page's sky. Permanent, so the sky and the condor carry on from one page to the
-    next instead of starting over. %>
-<div class="landscape" id="landscape" data-turbo-permanent data-part="<%= part_of_day %>" aria-hidden="true">
-<div class="landscape-sky"></div>
+<%# Behind every page: a sky at the top in the colours of the time of day in Mendoza (dawn, day, dusk, night, with
+    twinkling stars at night), and the Andes at the foot, with mist drifting between the two ranges and a condor that
+    glides over them now and then (decision 66). The mountains take the hour's colours, as the home page's sky.
+    Permanent, so the sky and the condor carry on from one page to the next instead of starting over. %>
+<div class="landscape" id="landscape" data-turbo-permanent data-part="<%= part_of_day %>" data-sky="<%= Sky.new.part %>"
+  aria-hidden="true">
+<div class="landscape-sky">
+  <div class="landscape-stars">
+    <% 30.times do |i| %>
+      <i class="<%= "is-bright" if (i % 6).zero? %>"
+        style="--x: <%= (i * 37 + 11) % 100 %>%; --y: <%= (i * 53 + 7) % 88 %>%; --d: -<%= (i * 0.73 % 5).round(2) %>s; --t: <%= 3 + i % 4 %>s"></i>
+    <% end %>
+  </div>
+</div>
 <svg class="landscape-hills" viewBox="0 0 1600 140" preserveAspectRatio="xMidYMax slice">
   <path class="landscape-far" d="M0 140 L0 96 L120 60 L210 88 L330 40 L430 84 L560 52 L700 92 L820 46 L940 80 L1060 30 L1180 78 L1300 56 L1420 90 L1520 62 L1600 80 L1600 140Z"/>
   <ellipse class="landscape-mist" cx="0" cy="98" rx="260" ry="16"/>

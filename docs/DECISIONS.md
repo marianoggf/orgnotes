@@ -1485,8 +1485,12 @@ the header's, "porque todo esto va a ser para todas las páginas".
 - **A sky at the top of every page: "Cielo arriba"**, picked from 10 proposals of colour in the background
   (washes, the companies' pastels floating, a wandering light, haze over the mountains, a diagonal veil, a glow
   behind the list, poplar fluff, poplar and vine leaves falling). A tint that fades out halfway down the page and is
-  always moving, a minute each way, "desde la rosadita que se nota hasta un sutil color cielo". The same at every
-  hour. It lives in the same permanent drawing as the mountains, so it doesn't start over on each page.
+  always moving between two colours, a minute each way. It lives in the same permanent drawing as the mountains, so
+  it doesn't start over on each page.
+- **The sky follows the sun in Mendoza** (`Sky`, with sunrise and sunset worked out from the NOAA's solar equations,
+  no gem). Dawn, from an hour before sunrise to an hour after, and dusk, the same around sunset: between a rosy red
+  and a faint orange. Day: a sky blue that leans to white. Night: a night blue, never dark, with stars that twinkle,
+  a few of them flashing a cross of light. The mountains keep their three hours (`part_of_day`).
 - **The home page's moon is now cut with a mask** instead of a circle painted in the page's colour, which showed
   as a pale disc over the pink sky.
 
