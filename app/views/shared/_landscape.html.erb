@@ -1,0 +1,16 @@
+<%# The Andes at the foot of every page, with mist drifting between the two ranges and a condor that glides over them
+    now and then ("Cordillera al pie", decision 63). Behind everything, in the hour's colours, as the home page's sky.
+    Permanent, so the condor keeps flying from one page to the next instead of starting over. %>
+<svg class="landscape" id="landscape" data-turbo-permanent data-part="<%= part_of_day %>"
+  viewBox="0 0 1600 140" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <path class="landscape-far" d="M0 140 L0 96 L120 60 L210 88 L330 40 L430 84 L560 52 L700 92 L820 46 L940 80 L1060 30 L1180 78 L1300 56 L1420 90 L1520 62 L1600 80 L1600 140Z"/>
+  <ellipse class="landscape-mist" cx="0" cy="98" rx="260" ry="16"/>
+  <ellipse class="landscape-mist" cx="0" cy="110" rx="200" ry="12"/>
+  <g class="condor"><g class="condor-bank"><g class="condor-wings">
+    <path class="condor-body" d="M0 -4.5 C-5 -6 -12 -7.5 -20 -7.2 C-23 -7.1 -25.5 -6.8 -27 -6.6 L-35 -9.4 L-28.6 -5.3 L-36.4 -6.6 L-29 -3.4 L-36.6 -3.4 L-28.6 -1.3 L-35 -.2 L-27.6 .6 C-24 1.6 -19 3.4 -14 4.6 C-10 5.4 -6 5.2 -3.6 4.6 L-4 7.4 L0 8.4 L4 7.4 L3.6 4.6 C6 5.2 10 5.4 14 4.6 C19 3.4 24 1.6 27.6 .6 L35 -.2 L28.6 -1.3 L36.6 -3.4 L29 -3.4 L36.4 -6.6 L28.6 -5.3 L35 -9.4 L27 -6.6 C25.5 -6.8 23 -7.1 20 -7.2 C12 -7.5 5 -6 0 -4.5Z"/>
+    <path class="condor-band" d="M-25 -1 C-19 1.6 -12 3.2 -5 3.4 M5 3.4 C12 3.2 19 1.6 25 -1"/>
+    <ellipse class="condor-ruff" cx="0" cy="-3.8" rx="3" ry="1.4"/>
+    <circle class="condor-body" cx="0" cy="-6.2" r="1.6"/>
+  </g></g></g>
+  <path class="landscape-near" d="M0 140 L0 116 L160 92 L300 118 L470 88 L640 120 L800 96 L980 122 L1140 90 L1320 118 L1480 100 L1600 112 L1600 140Z"/>
+</svg>

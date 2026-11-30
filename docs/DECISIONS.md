@@ -1375,6 +1375,25 @@ closed button and a line under the field.
   or new field in a section's content) updates the CSV in the same branch, so nothing gets lost from the download
   or comes out wrong. A test fails when a block type is neither turned into text nor left out on purpose.
 
+## 63. The Andes at the foot of every page, with a condor
+
+For the app to feel friendlier, with details in the background that never compete with the content (MAR-53).
+"Cordillera al pie", picked from 10 proposals (a local options page on a copy of the home page: clouds, a condor in
+the header's sky, a glowing sun, a kite, a breathing gradient, the companies' colours floating, grass in the wind,
+dandelion seeds and cloud shadows). The condor was asked for on top of it, flying over these mountains rather than
+the header's, "porque todo esto va a ser para todas las páginas".
+
+- **Two pale ranges fixed at the foot of every page** (`shared/_landscape`, in the layout, the sign-in page
+  included), behind everything: the page's boxes and text go over them. In the hour's colours, the same three as
+  the home page's sky (decision 27).
+- **Mist drifts between the two ranges**, slowly (70 and 95 seconds across).
+- **A condor glides over the far range every 100 seconds**, banking a little, its wings barely flexing, never
+  flapping. Drawn as a condor: fingered wingtips, the white ruff, the pale band on the wings.
+- **It doesn't start over on each page.** The drawing is `data-turbo-permanent`, so the condor and the mist go on
+  from where they were, and it has its own view-transition name, so it stays put while the page slides. Its hour
+  is the one of the last full page load.
+- **"Reducir movimiento" stops it all**, as everything else that moves.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

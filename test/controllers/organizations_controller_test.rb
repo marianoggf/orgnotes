@@ -28,6 +28,21 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".cordillera-moon-cut"
   end
 
+  test "every page has the Andes at its foot, in the hour's colours, with the condor" do
+    travel_to Time.zone.parse("2026-11-27 22:00") do
+      get root_url
+    end
+
+    assert_select "svg.landscape#landscape[data-turbo-permanent][data-part=night][aria-hidden=true]" do
+      assert_select ".landscape-far + .landscape-mist + .landscape-mist + .condor"
+      assert_select ".condor + .landscape-near"
+    end
+
+    get organization_url(organizations(:aldea))
+
+    assert_select "svg.landscape .condor"
+  end
+
   test "an organization's page has its profile and its saved topics in order" do
     get organization_url(organizations(:aldea))
 

@@ -21,6 +21,7 @@
   </head>
 
   <body <%= tag.attributes(data: { depth: yield(:depth).presence }) %>>
+    <%= render "shared/landscape" %>
     <main class="wrap">
       <%= yield %>
     </main>

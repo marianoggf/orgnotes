@@ -179,6 +179,44 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
   .sun-buddy-arms, .welcome, .welcome-reply { transition: none; animation: none; }
   .sun-buddy-eyes { animation: none; }
 }
+/* ---------- the Andes at the foot of every page: "Cordillera al pie", picked from 10 proposals (decision 63) ----------
+   Fixed behind everything (z-index -1, under the page's own boxes and text, over the page's colour). Two pale
+   ranges in the hour's colours, as the home page's sky; mist drifts between them, and every minute and a half a
+   condor glides over the far range, banking a little, its wings barely flexing. */
+.landscape {
+  position: fixed; z-index: -1; left: 0; bottom: 0; width: 100%; height: 150px; pointer-events: none;
+  view-transition-name: landscape;
+}
+.landscape * { transform-box: view-box; transform-origin: 0 0; }
+.landscape-far { fill: #e8ecf2; }
+.landscape-near { fill: #dfe5ee; }
+.landscape[data-part="evening"] .landscape-far { fill: #f1e5ea; }
+.landscape[data-part="evening"] .landscape-near { fill: #e8dbe5; }
+.landscape[data-part="night"] .landscape-far { fill: #dfe4ef; }
+.landscape[data-part="night"] .landscape-near { fill: #d4dbe9; }
+.landscape-mist { fill: #fff; opacity: .85; filter: blur(8px); animation: landscape-mist 70s linear infinite; }
+.landscape-mist + .landscape-mist { opacity: .7; animation-duration: 95s; animation-delay: -50s; }
+@keyframes landscape-mist { from { transform: translateX(-300px); } to { transform: translateX(1900px); } }
+.condor { transform: translate(-80px, 58px) scale(.85); animation: condor-cross 100s linear infinite; }
+.condor-bank { animation: condor-bank 9s ease-in-out infinite alternate; }
+.condor-wings { animation: condor-flex 7s ease-in-out infinite; }
+.condor-body { fill: #7c8597; }
+.condor-band { fill: none; stroke: #c3c9d2; stroke-width: 1.2; stroke-linecap: round; }
+.condor-ruff { fill: #f4f4f1; }
+.landscape[data-part="night"] .condor-body { fill: #8f99b0; }
+@keyframes condor-cross {
+  0% { transform: translate(-80px, 58px) scale(.85); }
+  60%, 100% { transform: translate(1680px, 50px) scale(.85); }
+}
+@keyframes condor-bank {
+  from { transform: translateY(-9px) rotate(-3deg); }
+  to { transform: translateY(8px) rotate(2.5deg); }
+}
+@keyframes condor-flex { 0%, 70%, 100% { transform: none; } 80% { transform: scaleY(.8); } 90% { transform: scaleY(1.06); } }
+::view-transition-group(landscape) { animation: none; }
+@media (max-width: 560px) { .landscape { height: 110px; } }
+@media (prefers-reduced-motion: reduce) { .landscape-mist, .condor, .condor-bank, .condor-wings { animation: none; } }
+
 .search {
   position: relative; z-index: 1;
   width: 100%; font: inherit; font-size: 16px; color: var(--text);
