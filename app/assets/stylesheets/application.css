@@ -20,8 +20,9 @@
 
 * { box-sizing: border-box; }
 html, body { margin: 0; }
+/* The page's colour is painted by the landscape behind it (decision 66), not by the body: so when the page slides to
+   another, its snapshot is see-through and the sky and the mountains stay still behind it. */
 body {
-  background: var(--bg);
   color: var(--text);
   font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -181,10 +182,12 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
   .sun-buddy-eyes { animation: none; }
 }
 /* ---------- the Andes at the foot of every page: "Cordillera al pie", picked from 10 proposals (decision 66) ----------
-   Fixed behind everything (z-index -1, under the page's own boxes and text, over the page's colour). Two pale
+   Fixed behind everything (z-index -1, under the page's own boxes and text), and it paints the page's colour. Two pale
    ranges in the hour's colours, as the home page's sky; mist drifts between them, and every minute and a half a
    condor glides over the far range, banking a little, its wings barely flexing. */
-.landscape { position: fixed; z-index: -1; inset: 0; pointer-events: none; view-transition-name: landscape; }
+.landscape {
+  position: fixed; z-index: -1; inset: 0; pointer-events: none; background: var(--bg); view-transition-name: landscape;
+}
 /* "Cielo arriba", picked from 10 proposals: a tint that fades out halfway down the page, always on the move between a
    pink you notice and a faint sky blue, a minute each way. */
 @property --landscape-sky { syntax: "<color>"; inherits: false; initial-value: #f5d3da; }
@@ -221,7 +224,8 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
   to { transform: translateY(8px) rotate(2.5deg); }
 }
 @keyframes condor-flex { 0%, 70%, 100% { transform: none; } 80% { transform: scaleY(.8); } 90% { transform: scaleY(1.06); } }
-::view-transition-group(landscape) { animation: none; }
+/* While a page slides, the landscape stays still under it, not over it. */
+::view-transition-group(landscape) { animation: none; z-index: -1; }
 @media (max-width: 560px) { .landscape-hills { height: 110px; } }
 @media (prefers-reduced-motion: reduce) { .landscape-sky, .landscape-mist, .condor, .condor-bank, .condor-wings { animation: none; } }
 
