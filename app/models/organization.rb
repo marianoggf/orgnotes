@@ -22,7 +22,7 @@ class Organization < ApplicationRecord
     slug
   end
 
-  # A draft for a new topic, `creator`'s and unpublished, like the card it makes (decision 63). One of theirs left
+  # A draft for a new topic, `creator`'s and unpublished, like the card it makes (decision 65). One of theirs left
   # untouched from before is used again, so opening the form and leaving doesn't pile up empty drafts.
   def new_draft(creator)
     topics.where(draft: true, original: nil, title: "", creator: creator).where.missing(:blocks).first ||

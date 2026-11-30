@@ -1,5 +1,5 @@
 # "Publicar", for the creator of an unpublished card only: from then on everyone sees it. From the card's page it's the
-# card; from its form it's the draft, which is saved into the card one last time first, as "Ver completo" does.
+# card; from its form it's the draft, which is saved into the card one last time first, as "Guardar y ver completo" does.
 class Topics::PublicationsController < ApplicationController
   def create
     topic = Topic.find(params[:topic_id])

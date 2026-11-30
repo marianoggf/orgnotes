@@ -10,7 +10,7 @@
     <%= link_to "← #{organization.name}", organization, class: "back", data: { action: "save-card#leave" } %>
     <%= render "topics/history", topic: @topic %>
     <%= render "topics/publication", topic: @topic %>
-    <%# Three dots open the card's menu: "Ver completo" once the card has been saved, and "Eliminar tarjeta", which
+    <%# Three dots open the card's menu: "Guardar y ver completo" once the card has been saved, and "Eliminar tarjeta", which
         asks first in the modal. %>
     <div class="card-menu" data-controller="menu" data-action="keydown.esc@document->menu#close click@document->menu#closeOutside">
       <button class="card-more" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="<%= t(".more") %>"

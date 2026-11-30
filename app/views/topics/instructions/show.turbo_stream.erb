@@ -12,8 +12,12 @@
   <% else %>
     <%= turbo_stream.replace "instruction_question", partial: "assistant/messages/question" %>
   <% end %>
-  <%= turbo_stream.replace "topic_title", partial: "topics/title", locals: { topic: @topic } %>
-  <%= turbo_stream.update "blocks", partial: "blocks/editor", collection: @topic.blocks, as: :block %>
-  <%= turbo_stream.replace "card_history", partial: "topics/history", locals: { topic: @topic } %>
-  <%= turbo_stream.replace "card_view", partial: "topics/view", locals: { topic: @topic } %>
+  <% if @topic.proposal? %>
+    <%= turbo_stream.replace "proposal_card", partial: "topics/proposals/card", locals: { proposal: @topic } %>
+  <% else %>
+    <%= turbo_stream.replace "topic_title", partial: "topics/title", locals: { topic: @topic } %>
+    <%= turbo_stream.update "blocks", partial: "blocks/editor", collection: @topic.blocks, as: :block %>
+    <%= turbo_stream.replace "card_history", partial: "topics/history", locals: { topic: @topic } %>
+    <%= turbo_stream.replace "card_view", partial: "topics/view", locals: { topic: @topic } %>
+  <% end %>
 <% end %>
