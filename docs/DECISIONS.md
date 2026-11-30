@@ -26,7 +26,7 @@ because they hold the real data; the prototype's `app/` is `prototype/` there.
 - **Round 2** (`explorations/companies-alternatives-2`, 11 options): "Use it as base, keep the heaeder".
   **Picked 11, "Big & airy"**: larger rounded-square avatars (56px), bigger names, more space, in one soft shadowed
   panel.
-- Result: "Hi there 👋 / Which company are we looking at?" (the greeting is now the sky's, decision 27), a round search, then rows with a monogram (or the logo
+- Result: "Hi there 👋 / Which company are we looking at?" (the greeting is now the sky's, decision 27), a round search (gone since decision 66), then rows with a monogram (or the logo
   if the company has one), name, tagline, industry pill and chevron.
 
 ## 2. Company page: "Cover" profile
@@ -1460,6 +1460,18 @@ How: a new card's draft is made `published: false` with its creator (`Organizati
 save makes the card the same way (`Topic#save_card`). Everything else is decision 58's. A new draft goes by itself
 for who may see it, so someone else's isn't there for anyone else either, and an untouched one is reused only by its
 own creator. This widens 58's "only the connector's cards start unpublished".
+
+## 66. The home page has no search box
+
+MAR-54. The round box under "¿Qué empresa vamos a ver?" narrowed the companies by name, industry or city as you
+typed. Of 10 proposals on the real home page (`~/general/home-search-alternatives`: a magnifier that opens it, the
+box inside the list, the question as the box, industry chips, type anywhere, a pill in the corner, a box that also
+finds cards, the AI's field above or under the list), **picked 1, "No search"**: with four companies the list is the
+search, and finding something inside a company is that company's AI search (decision 30).
+
+- The box, its Stimulus `filter` controller, its "nothing matches" line and their strings are gone.
+- Without the box the header got shorter and the mountains of the sky (decision 27) ran over the top of the list,
+  so the header keeps the mountains' height (`min-height` on `.list-head`) and they end above the list.
 
 ## Standing rules that came out of all this
 

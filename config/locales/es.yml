@@ -126,8 +126,6 @@ es:
         evening: "¡Buenas tardes!"
         night: "¡Buenas noches!"
       question: ¿Qué empresa vamos a ver?
-      search: Buscar por nombre, rubro o ciudad
-      none: Ninguna empresa coincide con “%{query}”.
     show:
       back: ← Todas las empresas
       add_topic: + Agregar tarjeta

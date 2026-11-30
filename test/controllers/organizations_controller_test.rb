@@ -8,7 +8,7 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_equal [ "Aldea S.A.", "Bosque SAS" ], css_select(".row-name").map(&:text)
-    assert_select "li[data-filter-text='aldea s.a. agropecuaria mendoza']"
+    assert_select "input[type=search]", false
   end
 
   test "the greeting and the sky follow the time of day" do
