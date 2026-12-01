@@ -80,6 +80,81 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_url
   end
 
+  test "twenty minutes without use end the session, and the sign-in page says why" do
+    sign_in_as users(:mariano)
+
+    travel Session::TIMEOUT + 1.second do
+      assert_difference "Session.count", -1 do
+        get root_url
+      end
+      assert_redirected_to new_session_url
+      follow_redirect!
+      assert_select "p.note.alert", text: I18n.t("sessions.expired")
+    end
+  end
+
+  test "every page counts as use" do
+    freeze_time
+    sign_in_as users(:mariano)
+
+    travel 15.minutes
+    get root_url
+    travel 15.minutes
+    get root_url
+
+    assert_response :success
+  end
+
+  test "how long is left doesn't count as use" do
+    freeze_time
+    sign_in_as users(:mariano)
+
+    travel 5.minutes
+    get session_url
+    assert_equal 15.minutes.to_i, response.parsed_body["seconds_left"]
+
+    travel 15.minutes
+    get session_url
+    assert_equal 0, response.parsed_body["seconds_left"]
+  end
+
+  test "how long is left is nothing without a session" do
+    get session_url
+
+    assert_response :success
+    assert_equal 0, response.parsed_body["seconds_left"]
+  end
+
+  test "Seguir conectado keeps the session" do
+    freeze_time
+    sign_in_as users(:mariano)
+
+    travel 19.minutes
+    patch session_url
+    assert_response :no_content
+    travel 19.minutes
+    get root_url
+
+    assert_response :success
+  end
+
+  test "every page carries the warning, with the time left" do
+    freeze_time
+    sign_in_as users(:mariano)
+    follow_redirect!
+
+    assert_select "[data-controller='modal session'][data-session-url-value='#{session_path}'][data-session-seconds-left-value='#{Session::TIMEOUT.to_i}']" do
+      assert_select "dialog#session-modal .modal-title", text: I18n.t("sessions.timeout.title")
+      assert_select ".modal-foot button[autofocus]", text: I18n.t("sessions.timeout.stay")
+    end
+  end
+
+  test "the sign-in page has no warning" do
+    get new_session_url
+
+    assert_select "[data-controller~='session']", count: 0
+  end
+
   private
     # Whether Google's button shows depends on the credentials, so each test sets it.
     def with_google_sign_in(enabled)

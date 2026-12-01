@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// The introductory video (decision 69): its picture is HTML whose CSS animations all stand still, and the audio is
+// The introductory video (decision 71): its picture is HTML whose CSS animations all stand still, and the audio is
 // the clock. Whatever second the audio is at, the scene of that second shows and each of its animations is put at
 // the time since the scene started, so playing, pausing and jumping along the bar need nothing else. Before the
 // first play it stands on the first scene's end, as a poster.

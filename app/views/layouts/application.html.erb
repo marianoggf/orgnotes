@@ -20,12 +20,13 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body <%= tag.attributes(data: { depth: yield(:depth).presence }) %>>
+  <body <%= tag.attributes(data: { depth: yield(:depth).presence, condor_shots: condor_shots }) %>>
     <%= render "shared/landscape" %>
     <main class="wrap">
       <%= yield %>
     </main>
     <%= render "feedbacks/footer" if authenticated? %>
+    <%= render "sessions/timeout" if authenticated? %>
     <%= render "ai_models/slider" if Rails.env.local? && authenticated? %>
   </body>
 </html>

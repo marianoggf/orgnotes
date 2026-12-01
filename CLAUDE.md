@@ -42,7 +42,7 @@ screens.
   `/merge-and-close` runs, before merging, take a short look: read the question titles in `faqs.show.questions`
   against `git diff --stat origin/main...HEAD`, and only open an answer whose topic the diff touches. Fix what
   it now gets wrong, or say in one line that nothing needed changing.
-- The introductory video on the FAQ's welcome (`IntroVideo`, decision 69) follows the app. Most of its scenes are the
+- The introductory video on the FAQ's welcome (`IntroVideo`, decision 71) follows the app. Most of its scenes are the
   questions' own demos, so a change to a demo changes the video. Each demo follows the voice through
   `IntroVideo::CUES`, in the percents its keyframes count in: a change to those keyframes changes its percents
   there too. A change that makes what

@@ -1549,7 +1549,48 @@ hour and a half the page said "¡Buenas noches!" with a moon under a sunset sky.
   greeting would say "¡Buen día!" at 3 pm. The owner left that to my call.
 - The Andes at the foot of every page take their colours from the same `part_of_day`, so they turn with it.
 
-## 69. The welcome of the frequent questions has a video, made of the app's own HTML and CSS and a recorded voice
+## 69. A secret for Mauricio: he can shoot the condor down
+
+MAR-55, an easter egg: > "si el usuario es Mauricio, al acercar el mouse al cóndor, se transforme en una mira [...]
+y dispararle al cóndor. Este tiene que caer y un toaster tiene que decirle que se va a ir al infierno."
+
+- **Only for him** (`ApplicationHelper::CONDOR_HUNTER`), and nothing in the backend: his pages' `<body>` carries what
+  the toast may say (`data-condor-shots`); nobody else's page has it. On the body, not the landscape, because the body
+  comes anew with every page while the landscape is permanent and would keep the last user's.
+- **Only with a mouse**, not on a phone, and never with "reducir movimiento" (the condor doesn't fly then).
+- **Within 200 px of the flying condor the pointer is a red sight**, and a click fires a flash. Over links, buttons and
+  fields the click does what it always did, and they keep their own pointer.
+- **It flees him faster**, so it's harder: 230 px a second instead of 70, up to 320 px off its path, with less inertia.
+- **A hit stops it where it was** and it falls spinning behind the mountains, in a shower of grey and pale feathers.
+  No sound. If he changes page while it falls, it doesn't come back mid-fall: it's gone until the next flight, which
+  comes every 3 to 7 minutes as always.
+- **A dark red toast sends him to hell**, one of three sentences at random, the owner's own: "Te vas a ir al
+  infierno, forro.", "Sos muy mala leche" and "Alejate de mis hijos, enfermo". Eleven gentler proposals were turned
+  down.
+- **A secret:** not in the FAQ, nor in `docs/qa/`.
+
+## 70. The session closes itself after 20 minutes without use, with a warning a minute before
+
+> "Agregar timer de deslogueo cada 20m"
+
+Until now a session never expired: only *Cerrar sesión* ended it.
+
+- **20 minutes without use, not 20 minutes from signing in.** Every signed-in request counts as use: opening a page,
+  and each save as you type (the card's background save only sends when something was changed by hand). Asking how
+  long is left doesn't count. Use is `Session#last_active_at`, checked and stamped on every request; a session past
+  it is destroyed, and the sign-in page says it closed after 20 minutes without use. After signing in again you're
+  back on the page you were on.
+- **A warning a minute before** ("¿Seguís por acá?", the app's one modal). Seguir conectado, or closing the modal any
+  other way, counts as use. With a minute to go the page asks the server how much is left first, so a save in the
+  background, or another tab, keeps it from warning for nothing. When the time is up the page opens itself again
+  and lands on the sign-in. A computer that slept checks as soon as the page is seen again.
+- Nothing typed is lost: what's typed is saved within half a second, and saving is use, so a session can only close
+  20 minutes after the last thing was saved.
+- **Same for everyone**, no "remember me".
+- **Only the browser session.** The Claude connector's tokens (58) keep their own lifetimes. Live updates (Action
+  Cable) refuse an expired session too.
+
+## 71. The welcome of the frequent questions has a video, made of the app's own HTML and CSS and a recorded voice
 
 MAR-49. A video that says what the app is and then how to use it, on the welcome of the frequent questions (55).
 What decided its shape: > "esto es un MVP y el video puede cambiar con cada PR. Quiero algo que no sea muy costoso de

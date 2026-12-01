@@ -1,4 +1,4 @@
-# The introductory video on the welcome of the frequent questions (decision 69). It isn't a video file: its picture is
+# The introductory video on the welcome of the frequent questions (decision 71). It isn't a video file: its picture is
 # HTML and CSS, mostly the questions' own animated demos, played one scene after the other under a narrating voice,
 # so a change to the app changes the video with it.
 #

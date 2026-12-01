@@ -1,6 +1,6 @@
 # The introductory video
 
-The video on the welcome of the frequent questions (decision 69). The tests check its scenes, its script and that
+The video on the welcome of the frequent questions (decision 71). The tests check its scenes, its script and that
 the recording says what the locale says; this is what they can't reach: the voice itself, and the picture following
 it in a browser.
 
