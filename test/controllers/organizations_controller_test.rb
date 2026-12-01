@@ -65,8 +65,7 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     get root_url
 
     shots = JSON.parse(css_select("body").first["data-condor-shots"])
-    assert_equal 11, shots.size
-    assert_includes shots, "Mataste al cóndor. Te vas a ir al infierno."
+    assert_equal [ "Te vas a ir al infierno, forro.", "Sos muy mala leche", "Alejate de mis hijos, enfermo" ], shots
   end
 
   test "the sky follows the sun in Mendoza: dawn, day, dusk" do

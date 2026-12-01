@@ -1564,8 +1564,9 @@ y dispararle al cóndor. Este tiene que caer y un toaster tiene que decirle que 
 - **A hit stops it where it was** and it falls spinning behind the mountains, in a shower of grey and pale feathers.
   No sound. If he changes page while it falls, it doesn't come back mid-fall: it's gone until the next flight, which
   comes every 3 to 7 minutes as always.
-- **A dark red toast sends him to hell**, one of 11 sentences at random, from "Mataste al cóndor. Te vas a ir al
-  infierno." to "La Pachamama anotó tu nombre. En rojo."
+- **A dark red toast sends him to hell**, one of three sentences at random, the owner's own: "Te vas a ir al
+  infierno, forro.", "Sos muy mala leche" and "Alejate de mis hijos, enfermo". Eleven gentler proposals were turned
+  down.
 - **A secret:** not in the FAQ, nor in `docs/qa/`.
 
 ## Standing rules that came out of all this
