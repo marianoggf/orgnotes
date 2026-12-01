@@ -356,6 +356,67 @@ es:
           no te sale, la respuesta seguramente está en la lista de al lado: elegí una pregunta y listo.</p>
           <p class="faq-note">¿No está lo que buscás? Preguntale al asistente, abajo a la derecha, o contanos desde el
           pie de la página.</p>
+      # The introductory video (IntroVideo, decision 69). "says" is what the voice reads, and the subtitles. After
+      # changing one, record the voice again: bin/rails intro_video:record
+      video:
+        label: Video de bienvenida
+        play: Reproducir
+        pause: Pausar
+        again: Ver de nuevo
+        progress: Avance del video
+        subtitles: Subtítulos
+        scenes:
+          intro:
+            title: Empresas
+            says: >-
+              Hola. Esto es Empresas: acá vive todo lo de las empresas de la familia. Lo que antes estaba en un
+              papel, en un mail o en la cabeza de alguno.
+          cards:
+            title: Las tarjetas
+            says: >-
+              Cada empresa tiene sus tarjetas. Tocás Agregar tarjeta, le ponés un título y le sumás lo que quieras:
+              un texto, una lista, personas, fechas, fotos. Se guarda sola, y nadie más la ve hasta que tocás
+              Publicar.
+          assistant:
+            title: El asistente escribe por vos
+            says: >-
+              ¿Te da fiaca escribir? Pedíselo al asistente: le decís lo que querés, como a una persona, y lo escribe
+              por vos. Y si hizo cualquiera, tocás Deshacer y acá no pasó nada.
+          search:
+            title: El buscador
+            says: >-
+              Para encontrar algo no hace falta acordarse la palabra exacta, cabeza de termo. Preguntale al buscador
+              como hablás, y te trae las tarjetas que sirven, con el porqué.
+          widget:
+            title: Preguntale al asistente
+            says: >-
+              Y si querés una respuesta, tocá el botón redondo de abajo a la derecha: el asistente se sabe todas las
+              tarjetas de memoria.
+          recover:
+            title: Nada se pierde
+            says: >-
+              ¿Borraste algo sin querer? Deshacer lo trae de vuelta, y cada tarjeta guarda su historial. Además,
+              todas las noches se hace una copia de todo.
+          outro:
+            title: Preguntas frecuentes
+            says: >-
+              Lo demás está en las preguntas frecuentes, en esta misma página. Dale, andá a cargar algo, salame.
+        # The intro's picture: the home page with made-up companies, and where things were kept before.
+        intro:
+          companies:
+            - name: El Ombú
+              tagline: Campo y hacienda
+              industry: Agro
+            - name: La Posta
+              tagline: Locales para alquilar
+              industry: Inmuebles
+            - name: Los Aromos
+              tagline: Vivero y paisajismo
+              industry: Comercio
+          before:
+            - un papel
+            - un mail
+            - la cabeza de alguno
       # Each question's answer_html, then its partial in faqs/answers if it has one, then more_html. They can show
       # the app's icons where a button is named (FaqsHelper): %{edit}, %{undo}, %{spark}…
       questions:

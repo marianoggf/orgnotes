@@ -1549,6 +1549,49 @@ hour and a half the page said "¡Buenas noches!" with a moon under a sunset sky.
   greeting would say "¡Buen día!" at 3 pm. The owner left that to my call.
 - The Andes at the foot of every page take their colours from the same `part_of_day`, so they turn with it.
 
+## 69. The welcome of the frequent questions has a video, made of the app's own HTML and CSS and a recorded voice
+
+MAR-49. A video that says what the app is and then how to use it, on the welcome of the frequent questions (55).
+What decided its shape: > "esto es un MVP y el video puede cambiar con cada PR. Quiero algo que no sea muy costoso de
+cambiar." A video file would be recorded again with every change to a screen. Tried first as a 15-second sample on
+a made-up subject, with two voices, before building it.
+
+- **It isn't a video file.** Its picture is HTML and CSS on a stage, and the audio is the clock: every CSS animation
+  on the stage stands still, and the `intro-video` controller puts each at the audio's second. Playing, pausing and
+  jumping along the bar need nothing else.
+- **A scene is a question's own demo** (55), by its key: the scenes `assistant`, `search`, `widget` and `recover`
+  render `faqs/answers/_<key>`, and `cards` the demo of adding a card, now its own partial (`faqs/_demo_adding`). A
+  demo's loop lasts what its scene says, through its `--clock`. So a pull request that changes a demo changes the
+  video with it. Only the first and last scenes are the video's own (`faqs/intro_video`): the home page with
+  made-up companies, and the list of questions.
+- **What the voice says is in the locale** (`faqs.show.video.scenes`), a title and a `says` for each scene, and the
+  subtitles are those sentences.
+- **The voice is recorded with ElevenLabs** by `bin/rails intro_video:record`: one request for the whole script,
+  which writes `app/assets/audio/intro_video.mp3` and, in `config/intro_video.json`, when each word is said. The
+  key is `elevenlabs.api_key` in the credentials, and only that task uses it. Changing a sentence is editing it and
+  running the task: > "Es probable que el audio haya que recrearlo todas las veces, eso está bien." A recording is
+  about 1,100 characters of the account's credits.
+- **The voice is "Cozzetti"**, the owner's own cloned voice in his ElevenLabs account, on Eleven v4. The stock voices
+  are English speakers reading Spanish; an Argentine one from the library, or a cloned one, needs a paid plan to be
+  used through the API.
+- **A move of the video's own picture hangs on a word, not on a second** (`IntroVideo::Scene#at("papel")`), so a new
+  recording needs no retiming. A word the scene no longer says is an error when the page renders, which the tests
+  catch.
+- **The page only shows the video while the recording says what the locale says.** A test fails when they differ
+  and names the task to run.
+- **No more than 90 seconds** (> "No más de 90 segundos"): the task refuses a longer recording and a test checks it.
+  It runs 69 now.
+- **Rioplatense, with a couple of insults**, as the welcome's sun talks (56): > "Un par de insultos son muy
+  bienvenidos."
+- **The audio is fetched whole before it plays**, once the welcome is on screen: served without byte ranges, as the
+  development server does, it can't be jumped through.
+- **The stage is as tall as the tallest moment of any scene**, which the controller finds by running each scene
+  through, so the page under the video doesn't move while a demo grows.
+- Leaving the welcome for another question stops the voice; coming back, the video stands where it was.
+- With reduced motion the demos stand still, as they do in their answers, and the voice, the subtitles and the
+  scenes go on.
+- No music.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

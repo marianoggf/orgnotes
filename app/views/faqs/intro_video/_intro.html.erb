@@ -1,0 +1,25 @@
+<%# What the app is: the home page with made-up companies, which come in as the voice says "acá", and under it where
+    all this was kept before, each crossed out as it is named. %>
+<% intro = "faqs.show.video.intro" %>
+<div class="panel intro-video-home">
+  <ul class="rows">
+    <% t("#{intro}.companies").each_with_index do |company, index| %>
+      <li class="intro-video-move intro-video-rise" style="--at: <%= scene.at("acá+#{index * 0.3}") %>s">
+        <span class="row">
+          <span class="monogram"><%= initials_for(company[:name]) %></span>
+          <span>
+            <div class="row-name"><%= company[:name] %></div>
+            <div class="row-sub"><%= company[:tagline] %></div>
+          </span>
+          <span><span class="pill"><%= company[:industry] %></span></span>
+          <span class="chev">›</span>
+        </span>
+      </li>
+    <% end %>
+  </ul>
+</div>
+<ul class="intro-video-before">
+  <% t("#{intro}.before").zip(%w[ papel mail cabeza ]).each do |text, word| %>
+    <li class="intro-video-move intro-video-pop" style="--at: <%= scene.at(word) %>s"><%= text %></li>
+  <% end %>
+</ul>

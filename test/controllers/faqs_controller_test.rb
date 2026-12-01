@@ -184,4 +184,60 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     end
     assert_select ".faq-welcome .faq-note", /Preguntale al asistente/
   end
+
+  test "the welcome plays the introductory video: a scene for each part of its script, its audio and its bar" do
+    sign_in_as users(:mariano)
+    video = IntroVideo.new
+
+    get faq_url
+
+    assert_select ".faq-welcome h2 + figure.intro-video[data-controller='intro-video'][data-state='idle']" do
+      assert_select "[data-intro-video-audio-value=?]", @controller.helpers.audio_path("intro_video.mp3")
+      assert_select "[data-intro-video-length-value=?]", video.length.to_s
+      assert_select ".intro-video-scene", video.scenes.size
+      video.scenes.each do |scene|
+        assert_select ".intro-video-scene[data-start='#{scene.start}'][style='--length: #{scene.length}s'] .intro-video-title", scene.title
+      end
+      assert_select ".intro-video-bar button.intro-video-play[aria-label='Reproducir']"
+      assert_select ".intro-video-bar .intro-video-track[role=slider][aria-label='Avance del video']"
+      assert_select ".intro-video-bar button.intro-video-cc[aria-pressed=true][aria-label='Subtítulos']"
+      assert_select "audio[data-intro-video-target=audio]"
+    end
+    lines = JSON.parse(css_select(".intro-video").first["data-intro-video-lines-value"])
+    assert_equal video.script.values.pluck(:says).join(" "), lines.pluck("text").join(" ")
+  end
+
+  test "the video's scenes are the questions' own demos, between its own first and last scenes" do
+    sign_in_as users(:mariano)
+
+    get faq_url
+
+    assert_select ".intro-video-scene" do |scenes|
+      assert_select scenes[0], ".intro-video-home .row-name", "El Ombú"
+      assert_select scenes[0], ".intro-video-before li", 3
+      assert_select scenes[0], ".intro-video-move[style^='--at: ']", 6
+      assert_select scenes[1], ".faq-demo-add"
+      assert_select scenes[2], ".faq-demo-assistant"
+      assert_select scenes[3], ".faq-demo-search"
+      assert_select scenes[4], ".faq-demo-widget"
+      assert_select scenes[5], ".faq-demo-recover"
+      assert_select scenes[6], ".intro-video-questions .faq-link", I18n.t("faqs.show.questions").size
+      assert_select scenes[6], ".add-card", "+ Agregar tarjeta"
+    end
+    assert_select ".faq-panel[data-id=cards] .faq-demo-add", 1, "the question about cards still shows its demo"
+  end
+
+  test "the welcome has no video while its recording says something else" do
+    sign_in_as users(:mariano)
+    said = I18n.t("faqs.show.video.scenes.intro.says")
+    I18n.backend.store_translations(:es, faqs: { show: { video: { scenes: { intro: { says: "#{said} Y algo más." } } } } })
+
+    get faq_url
+
+    assert_response :success
+    assert_select ".faq-welcome h2", "Acá te contamos cómo se usa todo esto"
+    assert_select ".intro-video", false
+  ensure
+    I18n.reload!
+  end
 end

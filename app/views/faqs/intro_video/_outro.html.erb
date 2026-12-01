@@ -1,0 +1,7 @@
+<%# Where the rest is: the questions of this page, listed one after the other, and the button the voice sends you to. %>
+<div class="card intro-video-questions">
+  <% t("faqs.show.questions").each_value.with_index do |question, index| %>
+    <span class="faq-link intro-video-move intro-video-rise" style="--at: <%= scene.at("+#{(0.3 + index * 0.18).round(2)}") %>s"><%= question[:question] %></span>
+  <% end %>
+</div>
+<p class="intro-video-go"><span class="add-card intro-video-move intro-video-pop" style="--at: <%= scene.at("dale") %>s"><%= t("organizations.show.add_topic") %></span></p>
