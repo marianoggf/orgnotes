@@ -13,6 +13,7 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
 
   test "the greeting and the sky follow the time of day" do
     travel_to Time.zone.parse("2026-11-27 18:00") do
+      sign_in_as users(:mariano)
       get root_url
     end
 
@@ -21,6 +22,7 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".cordillera-moon-cut", count: 0
 
     travel_to Time.zone.parse("2026-11-27 22:00") do
+      sign_in_as users(:mariano)
       get root_url
     end
 
@@ -39,6 +41,7 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
 
   test "every page has the Andes at its foot, in the hour's colours, with the condor" do
     travel_to Time.zone.parse("2026-11-27 22:00") do
+      sign_in_as users(:mariano)
       get root_url
     end
 
@@ -51,6 +54,7 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
       assert_select ".condor-dodge + .landscape-near"
     end
 
+    sign_in_as users(:mariano)
     get organization_url(organizations(:aldea))
 
     assert_select ".landscape .condor"
@@ -59,6 +63,7 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
   test "the sky follows the sun in Mendoza: dawn, day, dusk" do
     { "06:00" => "dawn", "12:00" => "day", "20:40" => "dusk" }.each do |hour, sky|
       travel_to Time.zone.parse("2026-11-27 #{hour}") do
+        sign_in_as users(:mariano)
         get root_url
       end
 
