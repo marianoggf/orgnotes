@@ -1590,9 +1590,11 @@ a made-up subject, with two voices, before building it.
 - Leaving the welcome for another question stops the voice; coming back, the video stands where it was.
 - With reduced motion the demos stand still, as they do in their answers, and the voice, the subtitles and the
   scenes go on.
-- **Quiet music under the voice** (> "ponele música"), mixed as his narrated videos are: a calm track from Pixabay
-  at a tenth of its volume, giving way further while the voice speaks, fading in over 2.5 seconds and out over the
-  last 4, with the voice brought to -16 LUFS. No credit for the track anywhere; its license asks for none.
+- **Quiet music under the voice** (> "ponele música"), mixed as his narrated videos are: a track from Pixabay
+  at 6% of its volume, giving way further while the voice speaks, fading in over 2.5 seconds and out over the
+  last 4, with the voice brought to -16 LUFS. It is lift music, and quieter than the 10% those videos use
+  (> "que la música esté un poco más baja, y sea de tipo ascensor"); the first track was a calm acoustic guitar.
+  No credit for the track anywhere; its license asks for none.
 - **The page still plays one audio**, the voice already over the music, so the audio stays the clock and the
   player didn't change. `IntroVideo#mix` makes it with ffmpeg from the voice as it was spoken and the track, both
   kept in `lib/intro_video`, out of the assets so neither is served alone. Recording mixes at its end;

@@ -381,7 +381,7 @@ es:
             title: El asistente escribe por vos
             says: >-
               ¿Te da paja escribir? Pedíselo al asistente: le decís lo que querés, como a una persona, y lo escribe
-              por vos. Y si hizo cualquiera, tocás Deshacer y acá no pasó nada.
+              por vos. Y si hizo cualquiera, lo editás vos o tocás Deshacer y acá no pasó nada.
           search:
             title: El buscador
             says: >-
@@ -401,7 +401,7 @@ es:
             title: Preguntas frecuentes
             says: >-
               Lo demás está en las preguntas frecuentes, en esta misma página o le preguntás al Mariano, total le
-              encanta que le rompas las pelotas. Suerte. Mauricio come trabajas de 22 pesos.
+              encanta que le rompas las pelotas. Suerte. Mauricio "come trabas de 22 pesos".
         # The intro's picture: the home page with made-up companies, and where things were kept before.
         intro:
           companies:

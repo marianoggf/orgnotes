@@ -16,7 +16,7 @@ class IntroVideo
   SPOKEN = Rails.root.join("lib/intro_video/voice.mp3")
   MUSIC = Rails.root.join("lib/intro_video/music.mp3")
   # How loud the music plays, of 1: well under the voice, and it gives way further while the voice speaks.
-  MUSIC_VOLUME = 0.10
+  MUSIC_VOLUME = 0.06
   # "Cozzetti", a voice of Mariano's own ElevenLabs account, on the model it sounds best with.
   VOICE = "QU8mpYJTNy1gqtUXAbjo"
   MODEL = "eleven_v4"
