@@ -18,6 +18,6 @@ class Assistant::Tools::ReadOrganization
     organization = Organization.find_by(slug: input["organization_id"].to_s)
     raise Assistant::Tools::Error, "There's no organization \"#{input["organization_id"]}\". They are: #{Organization.pluck(:slug).join(", ")}." unless organization
 
-    organization.to_assistant.to_json
+    organization.to_assistant(user: @conversation.user).to_json
   end
 end

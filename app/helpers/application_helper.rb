@@ -1,4 +1,13 @@
 module ApplicationHelper
+  # Who may shoot the condor down (decision 69): a secret for him alone.
+  CONDOR_HUNTER = "mauricio_201@gmail.com".freeze
+
+  # What a toast may say when the condor falls, one picked at random by the landscape controller; nil for everyone
+  # but the hunter, so the page tells nobody else.
+  def condor_shots
+    t("layouts.application.condor_shots") if Current.user&.email == CONDOR_HUNTER
+  end
+
   # The colours a logo or a cover can take (Organization::HUES of them): background, foreground and tint. Blue,
   # the first, is every company page's own. A cover blends its colour's background into the one before it.
   HUES = [ %w[#e2ebfa #2f5aa8 #f3f7fd], %w[#ebe5fa #6248ad #f8f5fd], %w[#dcf1e6 #2d7652 #f2faf6], %w[#fde5d8 #b0532c #fef5f0] ].freeze
@@ -52,14 +61,9 @@ module ApplicationHelper
     "#{day} #{l(time, format: "%H:%M")}"
   end
 
-  # The part of the day in Buenos Aires, for the home page's greeting: "day" from 6 am, "evening" from 1 pm, "night"
-  # from 8 pm.
+  # The part of the day for the home page's greeting and the mountains' colours, on the sky's clock (Sky#time_of_day).
   def part_of_day(time = Time.current)
-    case time.hour
-    when 6...13 then "day"
-    when 13...20 then "evening"
-    else "night"
-    end
+    Sky.new(time).time_of_day
   end
 
   # An image shown on an element as its background (a logo in a monogram, a cover), the prototype's way.

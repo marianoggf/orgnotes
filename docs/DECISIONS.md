@@ -26,7 +26,7 @@ because they hold the real data; the prototype's `app/` is `prototype/` there.
 - **Round 2** (`explorations/companies-alternatives-2`, 11 options): "Use it as base, keep the heaeder".
   **Picked 11, "Big & airy"**: larger rounded-square avatars (56px), bigger names, more space, in one soft shadowed
   panel.
-- Result: "Hi there 👋 / Which company are we looking at?" (the greeting is now the sky's, decision 27), a round search, then rows with a monogram (or the logo
+- Result: "Hi there 👋 / Which company are we looking at?" (the greeting is now the sky's, decision 27), a round search (gone since decision 67), then rows with a monogram (or the logo
   if the company has one), name, tagline, industry pill and chevron.
 
 ## 2. Company page: "Cover" profile
@@ -297,7 +297,8 @@ AI is designed for the real app (Rails, a server, users), not for this prototype
   only when the text clearly isn't enough.
 - **Order of work:** first a proof of concept of the form assistant in this HTML (below), then the Rails app.
 - Proposed and not confirmed: Hotwire for the front; an MCP connector, so the same read actions work from a Claude
-  session or another AI.
+  session or another AI. (Hotwire was taken in 19. The connector came with decision 58, and it writes: it creates
+  cards, unpublished, and edits them, each edit a version.)
 
 **The proof of concept** (a direct ask, no options round): on the card form, under the card, a bar with a
 microphone, a place to type ("Decime qué agregar o cambiar") and a send button. A click on the microphone listens
@@ -398,7 +399,8 @@ to the prototype and to the sections above.
 **Signing in (step 2)**
 
 - **The allowed emails live in `config/application.rb`** (`config.x.allowed_emails`): the list isn't a secret, and
-  it reads better there than in the credentials. Only `marianoggf@gmail.com` for now.
+  it reads better there than in the credentials. Mariano's, and since MAR-32 Cris's, Nati's and Mauri's Google
+  accounts, so they can get in when they sign up.
 - **Google's email must be verified**, and Google always asks which account to use (`prompt: select_account`).
 - **The sign-in page** is one quiet centred card (option 9, "Private", picked from a page of alternatives): a small
   lock in a soft accent circle, "Entrar", and a muted "Solo para la familia" under it, then the full-width dark
@@ -487,8 +489,8 @@ Picked from 10 proposals, each one the shape of a real Smile pull request, appli
 - **Issue** (what it comes from), an optional `[!NOTE]` for the one thing not to miss, the **Stakes** and
   **Confidence** checkboxes with a line each, **Description** as bold-led bullets, **Screenshots** as a Before/After
   table, **How has this been tested?** (automated, then manual, saying what wasn't run) and **Dependencies**.
-- It lives in `.github/pull_request_template.md`, so GitHub fills it in for every new pull request.
-- No ticket line: orgnotes has no tracker.
+- It lives in `.github/pull_request_template.md`. The Issue section links the Linear ticket when there is one and
+  says what the change comes from. Agents copy and complete the template when creating or updating a pull request.
 
 ## 23. The topics' search box looks like the AI's
 
@@ -584,8 +586,8 @@ Three rounds of options on the real home page (`~/general/home-header-alternativ
 How it works:
 - No greeting line above the question any more: "¡Buen día!", "¡Buenas tardes!" or "¡Buenas noches!" sits next to
   the sun, in a handwritten italic, and the question is the only heading.
-- The part of the day is Buenos Aires time, worked out on the server (`part_of_day`): day from 6 am, evening from
-  1 pm, night from 8 pm. Evening brings the sun down and turns it orange, and the mountains rosy; night is a moon
+- The part of the day is worked out on the server (`part_of_day`): day in the morning, evening from 1 pm, night
+  once it's dark in Mendoza (decision 68; it was 8 pm to 6 am). Evening brings the sun down and turns it orange, and the mountains rosy; night is a moon
   and bluer mountains. The page comes with its scene drawn; nothing changes while it's open.
 
 ## 28. A microphone at the end of the AI's text field
@@ -1145,6 +1147,448 @@ The initials are part of how the circle looks, like its colour, so they're chang
   one has to ask "¿dónde pasó?". The app keeps it too (`feedbacks`), with the code's revision.
 - Not now: sending it through the assistant (decision 17 holds: the assistant never saves), screenshots, and
   telling the sender what came of it.
+
+## 54. The frequent questions are reached from the avatar menu
+
+> "Sección de preguntas frecuentes (FAQ) sobre cómo usar la app" (MAR-35), option 4, "Avatar menu"
+
+- **"Preguntas frecuentes", with a ? icon, is the avatar menu's second item, right under "Configuración"** and in
+  the same group ("Avatar menu", picked from 10 proposals: footer links, a ? or "Ayuda" by the avatar, a floating
+  pill, a hint under the search). The menu is now your name and email, *Configuración*, *Preguntas frecuentes*, a
+  hairline, *Cerrar sesión* (decision 29 had kept it to Configuración alone).
+- It opens a page of its own, `/faq`, in the app's usual layout. What the page holds and how it looks is decided
+  apart.
+
+## 55. The frequent questions: a list in a card, one answer at a time
+
+> "El sidebar tiene que ser tipo card, donde están todas las Q de FAQ. Cada vez que se hace click en una Q debería
+> cargarse el HTML correspondiente", "Tiene que tener una entrada de bienvenida", then "?o=0", "sacale esto de
+> 'tarjetas'. No va a tener subdivisión"
+
+- **A card on the left lists every question, with "Bienvenida" first and a hairline under it; a big card on the
+  right shows the one picked** ("Lista simple", picked from 3 proposals, after two rounds of 10: accordions,
+  tabs, a search box, bubbles, an index on the side or on top). The list has no themes: one plain run of questions.
+- **Every answer is already in the page, hidden**; a click shows it in place of the one showing, without a request.
+  The address keeps it (`/faq#search`), so a link can open one question.
+- **The page opens on the welcome**, under the home page's sky at the same hour, with its greeting (decision 27).
+- **The questions and answers are written in `es.yml`**, like every other text: a static page, nothing in the
+  database. An answer that needs more than text has a partial in `faqs/answers`, shown between its text and the
+  rest of it.
+- **The first five questions**, in this order: what a card is (its kinds and every part it can hold, read from
+  the app itself, with the form's icons), whether the assistant can write on a card for you, how to get back what
+  was deleted or changed by mistake (undo and redo, the history, the nightly backup), how to find something in a
+  company (the search), and who can see all this and whether it's safe (only the allowed accounts; what goes out
+  to Claude, and that Anthropic doesn't train on it and deletes it; the app's security measures, each checked in the
+  code; and, last and quieter, what goes to Linear and the browser's speech service). > "que quede claro que es para cualquier
+  cosa": a card is a blank page for anything about a company.
+- **The text reads like the app**: a button named in an answer is a small chip like the real one, with its icon
+  (`FaqsHelper` lets es.yml show the app's icons as `%{undo}`, `%{edit}`…), keys are keys, how-tos are numbered
+  steps, a tip sits on the soft blue's tint, and the security measures are a list of checks.
+- **Three answers play what they say**, each with a small animation on copies of the real pieces and the real
+  texts: the assistant's (the card form, its field and bar: it writes a list, then you tick a task and type another
+  by hand, and the card saves itself), the undo's (a part taken away with its × and brought back with Deshacer) and
+  the search's (the box and its list). Pure CSS, no controller: they loop calmly, start over when their answer
+  opens, and with reduced motion stay at how they end.
+- **The tone sells it a little**, without overdoing it: the assistant is "lo mejor de la app", the autosave is good
+  news in a banner, and the search gets a teleshopping line ("¿No estás cansado de no acordarte la palabra
+  exacta?").
+
+## 56. A welcome on the home page: the sun brings the frequent questions
+
+> "Banner de bienvenida con acceso a FAQ" (MAR-37), "En el home. Que sea bonito, sobre todo en el contexto de la
+> página", then the sun: "Cómo saliendo de las montañas con gafas de sol…"
+
+- **A speech bubble under the mountains** ("Bubble on the mountains", picked from 10 proposals: a handwritten line in
+  the sky, a soft card above the list, the bubble, each with three texts), brought by **the sun as a character**. It
+  starts as the usual sun and stays a moment; turns round slowly where it is, showing it had its back to you and wears
+  sunglasses; rises out of the mountains growing to about twice the size; takes its time taking the glasses off; tilts
+  its face (not the circle) as if sizing you up and straightens back; asks; and a few seconds later a smile forms
+  slowly. It starts and ends as the hour's own sun, in its place and colour (low and orange at dusk, pale at night),
+  and is the day's sun while it's up; when it's over the usual sun or moon fades back in where it is.
+- **What it says**, in the user's words: "Esto es nuevo para vos y sé que por ahí la tecnología no es lo tuyo.
+  ¿Por qué no mirás *esta página* primero?", the link going to the frequent questions (decision 55).
+- **You answer from two bubbles of your own** under its question, each coming out of your circle as in the menu,
+  on the right as in a chat, their tips on the right: "Dale, vamos a verlo" does what the link does, "No se me
+  cantan las pelotas" what the × does.
+- **Its × doesn't end it**: "¿Sos medio cabeza de termo, ah?", then the sun goes to your avatar, slowly reaches
+  out and presses it, and as the menu opens moves beside it to point at *Preguntas frecuentes* with both hands:
+  "Cuando se te llene el culo de preguntas, hacé click acá en “Preguntas frecuentes”. Salame." The tease has no
+  ×. For 3 seconds nothing can be done; then the only two things that can be clicked are *Preguntas frecuentes* in
+  the menu and the bubble's ×, which closes the menu and sends the sun back the way it came: glasses on, back
+  between the mountains while it shrinks, and it turns its back again, as the usual sun. Not the page, not the rest
+  of the menu, not Esc.
+- **The bubbles float over the page**, which doesn't move or make room for them. **Until the sun is back in its
+  place (or you've gone to the frequent questions), nothing but the bubbles can be clicked**, apart from
+  *Preguntas frecuentes* once the sun has pointed at it for 3 seconds: it's only once.
+- **It's closed for good, per user, in the database** (`users.welcome_closed_at`), at the first × or at the link,
+  not in the browser, so it doesn't come back on another device. The rest plays out in that same visit and never
+  again. A change to the frequent questions doesn't bring it back.
+- Closing it is `DELETE /welcome`: back home from the × without JavaScript, on to `/faq` from the link, and in the
+  background (JSON) when the sun still has things to say. Without JavaScript it's only the first bubble.
+- With reduced motion it's the end of the start at once: the sun up, facing you, no glasses, smiling, the bubble
+  showing.
+
+## 57. Orgnotes pull request descriptions follow the template
+
+MAR-44 follows the PR 42 failure: its description had only a ticket line and omitted the chosen "Stakes & confidence"
+sections.
+
+- **The repository template is the source of truth.** Claude Code and Codex project hooks block `gh pr create` and
+  body-changing `gh pr edit` calls unless the body has every required section, one selected Stakes and Confidence
+  level, a bold-led change bullet, both test subsections, and no template placeholders. Screenshots stays optional.
+- **A GitHub Actions check validates the description when a PR opens or its body changes.** This covers PRs created or
+  edited outside the local hooks; the check fails until the body follows the template.
+- **In orgnotes, feature ideas go through `/orgnotes-linear-backlog` to Mariano's `marianoggf` Linear workspace.** The
+  global `feature-idea` skill keeps its GitHub behavior in other repositories and routes orgnotes to that project
+  skill. No open GitHub issues remained when this was checked for MAR-44.
+
+## 58. Claude connects to orgnotes as an MCP connector, and its cards start unpublished
+
+> "Sign-in is Google, as the app already does it." "Add a new state, a draft. Each draft is visible only to the user
+> creating it, until it's published with a button ('Publicar'). So it's saved but not public." (MAR-8, the owner's
+> words, translated.) A stand-alone mock of the whole flow came first (`~/general/orgnotes-mcp/mock/server.py`).
+
+**Connecting.** Claude (Claude Code now; claude.ai and the phone once the app is online) adds orgnotes as a custom
+connector at `<app>/mcp`.
+- **The sign-in is the app's own**: the consent page sits behind the same session as every page, so without one it
+  goes through Google's (or the developer one, locally) with the same allow list, and comes back. No email rule of
+  its own. Then a short page, "Conectar Claude con orgnotes": who you are, what Claude will be able to do, Cancelar
+  and Permitir inline. A small direct ask, so no options round; it's a sibling of the sign-in card.
+- **An OAuth 2.1 server written out, no gem** (the plan's few-gems rule): the protected resource and authorization
+  server metadata, dynamic client registration, the consent page with PKCE S256 only, and the token endpoint for codes
+  and refresh tokens (`OAuth::Client`, `OAuth::Code`, `OAuth::Token`, `OAuth::Authorization`). Doorkeeper would do the
+  same with a gem and its own tables and screens. Secrets, codes and tokens are kept as SHA-256 digests. A code lasts
+  five minutes and works once; an access token lasts an hour; a refresh token lasts 90 days and works once, so it
+  rotates. A token stops working when its user leaves the allow list. Redirect addresses are https, or http to this
+  machine (Claude Code listens there while you sign in).
+- **The MCP endpoint is stateless JSON-RPC over POST** (Streamable HTTP answered as `application/json`): no session id
+  and no event stream, so GET and DELETE answer 405. Without a good token it's a 401 whose `WWW-Authenticate` points
+  at the resource metadata, which is how Claude finds the rest. A browser `Origin` other than the app's is turned
+  away. The registration, token and MCP endpoints are API controllers, with no cookies and so no CSRF token; the
+  consent page keeps both. Every address comes from the request, so it works once online as is (behind a TLS proxy,
+  with `config.assume_ssl`).
+
+**The tools**, in `app/models/mcp/tools/`: `list_organizations`, `read_organization`, `search_cards`, `read_card`,
+`create_card` and `edit_card`. Reading comes first because Claude has to find the card to change and check a card
+against the others. Block content is the in-app assistant's schema (`Assistant::Tools::CONTENT`), for the same eight
+types; pictures, videos and documents are only read. A tool's mistake comes back as an `isError` result saying what
+to fix, never as a protocol error.
+- `search_cards` matches words, accents and case aside, in one company or all, best first. Not Claude, as the
+  in-app search (30) is: the caller is already Claude, and it can read what it finds.
+- `edit_card` takes a title, a kind and a list of changes to the blocks (add, replace, remove, move), applied all
+  or none. **Each call is one version of the card** (`Topic#revise`, `save_card`'s rules), so it can be undone from
+  the card's history or its form, published or not. A draft left open on the card is brought to it, so its next save
+  doesn't take the card back; a form open at that very moment would lose track of its blocks, which is rare enough
+  for a family.
+- **How Claude behaves** is in the server's `instructions` and the tools' descriptions, in English, telling it to
+  talk Spanish: ask what's really unclear before and during the work, and no more; end with short follow-up
+  questions; remind that the card is unpublished, with its link; once the user says it's done, offer suggestions,
+  recommending a strong model for that step (Claude Opus 5.5 at high effort or above), and give them as a numbered
+  list after reviewing the card and the company's other cards for conflicts and repeats.
+
+**Unpublished cards.**
+- **Named `published` (a boolean) and `creator`** on topics, not `draft` and `publish`, which already are the form's
+  working copy and "Ver completo" (20, 35). `Topic#make_public` is "Publicar". The column defaults to true, so every
+  card there was, every card the app makes and anything an older checkout writes to the shared development database
+  is published; a nullable `published_at` would have left those hidden from everyone.
+- **Only the connector's cards start unpublished; the app's own cards stay as decision 35 has them**, published as
+  they're saved. That's the agent's call, not the owner's: widening it is setting `published: false` and the creator
+  where the app makes a card. Cards made in the app have no creator, for now.
+- **Only its creator sees an unpublished card**: in the company's list, with a quiet grey "Borrador" after its kind;
+  in the search; in the in-app assistant's context, marked `unpublished`; and its page, where "Publicar", in the
+  page's soft blue, sits in the top row after "Editar", and "· Borrador" follows "Actualizada". Anyone else gets a
+  404, for the card and for a copy of it to edit. Publicar isn't an edit, so "Actualizada" stays; the page flashes.
+- **Someone leaving takes their unpublished cards along**, since nobody else could ever see them; their published
+  cards stay, without a creator.
+
+## 59. The assistant on the frequent questions answers from them alone
+
+> "Borrá lo del '¿No está lo que buscás? Preguntale al asistente…' porque todavía no tenemos un widget para el FAQ.
+> Agregarlo a esa página." (MAR-48, the owner's words.)
+
+- **The same widget as on every other page**, with no organization: its conversation has none (`organization_id`
+  may now be empty), so it isn't tied to a company and streams to the user's `:faq` channel. Not a widget of its own.
+- **It knows only the questions and their answers**, read from `faqs.show.questions` into its prompt as plain text.
+  What the app does or promises comes from there, so it can't promise what the page doesn't. No tools and no web
+  search: there's nothing else for it to read, and the web would bring promises that aren't the app's.
+- **It points to a question as `[[key]]`**, and the bubble turns that into a link that opens the question on the
+  page. A key that isn't a question stays as written.
+- **What the app doesn't do goes to "Contanos"**, at the foot of the page (decision 53): the assistant says so; it
+  doesn't send anything itself.
+- **The welcome invites to ask it again**, in its `.faq-note`.
+
+## 60. The widget offers the card to update, or a new one, for what the cards don't have
+
+> "Que el widget, cuando le contás algo que las tarjetas no tienen, ofrezca el link a la tarjeta para actualizarla o
+> sugiera crear una nueva." (MAR-45, the owner's words.)
+
+- **It still only reads: it proposes, never writes.** A tool of its own, `offer_card` (`Assistant::Tools::WIDGET`,
+  not on the card form), takes a card's `topic_id`, or none for a new card, and the instruction for that card's
+  assistant. Running it changes nothing; it checks the card is one of the organization's that the user can see.
+- **A button under the answer, like the upload button.** The bubble shows "Actualizar «título»" for each card
+  offered and "Crear tarjeta" for a new one, at most three, one per card, read back from the run's `offer_card`
+  calls (`Assistant::Message#offers`). They are the pencil and "+ Agregar tarjeta" (`topics#create`), so the draft
+  is made the way it always is. Same look as the upload button: no options round, since it's a sibling of it.
+- **What you told it goes along, but isn't sent.** The button carries the instruction; `topics#create` puts it in
+  the flash (cut at 1,000 characters, since the flash lives in the session's cookie) and the form opens with it in
+  the field, focused. You read it and send it with Enter, or change it: the assistant on the form never acts on
+  something you haven't sent. The flash means a reload doesn't bring it back.
+- **Only when it's clear you're telling it something** the cards don't have or contradict: never for a plain
+  question, nor for what the cards already say. That's in its prompt, not in code.
+
+## 61. The widget's empty conversation says which assistant it is
+
+The three assistants in the widget (the company's, the card's and the frequent questions') looked the same: only the
+field's placeholder told them apart. "Presentación al centro", picked from 10 proposals (a local options page on a
+copy of the real widget, with the company, card and FAQ assistants side by side), over a subtitle in the header, an
+intro bubble, suggested questions, a named header, a "puedo / no puedo" box, a pill with a tooltip, a teaser by the
+closed button and a line under the field.
+
+- **In the middle of the empty conversation: an avatar, a question and one line** (`assistant/_intro`). The company's
+  shows its initials and how many cards it reads, the ones the user sees (the same ones in its prompt); the card's, a
+  card and the card it starts from; the frequent questions', a question mark. In the AI's gradient (decision 23).
+- **Only while the conversation is empty.** It goes as soon as a message is sent (`.ai.working`) and stays away once
+  the thread has a bubble, in CSS alone: each visit starts a new conversation, so it's back on the next page.
+- **What each one says comes from what it can do** (`Assistant::Prompt`), nothing it doesn't: the company's reads its
+  cards and searches the web, the card's starts with the card and goes on to the others when needed, the frequent
+  questions' knows them and how the app is used.
+- **The panel is above your avatar menu.** On a short window the open panel reaches the top of the page, and the
+  avatar (`.me`, z-index 60) showed over its header. The widget is at 61: pressing the avatar closes the panel
+  first, so its menu never opens under it.
+
+## 62. Anyone can download a company's entries as a CSV, one row per entry
+
+- **Why:** the information belongs to the whole family, and anyone can take it out of the app whenever they want
+  (MAR-50). The point is data other tools can read, not a pretty backup: the nightly backup is for restoring the app.
+- **One `.csv` with every company**, from "Descargar todo" in the avatar menu, after a modal that says what it
+  holds. UTF-8 with a BOM so Excel shows accents. It opens in Excel, Sheets and Numbers with no new gem (the `csv`
+  gem no longer ships with Ruby, so the few lines of quoting are written by hand in `Organization::Export`).
+- **The cards each user sees**: saved ones, published or their own unpublished ones, like the company page.
+- **One row per entry**, whatever its sections are. Columns, in this order: company, kind, title, content, created,
+  updated, created by. The company goes first.
+- **Content is the entry's sections in order, as plain text**, one after another in the same cell: text as is,
+  lists and todos as bullets (`☐`/`☑`), a person as "name, phone, email", events with their date, links as their URL,
+  numbers and places as they read.
+- **Pictures, videos and documents stay out** in this first version.
+- **The CSV follows the database.** A change to companies, entries, kinds or sections (a new section type, a renamed
+  or new field in a section's content) updates the CSV in the same branch, so nothing gets lost from the download
+  or comes out wrong. A test fails when a block type is neither turned into text nor left out on purpose.
+
+## 63. The assistant proposes improvements to a card, beside it, offered under every card
+
+> "Que el asistente proponga una mejora de una tarjeta, con el antes y después, y se le puedan pedir cambios"
+> (MAR-13), "?o=1 sin dudas", "Vamos con la nueve"
+
+- **Side by side** (picked from 10 proposals, `~/general/card-proposal-alternatives`): the card as it is on the
+  left, a little faded, and the proposal on the right with a lilac edge, what it changes tinted in the AI's palest
+  lilac. Under the proposal, the assistant's field ("Pedile cambios a la propuesta"), then Descartar, Aceptar and
+  Aceptar y editar, the last two one button group in the same colour, the second also opening the card's form
+  ("Que los botones sean Descartar, Aceptar y Aceptar e ir al menú de editar"). On a phone, one under the other.
+- **"Ver los cambios"**, plain clickable text at the end of the proposal's label, lists them in the modal: the
+  title, then each part changed, new or taken off, each with its "Antes" (faded) and "Después" (on lilac). They
+  come from comparing the proposal with the card: a part the card doesn't have is a change to a part of the same
+  type the proposal dropped, or else a new one.
+- **It's offered under every card** (from "Al terminar de editar", picked from 10 proposals,
+  `~/general/card-proposal-entry-alternatives`, then: "Tiene que mostrarse siempre en el show, no solo con el Ver
+  completo"): a quiet note between the card and the page's footer, as wide as the card, asks "¿Querés que el asistente proponga mejoras generales?" and lists what it may do. It never says something is
+  wrong with the card ("un título que diga de qué se trata" was taken out: it reads as an insult to whoever wrote
+  it). On a card taller than the window it floats at the window's foot ("si la tarjeta es muy grande que quede al
+  pie del viewport"), and rests under the card once its end scrolls into view. × hides it until the page is opened
+  again. A card with nothing in it has none. While a proposal waits, the
+  note leads back to it instead.
+- **A proposal is a draft copy of the card** (`proposal` on topics), written by the assistant with the same tools
+  as the form. Unlike the form's draft it never saves itself into the card (decision 35): nothing reaches the card
+  until Aceptar, which saves it as one version, to undo from the card's history. Descartar throws it away. Neither
+  works while the assistant is still writing; × or Esc stops it, as on the form (decision 43).
+- **What it proposes**: the wording, in the author's voice; the title and the kind; the order of the parts and what
+  repeats; facts loose in a paragraph as their own part (a list, dates, tasks); and what it knows of the
+  organization from its other cards. It keeps every fact and changes little when the card is good. It searches the
+  web only when asked, and can't take the card's pictures, videos or documents off.
+- Not now: the assistant offering it on its own on cards that could be better, proposing one part only, and the
+  model's effort, which stays `low` like the rest of the assistant.
+
+## 64. A floppy disk saves the card now, and "Ver completo" says it saves
+
+> "Agregá un icono blanco con un disquete para guardar, como complemento al autoguardado. Cambiá "Ver completo" por
+> "Guardar y ver completo" (y que cumpla lo que dice)", "Que el icono aunque sea tenga un loader … cuando se haga el
+> autosave, que aparezca un cartel de "Guardado automáticamente" … Para el botón lo mismo pero "Guardado"
+
+- **A white circle with a floppy disk**, after undo and redo in the form's top row, saves the draft into the card
+  right away, the same save the form makes by itself every 10 seconds (decision 35), so "Guardada 14:00" updates.
+  The card still saves itself: the button is for whoever wants to be sure. While it saves, the disk turns into a
+  spinner. The FAQ no longer says there's no save button.
+- **Each save says so**: right after one, a note by "Guardada 14:00" says "Guardado automáticamente" (the autosave)
+  or "Guardado" (the disk), in the page's blue with a check, and fades within three seconds. It floats beside the
+  time, so nothing moves when it goes.
+- **"Ver completo" is now "Guardar y ver completo"**, which is what it did: it waits for what's still being typed,
+  saves the draft into the card one last time, and opens the card.
+
+## 65. A new card starts unpublished, the app's too, until its creator presses "Publicar"
+
+> "Que al crear una tarjeta, arranque en modo 'sin publicar', así nadie la puede ver hasta que esté terminada."
+
+MAR-47. A new card used to be everyone's from its first save, ten seconds in (35), while it was still being written.
+Of the options for its open questions, the owner picked these:
+
+- **Decision 58's "Publicar" makes it public**, on the card's page after "Editar", as for the connector's cards.
+  "Guardar y ver completo" (64) stays what it is: the last save, then the card's page.
+- **"Publicar" in the form too, with a "?"**: > "Pero el usuario no tiene forma de darse cuenta!" Nothing in the form
+  said the card was a borrador. Of 10 proposals on the real form, "Publicar pill": the page's soft-blue "Publicar" in
+  the form's top row, before the three dots, once the first save has made the card, > "con un icono de una pregunta
+  al lado para que aparezca un tooltip que explique que significa la situación". The "?" on its own read as unrelated
+  to Publicar (> "No se relaciona con el publicar ese (?)"), so of 10 more proposals, "Split, ? right": one soft-blue
+  pill, "Publicar | ?". And from the first round, the grey word after the saved time: "Guardada 16:24 · Borrador".
+  The tooltip shows on hover, and on focus, which a tap gives. Pressing Publicar saves the draft one last time, as
+  "Guardar y ver completo" does, publishes the card and opens its page.
+- **On a phone the form's top row takes two lines**: with the disk (64) and "Publicar | ?" it no longer fit in one, and
+  the buttons ran off the screen. Back, Publicar, the menu and the avatar stay in the first; the time, undo and redo
+  and the disk go under them on the right.
+- **A toast says it's published**: > "Mostrá un toaster cuando se haya públicado". On the card's page, from either
+  Publicar: a pill centred at the foot, clear of the assistant's corner, "✓ Publicada. Ahora la ven todos.". Green
+  (> "Puede ser verde?"): soft green with dark green text and a white check in a green circle, the app's first green.
+  It rises, stays about four seconds and goes on its own, with CSS alone, and it's a `role="status"` for screen
+  readers. The app's first toast, so there was none to copy; a direct ask, so no options round.
+- **The FAQ has its own question for it**, "¿Quién ve una tarjeta mientras la escribo?", after "¿Qué es una
+  tarjeta?": who sees a borrador, where it says so, how to publish it, that the connector's start the same way, and
+  that it's only new cards.
+- **Only new cards.** Editing a published card still saves into it every 10 seconds, seen at once (35). Keeping the
+  old version up until an edit is finished would need a second copy of the card beside its versions.
+- **Nothing else changes while it's unpublished**: it saves itself with versions to undo and redo, its creator sees it
+  in the list with the grey "Borrador", in the search and in the assistant, and one left behind stays until deleted.
+
+How: a new card's draft is made `published: false` with its creator (`Organization#new_draft(user)`), and its first
+save makes the card the same way (`Topic#save_card`). Everything else is decision 58's. A new draft goes by itself
+for who may see it, so someone else's isn't there for anyone else either, and an untouched one is reused only by its
+own creator. This widens 58's "only the connector's cards start unpublished".
+
+## 66. The Andes at the foot of every page, with a condor
+
+For the app to feel friendlier, with details in the background that never compete with the content (MAR-53).
+"Cordillera al pie", picked from 10 proposals (a local options page on a copy of the home page: clouds, a condor in
+the header's sky, a glowing sun, a kite, a breathing gradient, the companies' colours floating, grass in the wind,
+dandelion seeds and cloud shadows). The condor was asked for on top of it, flying over these mountains rather than
+the header's, "porque todo esto va a ser para todas las páginas".
+
+- **Two pale ranges fixed at the foot of every page** (`shared/_landscape`, in the layout, the sign-in page
+  included), behind everything: the page's boxes and text go over them. In the hour's colours, the same three as
+  the home page's sky (decision 27).
+- **Mist drifts between the two ranges**, slowly (70 and 95 seconds across).
+- **A condor circles up a thermal: "Térmica"**, picked from 10 proposals of how it flies (a three-quarter glide,
+  bouts of wingbeats, right to left, close and big, along the ridge, a pair, a climb, there and back). A first one,
+  seen from the front and crossing in a straight line, was "una especie de cosa mágica": it has to fly, with a
+  direction, and move its wings. So it's a small 3D model (body, tail, the white ruff, a bare head, broad wings with
+  six fingers and the pale band) seen in three quarters, projected into CSS keyframes by `script/condor.py`
+  (`condor.css`). It glides in, circles twice climbing, banked into the turn and bigger as it comes closer, and
+  leaves with two wingbeats, in 44 seconds.
+- **Now and then, not on a loop:** once every 3 to 7 minutes, at random (the landscape controller). In development
+  the first flight comes 5 seconds after a page loads, to see it without waiting.
+- **It flies away from the pointer**, "como si no quisiera que lo toquen", but calmly: while the pointer is near it
+  keeps veering off, with some inertia and a little tilt, at most 70 px a second and 150 px off its path, and drifts
+  back once it's gone. The first version, a quick push, was "waaay" too much; a small nudge didn't "try to escape".
+- **It beats its wings while it flees**, one quick deep beat a second, "para que dé más la impresión de que se quiere
+  escapar". The same flight is projected a second time with the wings beating the whole way, only the wings, and
+  while it flees those show over the gliding ones. It goes back to gliding at mid-beat, when the two are closest, in
+  one frame: a cross-fade there showed the two wings blended. Ten moments a beat instead of fourteen keep condor.css
+  at about 460 KB (93 KB compressed).
+- **It doesn't start over on each page.** The drawing is `data-turbo-permanent`, but the browser starts the
+  animations of an element again when Turbo moves it, so the landscape controller keeps a clock on the element and
+  puts every animation back where it was on each page. Its hour is the one of the last full page load.
+- **While a page slides to another, only the content slides** (`main` and the footer, decision 32), a window's width,
+  and the landscape stays still behind it. Sliding the whole window, as before, either covered the company being
+  opened with the landscape (when the landscape had its own layer) or turned the sky white for the slide (the
+  window's picture is opaque). Checked in a slowed-down slide in headless Chrome, at night and by day. While it
+  slides, what overflows the content is cut 16px out (`:active-view-transition`): otherwise the content's picture
+  sat 2px off and the page jumped when the slide ended, seen in a recording and then in Chrome itself. The leaving
+  page's picture keeps its slide's last frame (`animation-fill-mode: forwards`): without it, for an instant at the
+  end, it went back into place and the page that was left showed behind the new one.
+- **"Reducir movimiento" stops it all**, as everything else that moves.
+- **A sky at the top of every page: "Cielo arriba"**, picked from 10 proposals of colour in the background
+  (washes, the companies' pastels floating, a wandering light, haze over the mountains, a diagonal veil, a glow
+  behind the list, poplar fluff, poplar and vine leaves falling). A tint that fades out halfway down the page and is
+  always moving between two colours, a minute each way. It lives in the same permanent drawing as the mountains, so
+  it doesn't start over on each page.
+- **The sky follows the sun in Mendoza** (`Sky`, with sunrise and sunset worked out from the NOAA's solar equations,
+  no gem). Dawn, from an hour before sunrise to an hour after, and dusk, the same around sunset: between a rosy red
+  and a faint orange. Day: a sky blue that leans to white. Night: a deep night blue, from #334c94 to #4d5ba8 (picked
+  with a slider on the options page), with 64 stars that twinkle, a few of them flashing a cross of light. The
+  mountains keep their three hours (`part_of_day`).
+- **Now and then a shooting star at night**, every 8 to 25 seconds: a streak that crosses the top of the sky in a
+  second, at one steady speed (the first one sped up and slowed down, which looked odd); only its light comes and
+  goes.
+- **The home page's greeting is light like the moon over the night sky**, which hid the dark one. It follows the sky
+  (`:has(.landscape[data-sky=night])`), not its own hour.
+- **The home page's moon is now cut with a mask** instead of a circle painted in the page's colour, which showed
+  as a pale disc over the pink sky.
+
+## 67. The home page has no search box
+
+MAR-54. The round box under "¿Qué empresa vamos a ver?" narrowed the companies by name, industry or city as you
+typed. Of 10 proposals on the real home page (`~/general/home-search-alternatives`: a magnifier that opens it, the
+box inside the list, the question as the box, industry chips, type anywhere, a pill in the corner, a box that also
+finds cards, the AI's field above or under the list), **picked 1, "No search"**: with four companies the list is the
+search, and finding something inside a company is that company's AI search (decision 30).
+
+- The box, its Stimulus `filter` controller, its "nothing matches" line and their strings are gone.
+- Without the box the header got shorter and the mountains of the sky (decision 27) ran over the top of the list,
+  so the list moved up to where the box was, 20px under the question, and goes over the foot of the mountains as
+  the box did: > "Subí un poco la tarjeta, aunque en algún grado la base de la montaña queden atrás de la tarjeta".
+- The mountains moved 14px in from the right, the least that keeps their slope from showing past the list's round
+  top-right corner.
+
+## 68. The greeting keeps the sky's clock
+
+> "Porque dice buenas noches y tiene los colores de la tarde?"
+
+The home page's greeting and header (27) turned on fixed hours, night from 8 pm, while the sky behind every page (66)
+follows the sun in Mendoza, dusk lasting an hour past sunset. In late November that is until about 9:30 pm, so for an
+hour and a half the page said "¡Buenas noches!" with a moon under a sunset sky.
+
+- One clock: `Sky#time_of_day`, which `part_of_day` returns. "Night" is the sky's night, from an hour after sunset to
+  an hour before sunrise; dawn is already "day" ("¡Buen día!").
+- **"¡Buenas tardes!" still from 1 pm**, as in 27, though the sky stays day-blue until dusk: by the sun alone the
+  greeting would say "¡Buen día!" at 3 pm. The owner left that to my call.
+- The Andes at the foot of every page take their colours from the same `part_of_day`, so they turn with it.
+
+## 69. A secret for Mauricio: he can shoot the condor down
+
+MAR-55, an easter egg: > "si el usuario es Mauricio, al acercar el mouse al cóndor, se transforme en una mira [...]
+y dispararle al cóndor. Este tiene que caer y un toaster tiene que decirle que se va a ir al infierno."
+
+- **Only for him** (`ApplicationHelper::CONDOR_HUNTER`), and nothing in the backend: his pages' `<body>` carries what
+  the toast may say (`data-condor-shots`); nobody else's page has it. On the body, not the landscape, because the body
+  comes anew with every page while the landscape is permanent and would keep the last user's.
+- **Only with a mouse**, not on a phone, and never with "reducir movimiento" (the condor doesn't fly then).
+- **Within 200 px of the flying condor the pointer is a red sight**, and a click fires a flash. Over links, buttons and
+  fields the click does what it always did, and they keep their own pointer.
+- **It flees him faster**, so it's harder: 230 px a second instead of 70, up to 320 px off its path, with less inertia.
+- **A hit stops it where it was** and it falls spinning behind the mountains, in a shower of grey and pale feathers.
+  No sound. If he changes page while it falls, it doesn't come back mid-fall: it's gone until the next flight, which
+  comes every 3 to 7 minutes as always.
+- **A dark red toast sends him to hell**, one of three sentences at random, the owner's own: "Te vas a ir al
+  infierno, forro.", "Sos muy mala leche" and "Alejate de mis hijos, enfermo". Eleven gentler proposals were turned
+  down.
+- **A secret:** not in the FAQ, nor in `docs/qa/`.
+
+## 70. The session closes itself after 20 minutes without use, with a warning a minute before
+
+> "Agregar timer de deslogueo cada 20m"
+
+Until now a session never expired: only *Cerrar sesión* ended it.
+
+- **20 minutes without use, not 20 minutes from signing in.** Every signed-in request counts as use: opening a page,
+  and each save as you type (the card's background save only sends when something was changed by hand). Asking how
+  long is left doesn't count. Use is `Session#last_active_at`, checked and stamped on every request; a session past
+  it is destroyed, and the sign-in page says it closed after 20 minutes without use. After signing in again you're
+  back on the page you were on.
+- **A warning a minute before** ("¿Seguís por acá?", the app's one modal). Seguir conectado, or closing the modal any
+  other way, counts as use. With a minute to go the page asks the server how much is left first, so a save in the
+  background, or another tab, keeps it from warning for nothing. When the time is up the page opens itself again
+  and lands on the sign-in. A computer that slept checks as soon as the page is seen again.
+- Nothing typed is lost: what's typed is saved within half a second, and saving is use, so a session can only close
+  20 minutes after the last thing was saved.
+- **Same for everyone**, no "remember me".
+- **Only the browser session.** The Claude connector's tokens (58) keep their own lifetimes. Live updates (Action
+  Cable) refuse an expired session too.
 
 ## Standing rules that came out of all this
 

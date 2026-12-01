@@ -8,11 +8,12 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_equal [ "Aldea S.A.", "Bosque SAS" ], css_select(".row-name").map(&:text)
-    assert_select "li[data-filter-text='aldea s.a. agropecuaria mendoza']"
+    assert_select "input[type=search]", false
   end
 
   test "the greeting and the sky follow the time of day" do
     travel_to Time.zone.parse("2026-11-27 18:00") do
+      sign_in_as users(:mariano)
       get root_url
     end
 
@@ -21,11 +22,65 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".cordillera-moon-cut", count: 0
 
     travel_to Time.zone.parse("2026-11-27 22:00") do
+      sign_in_as users(:mariano)
       get root_url
     end
 
     assert_select ".list-head[data-part=night] .greeting", "¡Buenas noches!"
     assert_select ".cordillera-moon-cut"
+  end
+
+  test "at dusk the greeting is still the afternoon's, as the sky behind it" do
+    travel_to Time.zone.parse("2026-11-30 20:01") do
+      get root_url
+    end
+
+    assert_select ".landscape[data-sky=dusk][data-part=evening]"
+    assert_select ".list-head[data-part=evening] .greeting", "¡Buenas tardes!"
+  end
+
+  test "every page has the Andes at its foot, in the hour's colours, with the condor" do
+    travel_to Time.zone.parse("2026-11-27 22:00") do
+      sign_in_as users(:mariano)
+      get root_url
+    end
+
+    assert_select ".landscape#landscape[data-turbo-permanent][data-part=night][data-sky=night][aria-hidden=true]" \
+      "[data-controller=landscape]" do
+      assert_select ".landscape-sky[data-landscape-target=sky] + svg.landscape-hills"
+      assert_select ".landscape-sky .landscape-stars i", 64
+      assert_select ".landscape-far + .landscape-mist + .landscape-mist + .condor-dodge[data-landscape-target=dodge]"
+      assert_select ".condor-dodge > .condor[data-landscape-target=bird] path", 11
+      assert_select ".condor-dodge + .landscape-near"
+    end
+
+    sign_in_as users(:mariano)
+    get organization_url(organizations(:aldea))
+
+    assert_select ".landscape .condor"
+  end
+
+  test "only the hunter's pages say what the toast may say when the condor falls" do
+    get root_url
+
+    assert_select "body[data-condor-shots]", false
+
+    sign_in_as User.create!(email: ApplicationHelper::CONDOR_HUNTER, name: "Mauricio")
+    get root_url
+
+    shots = JSON.parse(css_select("body").first["data-condor-shots"])
+    assert_equal [ "Te vas a ir al infierno, forro.", "Sos muy mala leche", "Alejate de mis hijos, enfermo" ], shots
+  end
+
+  test "the sky follows the sun in Mendoza: dawn, day, dusk" do
+    { "06:00" => "dawn", "12:00" => "day", "20:40" => "dusk" }.each do |hour, sky|
+      travel_to Time.zone.parse("2026-11-27 #{hour}") do
+        sign_in_as users(:mariano)
+        get root_url
+      end
+
+      assert_select ".landscape[data-sky=#{sky}]"
+    end
   end
 
   test "an organization's page has its profile and its saved topics in order" do
@@ -133,5 +188,34 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
 
     get organization_url(organizations(:aldea))
     assert_select "body[data-depth='1']"
+  end
+
+  test "an unpublished card shows in the list only to its creator, marked as such" do
+    get organization_url(organizations(:bosque))
+
+    assert_equal [ "El galpón", "Una idea suelta" ], css_select(".entry-link").map(&:text)
+    assert_select ".entry:nth-child(1) .unpublished", 0
+    assert_select ".entry:nth-child(2) .entry-title .kind-pill + .unpublished", "Borrador"
+
+    sign_in_as users(:ana)
+    get organization_url(organizations(:bosque))
+
+    assert_equal [ "El galpón", "La idea de Ana" ], css_select(".entry-link").map(&:text)
+  end
+
+  test "the widget's empty conversation says it's the organization's assistant and how many cards it reads, the ones you see" do
+    get organization_url(organizations(:bosque))
+
+    assert_select ".ai-thread .ai-intro + #assistant_thread"
+    assert_select ".ai-intro" do
+      assert_select ".ai-intro-av .t-ico"
+      assert_select "h3", "¿Qué querés saber de Bosque SAS?"
+      assert_select "p", "Leo sus 2 tarjetas y busco en internet lo que falte."
+    end
+
+    get organization_url(organizations(:aldea))
+
+    assert_select ".ai-intro .ai-intro-av", "AL"
+    assert_select ".ai-intro p", "Leo sus 3 tarjetas y busco en internet lo que falte."
   end
 end

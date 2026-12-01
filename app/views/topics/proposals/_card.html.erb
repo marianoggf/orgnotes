@@ -1,0 +1,42 @@
+<%# The proposal as a card, read-only, with what isn't on the card as it is now tinted in the AI's palest lilac, and
+    over it "Ver los cambios", which lists them in the modal: the title, then each part changed, added or taken off,
+    each with how it was ("Antes") and how it would be ("Después"), the words that differ marked. The assistant draws
+    it all again over the page's stream each time it changes it (Assistant::Conversation#show_proposal). %>
+<% changes = proposal.proposed_changes %>
+<div id="proposal_card">
+  <div class="proposal-label proposal-ai">
+    <%= icon(:spark) %><%= t("topics.proposals.show.proposed") %>
+    <% if changes.any? %>
+      <button type="button" class="proposal-changes-link" data-action="modal#open" data-modal-id-param="changes-modal">
+        <%= t("topics.proposals.card.see_changes", count: changes.size) %>
+      </button>
+    <% end %>
+  </div>
+  <section class="card section proposal-card" data-instruction-target="card">
+    <h2 class="<%= "proposed" if proposal.proposed_title? %>"><%= proposal.title.presence || t("untitled") %></h2>
+    <% proposal.blocks.each do |block| %>
+      <div class="card-part <%= "proposed" if proposal.proposed?(block) %>"><%= render "blocks/#{block.type_key}", block: block %></div>
+    <% end %>
+  </section>
+  <%= render layout: "shared/modal", locals: { id: "changes-modal", title: t("topics.proposals.card.changes"), style: "width: min(720px, 100vw - 32px)" } do %>
+    <div class="modal-body">
+      <ul class="proposal-changes">
+        <% changes.each do |kind, before, after| %>
+          <li data-kind="<%= kind %>">
+            <span class="proposal-change-kind">
+              <%= kind == :title ? t("topics.proposals.card.title") : t("topics.proposals.card.#{kind}", type: t("blocks.types.#{(after || before).type_key}")) %>
+            </span>
+            <% texts = [ before, after ].map { |value| value.is_a?(Block) ? value.plain_text.lines.map(&:chomp).compact_blank.join(" · ") : value } %>
+            <% { before: before, after: after }.zip(word_changes(*texts)).each do |(side, value), html| %>
+              <% next if value.nil? %>
+              <span class="proposal-change-side" data-side="<%= side %>">
+                <b><%= t("topics.proposals.card.#{side}") %></b>
+                <span><%= html %></span>
+              </span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+</div>

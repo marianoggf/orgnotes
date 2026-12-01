@@ -34,12 +34,19 @@ class TopicTest < ActiveSupport::TestCase
     assert_equal [ topics(:people), topics(:papers), topics(:about) ], organizations(:aldea).topics.saved.ordered.to_a
   end
 
-  test "a new draft for an organization reuses an untouched one" do
-    assert_equal topics(:new_draft), organizations(:aldea).new_draft
+  test "a new draft for an organization reuses its creator's untouched one" do
+    assert_equal topics(:new_draft), organizations(:aldea).new_draft(users(:mariano))
     topics(:new_draft).update!(title: "Algo")
     assert_difference "Topic.count" do
-      assert organizations(:aldea).new_draft.draft?
+      assert organizations(:aldea).new_draft(users(:mariano)).draft?
     end
+  end
+
+  test "a new draft is its creator's and unpublished, and nobody else's untouched one is reused" do
+    draft = assert_difference("Topic.count") { organizations(:aldea).new_draft(users(:ana)) }
+
+    assert_not_equal topics(:new_draft), draft
+    assert_equal [ true, false, users(:ana) ], [ draft.draft?, draft.published?, draft.creator ]
   end
 
   test "saving a new draft makes its card, last, without what's empty, and the draft stays to go on editing" do
@@ -55,6 +62,8 @@ class TopicTest < ActiveSupport::TestCase
     assert draft.draft?
     assert_equal 3, draft.blocks.count, "the draft keeps its empty block while it's edited"
     assert_equal [ "Vacas", 4, false ], [ card.title, card.position, card.draft ]
+    assert_equal [ false, users(:mariano) ], [ card.published?, card.creator ], "a new card starts unpublished, its creator's"
+    assert_not card.visible_to?(users(:ana))
     assert_equal [ "Hay 120.", [ "Comprar" ] ], card.blocks.map(&:content)
     assert_equal 1, card.versions.count
   end
@@ -244,5 +253,170 @@ class TopicTest < ActiveSupport::TestCase
 
     assert_equal original, copy.publish
     assert_equal [ "Con quién hablar", 1 ], [ original.reload.title, original.blocks.count ]
+  end
+
+  test "a proposal is a copy of the card for the assistant, with the instruction to improve it, and there's one at a time" do
+    card = topics(:about)
+
+    instruction = card.propose(users(:mariano))
+
+    proposal = card.reload.proposal_copy
+    assert proposal.draft?
+    assert proposal.proposal?
+    assert_equal [ card.title, card.blocks.map(&:to_version) ], [ proposal.title, proposal.blocks.map(&:to_version) ]
+    assert_equal proposal, instruction.conversation.topic
+    assert_equal "Proponé mejoras generales para esta tarjeta.", instruction.text
+    assert_nil card.propose(users(:mariano))
+    assert_not_includes organizations(:aldea).topics.saved, proposal
+  end
+
+  test "editing a card while a proposal waits works on a draft of its own, and the card going takes both" do
+    card = topics(:about)
+    card.propose(users(:mariano))
+
+    draft = card.edit_draft
+
+    assert_not draft.proposal?
+    assert_not_equal card.proposal_copy, draft
+    assert_difference "Topic.count", -3 do
+      card.destroy!
+    end
+  end
+
+  test "accepting a proposal saves it into the card as one version, to undo, and the proposal goes" do
+    card = topics(:about)
+    card.propose(users(:mariano))
+    proposal = card.proposal_copy
+    proposal.update!(title: "Engorde en Mendoza")
+    proposal.blocks.first.update!(content: "Engordan ganado en un campo de Mendoza.")
+
+    assert_equal card, proposal.accept
+
+    assert_equal "Engorde en Mendoza", card.reload.title
+    assert_equal "Engordan ganado en un campo de Mendoza.", card.blocks.first.content
+    assert_equal [ "A qué se dedican", "Engorde en Mendoza" ], card.versions.map(&:title)
+    assert_not Topic.exists?(proposal.id)
+    assert_nil card.reload.proposal_copy
+  end
+
+  test "accepting a proposal brings a draft left from editing the card up to it, so the form shows it" do
+    card = topics(:about)
+    draft = card.edit_draft
+    card.propose(users(:mariano))
+    proposal = card.reload.proposal_copy
+    proposal.update!(title: "Engorde en Mendoza")
+    proposal.blocks.first.update!(content: "Engordan ganado en un campo de Mendoza.")
+
+    proposal.accept
+
+    assert_equal draft, card.reload.edit_draft
+    assert_equal [ "Engorde en Mendoza", "Engordan ganado en un campo de Mendoza." ], [ draft.reload.title, draft.blocks.first.content ]
+    assert_no_difference "card.versions.count" do
+      draft.save_card
+    end
+  end
+
+  test "a proposal tells what isn't on the card as it is" do
+    card = topics(:about)
+    card.propose(users(:mariano))
+    proposal = card.proposal_copy
+    text, places = proposal.blocks
+
+    assert_not proposal.proposed_title?
+    assert_not proposal.proposed?(text)
+
+    proposal.update!(title: "Engorde")
+    text.update!(content: "Otro texto")
+    assert proposal.proposed_title?
+    assert proposal.reload.proposed?(text)
+    assert_not proposal.proposed?(places)
+  end
+
+  test "a topic is busy while the assistant works on it" do
+    instruction = topics(:about).propose(users(:mariano))
+    proposal = topics(:about).proposal_copy
+
+    assert proposal.busy?
+
+    instruction.conversation.messages.create!(role: "assistant", text: "Listo.", content: [ { type: "text", text: "Listo." } ])
+    assert_not proposal.reload.busy?
+  end
+
+  test "a proposal lists what it changes: the title, then parts changed, new and taken off" do
+    card = topics(:about)
+    card.propose(users(:mariano))
+    proposal = card.proposal_copy
+    text, places = proposal.blocks
+    assert_empty proposal.proposed_changes
+
+    proposal.update!(title: "Engorde")
+    text.update!(content: "Engordan ganado.")
+    places.destroy!
+    todo = proposal.blocks.create!(type: "Block::Todo", content: [ [ false, "Comprar terneros" ] ])
+
+    changes = proposal.reload.proposed_changes
+    assert_equal [ :title, "A qué se dedican", "Engorde" ], changes.first
+    assert_equal [ [ :changed, "text", "text" ], [ :added, nil, "todo" ], [ :removed, "place", nil ] ],
+      changes.drop(1).map { |kind, before, after| [ kind, before&.type_key, after&.type_key ] }
+    assert_equal [ "Engorde de ganado en un campo de Mendoza.", "Engordan ganado." ], changes.second.drop(1).map(&:content)
+    assert_equal todo, changes.third.last
+  end
+
+  test "a card from the connector is seen only by its creator until it's made public, which isn't an edit" do
+    idea = topics(:idea)
+
+    assert_includes Topic.visible_to(users(:mariano)), idea
+    assert_not_includes Topic.visible_to(users(:ana)), idea
+    assert idea.visible_to?(users(:mariano))
+    assert_not idea.visible_to?(users(:ana))
+    assert topics(:shed).visible_to?(users(:ana))
+
+    assert_no_changes -> { idea.reload.updated_at } do
+      idea.make_public
+    end
+    assert idea.published?
+    assert idea.visible_to?(users(:ana))
+  end
+
+  test "a draft is seen by whoever sees the card it edits, and a new one only by its creator" do
+    draft = topics(:idea).edit_draft
+
+    assert draft.visible_to?(users(:mariano))
+    assert_not draft.visible_to?(users(:ana))
+    assert topics(:new_draft).visible_to?(users(:mariano))
+    assert_not topics(:new_draft).visible_to?(users(:ana)), "a new draft goes by itself"
+    assert topics(:about).edit_draft.visible_to?(users(:ana))
+  end
+
+  test "the assistant reads that a card is unpublished, and its organization only with the cards the user sees" do
+    assert topics(:idea).to_assistant[:unpublished]
+    assert_not topics(:shed).to_assistant.key?(:unpublished)
+
+    assert_equal [ "El galpón", "Una idea suelta" ], organizations(:bosque).to_assistant(user: users(:mariano))[:topics].pluck(:title)
+    assert_equal [ "El galpón", "La idea de Ana" ], organizations(:bosque).to_assistant(user: users(:ana))[:topics].pluck(:title)
+  end
+
+  test "revising a card in place keeps it as it was and as it is, drops what was undone, and brings a draft left open to it" do
+    card = topics(:people)
+    draft = card.edit_draft
+
+    assert card.revise { card.update!(title: "Con quién") }
+    assert_equal [ "Con quién hablar", "Con quién" ], card.versions.map(&:title)
+    assert_equal "Con quién", draft.reload.title
+    assert_equal 2, draft.blocks.first.content.size
+
+    draft.undo
+    assert card.reload.versions.undone.any?
+    assert card.revise { card.blocks.first.destroy! }
+    assert card.versions.undone.none?
+    assert_equal [ "Con quién hablar", "Con quién hablar" ], card.versions.reload.map(&:title)
+    assert_empty draft.reload.blocks
+  end
+
+  test "a revision that changes nothing keeps no version after the first" do
+    card = topics(:people)
+
+    assert_not card.revise { card.update!(title: "Con quién hablar") }
+    assert_equal 1, card.versions.count
   end
 end

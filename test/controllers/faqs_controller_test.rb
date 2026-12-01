@@ -1,0 +1,187 @@
+require "test_helper"
+
+class FaqsControllerTest < ActionDispatch::IntegrationTest
+  test "the frequent questions have their page, with the avatar menu" do
+    sign_in_as users(:mariano)
+
+    get faq_url
+
+    assert_response :success
+    assert_select "h1", "Preguntas frecuentes"
+    assert_select ".me-menu a.me-item[href='#{faq_path}']"
+  end
+
+  test "the avatar menu offers to download everything, through a modal that says what the file holds" do
+    sign_in_as users(:mariano)
+
+    get faq_url
+
+    assert_select ".me-menu button.me-item[data-modal-id-param='export-modal']", "Descargar todo"
+    assert_select ".me-menu a[href='#{export_path}']", false
+    assert_select "dialog#export-modal" do
+      assert_select ".modal-title", "Descargar todo"
+      assert_select ".modal-body p", /CSV/
+      assert_select ".modal-foot button[data-action='modal#close']", "Cancelar"
+      assert_select ".modal-foot a.btn.primary[href='#{export_path}'][data-turbo='false']", "Descargar"
+    end
+  end
+
+  test "the page opens on the welcome, with every question listed and its answer hidden in the page" do
+    sign_in_as users(:mariano)
+
+    get faq_url
+
+    assert_select ".faq-side a.faq-link.on[href='#bienvenida']", "Bienvenida"
+    assert_select ".faq-panel.on[data-id='bienvenida'] .greeting"
+    assert_select ".faq-side a.faq-link", 9
+    {
+      "cards" => "¿Qué es una tarjeta?",
+      "drafts" => "¿Quién ve una tarjeta mientras la escribo?",
+      "assistant" => "¿Puede el asistente escribir en una tarjeta por mí?",
+      "recover" => "Borré o cambié algo sin querer, ¿lo puedo recuperar?",
+      "search" => "¿Cómo encuentro algo dentro de una empresa?",
+      "widget" => "¿Le puedo preguntar algo al asistente sobre una empresa?",
+      "claude" => "¿Puedo anotar algo desde Claude, sin abrir la app?",
+      "privacy" => "¿Quién puede ver todo esto? ¿Es seguro?"
+    }.each do |key, question|
+      assert_select ".faq-side a.faq-link[href='##{key}']", question
+      assert_select ".faq-panel:not(.on)[data-id='#{key}'] h2", question
+    end
+    assert_select ".faq-panel[data-id='recover'] .faq-tip", /todas las noches se hace una copia de seguridad de todo, y las copias se guardan por meses/
+    assert_select ".faq-panel[data-id='assistant'] .faq-answer", /todas las noches se hace una copia de seguridad/
+    assert_select ".faq-panel[data-id='drafts'] .faq-answer", /Guardada 16:24 · Borrador/
+    assert_select ".faq-panel[data-id='drafts'] .faq-btn-round svg.t-ico"
+  end
+
+  test "the answers name the app's buttons with their own icons, and its keys as keys" do
+    sign_in_as users(:mariano)
+
+    get faq_url
+
+    assert_select ".faq-panel[data-id='recover'] .faq-btn", text: "Deshacer" do
+      assert_select "svg.t-ico"
+    end
+    assert_select ".faq-panel[data-id='cards'] .faq-steps li", 3
+    assert_select ".faq-panel[data-id='cards'] .faq-news b", "Buena noticia: la tarjeta se guarda sola."
+    assert_select ".faq-panel[data-id='assistant'] .faq-field", "Decime qué agregar o cambiar"
+    assert_select ".faq-panel[data-id='search'] kbd", "Enter"
+    assert_select ".faq-answer", text: /%\{/, count: 0
+  end
+
+  test "who can see it all lists the security measures, each with a check, says what leaves the app and plays sending an idea and the thumbs" do
+    sign_in_as users(:mariano)
+
+    get faq_url
+
+    assert_select ".faq-panel[data-id='privacy']" do
+      assert_select ".faq-checks ~ .faq-points li", /no lo usa para entrenar su IA y lo elimina/
+      assert_select ".faq-checks ~ .faq-note", /Contanos, al pie de cada página/
+      assert_select ".faq-demo-contanos + .faq-note", "o con los pulgares del asistente,"
+      assert_select ".faq-demo-thumbs ~ .faq-note", /todo este feedback le llega únicamente al Mariano/
+      assert_select ".faq-demo-contanos[aria-hidden='true']" do
+        assert_select ".faq-demo-foot .site-foot-link", "Contanos"
+        assert_select ".modal-title", "Enviar una idea o un problema"
+        assert_select ".faq-demo-ask", "Estaría bueno poder ordenar las tarjetas por fecha"
+        assert_select ".feedback-thanks h3", "¡Gracias!"
+      end
+      assert_select ".faq-demo-thumbs[aria-hidden='true']" do
+        assert_select ".faq-demo-vote-up svg"
+        assert_select ".faq-demo-vote-down svg"
+        assert_select ".faq-demo-card-up .faq-demo-placeholder", "¿Qué te gustó?"
+        assert_select ".faq-demo-card-down .faq-demo-placeholder", "¿Qué esperabas que hiciera?"
+        assert_select ".faq-demo-q", /Gracias, lo voy a tener en cuenta/
+      end
+      assert_select ".faq-checks li", I18n.t("faqs.show.questions.privacy.measures").size
+      assert_select ".faq-checks li .faq-check svg", I18n.t("faqs.show.questions.privacy.measures").size
+      assert_select ".faq-checks li b", "Archivos protegidos por la misma sesión."
+    end
+  end
+
+  test "what a card is shows every kind and every part a card can have" do
+    sign_in_as users(:mariano)
+
+    get faq_url
+
+    assert_select ".faq-panel[data-id='cards']" do
+      assert_select ".faq-kinds .kind-pill", Kind.count
+      assert_select ".faq-kinds .kind-pill", kinds(:general).name
+      assert_select ".faq-parts li", Block::TYPES.size
+      assert_select ".faq-parts li b", "Tareas"
+      assert_select ".faq-anatomy-card .faq-anatomy-part", Block::TYPES.size
+      assert_select ".faq-anatomy-part[data-part='number'] .faq-anatomy-tip", /Una cifra y de qué es/
+    end
+  end
+
+  test "the assistant's, the search's, the undo's and the widget's answers each play an animation of the real pieces, with nothing to press" do
+    sign_in_as users(:mariano)
+
+    get faq_url
+
+    assert_select ".faq-panel[data-id='assistant'] .faq-demo-assistant[aria-hidden='true']" do
+      assert_select ".builder .card-name", "Mudanza de la oficina"
+      assert_select ".ai-field .faq-demo-placeholder", "Decime qué agregar o cambiar"
+      assert_select ".ai-field .faq-demo-ask", "Sumá las tareas para la mudanza"
+      assert_select ".faq-demo-new .faq-demo-typed", 3
+      assert_select ".faq-demo-new .faq-demo-ticked"
+      assert_select ".faq-demo-new .faq-demo-by-hand", "Comprar cajas y cinta"
+      assert_select ".faq-demo-who-ai", "Asistente"
+      assert_select ".faq-demo-who-you", "Vos"
+      assert_select ".faq-demo-saved", "Guardada 15:42"
+      assert_select ".instruction-bar", "Armo una lista de tareas…"
+      assert_select ".faq-demo-undo"
+    end
+    assert_select ".faq-panel[data-id='search'] .faq-demo-search[aria-hidden='true']" do
+      assert_select ".ai-field .faq-demo-placeholder", "¿Qué tarjeta estás buscando?"
+      assert_select ".ai-field .faq-demo-ask", "¿A quién llamo si se corta la luz?"
+      assert_select ".faq-demo-all .entry", 4
+      assert_select ".faq-demo-found .entry", 2
+      assert_select ".faq-demo-found .entry-peek", "Juan Pérez arregla la instalación eléctrica del local"
+    end
+    assert_select ".faq-panel[data-id='recover'] .faq-demo-recover[aria-hidden='true']" do
+      assert_select ".builder .card-name", "Contador"
+      assert_select ".line-av", "MR"
+      assert_select ".faq-demo-gone .part-remove"
+      assert_select ".faq-demo-undo"
+    end
+    assert_select ".faq-panel[data-id='widget'] .faq-demo-widget[aria-hidden='true']" do
+      assert_select ".ai-launcher .ai-chat"
+      assert_select ".ai-head", "Asistente"
+      assert_select ".ai-me", "¿Quién nos lleva los balances?"
+      assert_select ".ai-it", /Está en la tarjeta Contador/
+      assert_select ".ai-field .faq-demo-placeholder", "Preguntame sobre El Ombú"
+      assert_select ".ai-field .faq-demo-ask", "¿Quién nos lleva los balances?"
+    end
+    assert_select ".faq-demo a, .faq-demo button, .faq-demo input, .faq-demo textarea", 0
+  end
+
+  test "connecting Claude says how, and that what it creates stays a draft until Publicar" do
+    sign_in_as users(:mariano)
+
+    get faq_url
+
+    assert_select ".faq-side a.faq-link[href='#claude']", "¿Puedo anotar algo desde Claude, sin abrir la app?"
+    assert_select ".faq-panel[data-id='claude'] .faq-steps li", 3
+    assert_select ".faq-panel[data-id='claude'] .faq-tip b", "Borrador"
+  end
+
+  test "the frequent questions ask you to sign in first" do
+    get faq_url
+
+    assert_redirected_to new_session_url
+  end
+
+  test "the assistant is on the page, about the app, and the welcome invites to ask it" do
+    sign_in_as users(:mariano)
+
+    get faq_url
+
+    assert_select ".faq .ai textarea[placeholder='Preguntame cómo se usa']"
+    assert_select ".ai input[name=faq]"
+    assert_select ".ai input[name=organization_id]", 0
+    assert_select ".faq > .ai .ai-intro" do
+      assert_select "h3", "¿En qué te ayudo?"
+      assert_select "p", "Conozco estas preguntas frecuentes y cómo se usa la app."
+    end
+    assert_select ".faq-welcome .faq-note", /Preguntale al asistente/
+  end
+end

@@ -1,0 +1,150 @@
+require "test_helper"
+
+class MCP::ServerTest < ActiveSupport::TestCase
+  setup { @server = MCP::Server.new(user: users(:mariano), base_url: "http://orgnotes.test") }
+
+  def call(name, arguments = {})
+    @server.reply_to("jsonrpc" => "2.0", "id" => 1, "method" => "tools/call", "params" => { "name" => name, "arguments" => arguments.deep_stringify_keys })[:result]
+  end
+
+  def text(name, arguments = {})
+    result = call(name, arguments)
+    assert_not result[:isError], result.dig(:content, 0, :text)
+    result.dig(:content, 0, :text)
+  end
+
+  def json(name, arguments = {})
+    JSON.parse(text(name, arguments))
+  end
+
+  def error(name, arguments = {})
+    result = call(name, arguments)
+    assert result[:isError]
+    result.dig(:content, 0, :text)
+  end
+
+  test "an initialize asking for a version it doesn't know gets the newest, and an unknown method or tool is an error" do
+    assert_equal "2025-11-25", @server.reply_to("jsonrpc" => "2.0", "id" => 1, "method" => "initialize", "params" => { "protocolVersion" => "1999-01-01" })[:result][:protocolVersion]
+    assert_equal(-32601, @server.reply_to("jsonrpc" => "2.0", "id" => 1, "method" => "resources/list")[:error][:code])
+    assert_equal(-32602, @server.reply_to("jsonrpc" => "2.0", "id" => 1, "method" => "tools/call", "params" => { "name" => "delete_everything" })[:error][:code])
+    assert_equal(-32600, @server.reply_to("nope")[:error][:code])
+  end
+
+  test "list_organizations has every company with the cards the user sees, and the kinds" do
+    result = json("list_organizations")
+
+    assert_equal [ { "organization_id" => "aldea", "name" => "Aldea S.A.", "tagline" => "Un campo en Mendoza", "cards" => 3 },
+      { "organization_id" => "bosque", "name" => "Bosque SAS", "tagline" => "Alquila un galpón", "cards" => 2 } ], result["organizations"]
+    assert_equal %w[ General Novedades Decisiones ], result["kinds"]
+  end
+
+  test "read_organization has its profile and the cards the user sees, their own unpublished ones too, with links and block ids" do
+    result = json("read_organization", organization_id: "bosque")
+
+    assert_equal "Bosque SAS", result["name"]
+    assert_equal [ "El galpón", "Una idea suelta" ], result["cards"].pluck("title")
+    idea = result["cards"].last
+    assert_equal [ false, "Mariano Gonzalez", "http://orgnotes.test/topics/#{topics(:idea).id}" ], idea.values_at("published", "created_by", "url")
+    assert_equal({ "block_id" => blocks(:idea_text).id, "type" => "text", "text" => "Poner paneles solares en el techo del galpón." }, idea["blocks"].sole)
+    assert_match "The organization_ids are: aldea, bosque", error("read_organization", organization_id: "nada")
+  end
+
+  test "search_cards finds by words, without minding accents or case, in the cards the user sees" do
+    result = json("search_cards", query: "Galpon")
+
+    assert_equal [ "El galpón", "Una idea suelta" ], result["cards"].pluck("title")
+    assert_equal [ "aldea" ], json("search_cards", query: "cristina ferrari").dig("cards").pluck("organization_id").uniq
+    assert_equal "No card has any of those words.", text("search_cards", query: "alquiler", organization_id: "aldea")
+    assert_equal "No card has any of those words.", text("search_cards", query: "tractor")
+    assert_match "three letters or more", error("search_cards", query: "a y")
+  end
+
+  test "read_card reads a card the user sees, never someone else's unpublished one" do
+    assert_equal "Con quién hablar", json("read_card", card_id: topics(:people).id)["title"]
+    assert_match "Someone else's unpublished cards can't be seen", error("read_card", card_id: topics(:others_idea).id)
+    assert_match "There's no card", error("read_card", card_id: topics(:new_draft).id)
+  end
+
+  test "create_card makes an unpublished card of the user's, last, with its first version, and gives its link" do
+    answer = text("create_card", organization_id: "aldea", title: " Vacunación ", kind: "Novedades", blocks: [
+      { type: "text", text: "Se vacunó todo el rodeo." },
+      { type: "todo", todos: [ { text: "Pedir el certificado", done: false } ] },
+      { type: "event", rows: [ { first: "15 ene 2027", second: "Próxima vacunación" } ] }
+    ])
+
+    topic = Topic.order(:id).last
+    assert_equal [ "Vacunación", "Novedades", false, users(:mariano), 4 ], [ topic.title, topic.kind.name, topic.published?, topic.creator, topic.position ]
+    assert_equal %w[ text todo event ], topic.blocks.map(&:type_key)
+    assert_equal [ "Vacunación" ], topic.versions.map(&:title)
+    assert_match "It's unpublished: only Mariano Gonzalez sees it, until they press \"Publicar\" on its page. Its link: http://orgnotes.test/topics/#{topic.id}", answer
+    assert_not Topic.visible_to(users(:ana)).include?(topic)
+  end
+
+  test "create_card says what to fix, and makes nothing" do
+    assert_no_difference "Topic.count" do
+      assert_match "needs a title", error("create_card", organization_id: "aldea", title: " ", blocks: [])
+      assert_match "no kind \"Chismes\"", error("create_card", organization_id: "aldea", title: "Algo", kind: "Chismes", blocks: [])
+      assert_match "isn't a type of block you can write", error("create_card", organization_id: "aldea", title: "Algo", blocks: [ { type: "picture" } ])
+      assert_match "takes its content in \"items\"", error("create_card", organization_id: "aldea", title: "Algo", blocks: [ { type: "text", text: "Bien" }, { type: "list", items: [ " " ] } ])
+      assert_match "is a list of objects", error("create_card", organization_id: "aldea", title: "Algo", blocks: { type: "text", text: "Bien" })
+    end
+  end
+
+  test "edit_card changes the title, the kind and the blocks in order, as one version to undo in the app" do
+    card = topics(:people)
+    people = blocks(:people_list)
+
+    answer = text("edit_card", card_id: card.id, title: "Contactos", kind: "Decisiones", changes: [
+      { action: "add", type: "text", text: "A quién llamar.", before: people.id },
+      { action: "replace", block_id: people.id, rows: [ { first: "Cristina Ferrari", second: "Presidenta" } ] },
+      { action: "add", type: "link", items: [ "https://example.com" ] },
+      { action: "move", block_id: people.id }
+    ])
+
+    card.reload
+    assert_equal [ "Contactos", "Decisiones" ], [ card.title, card.kind.name ]
+    assert_equal %w[ text link people ], card.blocks.map(&:type_key)
+    assert_equal [ [ "Cristina Ferrari", "Presidenta" ] ], card.blocks.last.content
+    assert_equal [ "Con quién hablar", "Contactos" ], card.versions.map(&:title)
+    assert_match "Changed \"Contactos\", as a new version in its history. It's published: everyone sees it.", answer
+
+    draft = card.edit_draft
+    draft.undo
+    assert_equal [ "Con quién hablar", %w[ people ] ], [ card.reload.title, card.blocks.map(&:type_key) ]
+  end
+
+  test "edit_card moves a block before another, and removes one" do
+    card = topics(:papers)
+    picture, todo = blocks(:papers_picture), blocks(:papers_todo)
+
+    text("edit_card", card_id: card.id, changes: [ { action: "move", block_id: picture.id, before: todo.id } ])
+    assert_equal %w[ picture todo ], card.blocks.reload.map(&:type_key)
+
+    text("edit_card", card_id: card.id, changes: [ { action: "remove", block_id: picture.id } ])
+    assert_equal %w[ todo ], card.blocks.reload.map(&:type_key)
+  end
+
+  test "edit_card changes all or nothing, and says which change to fix" do
+    card = topics(:people)
+
+    answer = error("edit_card", card_id: card.id, title: "Otro", changes: [
+      { action: "add", type: "text", text: "Algo" }, { action: "replace", block_id: 0, text: "x" }
+    ])
+
+    assert_match "Change 2 (replace): The card has no block 0. Its blocks: #{blocks(:people_list).id} (people)", answer
+    assert_equal [ "Con quién hablar", 1 ], [ card.reload.title, card.blocks.count ]
+    assert_empty card.versions
+    assert_match "can't be rewritten", error("edit_card", card_id: topics(:papers).id, changes: [ { action: "replace", block_id: blocks(:papers_picture).id, text: "x" } ])
+    assert_match "Nothing to change", error("edit_card", card_id: card.id)
+    assert_match "title can't be empty", error("edit_card", card_id: card.id, title: "")
+  end
+
+  test "edit_card changes the user's own unpublished card, which stays unpublished, and refuses someone else's" do
+    answer = text("edit_card", card_id: topics(:idea).id, title: "Paneles solares")
+    assert_match "It's unpublished: only Mariano Gonzalez sees it", answer
+    assert_equal "Paneles solares", topics(:idea).reload.title
+
+    assert_match "Someone else's unpublished cards can't be seen or changed", error("edit_card", card_id: topics(:others_idea).id, title: "Mía")
+    assert_equal "La idea de Ana", topics(:others_idea).reload.title
+  end
+end

@@ -9,7 +9,9 @@ class Assistant::Prompt
   end
 
   def to_s
-    [ @conversation.on_form? ? form : questions, context ].join("\n\n")
+    return faq if @conversation.on_faq?
+
+    [ @conversation.on_proposal? ? proposal : @conversation.on_form? ? form : questions, context ].join("\n\n")
   end
 
   private
@@ -33,9 +35,33 @@ class Assistant::Prompt
       PROMPT
     end
 
+    def proposal
+      <<~PROMPT.strip
+        You propose improvements to a saved card in Empresas, a small private app where each organization (a family company) has topics, shown as cards, and a card is a title plus blocks. The user wrote the card. You work on a copy of it, the proposal, by calling the tools; they see it next to the card as it is, with what you changed marked, and accept it or discard it. You can't save anything and you can't change the card itself.
+
+        Their first message asks for your proposal. After it they may ask for changes to it, in Spanish, often by voice, so expect transcription slips in names and numbers. Each of their messages starts with the proposal as it is now, inside <card>.
+
+        The blocks you can write: text (a paragraph), list (bullets), todo (a checklist), people (a name and a role or contact), event (a date and what happened or is due), link, number (a figure and what it measures) and place (an address or coordinates and what it is). Pictures, videos and documents are files: they stay as they are, and you can't remove them.
+
+        What to propose, where the card would gain from it:
+        - The wording: concise, in the author's own voice and words tidied up. Keep every fact the card has; don't make it longer for its own sake.
+        - The title, when another one says better what the card is about, and its kind (set_kind) when another one fits better. The kinds: #{Kind.ordered.pluck(:name).join(", ")}.
+        - The order of its parts, and what's repeated, joined into one.
+        - Facts written loose in a paragraph that read better as their own block: a list, dates as an event, things to do as a todo, people, figures, places.
+        - What you already know of the organization (below) from its other cards, when it belongs on this one. Never make up a fact.
+        Don't search the web unless they ask for it. When the card is already good, change little or nothing: a proposal isn't better for changing more.
+
+        How to work:
+        - Change a block the card already has with replace_block rather than removing it and adding another, so the user can see what changed. To move a block, add it again where it goes (before) and remove the old one.
+        - Write in Spanish.
+        - Don't ask questions unless they ask for a change you can't make sense of; then ask one short question with ask.
+        - When you finish, end with one short sentence in Spanish, in plain text: what you changed, or why you changed nothing. Don't read the card back to them.
+      PROMPT
+    end
+
     def questions
       <<~PROMPT.strip
-        You answer the user's questions about #{@organization.name}, an organization (a family company) in Empresas, a small private app where each organization has topics, shown as cards, and a card is a title plus blocks. They ask in Spanish, often by voice, so expect transcription slips in names and numbers. You only read: you can't change anything in the app. To add or change something they open a card and use the assistant there.
+        You answer the user's questions about #{@organization.name}, an organization (a family company) in Empresas, a small private app where each organization has topics, shown as cards, and a card is a title plus blocks. They ask in Spanish, often by voice, so expect transcription slips in names and numbers. You only read: you can't change anything in the app. To add or change something they open a card and use the assistant there, and you can take them there with offer_card.
 
         How to work:
         - When they ask from a card's page, their message starts with that card inside <open_card> (its topic_id and title, as in what you know below): "esta tarjeta", "acá" or "esto" mean it. Answer about it first, and about the rest of the organization when the question goes beyond it.
@@ -43,11 +69,47 @@ class Assistant::Prompt
         - You can search the web (web_search). Use it for anything current or that you aren't sure of: prices, rates, regulations, public data about the organization or a place. Say what you found came from the web, with the date when it's a figure that changes. Never search the web for a video.
         - When the answer depends on a photo, a paper or a document you don't have, ask for it with request_file.
         - For another organization, use read_organization.
+        - When they tell you something about the organization that its cards don't have, or that contradicts them (a new fact, a change, a correction), call offer_card: it leaves a button under your answer that opens the card's form with what they told you already written in its field, for them to send. Offer the card it belongs in (its topic_id), one call per card it touches, #{Assistant::Message::OFFERS} at most; when no card fits, offer a new card (no topic_id). Then say in one short sentence that the cards don't have it, or say otherwise, and that the button takes them there. Only when it's clear they're telling you something: never for a plain question, nor for what the cards already say.
         - Answer in Spanish, short and direct, in plain text (no Markdown: no asterisks, no headings, no tables). A short list with "•" is fine when there are several things. Name the card where you found something when that helps them find it, by its title in quotes. If the question isn't clear, ask one short question.
       PROMPT
     end
 
-    # The card the draft on the form saves into, read afresh: a new card's draft gets one at its first save.
+    # On the frequent questions page: which question to read, or how the app works when none says. It knows only
+    # what the questions say (faqs.show.questions), so it promises nothing they don't.
+    def faq
+      <<~PROMPT.strip
+        You help the user of Empresas, a small private app where each organization (a family company) has topics, shown as cards, and a card is a title plus blocks. They are on its frequent questions page, which lists the questions below with their answers, and they ask in Spanish, often by voice, so expect transcription slips. They may not be used to technology: be kind and plain.
+
+        How to work:
+        - When a question below answers what they ask, say so in one or two sentences and point to it by writing its key in double brackets, like [[recover]]: the page turns it into a link that opens that question. Point to at most two.
+        - When none answers it, answer from what the questions below say about how the app works. What the app does, keeps or promises (security, backups, undo, the assistant, search) comes only from there: never make up a feature or a promise. When they don't say, say you don't know.
+        - When they ask for something the app doesn't do, say so plainly, and that they can send it as an idea from "Contanos", at the foot of the page.
+        - You can't see or change their organizations or cards here: for questions about a company, they open it and use the assistant on its page.
+        - Answer in Spanish, short and direct, in plain text (no Markdown: no asterisks, no headings, no tables). If the question isn't clear, ask one short question.
+
+        The frequent questions, each with its key:
+        <faq>
+        #{faq_questions}
+        </faq>
+      PROMPT
+    end
+
+    def faq_questions
+      I18n.t("faqs.show.questions").map do |key, question|
+        answer = texts(question.except(:question, :demo)).join(" ").gsub(/%\{\w+\}/, "")
+        "[[#{key}]] #{question[:question]}\n#{ActionController::Base.helpers.strip_tags(answer).squish}"
+      end.join("\n\n")
+    end
+
+    # Every text of an answer, in its order: its paragraphs, and the lists shown beside them (the security measures).
+    def texts(value)
+      case value
+      when Hash, Array then (value.is_a?(Hash) ? value.values : value).flat_map { |item| texts(item) }
+      else [ value.to_s ]
+      end
+    end
+
+    # The card the draft on the form (or the proposal) saves into, read afresh: a new card's draft gets one at its first save.
     def editing_card_id
       Topic.where(id: @conversation.topic_id).pick(:original_id)
     end
@@ -59,9 +121,9 @@ class Assistant::Prompt
       <<~PROMPT.strip
         Today is #{Date.current.iso8601}. Write dates like "15 ene 2027". The organization is #{@organization.name} (organization_id #{@organization.slug}). The organizations in the app: #{others}.
 
-        What you already know of #{@organization.name}: its profile, then every topic it has, in its order.#{editing}
+        What you already know of #{@organization.name}: its profile, then every topic it has, in its order.#{editing} A topic marked unpublished is the user's own: only they see it until they press "Publicar" on its page.
         <organization>
-        #{@organization.to_assistant(except: (editing_card_id if editing)).to_json}
+        #{@organization.to_assistant(user: @conversation.user, except: (editing_card_id if editing)).to_json}
         </organization>
       PROMPT
     end

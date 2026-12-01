@@ -12,13 +12,16 @@ class Assistant::MessagesController < ApplicationController
 
 
   private
-    # A draft has one conversation per user, the field's; the widget starts a new one on each visit.
+    # A draft has one conversation per user, the field's; the widget starts a new one on each visit, about an
+    # organization or, on the frequent questions, about the app.
     def find_or_start_conversation
       if params[:topic_id].present?
         topic = Topic.where(draft: true).find(params[:topic_id])
         topic.conversations.find_or_create_by!(user: Current.user, organization: topic.organization)
       elsif params[:conversation_id].present?
         Current.user.conversations.where(topic: nil).find(params[:conversation_id])
+      elsif params[:faq].present?
+        Current.user.conversations.create!
       else
         Current.user.conversations.create!(organization: Organization.find_by!(slug: params[:organization_id]))
       end
@@ -26,6 +29,8 @@ class Assistant::MessagesController < ApplicationController
 
     # The card whose page the question comes from.
     def open_topic
-      @conversation.organization.topics.saved.find_by(id: params[:open_topic_id]) if params[:open_topic_id].present?
+      return if @conversation.on_faq?
+
+      @conversation.visible_topic(params[:open_topic_id]) if params[:open_topic_id].present?
     end
 end

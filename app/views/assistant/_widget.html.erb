@@ -1,17 +1,23 @@
 <%# The assistant, like Intercom's widget: a round button in the corner opens a panel with the conversation and, at
     its foot, the AI's text field with its microphone (shared/_ai_field); Enter sends. On an organization's page it
-    answers questions about it, and on a card's page about that card first. Each visit starts a new conversation. Claude's answers arrive over
-    the page's Turbo Stream. %>
+    answers questions about it, on a card's page about that card first, and on the frequent questions about the app. Each visit starts a new conversation. Claude's answers arrive over
+    the page's Turbo Stream. Until the first message, the empty conversation says which assistant this is
+    (assistant/_intro). %>
 <% open_topic = local_assigns[:open_topic] %>
 <div class="ai" data-controller="assistant" data-action="keydown.esc->assistant#escape pointerdown@document->assistant#outside">
   <section class="ai-panel" aria-label="<%= t("assistant.name") %>">
     <header class="ai-head"><%= icon(:spark) %><%= t("assistant.name") %></header>
     <div class="ai-thread" aria-live="polite" data-assistant-target="thread">
+      <%= render "assistant/intro", organization: local_assigns[:organization], open_topic: open_topic %>
       <div id="assistant_thread"></div>
       <span class="ai-typing" aria-label="<%= t("assistant.typing") %>"><i></i><i></i><i></i></span>
     </div>
     <%= form_with url: assistant_messages_path, class: "ai-bar", data: { assistant_target: "form", action: "submit->assistant#send" } do |form| %>
-      <%= form.hidden_field :organization_id, value: organization.slug %>
+      <% if local_assigns[:organization] %>
+        <%= form.hidden_field :organization_id, value: organization.slug %>
+      <% else %>
+        <%= hidden_field_tag :faq, true %>
+      <% end %>
       <%= form.hidden_field :open_topic_id, value: open_topic.id if open_topic %>
       <%= render "assistant/messages/conversation", conversation: nil %>
       <%= render layout: "shared/ai_field" do %>

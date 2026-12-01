@@ -1,11 +1,17 @@
 <%# The card's history in the form's top row: when it was last saved, then undo and redo in one pill ("Deshacer y
-    rehacer", picked from 11 options, with the time of "Guardada 15:42"). An edit not saved yet can be undone already:
-    the save-card controller wakes undo and puts redo to sleep, and `saved` tells it whether there's a version. %>
+    rehacer", picked from 11 options, with the time of "Guardada 15:42"), then a white circle with a floppy disk that
+    saves the card now, besides the autosave (decision 64); it spins while it saves. Right after a save, a note by the
+    time says "Guardado automáticamente" (or "Guardado", from the disk) and fades away. An edit not saved yet can be undone already:
+    the save-card controller wakes undo and puts redo to sleep, and `saved` tells it whether there's a version. An
+    unpublished card says so after the time, "Guardada 16:24 · Borrador" (decision 65). %>
 <% card = topic.original %>
 <% active = card ? card.versions.active.count : 0 %>
 <div id="card_history" class="history" data-save-card-target="history" data-saved="<%= active %>">
   <% if card %>
-    <span class="saved-at"><%= card.updated_at.today? ? t(".saved_at", time: l(card.updated_at, format: "%H:%M")) : t(".saved_on", date: l(card.updated_at.to_date, format: "%-d/%-m")) %></span>
+    <% if local_assigns[:saved] %>
+      <span class="saved-note" role="status"><%= icon(:check) %><%= t(".saved_#{saved}") %></span>
+    <% end %>
+    <span class="saved-at"><%= card.updated_at.today? ? t(".saved_at", time: l(card.updated_at, format: "%H:%M")) : t(".saved_on", date: l(card.updated_at.to_date, format: "%-d/%-m")) %><% unless card.published? %> · <span class="unpublished"><%= t("topics.unpublished") %></span><% end %></span>
   <% end %>
   <span class="undo-redo">
     <%= button_to topic_undo_path(topic), disabled: active < 2, title: t(".undo"), aria: { label: t(".undo") },
@@ -17,4 +23,8 @@
       <%= icon(:redo) %>
     <% end %>
   </span>
+  <%= button_to topic_versions_path(topic), params: { button: true }, class: "card-more card-save", title: t(".save"), aria: { label: t(".save") },
+    data: { controller: "flush", action: "flush#go" } do %>
+    <%= icon(:save) %>
+  <% end %>
 </div>

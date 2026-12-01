@@ -13,6 +13,8 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".people li", 2
     assert_select ".ai-bar .ai-field[data-controller=microphone] textarea[placeholder='Preguntame sobre esta tarjeta']"
     assert_select ".ai input[name=open_topic_id][value='#{topics(:people).id}']"
+    assert_select ".ai-intro h3", "¿Qué querés saber de esta tarjeta?"
+    assert_select ".ai-intro p", "Empiezo por «Con quién hablar» y, si hace falta, sigo con las demás tarjetas de la empresa."
     assert_select "turbo-cable-stream-source[signed-stream-name='#{Turbo::StreamsChannel.signed_stream_name([ users(:mariano), organizations(:aldea) ])}']"
   end
 
@@ -53,7 +55,7 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to edit_topic_url(topics(:new_draft))
   end
 
-  test "the form's three dots open a menu with \"Eliminar tarjeta\", which asks first, and no \"Ver completo\" before a save" do
+  test "the form's three dots open a menu with \"Eliminar tarjeta\", which asks first, and no \"Guardar y ver completo\" before a save" do
     get edit_topic_url(topics(:new_draft))
 
     assert_select ".card-menu[data-controller=menu]" do
@@ -71,12 +73,12 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "a saved card's menu has \"Ver completo\"" do
+  test "a saved card's menu has \"Guardar y ver completo\"" do
     draft = topics(:papers).edit_draft
 
     get edit_topic_url(draft)
 
-    assert_select "[role=menu] #card_view form[action='#{topic_path(draft)}'] button[role=menuitem]", text: "Ver completo"
+    assert_select "[role=menu] #card_view form[action='#{topic_path(draft)}'] button[role=menuitem]", text: "Guardar y ver completo"
   end
 
   test "deleting from the form takes the card, its draft and its versions" do
@@ -106,6 +108,8 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
       assert_select ".saved-at", count: 0
       assert_select "form[action='#{topic_undo_path(topics(:new_draft))}'] button[disabled][aria-label=Deshacer]"
       assert_select "form[action='#{topic_redo_path(topics(:new_draft))}'] button[disabled][aria-label=Rehacer]"
+      assert_select "form[action='#{topic_versions_path(topics(:new_draft))}'] button.card-save[aria-label=Guardar][data-action='flush#go'] svg.t-ico"
+      assert_select "form[action='#{topic_versions_path(topics(:new_draft))}'] input[name=button][value=true]"
     end
   end
 
@@ -178,6 +182,35 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a.back", "← Aldea S.A."
   end
 
+  test "someone else's new card is theirs alone: adding one opens your own draft, and theirs isn't there" do
+    sign_in_as users(:ana)
+
+    assert_difference "Topic.count" do
+      post organization_topics_url(organizations(:aldea))
+    end
+    assert_equal users(:ana), Topic.last.creator
+
+    get edit_topic_url(topics(:new_draft))
+    assert_response :not_found
+  end
+
+  test "a new card's form has Publicar once it's saved, and the form of a published one doesn't" do
+    get edit_topic_url(topics(:new_draft))
+    assert_select "#card_publication button", 0
+
+    topics(:new_draft).update!(title: "Vacas")
+    topics(:new_draft).save_card
+    get edit_topic_url(topics(:new_draft))
+    assert_select "#card_publication .publish-split" do
+      assert_select "form[action='#{topic_publication_path(topics(:new_draft))}'] + .publish-help #publish_tip[role=tooltip]"
+      assert_select "button.publish", "Publicar"
+    end
+    assert_select "#card_history .saved-at", /\AGuardada \d\d:\d\d · Borrador\z/
+
+    get edit_topic_url(topics(:papers).edit_draft)
+    assert_select "#card_publication button", 0
+  end
+
   test "the pencil opens a copy of the topic" do
     assert_difference "Topic.count" do
       post organization_topics_url(organizations(:aldea)), params: { original_id: topics(:papers).id }
@@ -189,6 +222,25 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input.card-name[value='Papeles']"
     assert_select "form.part", 2
     assert_select "a.back[href='#{organization_path(organizations(:aldea))}']", "← Aldea S.A."
+  end
+
+  test "from a button the widget offers, the form opens with the instruction in its field, once, to send" do
+    post organization_topics_url(organizations(:aldea)), params: { original_id: topics(:papers).id, instruction: " Agregá que el CUIT cambió " }
+    follow_redirect!
+
+    assert_select "form.instruction textarea[name=text][autofocus]", "Agregá que el CUIT cambió"
+    assert_equal 0, assistant_conversations(:on_draft).messages.count
+
+    get edit_topic_url(Topic.last)
+    assert_select "form.instruction textarea[name=text]:not([autofocus])", ""
+  end
+
+  test "a new card from the widget opens with its instruction too" do
+    post organization_topics_url(organizations(:aldea)), params: { instruction: "Anotá que compramos un tractor" }
+
+    assert_redirected_to edit_topic_url(topics(:new_draft))
+    follow_redirect!
+    assert_select "form.instruction textarea[name=text]", "Anotá que compramos un tractor"
   end
 
   test "a saved topic has no form" do
@@ -234,7 +286,7 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "A qué se dedican", topics(:about).reload.title
   end
 
-  test "saving a new draft opens its page, and it goes last in the organization" do
+  test "saving a new draft opens its page, unpublished with Publicar, and it goes last in the organization" do
     topics(:new_draft).update!(title: "Vacas")
 
     patch topic_url(topics(:new_draft)), params: { publish: true }
@@ -244,6 +296,51 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to topic_url(card)
     follow_redirect!
     assert_select ".card-new h2", "Vacas"
+    assert_select ".show-updated .unpublished", "Borrador"
+    assert_select "form[action='#{topic_publication_path(card)}'] button", "Publicar"
+
+    sign_in_as users(:ana)
+    get organization_url(organizations(:aldea))
+    assert_select ".entry", text: /Vacas/, count: 0
+    get topic_url(card)
+    assert_response :not_found
+  end
+
+  test "under a card, a note offers the assistant's proposal, every time it's opened" do
+    2.times do
+      get topic_url(topics(:papers))
+
+      assert_select ".card + dialog.offer[open] strong", "¿Querés que el asistente proponga mejoras generales?"
+      assert_select "dialog.offer form[action='#{topic_proposal_path(topics(:papers))}'] button", "Proponer"
+      assert_select "dialog.offer form[method=dialog] button.offer-x[aria-label=Cerrar]"
+    end
+  end
+
+  test "a card with nothing in it has no note" do
+    topics(:papers).blocks.destroy_all
+
+    get topic_url(topics(:papers))
+
+    assert_select "dialog.offer", 0
+  end
+
+  test "while a proposal waits, the card leads back to it" do
+    topics(:papers).propose(users(:mariano))
+
+    get topic_url(topics(:papers))
+
+    assert_select "dialog.offer strong", "El asistente tiene una propuesta para esta tarjeta."
+    assert_select "dialog.offer a[href='#{topic_proposal_path(topics(:papers))}']", "Ver propuesta"
+  end
+
+  test "a proposal has no form or page of its own: it opens beside its card" do
+    topics(:papers).propose(users(:mariano))
+    proposal = topics(:papers).proposal_copy
+
+    get topic_url(proposal)
+    follow_redirect!
+
+    assert_redirected_to topic_proposal_url(topics(:papers))
   end
 
   test "saving a copy goes back to the topic" do
@@ -282,5 +379,42 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
 
     get edit_topic_url(topics(:people).edit_draft)
     assert_select "body[data-depth='3']"
+  end
+
+  test "an unpublished card's page says so, with Publicar for its creator, and a published one has neither" do
+    get topic_url(topics(:idea))
+
+    assert_select ".show-updated .unpublished", "Borrador"
+    assert_select ".page-top form[action='#{topic_publication_path(topics(:idea))}'] button.add-card.publish", "Publicar"
+
+    get topic_url(topics(:shed))
+
+    assert_select ".unpublished", 0
+    assert_select "button.publish", 0
+  end
+
+  test "someone else's unpublished card isn't there, nor is a copy of it to edit" do
+    get topic_url(topics(:others_idea))
+    assert_response :not_found
+
+    assert_no_difference "Topic.count" do
+      post organization_topics_url(organizations(:bosque)), params: { original_id: topics(:others_idea).id }
+    end
+    assert_response :not_found
+
+    get edit_topic_url(topics(:others_idea).edit_draft)
+    assert_response :not_found
+  end
+
+  test "its creator edits an unpublished card like any other, and it stays unpublished" do
+    post organization_topics_url(organizations(:bosque)), params: { original_id: topics(:idea).id }
+    draft = topics(:idea).draft_copy
+    draft.update!(title: "Paneles solares")
+
+    patch topic_url(draft), params: { publish: true }
+
+    assert_redirected_to topic_url(topics(:idea))
+    assert_equal "Paneles solares", topics(:idea).reload.title
+    assert_not topics(:idea).published?
   end
 end

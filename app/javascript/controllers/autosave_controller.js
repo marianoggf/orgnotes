@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 // Saves a draft's form in the background: a moment after the last change, or right away for files. A draft lives
-// in the database, so what's on screen is what the assistant reads and what "Ver completo" saves.
+// in the database, so what's on screen is what the assistant reads and what "Guardar y ver completo" saves.
 const forms = new Set()
 
 export default class extends Controller {

@@ -9,7 +9,8 @@
   <div class="page-top">
     <%= link_to "← #{organization.name}", organization, class: "back", data: { action: "save-card#leave" } %>
     <%= render "topics/history", topic: @topic %>
-    <%# Three dots open the card's menu: "Ver completo" once the card has been saved, and "Eliminar tarjeta", which
+    <%= render "topics/publication", topic: @topic %>
+    <%# Three dots open the card's menu: "Guardar y ver completo" once the card has been saved, and "Eliminar tarjeta", which
         asks first in the modal. %>
     <div class="card-menu" data-controller="menu" data-action="keydown.esc@document->menu#close click@document->menu#closeOutside">
       <button class="card-more" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="<%= t(".more") %>"
@@ -52,8 +53,10 @@
       <% else %>
         <%= render "assistant/messages/question" %>
       <% end %>
+      <%# Opened from a button the widget offered, what you told it is already in the field, for you to send. %>
       <%= render layout: "shared/ai_field" do %>
-        <%= form.text_area :text, rows: 1, placeholder: t("topics.edit.instruct"), autocomplete: "off", id: nil,
+        <%= form.text_area :text, value: flash[:instruction], autofocus: flash[:instruction].present?, rows: 1,
+          placeholder: t("topics.edit.instruct"), autocomplete: "off", id: nil,
           aria: { label: t("topics.edit.instruction") }, data: { instruction_target: "input", action: "keydown.enter->instruction#enter" } %>
         <%# While it works, a × in the microphone's place stops it, and so does Esc. %>
         <%= tag.button icon(:remove), type: "button", class: "ai-field-stop", title: t("assistant.stop"), aria: { label: t("assistant.stop") },

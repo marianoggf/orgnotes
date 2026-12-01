@@ -1,10 +1,13 @@
 class TopicsController < ApplicationController
   before_action :set_topic, only: %i[ show edit update destroy ]
 
-  # "+ Agregar tarjeta" and the pencil: a draft to fill in, new or a copy of the topic to edit.
+  # "+ Agregar tarjeta" and the pencil: a draft to fill in, new or a copy of the topic to edit. From a button the
+  # widget offers, the instruction it carries waits in the form's field for the user to send (cut short, since the
+  # flash goes in the session's cookie).
   def create
     organization = Organization.find_by!(slug: params[:organization_id])
-    draft = params[:original_id] ? organization.topics.saved.find(params[:original_id]).edit_draft : organization.new_draft
+    draft = params[:original_id] ? organization.topics.saved.visible_to(Current.user).find(params[:original_id]).edit_draft : organization.new_draft(Current.user)
+    flash[:instruction] = params[:instruction].to_s.strip.first(1_000) if params[:instruction].present?
     redirect_to edit_topic_path(draft)
   end
 
@@ -12,15 +15,17 @@ class TopicsController < ApplicationController
     return redirect_to edit_topic_path(@topic) if @topic.draft?
 
     @organization = @topic.organization
+    @proposal = @topic.proposal_copy
   end
 
   def edit
     return redirect_to @topic unless @topic.draft?
+    return redirect_to topic_proposal_path(@topic.original) if @topic.proposal?
 
     @conversation = @topic.conversations.find_by(user: Current.user)
   end
 
-  # Four things: a new position (dragging it in the organization's list), "Ver completo" (publish), the draft's
+  # Four things: a new position (dragging it in the organization's list), "Guardar y ver completo" (publish), the draft's
   # title as it's typed, or the draft's kind picked from its pill, which comes back redrawn.
   def update
     if params[:position]
@@ -46,8 +51,10 @@ class TopicsController < ApplicationController
   end
 
   private
+    # Someone else's unpublished card, or a draft of one, isn't there for anyone but its creator.
     def set_topic
       @topic = Topic.find(params[:id])
+      raise ActiveRecord::RecordNotFound unless @topic.visible_to?(Current.user)
     end
 
     def publish

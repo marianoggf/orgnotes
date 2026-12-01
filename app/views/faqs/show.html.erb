@@ -1,0 +1,45 @@
+<%# The frequent questions ("Lista simple", picked from 3 proposals, decision 55): a card listing them on the left, with
+    the welcome first, and one big card on the right showing the one picked. Every answer is in the page, hidden
+    until its question is clicked. An answer with more than text (the parts of a card, an animation) has a partial in
+    faqs/answers, shown between its text and the rest of it (more_html). %>
+<% content_for :title, t(".title") %>
+<% part = part_of_day %>
+<%= turbo_stream_from Current.user, :faq %>
+
+<div class="company faq" data-controller="faq">
+  <div class="page-top"><%= link_to t(".back"), root_path, class: "back" %><%= render "shared/me" %></div>
+  <h1><%= t(".title") %></h1>
+
+  <div class="faq-layout">
+    <nav class="faq-side card" aria-label="<%= t(".title") %>">
+      <a class="faq-link on" href="#bienvenida" data-faq-target="link" data-faq-id-param="bienvenida" data-action="faq#show"><%= t(".welcome.label") %></a>
+      <hr class="faq-divider">
+      <% t(".questions").each_key do |key| %>
+        <a class="faq-link" href="#<%= key %>" data-faq-target="link" data-faq-id-param="<%= key %>" data-action="faq#show"><%= t(".questions.#{key}.question") %></a>
+      <% end %>
+    </nav>
+
+    <div class="faq-content card">
+      <article class="faq-panel faq-welcome on" data-faq-target="panel" data-id="bienvenida">
+        <div class="faq-sky" data-part="<%= part %>">
+          <%= render "organizations/cordillera", part: part %>
+          <p class="greeting"><%= t("organizations.index.greeting.#{part}") %></p>
+        </div>
+        <h2><%= t(".welcome.title") %></h2>
+        <div class="faq-answer"><%= t(".welcome.body_html") %></div>
+      </article>
+      <% t(".questions").each_key do |key| %>
+        <article class="faq-panel" data-faq-target="panel" data-id="<%= key %>">
+          <h2><%= t(".questions.#{key}.question") %></h2>
+          <div class="faq-answer">
+            <%= faq_t(".questions.#{key}.answer_html") %>
+            <%= render "faqs/answers/#{key}" if lookup_context.exists?(key, [ "faqs/answers" ], true) %>
+            <%= faq_t(".questions.#{key}.more_html", default: "") %>
+          </div>
+        </article>
+      <% end %>
+    </div>
+  </div>
+
+  <%= render "assistant/widget", placeholder: t("assistant.faq_placeholder") %>
+</div>

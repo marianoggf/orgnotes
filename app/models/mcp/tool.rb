@@ -1,0 +1,90 @@
+# What the connector's tools share: who's calling, since they read and change only the cards that user sees, and the
+# app's address, for the cards' links. Each tool has its `definition` for tools/list and `call(arguments)`, which
+# returns the text Claude reads, or raises MCP::Tools::Error saying what to fix. Block content takes the in-app
+# assistant's schema (Assistant::Tools::CONTENT), for the same types (Assistant::Tools::WRITABLE).
+class MCP::Tool
+  def initialize(user, base_url)
+    @user = user
+    @base_url = base_url
+  end
+
+  # list_organizations, create_card…: its class's name.
+  def name
+    self.class.name.demodulize.underscore
+  end
+
+  private
+    def cards
+      Topic.saved.visible_to(@user)
+    end
+
+    def organization(slug)
+      Organization.find_by(slug: slug.to_s) ||
+        raise(MCP::Tools::Error, "There's no company \"#{slug}\". The organization_ids are: #{Organization.alphabetically.pluck(:slug).join(", ")}.")
+    end
+
+    def card(id)
+      cards.find_by(id: id.to_s) ||
+        raise(MCP::Tools::Error, "There's no card #{id} that #{@user.name} can see. Someone else's unpublished cards can't be seen or changed.")
+    end
+
+    def kind(name)
+      return Kind.ordered.first if name.blank?
+
+      Kind.find_by(name: name.to_s) || raise(MCP::Tools::Error, "There's no kind \"#{name}\". The kinds are: #{kind_names.join(", ")}.")
+    end
+
+    # The objects in a list Claude sent, like a card's blocks or the changes to it.
+    def objects(arguments, key)
+      list = arguments[key] || []
+      raise MCP::Tools::Error, "\"#{key}\" is a list of objects." unless list.is_a?(Array) && list.all?(Hash)
+
+      list
+    end
+
+    def kind_names
+      Kind.ordered.pluck(:name)
+    end
+
+    def block_schema
+      { type: "object", additionalProperties: false, required: %w[ type ],
+        properties: { type: { type: "string", enum: Assistant::Tools::WRITABLE }, **Assistant::Tools::CONTENT } }
+    end
+
+    # A new block on `topic`, not saved, from what Claude wrote for it.
+    def new_block(topic, input)
+      type = input["type"].to_s
+      unless Assistant::Tools::WRITABLE.include?(type)
+        raise MCP::Tools::Error, "\"#{type}\" isn't a type of block you can write. They are: #{Assistant::Tools::WRITABLE.join(", ")}."
+      end
+
+      block = topic.blocks.new(type: Block.class_for(type).name)
+      block.assistant_content = input
+      raise MCP::Tools::Error, "A #{type} block takes its content in \"#{block.shape}\", and it was empty." if block.empty?
+
+      block
+    end
+
+    def card_url(topic)
+      @base_url + Rails.application.routes.url_helpers.topic_path(topic)
+    end
+
+    # A card the way the connector reads it, with its blocks' ids to change them.
+    def card_json(topic)
+      {
+        card_id: topic.id, organization_id: topic.organization.slug, organization: topic.organization.name, title: topic.title,
+        kind: topic.kind.name, published: topic.published?, **(topic.creator ? { created_by: topic.creator.name } : {}),
+        updated: topic.updated_at.to_date.iso8601, url: card_url(topic),
+        blocks: topic.blocks.map { |block| { block_id: block.id, **block.to_assistant } }
+      }
+    end
+
+    # What to tell the user about where a card stands, after creating or changing it.
+    def standing(topic)
+      if topic.published?
+        "It's published: everyone sees it. Its link: #{card_url(topic)}"
+      else
+        "It's unpublished: only #{@user.name} sees it, until they press \"Publicar\" on its page. Its link: #{card_url(topic)}"
+      end
+    end
+end

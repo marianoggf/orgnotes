@@ -22,20 +22,25 @@ class Organization < ApplicationRecord
     slug
   end
 
-  # A draft for a new topic. One left untouched from before is used again, so opening the form and leaving
-  # doesn't pile up empty drafts.
-  def new_draft
-    topics.where(draft: true, original: nil, title: "").where.missing(:blocks).first || topics.create!(draft: true)
+  # A draft for a new topic, `creator`'s and unpublished, like the card it makes (decision 65). One of theirs left
+  # untouched from before is used again, so opening the form and leaving doesn't pile up empty drafts.
+  def new_draft(creator)
+    topics.where(draft: true, original: nil, title: "", creator: creator).where.missing(:blocks).first ||
+      topics.create!(draft: true, published: false, creator: creator)
   end
 
-  # The organization the way the assistant reads it: its profile, then every saved topic, in order.
-  # Its profile and saved topics, the way the assistant reads them, leaving out the topic `except` names.
-  def to_assistant(except: nil)
+  # The organization the way the assistant reads it: its profile, then every saved topic `user` sees, in order (their
+  # own unpublished ones too), leaving out the topic `except` names.
+  def to_assistant(user:, except: nil)
+    profile.merge(topics: topics.saved.visible_to(user).where.not(id: except).ordered.includes(:kind, blocks: { files_attachments: :blob }).map(&:to_assistant))
+  end
+
+  # Its profile, the way the assistant and the connector read it.
+  def profile
     {
       organization_id: slug, name: name, initials: initials, tagline: tagline, subtitle: subtitle, badge: badge,
       industry: industry, city: city, founded: founded, employees: employees, stage: stage, website: website,
-      tags: tags, cuit: cuit, legal_name: legal_name, address: address, updated: updated_at.to_date.iso8601,
-      topics: topics.saved.where.not(id: except).ordered.includes(:kind, blocks: { files_attachments: :blob }).map(&:to_assistant)
+      tags: tags, cuit: cuit, legal_name: legal_name, address: address, updated: updated_at.to_date.iso8601
     }
   end
 

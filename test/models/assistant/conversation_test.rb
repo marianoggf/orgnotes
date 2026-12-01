@@ -86,9 +86,44 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
 
     with_ai_model("opus") { @questions.reply_to(instruction) }
 
-    assert_equal %w[ read_organization request_file web_search ], fake.requests.first[:tools].map { |tool| tool[:name] }
+    assert_equal %w[ read_organization request_file offer_card web_search ], fake.requests.first[:tools].map { |tool| tool[:name] }
     assert_match "$1.200.000", @questions.messages.where(role: "user").last.content.first["content"]
     assert_equal "Bosque alquila un galpón.", @questions.messages.last.text
+  end
+
+  test "told something the cards don't have, its answer carries a button per card it offers, opening its form with the instruction" do
+    instruction = @questions.ask("El contador ahora es Juan Pérez, y compramos un tractor")
+    claude_answers(@questions,
+      claude_message(:tool_use,
+        { type: "tool_use", id: "t1", name: "offer_card", input: { topic_id: topics(:people).id.to_s, instruction: "Agregá que el contador es Juan Pérez" } },
+        { type: "tool_use", id: "t2", name: "offer_card", input: { topic_id: topics(:people).id.to_s, instruction: "Otra vez" } },
+        { type: "tool_use", id: "t3", name: "offer_card", input: { topic_id: topics(:shed).id.to_s, instruction: "De otra empresa" } },
+        { type: "tool_use", id: "t4", name: "offer_card", input: { instruction: "Anotá que compramos un tractor" } }),
+      claude_message(:end_turn, { type: "text", text: "Las tarjetas no lo dicen." }))
+
+    streams = capture_turbo_stream_broadcasts(@questions.stream) { @questions.reply_to(instruction) }
+
+    bubble = streams.sole
+    assert_equal "Las tarjetas no lo dicen.", bubble.css(".ai-it").children.first.text
+    forms = bubble.css(".ai-it .ai-offers form[action='/organizations/aldea/topics']")
+    assert_equal [ "Actualizar «Con quién hablar»", "Crear tarjeta" ], forms.map { |form| form.at_css("button.ai-offer").text }
+    assert_equal [ topics(:people).id.to_s, nil ], forms.map { |form| form.at_css("input[name=original_id]")&.[]("value") }
+    assert_equal [ "Agregá que el contador es Juan Pérez", "Anotá que compramos un tractor" ], forms.map { |form| form.at_css("input[name=instruction]")["value"] }
+  end
+
+  test "an answer to a plain question, or to an earlier message's offers, carries no buttons" do
+    instruction = @questions.ask("Compramos un tractor")
+    claude_answers(@questions,
+      claude_message(:tool_use, { type: "tool_use", id: "t1", name: "offer_card", input: { instruction: "Anotá el tractor" } }),
+      claude_message(:end_turn, { type: "text", text: "No está." }))
+    @questions.reply_to(instruction)
+    assert_equal 1, @questions.messages.last.offers.size
+
+    instruction = @questions.ask("¿Quién firma?")
+    claude_answers(@questions, claude_message(:end_turn, { type: "text", text: "Ana." }))
+    streams = capture_turbo_stream_broadcasts(@questions.stream) { @questions.reply_to(instruction) }
+
+    assert_empty streams.sole.css(".ai-offers")
   end
 
   test "a file request waits for the file, which goes back with the answer" do
@@ -376,6 +411,14 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
     assert_match "You help the user fill in a card", Assistant::Prompt.new(@form).to_s
   end
 
+  test "the prompt has the user's own unpublished cards, marked, and never someone else's" do
+    conversation = Assistant::Conversation.create!(user: users(:mariano), organization: organizations(:bosque))
+    prompt = Assistant::Prompt.new(conversation).to_s
+
+    assert_match %("title":"Una idea suelta","kind":"General","updated":"#{Date.current.iso8601}","unpublished":true), prompt
+    assert_no_match "La idea de Ana", prompt
+  end
+
   test "from the card's field, the run shows its steps in the bar, then empties it: the answer isn't shown" do
     conversation = @form
     instruction = conversation.ask("Una lista de tareas")
@@ -392,5 +435,78 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
     assert_equal "done", bars.last.css(".instruction-bar").first["data-state"]
     assert_no_match "Descartar", bars.last.to_html
     assert streams.none? { |stream| stream["target"] == "assistant_thread" }
+  end
+
+  test "on a proposal, what the assistant changes stays on the proposal and draws it again, and the card isn't saved" do
+    card = topics(:about)
+    instruction = card.propose(users(:mariano))
+    conversation = instruction.conversation
+    proposal = card.proposal_copy
+    text = proposal.blocks.first
+    claude_answers(conversation,
+      claude_message(:tool_use,
+        { type: "tool_use", id: "t1", name: "replace_block", input: { block_id: text.id.to_s, text: "Engordan ganado en Mendoza." } },
+        { type: "tool_use", id: "t2", name: "set_title", input: { title: "Engorde" } }),
+      claude_message(:end_turn, { type: "text", text: "Ordené el texto." }))
+
+    streams = capture_turbo_stream_broadcasts(conversation.stream) { conversation.reply_to(instruction) }
+
+    assert_equal [ "Engorde", "Engordan ganado en Mendoza." ], [ proposal.reload.title, text.reload.content ]
+    assert_equal [ "A qué se dedican", "Engorde de ganado en un campo de Mendoza." ], [ card.reload.title, card.blocks.first.content ]
+    assert_empty card.versions
+    redrawn = streams.select { |stream| stream["target"] == "proposal_card" }
+    assert_equal 3, redrawn.size
+    assert_equal "Engorde", redrawn.last.css("h2.proposed").text
+    assert_equal "done", streams.select { |stream| stream["target"] == "instruction_bar" }.last.css(".instruction-bar").first["data-state"]
+    assert streams.none? { |stream| stream["target"].in?(%w[ blocks topic_title card_history ]) }
+  end
+
+  test "on a proposal, the card's message is the proposal as it is, and the card stays out of the system prompt" do
+    instruction = topics(:about).propose(users(:mariano))
+    prompt = Assistant::Prompt.new(instruction.conversation).to_s
+
+    assert_match "<card>", instruction.content.last["text"]
+    assert_match "You propose improvements to a saved card", prompt
+    assert_no_match "Engorde de ganado en un campo de Mendoza.", prompt
+    assert_match "Con quién hablar", prompt
+  end
+
+  test "a proposal keeps the card's pictures, videos and documents" do
+    instruction = topics(:papers).propose(users(:mariano))
+    conversation = instruction.conversation
+    picture = topics(:papers).proposal_copy.blocks.find { |block| block.is_a?(Block::Picture) }
+    claude_answers(conversation,
+      claude_message(:tool_use, { type: "tool_use", id: "t1", name: "remove_block", input: { block_id: picture.id.to_s } }),
+      claude_message(:end_turn, { type: "text", text: "No pude." }))
+
+    conversation.reply_to(instruction)
+
+    result = conversation.messages.where(role: "user").last.content.first
+    assert result["is_error"]
+    assert_match "can't be removed", result["content"]
+    assert Block.exists?(picture.id)
+  end
+
+  test "on the frequent questions it answers from them alone, with no tools, and points to a question as a link" do
+    conversation = Assistant::Conversation.create!(user: users(:mariano))
+    instruction = conversation.ask("¿Cómo recupero algo que borré?")
+    fake = claude_answers(conversation, claude_message(:end_turn, { type: "text", text: "Mirá [[recover]], y [[nope]]." }))
+
+    streams = capture_turbo_stream_broadcasts([ users(:mariano), :faq ]) do
+      with_ai_model("opus") { conversation.reply_to(instruction) }
+    end
+
+    request = fake.requests.first
+    assert_not request.key?(:tools)
+    system = request[:system_].first[:text]
+    assert_match "[[recover]] Borré o cambié algo sin querer, ¿lo puedo recuperar?", system
+    assert_match "todas las noches se hace una copia de seguridad", system
+    assert_match "Archivos protegidos por la misma sesión.", system
+    assert_no_match "Aldea", system
+    assert_no_match "%{", system
+    bubble = streams.last.css(".ai-it").first
+    assert_equal "#recover", bubble.css("a.ai-faq-link").first["href"]
+    assert_equal "Borré o cambié algo sin querer, ¿lo puedo recuperar?", bubble.css("a").text
+    assert_match "[[nope]]", bubble.text
   end
 end

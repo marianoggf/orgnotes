@@ -14,16 +14,38 @@
     <%= button_to organization_topics_path(@organization), params: { original_id: @topic.id }, class: "add-card show-edit", aria: { label: t(".edit", title: title) } do %>
       <%= edit_icon %><span><%= t(".edit_button") %></span>
     <% end %>
+    <% unless @topic.published? %>
+      <%= button_to t(".publish"), topic_publication_path(@topic), class: "add-card publish" %>
+    <% end %>
     <%= render "shared/me" %>
   </div>
 
+  <%# Just published: a toast says so, and goes on its own (decision 65). %>
+  <% if flash[:published] %>
+    <p class="toast" role="status"><%= icon(:check) %><%= t(".published") %></p>
+  <% end %>
   <section class="card section <%= "card-new" if flash[:fresh] == @topic.id %>">
     <h2><%= title %></h2>
-    <p class="updated show-updated"><%= t(".updated", ago: ago(@topic.updated_at)) %></p>
+    <p class="updated show-updated"><%= t(".updated", ago: ago(@topic.updated_at)) %><% unless @topic.published? %> · <span class="unpublished"><%= t("topics.unpublished") %></span><% end %></p>
     <% @topic.blocks.each do |block| %>
       <div class="card-part"><%= render "blocks/#{block.type_key}", block: block %></div>
     <% end %>
   </section>
+
+  <% if @proposal || @topic.blocks.any? %>
+    <%# Under the card, a note offers the assistant's proposal (decision 63); while one waits, it leads back to it. %>
+    <dialog class="offer" open aria-label="<%= t(@proposal ? ".offer_waiting" : ".offer") %>">
+      <%= icon(:spark) %>
+      <% if @proposal %>
+        <div class="offer-text"><strong><%= t(".offer_waiting") %></strong></div>
+        <%= link_to t(".offer_see"), topic_proposal_path(@topic), class: "btn" %>
+      <% else %>
+        <div class="offer-text"><strong><%= t(".offer") %></strong><span><%= t(".offer_what") %></span></div>
+        <%= button_to t(".offer_go"), topic_proposal_path(@topic), class: "btn", form: { style: "display: contents" } %>
+      <% end %>
+      <form method="dialog"><%= tag.button icon(:remove), class: "offer-x", title: t(".offer_close"), aria: { label: t(".offer_close") } %></form>
+    </dialog>
+  <% end %>
 
   <%= render layout: "shared/modal", locals: { id: "picture-modal", title: "", style: "width: min(980px, 100vw - 32px)" } do %>
     <div class="modal-body"><img class="pic-big" alt="" data-modal-target="picture"></div>

@@ -1,0 +1,24 @@
+<%# The welcome (decision 56), until it's closed. The sun asks, and you answer from two bubbles of your own: yes goes to the frequent questions, like its link; no is its ×. Closing it
+    saves that, then the sun teases, with no ×, and points at the frequent questions in your menu; 3 seconds later
+    the only ways out are that menu item and the ×, which sends the sun back. Without JavaScript it's only the first bubble, and its × closes it. %>
+<div class="welcome" data-bubble="ask" role="note">
+  <p><%= t(".ask_html", link: link_to(t(".link"), welcome_path(to: "faq"), data: { turbo_method: :delete })) %></p>
+  <%= button_to "×", welcome_path, method: :delete, class: "welcome-close", aria: { label: t(".close") },
+    form: { data: { action: "welcome#close" } } %>
+  <%# Your answers, as you: bubbles out of your circle. Yes is the link; no is the ×. %>
+  <div class="welcome-replies">
+    <div class="welcome-reply">
+      <%= avatar_for(Current.user) %>
+      <%= link_to t(".yes"), welcome_path(to: "faq"), class: "welcome-say", data: { turbo_method: :delete } %>
+    </div>
+    <div class="welcome-reply">
+      <%= avatar_for(Current.user) %>
+      <%= button_to t(".no"), welcome_path, method: :delete, class: "welcome-say", form: { data: { action: "welcome#close" } } %>
+    </div>
+  </div>
+</div>
+<div class="welcome" data-bubble="tease"><p><%= t(".tease") %></p></div>
+<div class="welcome" data-bubble="point" data-welcome-target="point">
+  <p><%= t(".point") %></p>
+  <button type="button" class="welcome-close" aria-label="<%= t(".close") %>" data-action="welcome#goBack">×</button>
+</div>
