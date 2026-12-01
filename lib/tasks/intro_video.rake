@@ -8,4 +8,9 @@ namespace :intro_video do
     puts format("The video lasts %.1fs", video.length)
     abort "That is over the #{IntroVideo::LONGEST} seconds it may last: shorten what it says" if video.length > IntroVideo::LONGEST
   end
+
+  desc "Mix the introductory video's voice and music again, after changing the music or how loud it is"
+  task mix: :environment do
+    IntroVideo.new.mix
+  end
 end

@@ -9,14 +9,15 @@ for recording the voice again.
 
 1. Open "Preguntas frecuentes" from the avatar menu.
    → Under "Acá te contamos cómo se usa todo esto", the video stands on its first scene: three made-up companies
-   and "un papel", "un mail", "la cabeza de alguno" crossed out, under a round play button. The bar says
-   "0:00 / 1:08".
+   and, crossed out, where all this was kept before ("un papel", "un grupo de WhatsApp", "un mail", "la cabeza de
+   alguno"), under a round play button. The bar says "0:00" and how long the video is, under a minute and a half.
 2. Press play, with the sound on.
-   → The voice starts with "Hola. Esto es Empresas", and each sentence shows under the picture while it is said.
+   → The voice starts with "Hola, familia", and each sentence shows under the picture while it is said.
    TODO: try listening to it — would add what the voice has to sound like (Cozzetti, from Argentina, at an even
-   volume). It was run with the sound off, and the words were checked against a transcription.
+   volume) and the music under it (quiet, never over the voice, fading out at the end). It was run with the sound
+   off; the words were checked against a transcription, and the music's level against the voice's by measuring.
 3. Let it run through the first three scenes.
-   → The picture follows the voice: the companies come in at "acá", a card gets its title while the voice says to
+   → The picture follows the voice: the companies come in at "app", a card gets its title while the voice says to
    give it one, and the assistant writes the tasks while the voice says it writes for you. The page under the video
    doesn't move.
 4. Click the bar near its middle.

@@ -3,7 +3,9 @@ require "test_helper"
 class IntroVideoTest < ActiveSupport::TestCase
   setup do
     @folder = Pathname.new(Dir.mktmpdir)
-    @video = IntroVideo.new(audio: @folder.join("audio/voice.mp3"), timeline: @folder.join("voice.json"))
+    @video = IntroVideo.new(audio: @folder.join("audio/video.mp3"), timeline: @folder.join("voice.json"),
+      spoken: @folder.join("spoken/voice.mp3"))
+    @video.define_singleton_method(:mix) { @mixed = true }
   end
 
   teardown { @folder.rmtree }
@@ -14,6 +16,26 @@ class IntroVideoTest < ActiveSupport::TestCase
 
   test "the video lasts no more than a minute and a half" do
     assert_operator IntroVideo.new.length, :<=, IntroVideo::LONGEST
+  end
+
+  test "the audio the page plays is as long as the voice it was mixed from" do
+    assert_in_delta IntroVideo.new.length, IntroVideo::AUDIO.size.to_f / IntroVideo::BYTES_A_SECOND, 0.2,
+      "The voice changed and the audio didn't: mix them again with bin/rails intro_video:mix"
+    assert_in_delta IntroVideo::SPOKEN.size, IntroVideo::AUDIO.size, 0.2 * IntroVideo::BYTES_A_SECOND
+  end
+
+  test "the music lasts as long as the video may" do
+    assert_operator IntroVideo::MUSIC.size / IntroVideo::BYTES_A_SECOND, :>=, IntroVideo::LONGEST
+  end
+
+  test "mixing puts the music under the voice, in an audio as long as the voice" do
+    skip "needs ffmpeg" unless system("ffmpeg", "-version", out: File::NULL, err: File::NULL)
+    audio = @folder.join("audio/video.mp3")
+
+    IntroVideo.new(audio: audio).mix
+
+    assert_in_delta IntroVideo.new.length, audio.size.to_f / IntroVideo::BYTES_A_SECOND, 0.2
+    assert_not_equal IntroVideo::SPOKEN.binread, audio.binread
   end
 
   test "its scenes are the script's, one after the other from the start to the end" do
@@ -35,7 +57,8 @@ class IntroVideoTest < ActiveSupport::TestCase
     @video.record
 
     assert_equal @video.script.values.pluck(:says).join("\n\n"), said
-    assert_equal "a" * 32_000, @folder.join("audio/voice.mp3").read
+    assert_equal "a" * 32_000, @folder.join("spoken/voice.mp3").read
+    assert @video.instance_variable_get(:@mixed), "the music goes under the new voice"
     assert @video.recorded?
     assert_equal 2.0, @video.length
     first, second = @video.scenes.first(2)
@@ -51,7 +74,7 @@ class IntroVideoTest < ActiveSupport::TestCase
     timeline = @folder.join("voice.json")
     timeline.write(timeline.read.sub(@video.script.values.first[:says].to_json, "Otra cosa.".to_json))
 
-    assert_not IntroVideo.new(audio: @folder.join("audio/voice.mp3"), timeline: timeline).recorded?
+    assert_not IntroVideo.new(timeline: timeline).recorded?
   end
 
   test "without a recording there is no video" do

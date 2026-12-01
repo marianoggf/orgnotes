@@ -4,12 +4,19 @@
 #
 # What the voice says is in the locale (faqs.show.video.scenes), a title and a "says" for each scene. The voice is
 # recorded once with ElevenLabs (elevenlabs.api_key in the credentials) by `bin/rails intro_video:record`, which
-# writes the audio and, beside it, when every word is said (the timeline). The scenes hang their moves on those
-# words (IntroVideo::Scene#at), so a new recording needs no retiming. The page only shows the video while the
-# recording says what the locale says.
+# keeps the voice, when every word is said (the timeline), and the audio the page plays: the voice over quiet music,
+# mixed with ffmpeg. The scenes hang their moves on those words (IntroVideo::Scene#at), so a new recording needs no
+# retiming. The page only shows the video while the recording says what the locale says.
 class IntroVideo
+  # What the page plays: the voice over the music.
   AUDIO = Rails.root.join("app/assets/audio/intro_video.mp3")
   TIMELINE = Rails.root.join("config/intro_video.json")
+  # What the audio is mixed from, out of the assets so neither is served alone: the voice as ElevenLabs spoke it, and
+  # a track from Pixabay cut to a little over the longest the video may last.
+  SPOKEN = Rails.root.join("lib/intro_video/voice.mp3")
+  MUSIC = Rails.root.join("lib/intro_video/music.mp3")
+  # How loud the music plays, of 1: well under the voice, and it gives way further while the voice speaks.
+  MUSIC_VOLUME = 0.10
   # "Cozzetti", a voice of Mariano's own ElevenLabs account, on the model it sounds best with.
   VOICE = "QU8mpYJTNy1gqtUXAbjo"
   MODEL = "eleven_v4"
@@ -19,8 +26,8 @@ class IntroVideo
   # The video never runs longer than this many seconds.
   LONGEST = 90
 
-  def initialize(audio: AUDIO, timeline: TIMELINE)
-    @audio, @timeline = audio, timeline
+  def initialize(audio: AUDIO, timeline: TIMELINE, spoken: SPOKEN)
+    @audio, @timeline, @spoken = audio, timeline, spoken
   end
 
   # What each scene says and its title, by the scene's key, in the order they play.
@@ -47,19 +54,39 @@ class IntroVideo
     timeline["length"]
   end
 
-  # Speaks the script and keeps the audio and its timeline. All of it in one request, so the voice reads it as one
-  # text, with a pause between scenes.
+  # Speaks the script, keeps the voice and its timeline, and mixes the audio. All of it in one request, so the voice
+  # reads it as one text, with a pause between scenes.
   def record
     text = script.values.pluck(:says).join("\n\n")
     answer = speak(text)
-    audio = Base64.decode64(answer.fetch("audio_base64"))
+    voice = Base64.decode64(answer.fetch("audio_base64"))
     starts, ends = answer.fetch("alignment").values_at("character_start_times_seconds", "character_end_times_seconds")
     raise "ElevenLabs timed #{starts.size} characters of the #{text.size} sent" unless starts.size == text.size
 
-    @audio.dirname.mkpath
-    @audio.binwrite(audio)
-    @timeline.write(document(starts, ends, (audio.bytesize.to_f / BYTES_A_SECOND).round(3)))
+    @spoken.dirname.mkpath
+    @spoken.binwrite(voice)
+    @timeline.write(document(starts, ends, (voice.bytesize.to_f / BYTES_A_SECOND).round(3)))
     @recorded = nil
+    mix
+  end
+
+  # Puts the music under the voice and keeps it as the audio the page plays, as long as the voice and in its format.
+  # The voice is brought to -16 LUFS; the music fades in, gives way while the voice speaks and fades out with it.
+  # Run alone (`bin/rails intro_video:mix`) after changing the music or how loud it is: the voice isn't spoken again.
+  def mix
+    graph = [
+      "[0:a]loudnorm=I=-16:TP=-1.5:LRA=11,aresample=44100,aformat=sample_rates=44100:channel_layouts=stereo,asplit[voice][key]",
+      "[1:a]aformat=sample_rates=44100:channel_layouts=stereo,atrim=0:#{length},volume=#{MUSIC_VOLUME}," \
+        "afade=t=in:d=2.5,afade=t=out:st=#{(length - 4).round(3)}:d=4[music]",
+      "[music][key]sidechaincompress=threshold=0.04:ratio=4:attack=30:release=600[under]",
+      "[voice][under]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[audio]"
+    ].join(";")
+
+    @audio.dirname.mkpath
+    mixed = system("ffmpeg", "-y", "-loglevel", "error", "-i", @spoken.to_s, "-i", MUSIC.to_s, "-filter_complex", graph,
+      "-map", "[audio]", "-t", length.to_s, "-c:a", "libmp3lame", "-b:a", "128k", "-ar", "44100", @audio.to_s)
+    raise "Mixing the voice and the music needs ffmpeg (brew install ffmpeg)" if mixed.nil?
+    raise "ffmpeg couldn't mix #{@spoken} and #{MUSIC}" unless mixed
   end
 
   private

@@ -212,10 +212,11 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
 
     get faq_url
 
+    intro = I18n.t("faqs.show.video.intro")
     assert_select ".intro-video-scene" do |scenes|
       assert_select scenes[0], ".intro-video-home .row-name", "El Ombú"
-      assert_select scenes[0], ".intro-video-before li", 3
-      assert_select scenes[0], ".intro-video-move[style^='--at: ']", 6
+      assert_select scenes[0], ".intro-video-before li", intro[:before].size
+      assert_select scenes[0], ".intro-video-move[style^='--at: ']", intro[:companies].size + intro[:before].size
       assert_select scenes[1], ".faq-demo-add"
       assert_select scenes[2], ".faq-demo-assistant"
       assert_select scenes[3], ".faq-demo-search"

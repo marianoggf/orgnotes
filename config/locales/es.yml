@@ -369,8 +369,8 @@ es:
           intro:
             title: Empresas
             says: >-
-              Hola. Esto es Empresas: acá vive todo lo de las empresas de la familia. Lo que antes estaba en un
-              papel, en un mail o en la cabeza de alguno.
+              Hola, familia! En esta app vive todo lo de las empresas de la familia. Lo que antes estaba en un papel,
+              en uno de los miles de grupos de WhatsApp, en un mail o en la cabeza de alguno.
           cards:
             title: Las tarjetas
             says: >-
@@ -380,13 +380,13 @@ es:
           assistant:
             title: El asistente escribe por vos
             says: >-
-              ¿Te da fiaca escribir? Pedíselo al asistente: le decís lo que querés, como a una persona, y lo escribe
+              ¿Te da paja escribir? Pedíselo al asistente: le decís lo que querés, como a una persona, y lo escribe
               por vos. Y si hizo cualquiera, tocás Deshacer y acá no pasó nada.
           search:
             title: El buscador
             says: >-
-              Para encontrar algo no hace falta acordarse la palabra exacta, cabeza de termo. Preguntale al buscador
-              como hablás, y te trae las tarjetas que sirven, con el porqué.
+              Para encontrar algo no hace falta acordarse nada exactamente. Preguntale al buscador como hablás, y te
+              trae las tarjetas que sirven, con el porqué.
           widget:
             title: Preguntale al asistente
             says: >-
@@ -400,7 +400,8 @@ es:
           outro:
             title: Preguntas frecuentes
             says: >-
-              Lo demás está en las preguntas frecuentes, en esta misma página. Dale, andá a cargar algo, salame.
+              Lo demás está en las preguntas frecuentes, en esta misma página o le preguntás al Mariano, total le
+              encanta que le rompas las pelotas. Suerte. Mauricio come trabajas de 22 pesos.
         # The intro's picture: the home page with made-up companies, and where things were kept before.
         intro:
           companies:
@@ -415,6 +416,7 @@ es:
               industry: Comercio
           before:
             - un papel
+            - un grupo de WhatsApp
             - un mail
             - la cabeza de alguno
       # Each question's answer_html, then its partial in faqs/answers if it has one, then more_html. They can show

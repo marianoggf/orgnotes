@@ -1580,9 +1580,9 @@ a made-up subject, with two voices, before building it.
 - **The page only shows the video while the recording says what the locale says.** A test fails when they differ
   and names the task to run.
 - **No more than 90 seconds** (> "No más de 90 segundos"): the task refuses a longer recording and a test checks it.
-  It runs 69 now.
+  It runs 74 now.
 - **Rioplatense, with a couple of insults**, as the welcome's sun talks (56): > "Un par de insultos son muy
-  bienvenidos."
+  bienvenidos." What it says now is the owner's own rewrite of the first script, recorded as he wrote it.
 - **The audio is fetched whole before it plays**, once the welcome is on screen: served without byte ranges, as the
   development server does, it can't be jumped through.
 - **The stage is as tall as the tallest moment of any scene**, which the controller finds by running each scene
@@ -1590,7 +1590,14 @@ a made-up subject, with two voices, before building it.
 - Leaving the welcome for another question stops the voice; coming back, the video stands where it was.
 - With reduced motion the demos stand still, as they do in their answers, and the voice, the subtitles and the
   scenes go on.
-- No music.
+- **Quiet music under the voice** (> "ponele música"), mixed as his narrated videos are: a calm track from Pixabay
+  at a tenth of its volume, giving way further while the voice speaks, fading in over 2.5 seconds and out over the
+  last 4, with the voice brought to -16 LUFS. No credit for the track anywhere; its license asks for none.
+- **The page still plays one audio**, the voice already over the music, so the audio stays the clock and the
+  player didn't change. `IntroVideo#mix` makes it with ffmpeg from the voice as it was spoken and the track, both
+  kept in `lib/intro_video`, out of the assets so neither is served alone. Recording mixes at its end;
+  `bin/rails intro_video:mix` mixes alone, so another track or volume costs no new recording. ffmpeg is needed
+  only on the machine that records, never where the app runs.
 
 ## Standing rules that came out of all this
 
