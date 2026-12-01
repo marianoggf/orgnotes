@@ -370,11 +370,11 @@ es:
           intro:
             title: Empresas
             says: >-
-              ¡Hola, familia! Esta app viene a ayudarnos a organizar y centralizar la información de las empresas, que
-              muchas veces es difícil de encontrar o conciliar cuando está dispersa en distintos lugares. La propuesta
-              es que acá viva toda la información de las empresas de la familia. Lo que antes estaba en un papel, en
-              un documento de Word, en un PDF, en alguno de los miles de grupos de WhatsApp, en un mail o,
-              directamente, en la cabeza de alguno de nosotros, ahora va a estar acá.
+              ¡Hola, familia! La idea de esta app es ayudarnos a organizar y tener en un mismo lugar toda la
+              información de las empresas, que muchas veces cuesta encontrar o conciliar cuando está repartida por
+              distintos lugares. Lo que antes estaba en un papel, en un documento de Word, en un PDF, en alguno de los
+              miles de grupos de WhatsApp, en un mail o, directamente, en la cabeza de alguno de nosotros, ahora va a
+              estar acá.
           cards:
             title: Las tarjetas
             says: >-
@@ -438,7 +438,7 @@ es:
             title: Eso es todo
             says: >-
               Y ahí estamos, acá termina. Ahora andá y ponete a probar la app, agregá tarjetas y usala, que estuve
-              laburando como un choto en esto. No me hagas haber perdido el tiempo y la guita. ¡Chau! Andate.
+              laburando como un choto en esto. No me hagas haber perdido el tiempo y la guita. ¡Chau!
         # Under the home page of the first scene: where things were kept before.
         intro:
           before:

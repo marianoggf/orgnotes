@@ -1990,16 +1990,17 @@ html:has(.modal[open]) { overflow: hidden; }
 .intro-video-stage { --away: calc(100% + 44px); position: relative; display: grid; padding: 22px 22px 12px; cursor: pointer; user-select: none; }
 .intro-video-stage *, .intro-video-stage *::before, .intro-video-stage *::after { animation-play-state: paused !important; }
 .intro-video-scene {
-  --stretch: 1.04; --fade: .3s; grid-area: 1 / 1; align-self: start; min-width: 0; min-height: var(--tallest, 0px);
-  animation: var(--enters, intro-video-scene) var(--fade) both,
-    var(--leaves, none) var(--leaves-for, var(--slide)) var(--slide-ease) var(--leaves-at, var(--length)) forwards;
+  --stretch: 1.04; --fade: .6s; grid-area: 1 / 1; align-self: start; min-width: 0; min-height: var(--tallest, 0px);
+  animation: var(--enters, intro-video-scene) var(--enters-for, var(--fade)) var(--enters-ease, ease-in-out) both,
+    var(--leaves, none) var(--leaves-for, var(--slide)) var(--leaves-ease, var(--slide-ease)) var(--leaves-at, var(--length)) forwards;
 }
 /* A scene that doesn't slide away fades out as it ends, and the next fades in: never one cut to the other. The
-   last one stays. */
+   voice stops for as long as the two fades take (IntroVideo::BREATH), a breath between two parts. The last one
+   stays. */
 .intro-video-scene:not([data-leaves], :last-of-type) {
-  --leaves: intro-video-scene-out; --leaves-for: var(--fade); --leaves-at: calc(var(--length) - var(--fade));
+  --leaves: intro-video-scene-out; --leaves-for: var(--fade); --leaves-ease: ease-in-out; --leaves-at: calc(var(--length) - var(--fade));
 }
-.intro-video-scene[data-enters] { animation-duration: var(--slide); animation-timing-function: var(--slide-ease); }
+.intro-video-scene[data-enters] { --enters-for: var(--slide); --enters-ease: var(--slide-ease); }
 .intro-video-scene[data-enters=in] { --enters: intro-video-from-right; }
 .intro-video-scene[data-enters=out] { --enters: intro-video-from-left; }
 .intro-video-scene[data-leaves=in] { --leaves: intro-video-to-left; }
@@ -2092,6 +2093,22 @@ html:has(.modal[open]) { overflow: hidden; }
 }
 .intro-video-pile b { display: block; margin-bottom: 2px; font-size: 13.5px; color: var(--text); }
 .intro-video-pile b + span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+/* Before the pile, a padlock in the middle: it comes in open, shuts at --shuts with a ring going out from it, and
+   at --at, when the measures start to fall, it goes faint and stays behind them. */
+.intro-video-lock {
+  position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: 136px; height: 136px; margin: -68px 0 0 -68px;
+  border-radius: 50%; background: var(--h-bg); color: var(--h-fg);
+  animation: intro-video-pop .5s cubic-bezier(.2, .8, .2, 1) .3s both, intro-video-lock-away .6s ease var(--at) forwards;
+}
+.intro-video-lock::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 3px var(--h-fg); opacity: 0;
+  animation: intro-video-lock-ring .7s ease-out var(--shuts) forwards;
+}
+.intro-video-lock svg { width: 62px; height: 62px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.intro-video-lock path { animation: intro-video-lock-shut .3s cubic-bezier(.3, 1.4, .6, 1) var(--shuts) both; }
+@keyframes intro-video-lock-shut { from { transform: translateY(-3.5px); } }
+@keyframes intro-video-lock-ring { 0% { opacity: .5; scale: 1; } 100% { opacity: 0; scale: 1.6; } }
+@keyframes intro-video-lock-away { to { opacity: .18; scale: .85; } }
 /* Over the pile, dimmed, the list of questions as the page's sidebar has it: it shows small, whole, and grows from
    its foot (--zoom), so its end is what is left in the picture. The question there lights under the pointer and
    gives when it is pressed. */
@@ -2211,6 +2228,8 @@ html:has(.modal[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .intro-video-scene, .intro-video-move, .intro-video-scroll > div { animation: none; }
   .intro-video-side { animation: intro-video-side 0s var(--at) both; }
+  .intro-video-lock { animation: none; opacity: .18; }
+  .intro-video-lock::after, .intro-video-lock path { animation: none; }
   /* Nothing slides, so a scene that leaves doesn't stay in the picture. */
   .intro-video-stage { --slide: 0s; }
   .intro-video-cursor { display: none; }

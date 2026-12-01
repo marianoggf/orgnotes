@@ -6,6 +6,7 @@ class IntroVideoTest < ActiveSupport::TestCase
     @video = IntroVideo.new(audio: @folder.join("audio/video.mp3"), timeline: @folder.join("voice.json"),
       spoken: @folder.join("spoken/voice.mp3"))
     @video.define_singleton_method(:mix) { @mixed = true }
+    @video.define_singleton_method(:pause) { |cuts| @paused = cuts }
   end
 
   teardown { @folder.rmtree }
@@ -100,6 +101,26 @@ class IntroVideoTest < ActiveSupport::TestCase
     assert_in_delta 0.1 * first.says.size, first.at("$"), 0.001
     assert_in_delta 0.1 * (first.says.size + 1), second.start, 0.001, "a scene starts halfway through the pause before it"
     assert_in_delta 0.1, second.at(IntroVideo::Scene.plain(second.says.split.first)), 0.001
+  end
+
+  test "recording puts a breath in the voice where a scene fades into the next, and none where it slides" do
+    @video.define_singleton_method(:speak) { |text| IntroVideoTest.spoken(text) }
+
+    @video.record
+
+    scenes = @video.scenes
+    says = scenes.map(&:says)
+    # As it was spoken, a tenth of a second a character and two characters between scenes.
+    spoken = says.each_index.map { |index| 0.1 * (says.first(index).sum(&:size) + 2 * index) }
+    fades = scenes.each_index.select { |index| index > 0 && scenes[index].enters.nil? }
+    assert_equal fades.map { |index| (spoken[index] - 0.1).round(3) }, @video.instance_variable_get(:@paused), "the voice is cut halfway through those pauses"
+    scenes.each_with_index do |scene, index|
+      breaths = fades.count { |fade| fade <= index }
+      first = spoken[index] + breaths * IntroVideo::BREATH
+      assert_in_delta first, scene.start + scene.at(IntroVideo::Scene.plain(scene.says.split.first)), 0.002, "#{scene.key} is said after #{breaths} breaths"
+      next if index.zero?
+      assert_in_delta first - 0.1 - (fades.include?(index) ? IntroVideo::BREATH / 2 : 0), scene.start, 0.002, "#{scene.key} starts halfway through its pause"
+    end
   end
 
   test "a recording of other words is not the video's" do

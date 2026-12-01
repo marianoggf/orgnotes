@@ -283,6 +283,7 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
 
     privacy = I18n.t("faqs.show.questions.privacy")
     assert_select ".intro-video-scene" do |scenes|
+      assert_select scenes[7], ".intro-video-pile > .intro-video-lock[style*='--shuts: '] svg", 1, "a padlock before the pile"
       assert_equal privacy[:measures].pluck(:title), css_select(scenes[7], ".intro-video-pile li b").map(&:text)
       assert_select scenes[7], ".intro-video-pile li.intro-video-move[style*='--x: '][style*='--y: '][style*='--tilt: ']", privacy[:measures].size
       assert_equal [ "Bienvenida", *I18n.t("faqs.show.questions").values.pluck(:question) ], css_select(scenes[7], ".intro-video-side .faq-link").map(&:text),

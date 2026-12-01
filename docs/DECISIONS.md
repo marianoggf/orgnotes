@@ -1572,7 +1572,9 @@ a made-up subject, with two voices, before building it.
   … superponiéndose unas a otras, desordenadas, como para que parezca que son muchas"). It opens with his
   sentences, mended where they were typed in a hurry. The measures are the ones of the question about who sees
   all this, read from the locale, so a measure added there is in the pile; each lands and leans by its place in
-  the list.
+  the list. Before the pile there were seven seconds of an empty picture (> "en vez de tanto tiempo de vacío,
+  que aparezca un candado o algo"): a padlock shows there, open, shuts at "preocuparte" and stays behind the
+  pile, faint.
 - **It ends back on the home page** (> "Agregá una sesión de cierre que no sea cringe"), with the pointer on the
   first company; the last company's page slides back to it, as the app does. A line was written for him, and he
   wrote his own over it.
@@ -1585,8 +1587,12 @@ a made-up subject, with two voices, before building it.
   faster, and the page scrolls down after them in a window, blurred as a fast scroll is on video; at "aunque"
   it comes back up to the search's box in half a second. Moves of the video's own, in the scene's time.
 - **A scene never cuts to the next** (> "que haya un suave fade-out fade-in. Que no sea muy largo, pero ahora
-  es muy brusco el cambio"): one that doesn't slide away fades out over its last 0.3 seconds, and the next fades
-  in over as long. The slides between pages of the app stay.
+  es muy brusco el cambio"): one that doesn't slide away fades out as it ends, and the next fades in. The slides
+  between pages of the app stay. The fades were 0.3 seconds each, and then 0.6 (> "que el tiempo de fade-out y
+  fade-in sea más largo, como un respiro entre secciones"). The voice left no room for that: it stopped for as
+  little as 0.08 seconds between two scenes. So the recording puts 1.2 seconds of silence in the voice where
+  a scene fades into the next (`IntroVideo::BREATH`), the two fades one after the other, and the scene that
+  fades in starts halfway through them. Six breaths, seven seconds more.
 - **The scene on security ends on the page's own list of questions** (> "se muestre el sidebar del FAQ y haga
   zoom, baje al final, ponga un highlight en el botón … y simule un click"): the pile dims, the list shows over
   it as the sidebar has it, small and whole, and grows from its foot so its end is left in the picture; the
@@ -1672,7 +1678,7 @@ a made-up subject, with two voices, before building it.
   and names the task to run.
 - **No more than four minutes**: the task refuses a longer recording and a test checks it. It was 90 seconds
   (> "No más de 90 segundos") until his own script outgrew it: > "Si el video termina durando 3 minutos o 4
-  minutos, está perfecto, pero que no se sienta acelerado." It runs 3:43 now. The music is the same track, played
+  minutos, está perfecto, pero que no se sienta acelerado." It runs 3:49 now. The music is the same track, played
   over and over with a crossfade to last that long.
 - **Rioplatense, with a couple of insults**, as the welcome's sun talks (56): > "Un par de insultos son muy
   bienvenidos." What it says now is the owner's own rewrite of the first script, recorded as he wrote it but for the slips of

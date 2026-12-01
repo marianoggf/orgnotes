@@ -50,13 +50,15 @@ for recording the voice again.
    → In the scene after it the round button is in the corner of that same list of cards. It is pressed at "tocá
    el botón redondo", the question about the property is typed as the voice asks it, and the answer comes at
    "un resumen", whole, with the question still showing over it.
-   → "Seguridad" starts empty. From "medidas de seguridad" to "lamentar" small white cards, each a security
-   measure with its check, fall one over the other, leaning this way and that, until there is a pile of them. At
+   → "Seguridad" starts with an open padlock in a blue circle, in the middle. It shuts at "preocuparte", a ring
+   going out from it, and goes faint at "medidas de seguridad". From there to "lamentar" small white cards, each a
+   security measure with its check, fall one over the other, leaning this way and that, until there is a pile of them. At
    "más info" the pile dims and the page's list of questions shows over it, small; at "buscá" it grows from its
    foot, so its last questions fill the picture. "¿Quién puede ver todo esto? ¿Es seguro?" turns grey under the
    arrow at "seguridad" and is pressed at "frecuentes", giving a little, with a ring. Nothing opens.
-   → Where a scene doesn't slide to the next, it fades out and the next fades in, in about half a second: the
+   → Where a scene doesn't slide to the next, it fades out and the next fades in, in a little over a second: the
    picture never jumps from one to the other.
+   TODO: try it with the sound on — would add that the voice is silent while those fades last, a breath.
 5. Click the bar near its middle.
    → The voice goes on from there, and the scene and the sentence are the ones of that moment.
 6. Press pause.

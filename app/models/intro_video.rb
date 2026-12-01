@@ -23,6 +23,9 @@ class IntroVideo
   # The audio comes as an MP3 of 128 kbps, so its size says how long it is.
   FORMAT = "mp3_44100_128"
   BYTES_A_SECOND = 16_000
+  # How long the voice stops where one scene fades into the next: the fade out and the fade in (--fade in the
+  # stylesheet), one after the other.
+  BREATH = 1.2
   # The video never runs longer than this many seconds.
   LONGEST = 240
   # How deep in the app the page a scene shows is, where the scene starts and where it ends, as the app's pages say
@@ -111,7 +114,9 @@ class IntroVideo
 
     @spoken.dirname.mkpath
     @spoken.binwrite(voice)
-    @timeline.write(document(starts, ends, (voice.bytesize.to_f / BYTES_A_SECOND).round(3)))
+    scenes = timed(starts, ends)
+    breathe(scenes)
+    @timeline.write(document(scenes, (@spoken.size.to_f / BYTES_A_SECOND).round(3)))
     @recorded = nil
     mix
   end
@@ -149,9 +154,9 @@ class IntroVideo
       entered > left ? "in" : "out"
     end
 
-    # The timeline as it is kept: a scene starts halfway through the pause before it, and each of its words is
-    # [ the word as Scene#at looks for it, its start, its end ]. One word a line, so a new recording reads as a diff.
-    def document(starts, ends, length)
+    # The scenes as the voice said them: a scene starts halfway through the pause before it, and each of its words
+    # is [ the word as Scene#at looks for it, its start, its end ].
+    def timed(starts, ends)
       offset = 0
       scenes = script.map do |key, scene|
         words = scene[:says].to_enum(:scan, /\S+/).map do
@@ -163,7 +168,41 @@ class IntroVideo
       end
       scenes.each_cons(2) { |before, after| after[:start] = ((before[:words].last[2] + after[:words].first[1]) / 2).round(3) }
       scenes.first[:start] = 0.0
+      scenes
+    end
 
+    # A breath where one scene fades into the next: the voice stops for BREATH seconds there, the scene that fades
+    # in starting halfway through them, and every word after it is said that much later.
+    def breathe(scenes)
+      cuts = scenes.each_cons(2).filter_map { |before, after| after[:start] unless slide(before[:key], after[:key]) }
+      return if cuts.empty?
+
+      pause(cuts)
+      scenes.each do |scene|
+        breaths = cuts.count { |cut| cut <= scene[:start] }
+        scene[:words].each { |word| word[1], word[2] = (word[1] + breaths * BREATH).round(3), (word[2] + breaths * BREATH).round(3) }
+        scene[:start] = (scene[:start] + (breaths - (cuts.include?(scene[:start]) ? 0.5 : 0)) * BREATH).round(3)
+      end
+    end
+
+    # Puts BREATH seconds of silence in the voice at each of those seconds of it.
+    def pause(cuts)
+      parts = [ 0, *cuts, nil ].each_cons(2).each_with_index.map do |(from, to), index|
+        "[v#{index}]atrim=start=#{from}#{":end=#{to}" if to},asetpts=PTS-STARTPTS#{",apad=pad_dur=#{BREATH}" if to}[p#{index}]"
+      end
+      graph = "[0:a]asplit=#{parts.size}#{parts.size.times.map { |index| "[v#{index}]" }.join};#{parts.join(";")};" \
+        "#{parts.size.times.map { |index| "[p#{index}]" }.join}concat=n=#{parts.size}:v=0:a=1[voice]"
+      paused = @spoken.sub_ext(".paused.mp3")
+      done = system("ffmpeg", "-y", "-loglevel", "error", "-i", @spoken.to_s, "-filter_complex", graph, "-map", "[voice]",
+        "-c:a", "libmp3lame", "-b:a", "128k", "-ar", "44100", "-write_xing", "0", paused.to_s)
+      raise "Putting the pauses in the voice needs ffmpeg (brew install ffmpeg)" if done.nil?
+      raise "ffmpeg couldn't put the pauses in #{@spoken}" unless done
+
+      paused.rename(@spoken)
+    end
+
+    # The timeline as it is kept. One word a line, so a new recording reads as a diff.
+    def document(scenes, length)
       blocks = scenes.map do |scene|
         words = scene[:words].map { |word| "        #{word.to_json}" }.join(",\n")
         "    {\n      \"key\": #{scene[:key].to_json},\n      \"says\": #{scene[:says].to_json},\n      \"start\": #{scene[:start]},\n      \"words\": [\n#{words}\n      ]\n    }"
