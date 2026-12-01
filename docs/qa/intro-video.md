@@ -12,7 +12,7 @@ for recording the voice again.
    grey note "¿No está lo que buscás?…", the video stands on its first scene: the companies of
    the home page, with their logos, and, crossed out, six places where all this was kept before ("un papel" to "la
    cabeza de alguno"), under a round play button, with no pointer on it. The bar says "0:00" and how long the video
-   is, a little over three minutes.
+   is, just under three minutes.
 2. Press play, with the sound on.
    → The voice starts with "Hola, familia". Nothing is written under the picture: the video has no subtitles.
    TODO: try listening to it — would add what the voice has to sound like (Cozzetti, from Argentina, at an even
