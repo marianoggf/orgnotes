@@ -1943,7 +1943,7 @@ html:has(.modal[open]) { overflow: hidden; }
    each at the audio's second. A question's demo lasts what its scene says (--length), short of starting over
    (--stretch). From a page of the app to a deeper or a shallower one, the scenes slide as the app's pages do
    (decision 32): one leaves while the next comes in, a stage's width away (--away). Any other scene fades in. */
-.intro-video { margin: 0 0 24px; border-radius: 20px; background: var(--bg); overflow: hidden; }
+.intro-video { margin: 18px 0 20px; border-radius: 20px; background: var(--bg); overflow: hidden; }
 .intro-video-stage { --away: calc(100% + 44px); position: relative; display: grid; padding: 22px 22px 12px; cursor: pointer; user-select: none; }
 .intro-video-stage *, .intro-video-stage *::before, .intro-video-stage *::after { animation-play-state: paused !important; }
 .intro-video-scene {
@@ -2003,11 +2003,6 @@ html:has(.modal[open]) { overflow: hidden; }
   box-shadow: 0 8px 28px rgba(30,30,20,.18);
 }
 .intro-video:not([data-state="idle"]) .intro-video-poster { opacity: 0; pointer-events: none; }
-.intro-video-says {
-  display: grid; place-items: center; min-height: 3em; margin: 0; padding: 0 22px; text-align: center; font-size: 15px;
-  line-height: 1.4; color: var(--text);
-}
-.intro-video[data-subtitles="off"] .intro-video-says { visibility: hidden; }
 .intro-video-bar { display: flex; align-items: center; gap: 12px; padding: 8px 16px 14px; }
 .intro-video-play {
   flex: none; display: grid; place-items: center; width: 38px; height: 38px; border: 0; border-radius: 50%;
@@ -2027,12 +2022,7 @@ html:has(.modal[open]) { overflow: hidden; }
 }
 .intro-video-track u { position: absolute; top: 10px; width: 2px; height: 6px; background: var(--bg); }
 .intro-video-time { flex: none; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.intro-video-cc {
-  flex: none; height: 28px; padding: 0 8px; border: 0; border-radius: 8px; background: var(--surface); color: var(--muted);
-  font: 600 12px/1 inherit; letter-spacing: .04em; box-shadow: inset 0 0 0 1px var(--line); cursor: pointer;
-}
-.intro-video[data-subtitles="on"] .intro-video-cc { background: var(--h-fg); color: #fff; box-shadow: none; }
-.intro-video :is(.intro-video-play, .intro-video-track, .intro-video-cc):focus-visible { outline: 3px solid var(--h-bg); outline-offset: 1px; }
+.intro-video :is(.intro-video-play, .intro-video-track):focus-visible { outline: 3px solid var(--h-bg); outline-offset: 1px; }
 @media (prefers-reduced-motion: reduce) {
   .intro-video-scene, .intro-video-move { animation: none; }
   /* Nothing slides, so a scene that leaves doesn't stay in the picture. */
@@ -2041,5 +2031,4 @@ html:has(.modal[open]) { overflow: hidden; }
 }
 @media (max-width: 760px) {
   .intro-video-stage { --away: calc(100% + 28px); padding: 14px 14px 8px; }
-  .intro-video-says { padding: 0 14px; font-size: 14px; }
 }

@@ -1583,8 +1583,11 @@ a made-up subject, with two voices, before building it.
   seconds before it, with a ring around its tip at a press. It stays put while the pages slide, and follows what
   moves under it, as a part being dragged. A demo that changes when something is pressed changes its mark with it.
   The demos in the answers show no pointer. Not shown with reduced motion.
-- **What the voice says is in the locale** (`faqs.show.video.scenes`), a title and a `says` for each scene, and the
-  subtitles are those sentences.
+- **What the voice says is in the locale** (`faqs.show.video.scenes`), a title and a `says` for each scene.
+- **The video sits between the welcome's two paragraphs** (> "Que esto esté arriba del video, y que esto abajo"):
+  what the page is over it, and the note about where else to ask under it.
+- **No subtitles** (> "Sacale los subtítulos"). The sentences showed under the picture as they were said, with a
+  button to hide them; both are gone, and the page no longer carries the script.
 - **The voice is recorded with ElevenLabs** by `bin/rails intro_video:record`: one request for the whole script,
   which writes `app/assets/audio/intro_video.mp3` and, in `config/intro_video.json`, when each word is said. The
   key is `elevenlabs.api_key` in the credentials, and only that task uses it. Changing a sentence is editing it and
@@ -1599,7 +1602,7 @@ a made-up subject, with two voices, before building it.
 - **The page only shows the video while the recording says what the locale says.** A test fails when they differ
   and names the task to run.
 - **No more than 90 seconds** (> "No más de 90 segundos"): the task refuses a longer recording and a test checks it.
-  It runs 75 now. The limit can go up when the video needs it: > "Si hace falta que sea más largo que 90 segundos,
+  It runs 76 now. The limit can go up when the video needs it: > "Si hace falta que sea más largo que 90 segundos,
   está bien."
 - **Rioplatense, with a couple of insults**, as the welcome's sun talks (56): > "Un par de insultos son muy
   bienvenidos." What it says now is the owner's own rewrite of the first script, recorded as he wrote it.
@@ -1608,8 +1611,7 @@ a made-up subject, with two voices, before building it.
 - **The stage is as tall as the tallest moment of any scene**, which the controller finds by running each scene
   through, so the page under the video doesn't move while a demo grows.
 - Leaving the welcome for another question stops the voice; coming back, the video stands where it was.
-- With reduced motion the demos stand still, as they do in their answers, and the voice, the subtitles and the
-  scenes go on.
+- With reduced motion the demos stand still, as they do in their answers, and the voice and the scenes go on.
 - **Quiet music under the voice** (> "ponele música"), mixed as his narrated videos are: a track from Pixabay
   at 6% of its volume, giving way further while the voice speaks, fading in over 2.5 seconds and out over the
   last 4, with the voice brought to -16 LUFS. It is lift music, and quieter than the 10% those videos use

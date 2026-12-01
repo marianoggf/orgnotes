@@ -351,20 +351,21 @@ es:
       welcome:
         label: Bienvenida
         title: Acá te contamos cómo se usa todo esto
+        # Over the introductory video, and under it.
         body_html: >-
           <p>Las empresas de la familia, cada una con sus tarjetas, y un asistente que las conoce de memoria. Si algo
           no te sale, la respuesta seguramente está en la lista de al lado: elegí una pregunta y listo.</p>
+        note_html: >-
           <p class="faq-note">¿No está lo que buscás? Preguntale al asistente, abajo a la derecha, o contanos desde el
           pie de la página.</p>
-      # The introductory video (IntroVideo, decision 69). "says" is what the voice reads, and the subtitles. After
-      # changing one, record the voice again: bin/rails intro_video:record
+      # The introductory video (IntroVideo, decision 69). "says" is what the voice reads. After changing
+      # one, record the voice again: bin/rails intro_video:record
       video:
         label: Video de bienvenida
         play: Reproducir
         pause: Pausar
         again: Ver de nuevo
         progress: Avance del video
-        subtitles: Subtítulos
         scenes:
           intro:
             title: Empresas
@@ -385,8 +386,8 @@ es:
           search:
             title: El buscador
             says: >-
-              Para encontrar algo no hace falta acordarse nada exactamente. Preguntale al buscador como hablás, y te
-              trae las tarjetas que sirven, con el porqué.
+              Para encontrar algo no hace falta acordarse nada exactamente. Preguntale al buscador como si le
+              estuvieras hablando, y te trae las tarjetas que sirven, con el porqué.
           widget:
             title: Preguntale al asistente
             says: >-
@@ -396,12 +397,12 @@ es:
             title: Nada se pierde
             says: >-
               ¿Borraste algo sin querer? Deshacer lo trae de vuelta, y cada tarjeta guarda su historial. Además,
-              todas las noches se hace una copia de todo.
+              todas las noches se hace una copia de seguridad de todo.
           outro:
             title: Preguntas frecuentes
             says: >-
               Lo demás está en las preguntas frecuentes, en esta misma página o le preguntás al Mariano, total le
-              encanta que le rompas las pelotas. Suerte. Mauricio "come trabas de 22 pesos".
+              encanta que le rompas las pelotas.
         # Under the home page of the first scene: where things were kept before.
         intro:
           before:

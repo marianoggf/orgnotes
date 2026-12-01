@@ -1,14 +1,13 @@
 <%# The introductory video (IntroVideo, decision 69): scenes of HTML and CSS stacked on a stage, one showing at a time,
-    the voice's audio, its sentences as subtitles, and a bar to play, pause and jump. Every animation on the stage
+    the voice's audio, and a bar to play, pause and jump. Every animation on the stage
     stands still until the intro-video controller puts it at the audio's second. A scene is the partial of its key in
     faqs/intro_video, or else the demo of the question with that key (faqs/answers), stretched to last what the
     scene says (--length). Between two pages of the app the scenes slide as its pages do (IntroVideo::Scene#enters).
     The pointer goes to whatever a scene marks with data-cursor: the seconds into the scene, or how far into its
     demo ("9%"), at which the pointer presses it, or is just on it when a "~" follows. %>
-<figure class="intro-video" data-controller="intro-video" data-state="idle" data-subtitles="on" aria-label="<%= t("faqs.show.video.label") %>"
+<figure class="intro-video" data-controller="intro-video" data-state="idle" aria-label="<%= t("faqs.show.video.label") %>"
         data-intro-video-length-value="<%= video.length %>"
-        data-intro-video-audio-value="<%= audio_path("intro_video.mp3") %>"
-        data-intro-video-lines-value="<%= video.scenes.flat_map(&:lines).to_json %>">
+        data-intro-video-audio-value="<%= audio_path("intro_video.mp3") %>">
   <div class="intro-video-stage" data-intro-video-target="stage" data-action="click->intro-video#toggle" aria-hidden="true">
     <% video.scenes.each do |scene| %>
       <section class="intro-video-scene" data-intro-video-target="scene" data-start="<%= scene.start %>" style="--length: <%= scene.length %>s"
@@ -27,7 +26,6 @@
     </span>
     <span class="intro-video-poster"><%= icon(:play) %></span>
   </div>
-  <p class="intro-video-says" data-intro-video-target="says" aria-live="off"></p>
   <div class="intro-video-bar">
     <button type="button" class="intro-video-play" data-action="intro-video#toggle" data-intro-video-target="play"
             data-play="<%= t("faqs.show.video.play") %>" data-pause="<%= t("faqs.show.video.pause") %>" data-again="<%= t("faqs.show.video.again") %>"
@@ -39,8 +37,6 @@
       <% video.scenes.drop(1).each do |scene| %><u style="left: <%= (scene.start / video.length * 100).round(2) %>%"></u><% end %>
     </div>
     <span class="intro-video-time" data-intro-video-target="time"></span>
-    <button type="button" class="intro-video-cc" data-action="intro-video#subtitles" aria-pressed="true"
-            aria-label="<%= t("faqs.show.video.subtitles") %>">CC</button>
   </div>
   <audio data-intro-video-target="audio" data-action="play->intro-video#playing pause->intro-video#paused ended->intro-video#ended"></audio>
 </figure>

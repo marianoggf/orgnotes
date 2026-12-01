@@ -11,8 +11,8 @@ import { Controller } from "@hotwired/stimulus"
 const TRAVEL = 0.6, PRESS = 0.45
 
 export default class extends Controller {
-  static targets = [ "stage", "scene", "audio", "says", "play", "track", "time", "cursor" ]
-  static values = { length: Number, lines: Array, audio: String }
+  static targets = [ "stage", "scene", "audio", "play", "track", "time", "cursor" ]
+  static values = { length: Number, audio: String }
 
   connect() {
     this.starts = this.sceneTargets.map(scene => Number(scene.dataset.start))
@@ -90,12 +90,6 @@ export default class extends Controller {
     this.show(this.lengthValue)
   }
 
-  subtitles(event) {
-    const on = this.element.dataset.subtitles !== "on"
-    this.element.dataset.subtitles = on ? "on" : "off"
-    event.currentTarget.setAttribute("aria-pressed", on)
-  }
-
   grab(event) {
     this.trackTarget.setPointerCapture(event.pointerId)
     this.drag(event)
@@ -147,8 +141,6 @@ export default class extends Controller {
     })
     this.point(pictured)
 
-    const line = this.linesValue.find(line => this.at >= line.from - 0.15 && this.at <= line.to + 0.3)
-    this.saysTarget.textContent = this.state !== "idle" && line ? line.text : ""
     this.trackTarget.style.setProperty("--played", this.at / this.lengthValue)
     this.trackTarget.setAttribute("aria-valuenow", Math.round(this.at))
     this.timeTarget.textContent = `${this.clock(this.at)} / ${this.clock(this.lengthValue)}`

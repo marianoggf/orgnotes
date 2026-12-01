@@ -26,8 +26,9 @@
           <p class="greeting"><%= t("organizations.index.greeting.#{part}") %></p>
         </div>
         <h2><%= t(".welcome.title") %></h2>
-        <%= render "faqs/intro_video", video: @intro_video if @intro_video.recorded? %>
         <div class="faq-answer"><%= t(".welcome.body_html") %></div>
+        <%= render "faqs/intro_video", video: @intro_video if @intro_video.recorded? %>
+        <div class="faq-answer"><%= t(".welcome.note_html") %></div>
       </article>
       <% t(".questions").each_key do |key| %>
         <article class="faq-panel" data-faq-target="panel" data-id="<%= key %>">

@@ -34,11 +34,4 @@ class IntroVideo::Scene
 
     ((found[:end] ? spot[2] : spot[1]) - start + found[:shift].to_f).round(3)
   end
-
-  # The scene's sentences for the subtitles, each with when it starts and ends in the video.
-  def lines
-    @words.zip(says.split).slice_after { |_, said| said.match?(/[.?!]\z/) }.map do |sentence|
-      { text: sentence.map(&:last).join(" "), from: sentence.first.first[1], to: sentence.last.first[2] }
-    end
-  end
 end

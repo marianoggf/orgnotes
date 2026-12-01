@@ -29,11 +29,6 @@ class IntroVideo::SceneTest < ActiveSupport::TestCase
     assert_raises(ArgumentError) { @scene.at("dos palabras") }
   end
 
-  test "its sentences are the subtitles, each with when it is said" do
-    assert_equal [ { text: "Una tarjeta.", from: 10.5, to: 11.6 }, { text: "¿Otra tarjeta?", from: 12.0, to: 13.2 }, { text: "Sí.", from: 14.0, to: 14.3 } ],
-      @scene.lines
-  end
-
   test "a word is looked for without its punctuation or its capitals" do
     assert_equal "tocás", IntroVideo::Scene.plain("¿Tocás?")
     assert_equal "publicar", IntroVideo::Scene.plain("Publicar.")

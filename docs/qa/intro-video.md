@@ -8,11 +8,12 @@ Before: `bin/dev` running, signed in. No key is needed to watch it; `elevenlabs.
 for recording the voice again.
 
 1. Open "Preguntas frecuentes" from the avatar menu.
-   → Under "Acá te contamos cómo se usa todo esto", the video stands on its first scene: the companies of
+   → Under "Acá te contamos cómo se usa todo esto" and the paragraph "Las empresas de la familia…", and over the
+   grey note "¿No está lo que buscás?…", the video stands on its first scene: the companies of
    the home page, with their logos, and, crossed out, where all this was kept before ("un papel", "un grupo de WhatsApp", "un mail", "la cabeza de
    alguno"), under a round play button, with no pointer on it. The bar says "0:00" and how long the video is, under a minute and a half.
 2. Press play, with the sound on.
-   → The voice starts with "Hola, familia", and each sentence shows under the picture while it is said.
+   → The voice starts with "Hola, familia". Nothing is written under the picture: the video has no subtitles.
    TODO: try listening to it — would add what the voice has to sound like (Cozzetti, from Argentina, at an even
    volume) and the music under it (quiet, never over the voice, fading out at the end). It was run with the sound
    off; the words were checked against a transcription, and the music's level against the voice's by measuring.
@@ -29,9 +30,8 @@ for recording the voice again.
    from the left, as going back does in the app. The other scenes fade in.
 4. Click the bar near its middle.
    → The voice goes on from there, and the scene and the sentence are the ones of that moment.
-5. Press pause, then "CC".
-   → The voice stops and the picture stands still. The sentence under the picture goes away, and comes back with
-   another press. The arrow stands still with the picture.
+5. Press pause.
+   → The voice stops and the picture stands still, the arrow with it.
 6. Press play, and while it talks click "¿Qué es una tarjeta?" on the list.
    → The voice stops. Back on "Bienvenida", the video is paused at the second it was left at.
 7. Jump near the end and let it finish.

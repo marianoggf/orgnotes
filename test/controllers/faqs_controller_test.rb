@@ -191,7 +191,8 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
 
     get faq_url
 
-    assert_select ".faq-welcome h2 + figure.intro-video[data-controller='intro-video'][data-state='idle']" do
+    assert_select ".faq-welcome h2 + .faq-answer + figure.intro-video + .faq-answer .faq-note", 1, "what the page is over the video, where else to ask under it"
+    assert_select ".faq-welcome figure.intro-video[data-controller='intro-video'][data-state='idle']" do
       assert_select "[data-intro-video-audio-value=?]", @controller.helpers.audio_path("intro_video.mp3")
       assert_select "[data-intro-video-length-value=?]", video.length.to_s
       assert_select ".intro-video-scene", video.scenes.size
@@ -200,11 +201,9 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       end
       assert_select ".intro-video-bar button.intro-video-play[aria-label='Reproducir']"
       assert_select ".intro-video-bar .intro-video-track[role=slider][aria-label='Avance del video']"
-      assert_select ".intro-video-bar button.intro-video-cc[aria-pressed=true][aria-label='Subtítulos']"
       assert_select "audio[data-intro-video-target=audio]"
+      assert_select ".intro-video-says, .intro-video-cc", false, "no subtitles"
     end
-    lines = JSON.parse(css_select(".intro-video").first["data-intro-video-lines-value"])
-    assert_equal video.script.values.pluck(:says).join(" "), lines.pluck("text").join(" ")
   end
 
   test "the video's scenes are the questions' own demos, between its own first and last scenes" do
