@@ -1,2 +1,20 @@
-<%# How to send an idea or a problem: the demo of the footer's Contanos, from the question about who sees all this. %>
-<%= render "faqs/demo_contanos" %>
+<%# How to send an idea or a problem: the demo of the footer's Contanos, from the question about who sees all this,
+    at the end of a company's page, with its cards over the footer, and asking for something about them. The
+    company is the one the first scene opened; the cards are the ones the search's scene showed. %>
+<% kinds = [ [ "#b83280", :decision ], [ "#6b6b66", :info ], [ "#9c5b2e", :house ], [ "#2c7a7b", :stamp ] ] %>
+<%= render layout: "faqs/demo_contanos", locals: { idea: t("faqs.show.video.feedback.idea") } do %>
+  <div class="faq-demo-over">
+    <div class="page-top"><span class="back"><%= t("organizations.show.back") %></span><span class="add-card"><%= t("organizations.show.add_topic") %></span></div>
+    <% if (organization = @organizations.first) %>
+      <div class="intro-video-company">
+        <span class="monogram <%= "has-image" if organization.logo.attached? %>" style="<%= look_style(organization, :logo) %>"><%= organization.initials %></span>
+        <b><%= organization.name %></b>
+      </div>
+    <% end %>
+    <ol class="entry-list">
+      <% t("faqs.show.video.search.cards").zip(kinds).each do |card, (color, icon_name)| %>
+        <%= render "faqs/demo_entry", card: card, color: color, icon_name: icon_name, peek: card[:peek] %>
+      <% end %>
+    </ol>
+  </div>
+<% end %>

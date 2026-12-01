@@ -1,0 +1,15 @@
+<%# A card's page (topics/show) for the demos, without a card behind it: its top row, with the history's clock and
+    Editar, and the card as it reads, a person and then a text. cursor: when the introductory video's pointer is on
+    the clock and on Editar (faqs/_intro_video). %>
+<% cursor = local_assigns.fetch(:cursor, {}) %>
+<div class="page-top">
+  <span class="back">← <%= organization %></span>
+  <%= tag.span icon(:history), class: "card-more", data: { cursor: cursor[:history] } %>
+  <%= tag.span class: "add-card show-edit", data: { cursor: cursor[:edit] } do %><%= edit_icon %><span><%= t("topics.show.edit_button") %></span><% end %>
+</div>
+<section class="card section">
+  <h2><%= title %></h2>
+  <p class="updated show-updated"><%= t("topics.show.updated", ago: updated) %></p>
+  <div class="card-part"><%= render "faqs/answers/anatomy/people", content: [ { name: person, role: role } ] %></div>
+  <div class="card-part"><%= render "faqs/answers/anatomy/text", content: text %></div>
+</section>

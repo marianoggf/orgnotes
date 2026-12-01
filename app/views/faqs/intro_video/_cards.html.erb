@@ -1,2 +1,3 @@
-<%# What a card is and how one is added: the demo of the question about cards. %>
-<%= render "faqs/demo_adding" %>
+<%# What a card is and how one is added and published: the demo of the question about cards, in the company the
+    first scene opened. %>
+<%= render "faqs/demo_adding", organization: @organizations.first&.name %>

@@ -12,44 +12,60 @@ for recording the voice again.
    grey note "¿No está lo que buscás?…", the video stands on its first scene: the companies of
    the home page, with their logos, and, crossed out, six places where all this was kept before ("un papel" to "la
    cabeza de alguno"), under a round play button, with no pointer on it. The bar says "0:00" and how long the video
-   is, just under three minutes.
+   is, three minutes.
 2. Press play, with the sound on.
    → The voice starts with "Hola, familia". Nothing is written under the picture: the video has no subtitles.
    TODO: try listening to it — would add what the voice has to sound like (Cozzetti, from Argentina, at an even
    volume) and the music under it (quiet, never over the voice, fading out at the end). It was run with the sound
    off; the words were checked against a transcription, and the music's level against the voice's by measuring.
-3. Let it run through the first four scenes, watching the pointer.
-   → The picture follows the voice, without hurry. The companies come in at "app". The company's cards stay for
-   about sixteen seconds, the pointer going over them, and "+ Agregar tarjeta" is pressed as the voice says
-   "Agregar tarjeta"; the title is typed at "un título", a text is added at "un texto", and the person is dragged
-   at "se puede editar". The assistant's instruction is typed while the voice says what can be asked of it. The
-   search types "Che, buscame tarjetas relacionadas con reclamos a catastro" as the voice says it, and finds two
-   cards. The page under the video doesn't move.
-   → An arrow moves over the picture as a mouse would: when the voice ends the first scene it goes to the first
-   company, which turns grey under it, and presses it, with a ring around its tip. The companies slide away to the
-   left while the company's cards come in from the right, as the app does when a company is opened, and the arrow
-   stays where it was. It then presses "+ Agregar tarjeta", the card's form slides in the same way, and it presses
-   the "+" twice and drags the person above the text by its dots, staying on them.
-   → From the assistant's scene to the search's, the card slides away to the right and the list of cards comes in
-   from the left, as going back does in the app. The other scenes fade in.
-   → In the fifth scene the round button is in the corner of that same list of cards. It is pressed at "tocá el
-   botón redondo", the question about the property is typed as the voice asks it, and the answer comes at
+3. Let it run through the first two scenes, watching the pointer.
+   → The picture follows the voice, without hurry. The companies come in at "app". An arrow moves over the picture
+   as a mouse would: when the voice ends the first scene it goes to the first company, which turns grey under it,
+   and presses it, with a ring around its tip. The companies slide away to the left while the company's cards come
+   in from the right, as the app does when a company is opened, and the arrow stays where it was.
+   → The company's cards stay for about sixteen seconds, the pointer going over them, and "+ Agregar tarjeta" is
+   pressed as the voice says "Agregar tarjeta": the card's form slides in the same way. The title is typed at "un
+   título", and then "Guardada 16:24 · Borrador" and a blue "Publicar" with a "?" show over the card. The "+" adds
+   a text at "un texto" and a person at "personas", and the person is dragged above the text by its dots, the
+   arrow staying on them. "Guardada 16:24" turns blue at "se guarda sola".
+   → Publicar is pressed as the voice says "Publicar": the card's page takes the form's place without sliding,
+   with the clock and "Editar" in its top row and "← " and the first company's name, and under the card a green
+   "Publicada. Ahora la ven todos." The fourth of the numbers over the picture is lit.
+4. Let it run through the next four scenes.
+   → The assistant's instruction is typed while the voice says what can be asked of it.
+   → "Editar una tarjeta" starts on the page of the card the second scene added. "Editar" is pressed as the voice
+   says it and the form slides in from the right; its text is picked, in blue, and written again as "Vence el 5
+   de cada mes, en efectivo.", and "Guardada 16:31" shows. At "historial" the form slides back to the card, which
+   reads the new text, the clock is pressed, and "Historial" opens over the card: three versions, the second
+   picked, and beside them the card with its text as it was, which lights up at "antes".
+   → "Deshacer" slides in from the right, as a card's form does: a text is taken away with its × at "borra" and
+   comes back when Deshacer is pressed, as the voice says it.
+   → The search's list of cards comes in from the left while the form slides away to the right, as going back does
+   in the app. The search types "Che, buscame tarjetas relacionadas con reclamos a catastro" as the voice says it,
+   and finds two cards. The other scenes fade in. The page under the video doesn't move.
+   → In the scene after it the round button is in the corner of that same list of cards. It is pressed at "tocá
+   el botón redondo", the question about the property is typed as the voice asks it, and the answer comes at
    "un resumen", whole, with the question still showing over it.
-4. Click the bar near its middle.
+5. Click the bar near its middle.
    → The voice goes on from there, and the scene and the sentence are the ones of that moment.
-5. Press pause.
+6. Press pause.
    → The voice stops and the picture stands still, the arrow with it.
-6. Press play, and while it talks click "¿Qué es una tarjeta?" on the list.
+7. Press play, and while it talks click "¿Qué es una tarjeta?" on the list.
    → The voice stops. Back on "Bienvenida", the video is paused at the second it was left at.
-7. Jump near the end and let it finish.
-   → After the list of questions, the last scene is the end of a page with "¿Una idea o algo que anda mal?
-   Contanos": Contanos is pressed at "tocalo", an idea is typed and sent, and it ends on "¡Gracias! Le llegó a
-   Mariano." The play button turns into a round arrow that starts it again.
-8. On a phone, or with the window about 400px wide, play it.
+8. Jump near the end and let it finish.
+   → After the list of questions, the last scene is the first company's page: its logo and name over four cards,
+   and under them "¿Una idea o algo que anda mal? Contanos". Contanos is pressed at "tocalo" and its modal opens
+   over the cards, which go dim; "Un botón de editar en cada tarjeta" is typed and sent, and it ends on "¡Gracias!
+   Le llegó a Mariano." The play button turns into a round arrow that starts it again.
+9. On a phone, or with the window about 400px wide, play it.
    → The video takes the width of the card, nothing runs off the side, and the text is as big as the page's. The
-   arrow is still on what it presses, and the assistant's panel fits in the picture.
-9. With "Reduce motion" on in the system's settings, play it.
-   → No arrow, and the scenes change without sliding: one never shows over another.
-10. Open "¿Qué es una tarjeta?" and watch its animation.
-   → After "+ Agregar tarjeta" is pressed, the list of cards slides away to the left and the card's form comes in
-   from the right, inside the grey box, and at the end of the loop they go back the other way.
+   arrow is still on what it presses, and the assistant's panel fits in the picture. "Publicar" has no "?" beside
+   it, and the history shows its versions over the card as it was, not beside it.
+10. With "Reduce motion" on in the system's settings, play it.
+   → No arrow, and the scenes change without sliding: one never shows over another. The scene about editing stands
+   on the history, open.
+11. Open "¿Qué es una tarjeta?" and watch its animation.
+   → Its list has four steps, the last one "Cuando esté lista, tocá Publicar…". After "+ Agregar tarjeta" is
+   pressed, the list of cards slides away to the left and the card's form comes in from the right, inside the grey
+   box. At the end Publicar is pressed, the card's page shows with "← El Ombú" and "Publicada. Ahora la ven
+   todos.", and it slides away to the right as the list of cards comes back.

@@ -381,9 +381,7 @@ es:
               empresa, información de inmuebles, contratos, eventos (como cuando nos entraron a chorear a la bodega),
               etc. Cada vez que quieras agregar más información, tocás en Agregar tarjeta, le ponés un título y le
               sumás lo que quieras: un texto, una lista, personas, fechas, fotos. Se guarda sola, y nadie más la ve
-              hasta que tocás Publicar (nadie la va a ver hasta que la publiques, así que tomate tu tiempo). Además,
-              cada tarjeta se puede editar. Y es seguro, porque siempre va a estar el historial de la tarjeta por si
-              querés ver información que estaba antes pero que se haya editado, nada se pierde.
+              hasta que tocás Publicar, así que tomate tu tiempo para dejarla como quieras.
           assistant:
             title: El asistente escribe por vos
             says: >-
@@ -391,6 +389,16 @@ es:
               le decís lo que querés, como agregar un texto sobre algo, resumir lo de un documento adjunto, agregar
               fechas, o datos de persona, y lo escribe por vos. Y si se mandó cualquiera, lo editás vos, le pedís al
               asistente que lo corrija, o tocás Deshacer y acá no pasó nada.
+          edit:
+            title: Editar una tarjeta
+            says: >-
+              Además, cada tarjeta se puede editar. Y es seguro, porque siempre va a estar el historial de la tarjeta
+              por si querés ver información que estaba antes pero que se haya editado, nada se pierde.
+          recover:
+            title: Deshacer
+            says: >-
+              Pero, ¿qué pasa si alguien se manda cualquiera y borra algo sin querer? Deshacer lo trae de vuelta.
+              Además, todas las noches se hace una copia de seguridad de todo.
           search:
             title: El buscador
             says: >-
@@ -407,11 +415,6 @@ es:
               se sabe todas las tarjetas de memoria. Preguntale algo como: qué medidas de seguridad se han
               implementado hasta ahora en el predio de la Juan José Paso, y, si esta información está en una o más
               tarjetas, el asistente te va a dar un resumen de la situación.
-          recover:
-            title: Nada se pierde
-            says: >-
-              Pero, ¿qué pasa si alguien se manda cualquiera y borra algo sin querer? Deshacer lo trae de vuelta, y
-              cada tarjeta guarda su historial. Además, todas las noches se hace una copia de seguridad de todo.
           outro:
             title: Preguntas frecuentes
             says: >-
@@ -456,6 +459,17 @@ es:
           reasons:
             - Pedro Díaz hizo la mensura que se presentó en el reclamo
             - Es el expediente del reclamo a Catastro
+        # The scene about editing: what the card's text is written again as, and when its versions were saved, the
+        # newest first.
+        edit:
+          text: Vence el 5 de cada mes, en efectivo.
+          versions:
+            - Hoy 16:31
+            - Hoy 16:24
+            - Ayer 10:02
+        # What the last scene asks for, at the end of a company's page.
+        feedback:
+          idea: Un botón de editar en cada tarjeta
         widget:
           question: ¿Qué medidas de seguridad se implementaron en el predio de la Juan José Paso?
           answer: >-
@@ -531,6 +545,7 @@ es:
             entre ellas.</li>
             <li>Ordenalas como quieras, arrastrándolas de los puntitos <span class="faq-btn faq-btn-round">%{grip}</span>
             de la izquierda.</li>
+            <li>Cuando esté lista, tocá <span class="faq-btn">Publicar</span>: hasta entonces solo la ves vos.</li>
             </ol>
           demo:
             existing:

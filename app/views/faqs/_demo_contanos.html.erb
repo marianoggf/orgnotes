@@ -1,10 +1,12 @@
 <%# Sending an idea or a problem, played in CSS on copies of the footer's line and its modal (decision 55): Contanos is
     pressed and its modal opens, an idea is typed and sent, the spinner works and the modal says thanks; Listo closes
     it. It loops; with reduced motion it stays at its thanks. The data-cursor marks are for the introductory video's
-    pointer (faqs/_intro_video): how far into the loop it is on each thing the demo presses. %>
-<% idea = t("faqs.show.questions.privacy.demo.idea") %>
+    pointer (faqs/_intro_video): how far into the loop it is on each thing the demo presses.
+    The video gives it its own idea and, as a block, the page that ends in that footer. %>
+<% idea = local_assigns.fetch(:idea) { t("faqs.show.questions.privacy.demo.idea") } %>
 <div class="faq-demo faq-demo-contanos" aria-hidden="true">
   <div class="faq-demo-screen">
+    <%= yield %>
     <div class="faq-demo-backdrop"></div>
     <div class="modal faq-demo-modal">
       <div class="modal-head">

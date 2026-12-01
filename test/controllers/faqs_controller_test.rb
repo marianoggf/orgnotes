@@ -61,7 +61,7 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".faq-panel[data-id='recover'] .faq-btn", text: "Deshacer" do
       assert_select "svg.t-ico"
     end
-    assert_select ".faq-panel[data-id='cards'] .faq-steps li", 3
+    assert_select ".faq-panel[data-id='cards'] .faq-steps li", 4
     assert_select ".faq-panel[data-id='cards'] .faq-news b", "Buena noticia: la tarjeta se guarda sola."
     assert_select ".faq-panel[data-id='assistant'] .faq-field", "Decime qué agregar o cambiar"
     assert_select ".faq-panel[data-id='search'] kbd", "Enter"
@@ -220,14 +220,72 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       assert_select scenes[0], "li.intro-video-move[style^='--at: ']", companies.size + before.size
       assert_select scenes[1], ".faq-demo-add"
       assert_select scenes[2], ".faq-demo-assistant"
-      assert_select scenes[3], ".faq-demo-search"
-      assert_select scenes[4], ".faq-demo-widget"
-      assert_select scenes[5], ".faq-demo-recover"
-      assert_select scenes[6], ".intro-video-questions .faq-link", I18n.t("faqs.show.questions").size
-      assert_select scenes[7], ".faq-demo-contanos .site-foot-link", "Contanos"
+      assert_select scenes[3], ".intro-video-edit"
+      assert_select scenes[4], ".faq-demo-recover"
+      assert_select scenes[5], ".faq-demo-search"
+      assert_select scenes[6], ".faq-demo-widget"
+      assert_select scenes[7], ".intro-video-questions .faq-link", I18n.t("faqs.show.questions").size
+      assert_select scenes[8], ".faq-demo-contanos .site-foot-link", "Contanos"
     end
     assert_select ".faq-panel[data-id=cards] .faq-demo-add", 1, "the question about cards still shows its demo"
     assert_select ".faq-panel[data-id=privacy] .faq-demo-contanos", 1, "and the one about who sees all this, sending an idea"
+  end
+
+  test "adding a card ends on Publicar: the draft says so over the form, and the card's page says it is published" do
+    sign_in_as users(:mariano)
+
+    get faq_url
+
+    company = Organization.alphabetically.first.name
+    assert_select ".faq-panel[data-id=cards]" do
+      assert_select ".faq-steps li", 4, "the answer has a step for each the demo lights"
+      assert_select ".faq-steps li:last-child .faq-btn", "Publicar"
+      assert_select ".faq-demo-steps li", 4
+      assert_select ".faq-demo-form .faq-demo-top .saved-at", "Guardada 16:24 · Borrador"
+      assert_select ".faq-demo-form .publish-split .add-card.publish[data-cursor='87%~ 89%']", "Publicar"
+      assert_select ".faq-demo-shown .page-top .back", "← El Ombú"
+      assert_select ".faq-demo-shown .page-top .show-edit", "Editar"
+      assert_select ".faq-demo-shown .card h2", "Alquiler del local"
+      assert_select ".faq-demo-shown .card .card-part", 2
+      assert_select ".faq-demo-shown .toast", "Publicada. Ahora la ven todos."
+    end
+    assert_select ".intro-video-scene:nth-of-type(2) .faq-demo-shown .page-top .back", "← #{company}", "in the video it is a card of the company the first scene opened"
+  end
+
+  test "the video's scene about editing edits the card the second scene added, and opens its history on how it was" do
+    sign_in_as users(:mariano)
+
+    get faq_url
+
+    card, words = I18n.t("faqs.show.questions.cards.demo"), I18n.t("faqs.show.video.edit")
+    assert_select ".intro-video-scene" do |scenes|
+      assert_select scenes[3], ".intro-video-edit-card .page-top .back", "← #{Organization.alphabetically.first.name}"
+      assert_select scenes[3], ".intro-video-edit-card .show-edit[data-cursor='8%~ 10%']", "Editar"
+      assert_select scenes[3], ".intro-video-edit-card .card-more[data-cursor='54%']", 1, "the history's clock"
+      assert_equal [ card[:text], words[:text] ], css_select(scenes[3], ".intro-video-edit-card .notes .intro-video-swap > span").map(&:text), "the card as it was and as it is"
+      assert_equal [ card[:text], words[:text] ], css_select(scenes[3], ".intro-video-edit-form .intro-video-edit-text[data-cursor] .intro-video-swap > span").map(&:text)
+      assert_select scenes[3], ".intro-video-edit-form .saved-at", "Guardada 16:31"
+      assert_select scenes[3], ".intro-video-history .modal-title", "Historial"
+      assert_equal words[:versions], css_select(scenes[3], ".intro-video-history .version-when").map(&:text)
+      assert_select scenes[3], ".intro-video-history .version-row[aria-pressed=true][data-cursor] .version-when", words[:versions].second, "the version before the card's own"
+      assert_select scenes[3], ".intro-video-history .version-row .version-now", "Actual"
+      assert_select scenes[3], ".intro-video-history .version-pane mark", card[:text]
+    end
+  end
+
+  test "in the video an idea is sent from the end of a company's page, and in its answer from an empty one" do
+    sign_in_as users(:mariano)
+
+    get faq_url
+
+    words = I18n.t("faqs.show.video")
+    assert_select ".intro-video-scene" do |scenes|
+      assert_select scenes[8], ".faq-demo-screen > .faq-demo-over .intro-video-company b", Organization.alphabetically.first.name
+      assert_select scenes[8], ".faq-demo-screen > .faq-demo-over .entry-link", words.dig(:search, :cards).size
+      assert_select scenes[8], ".faq-demo-box .faq-demo-ask", words.dig(:feedback, :idea)
+    end
+    assert_select ".faq-panel[data-id=privacy] .faq-demo-over", false
+    assert_select ".faq-panel[data-id=privacy] .faq-demo-box .faq-demo-ask", I18n.t("faqs.show.questions.privacy.demo.idea")
   end
 
   test "in the video the search and the widget ask what the voice asks, and in their answers what they asked" do
@@ -237,13 +295,13 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
 
     words = I18n.t("faqs.show.video")
     assert_select ".intro-video-scene" do |scenes|
-      assert_select scenes[3], ".faq-demo-search .faq-demo-ask", words.dig(:search, :query)
-      assert_select scenes[3], ".faq-demo-all .entry-link", words.dig(:search, :cards).size
-      assert_select scenes[3], ".faq-demo-found .entry-peek", words.dig(:search, :reasons).first
-      assert_select scenes[4], ".intro-video-under > .entry-list .entry-link", words.dig(:search, :cards).size, "over the company's cards"
-      assert_select scenes[4], ".intro-video-under > .faq-demo-widget .ai-me", words.dig(:widget, :question)
-      assert_select scenes[4], ".faq-demo-widget .ai-it", words.dig(:widget, :answer)
-      assert_select scenes[4], ".faq-demo-widget .faq-demo-placeholder", "Preguntame sobre #{Organization.alphabetically.first.name}"
+      assert_select scenes[5], ".faq-demo-search .faq-demo-ask", words.dig(:search, :query)
+      assert_select scenes[5], ".faq-demo-all .entry-link", words.dig(:search, :cards).size
+      assert_select scenes[5], ".faq-demo-found .entry-peek", words.dig(:search, :reasons).first
+      assert_select scenes[6], ".intro-video-under > .entry-list .entry-link", words.dig(:search, :cards).size, "over the company's cards"
+      assert_select scenes[6], ".intro-video-under > .faq-demo-widget .ai-me", words.dig(:widget, :question)
+      assert_select scenes[6], ".faq-demo-widget .ai-it", words.dig(:widget, :answer)
+      assert_select scenes[6], ".faq-demo-widget .faq-demo-placeholder", "Preguntame sobre #{Organization.alphabetically.first.name}"
     end
     assert_select ".faq-panel[data-id=search] .faq-demo-ask", I18n.t("faqs.show.questions.search.demo.query")
     assert_select ".faq-panel[data-id=widget] .ai-me", I18n.t("faqs.show.questions.widget.demo.question")
@@ -266,8 +324,8 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       assert_select scenes[1], ".faq-demo-page .add-card[data-cursor='9%']"
       assert_select scenes[1], ".faq-demo-form .part-grip[data-cursor='65%~ 67% 80%~']"
       assert_select scenes[1], ".faq-demo-page .entry[data-cursor]", 2, "it wanders over the company's cards"
-      assert_select scenes[6], ".faq-link[data-cursor$='~']", 1
-      assert_select scenes[7], ".site-foot-link[data-cursor='6%']"
+      assert_select scenes[7], ".faq-link[data-cursor$='~']", 1
+      assert_select scenes[8], ".site-foot-link[data-cursor='6%']"
       scenes.each { |scene| assert_select scene, "[data-cursor]", { minimum: 1 }, "every scene has the pointer on something" }
     end
   end

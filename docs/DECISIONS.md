@@ -1561,8 +1561,24 @@ a made-up subject, with two voices, before building it.
   jumping along the bar need nothing else.
 - **A scene is a question's own demo** (55), by its key: the scenes `assistant` and `recover` render
   `faqs/answers/_<key>`, and `cards` the demo of adding a card, now its own partial (`faqs/_demo_adding`). So a pull
-  request that changes a demo changes the video with it. Only two scenes are the video's own (`faqs/intro_video`):
-  the home page, first, and the list of questions.
+  request that changes a demo changes the video with it. Three scenes are the video's own (`faqs/intro_video`):
+  the home page, first, editing a card, and the list of questions.
+- **Adding a card ends on Publicar** (> "Cuando dice que nadie la va a ver hasta que ponés publicar: agregá el
+  botón de publicar al video y la interacción"). The demo's form has the draft's row over it once the title is
+  typed, as the app's has after its first save: "Guardada 16:24 · Borrador" and the "Publicar | ?" pill (65).
+  "Guardada" lights at "se guarda sola", Publicar is pressed as the voice says it, and the card's page takes the
+  form's place with the toast "Publicada. Ahora la ven todos.", as the app does. The demo is the question's, so
+  its answer plays the same, with a fourth step lit and a fourth line in its list of steps.
+- **Editing and the history have a scene of their own, after the assistant's** (> "que vaya después de esta
+  sección, ya que esa sección también es de crear"). The sentences were the end of the cards' scene. Its picture
+  is the video's own (`faqs/intro_video/_edit`), a loop that follows the voice as the demos do: on the page of the
+  card the second scene added, Editar is pressed and the form slides in; the text is picked and written again
+  and the form says it saved; back on the card, the clock is pressed and the history opens on the version
+  before, with the text as it was. Its words are the cards demo's and `faqs.show.video.edit`. No question has
+  a demo of the history, so none was made for one.
+- **Undo comes after editing, and says nothing that scene said** (> "Esto debería ir después de lo de editar,
+  pero sin repetir cosas que ya se hayan dicho en esa sección"): it lost "y cada tarjeta guarda su historial",
+  and its title, "Nada se pierde", which the scene before now ends on, became "Deshacer".
 - **A demo follows the voice** (> "esta vista se pasa muy rápido. Que demore un poco más antes de pasar a Agregar
   tarjeta"; > "que no se sienta acelerado"). It was stretched evenly over its scene, so what it did had nothing
   to do with what was being said, and the company's cards showed for a second and a half. Now each scene says at
@@ -1579,7 +1595,12 @@ a made-up subject, with two voices, before building it.
 - **The last scene is how to send an idea or a problem** (> "agregá una sección nueva al final que sea cómo mandar
   feedback"): the demo of the footer's Contanos, from the question about who sees all this, now a partial of its
   own (`faqs/_demo_contanos`). Its sentences were written for him, picking up the line before it; he kept them but for their closing line.
-  The list of questions lost the "+ Agregar tarjeta" it ended on.
+  The list of questions lost the "+ Agregar tarjeta" it ended on. In the video the footer ends a company's page
+  (> "poné alguna sección de fondo para que no se vea tanto espacio en blanco. Por ejemplo, que se vea el menú
+  de Aldebaran de las tarjetas y que pida que haya un botón de editar en cada tarjeta"): the first company, by
+  its name and logo from the database, over the made-up cards the search's scene showed, and the idea typed
+  asks for that button (`faqs.show.video.feedback.idea`). The demo takes the page as a block and the idea as a
+  local; in its answer it has neither.
 - **The first scene lists the real companies** (> "Que el video tenga las empresas de verdad (las cuatro)"): the
   ones in the database, as the home page lists them, with their logos. They are read when the page renders, so
   nothing of them is written in the locale, and a company added later shows without touching the video. It had
@@ -1588,8 +1609,8 @@ a made-up subject, with two voices, before building it.
   transición, como cuando hacés click en una empresa y se desliza… para mostrar la lista de tarjetas"). Each scene
   says how deep its page is where it starts and where it ends (`IntroVideo::DEPTHS`, as the pages' `data-depth`):
   to a deeper page the next scene comes in from the right, back to a shallower one from the left, and any other
-  change of scene fades. So the companies give way to a company's cards by sliding, and the card goes back to its
-  company the same way. The slide's length and easing are one pair of variables (`--slide`, `--slide-ease`) the
+  change of scene fades. So the companies give way to a company's cards by sliding, a card to its form, and the
+  form goes back to its company the same way. The slide's length and easing are one pair of variables (`--slide`, `--slide-ease`) the
   app's pages and the video both use. In the demo of adding a card, the company's page and the card's form slide
   too, in the question's answer as well.
 - **A pointer moves over the picture** (> "se tiene que ver el cursor del mouse cuando se mueve por la app"): an
@@ -1619,7 +1640,7 @@ a made-up subject, with two voices, before building it.
   and names the task to run.
 - **No more than four minutes**: the task refuses a longer recording and a test checks it. It was 90 seconds
   (> "No más de 90 segundos") until his own script outgrew it: > "Si el video termina durando 3 minutos o 4
-  minutos, está perfecto, pero que no se sienta acelerado." It runs 2:56 now. The music is the same track, played
+  minutos, está perfecto, pero que no se sienta acelerado." It runs 3:00 now. The music is the same track, played
   over and over with a crossfade to last that long.
 - **Rioplatense, with a couple of insults**, as the welcome's sun talks (56): > "Un par de insultos son muy
   bienvenidos." What it says now is the owner's own rewrite of the first script, recorded as he wrote it but for the slips of

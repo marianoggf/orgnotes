@@ -26,9 +26,10 @@ class IntroVideo
   # The video never runs longer than this many seconds.
   LONGEST = 240
   # How deep in the app the page a scene shows is, where the scene starts and where it ends, as the app's pages say
-  # it (data-depth, decision 32): the list of companies 0, a company 1, a card 2. A scene with none shows no page.
-  DEPTHS = { "intro" => [ 0, 0 ], "cards" => [ 1, 2 ], "assistant" => [ 2, 2 ], "search" => [ 1, 1 ], "widget" => [ 1, 1 ],
-    "recover" => [ 2, 2 ] }
+  # it (data-depth, decision 32): the list of companies 0, a company 1, a card 2, the form of a card that is there 3.
+  # A scene with none shows no page.
+  DEPTHS = { "intro" => [ 0, 0 ], "cards" => [ 1, 2 ], "assistant" => [ 2, 2 ], "edit" => [ 2, 2 ], "recover" => [ 3, 3 ],
+    "search" => [ 1, 1 ], "widget" => [ 1, 1 ], "feedback" => [ 1, 1 ] }
   # When a scene's demo gets to each step of its loop: the word at which (as IntroVideo::Scene#at reads it) the
   # demo is that far into its loop, in percent, as its keyframes count it. Between two of them the demo runs evenly,
   # or waits when both say the same; after the last it stands still. So the demo follows the voice, however long
@@ -36,15 +37,26 @@ class IntroVideo
   # percents here changed with them.
   CUES = {
     # The company's page waits while the voice says what a card is. Then + Agregar tarjeta (9), the title (16 to
-    # 25), a text (29.5 to 42), a person (45.5 to 50), and the person dragged above the text (67 to 81).
+    # 25), which saves the draft (28), a text (29.5 to 42), a person (45.5 to 50), the person dragged above the text
+    # (67 to 82), "Guardada" lit (84), and Publicar (89), which opens the card, published (91).
     "cards" => { "" => 0, "tocás" => 4, "agregar#2" => 9, "agregar#2+0.75" => 13.2, "título-0.4" => 15.5, "título" => 16,
-      "título+1.8" => 25, "texto" => 29.5, "texto+0.5" => 34, "fotos$" => 42, "guarda" => 45.5, "guarda+0.8" => 50, "publicar" => 58,
-      "editar-1.4" => 62, "editar-0.8" => 65, "editar-0.4" => 67, "editar+1.2" => 78, "editar+1.7" => 82, "$" => 90 },
+      "título+1.3" => 25, "título+1.7" => 28, "texto" => 29.5, "texto+0.4" => 34, "lista$" => 42, "personas" => 45.5,
+      "personas+0.5" => 50, "fechas" => 62, "fechas+0.3" => 65, "fechas+0.5" => 67, "fotos$" => 78, "fotos$+0.2" => 82,
+      "guarda" => 84, "nadie" => 85, "tocás#2" => 86, "publicar" => 89, "publicar+0.3" => 91, "publicar+0.7" => 93, "$" => 96 },
     # The instruction is typed while the voice says what can be asked (4.5 to 17.5) and sent (20), the assistant
     # writes (24.5 to 44), a task is ticked (60) and another typed by hand (65 to 76), and it saves itself (82.5).
     "assistant" => { "" => 0, "decís-0.5" => 4, "decís" => 4.5, "adjunto$" => 17.5, "persona$" => 20, "escribe" => 24.5, "vos$" => 36,
       "cualquiera" => 46, "editás-0.5" => 56.5, "editás" => 60, "editás+0.5" => 65, "corrija" => 76, "deshacer-0.3" => 80,
       "nada#2$" => 88 },
+    # Editar is pressed (10) and the form slides in (13), the text is picked (18 to 22) and written again (22 to
+    # 30), and the form says it saved (33). Back on the card (44 to 47), the clock is pressed (54), the history
+    # opens (57), and the pointer goes to the version before (70), whose text lights up (75).
+    "edit" => { "" => 0, "editar-0.5" => 8, "editar" => 10, "editar+0.4" => 13, "seguro-0.2" => 18, "seguro+0.1" => 20,
+      "seguro+0.4" => 22, "siempre+0.1" => 30, "estar" => 40, "historial" => 44, "historial+0.35" => 47, "tarjeta#2-0.15" => 52,
+      "tarjeta#2" => 54, "tarjeta#2+0.4" => 57, "antes-0.3" => 68, "antes" => 70, "antes+0.6" => 75, "$" => 90 },
+    # The pointer goes to a part (11) and its × takes it away (16 to 25); Deshacer (38) brings it back (50).
+    "recover" => { "" => 0, "borra-0.8" => 11, "borra" => 16, "borra+0.8" => 25, "deshacer-0.5" => 30, "deshacer" => 38,
+      "deshacer+0.6" => 45, "vuelta$" => 50, "además" => 64, "$" => 90 },
     # The list waits while the voice says why to search. The question is typed as the voice says it (6 to 24) and
     # sent (28), and the cards found show (44).
     "search" => { "" => 0, "preguntale-0.6" => 4, "preguntale" => 5, "che" => 6, "catastro$" => 24, "catastro$+0.2" => 28, "trae+0.6" => 44,
@@ -53,9 +65,6 @@ class IntroVideo
     # and sent (32), the dots show (35 to 50) and the answer comes (51.5). The panel stays open.
     "widget" => { "" => 0, "tocá-0.6" => 4.5, "tocá" => 5.5, "tocá+0.6" => 9, "preguntale" => 11, "qué#2" => 12, "paso$" => 28,
       "paso$+0.4" => 32, "paso$+0.8" => 35, "resumen-0.3" => 50, "resumen" => 51.5, "$" => 70 },
-    # The pointer goes to a part (11) and its × takes it away (16 to 25); Deshacer (38) brings it back (50).
-    "recover" => { "" => 0, "borra-0.8" => 11, "borra" => 16, "borra+0.8" => 25, "deshacer-0.5" => 30, "deshacer" => 38,
-      "deshacer+0.6" => 45, "vuelta$" => 50, "historial$" => 64, "$" => 90 },
     # Contanos is pressed (6) and its modal opens, an idea is typed (14 to 36) and sent (45), and the modal says
     # thanks (59) as the voice says who it gets to. It stays on the thanks.
     "feedback" => { "" => 0, "contanos-0.4" => 3, "tocalo" => 6, "escribí-0.15" => 10, "escribí" => 14, "mandalo-0.1" => 36, "mandalo+0.2" => 45,

@@ -1,15 +1,17 @@
-<%# Adding a card, played in CSS on copies of the company page and the card form (decision 55), with the step it
-    plays lit above it: + Agregar tarjeta is pressed (1), a title is typed and two parts are added with the + after
-    the last one (2), and the second is dragged above the first by its grip (3). It loops; with reduced motion it
-    stays at the card as it ends. The data-cursor marks are for the introductory video's pointer (faqs/_intro_video): how far into the loop it is
-    on each thing the demo presses. %>
+<%# Adding a card, played in CSS on copies of the company page, the card form and the card's page (decision 55), with
+    the step it plays lit above it: + Agregar tarjeta is pressed (1), a title is typed, which saves the card as a
+    draft, and two parts are added with the + after the last one (2), the second is dragged above the first by its
+    grip (3), and Publicar is pressed, which opens the card and says it is published (4). It loops; with reduced
+    motion it stays at the form as it is before publishing. The data-cursor marks are for the introductory video's
+    pointer (faqs/_intro_video): how far into the loop it is on each thing the demo presses.
+    organization: the company the card is of, which the video gives it. %>
 <% demo = "faqs.show.questions.cards.demo" %>
 <% title = t("#{demo}.title") %>
 <% text = t("#{demo}.text") %>
 <% person = t("#{demo}.person") %>
 <div class="faq-demo faq-demo-add" aria-hidden="true">
   <ol class="faq-demo-steps">
-    <% 1.upto(3) do |step| %><li class="faq-demo-step-<%= step %>"><%= step %></li><% end %>
+    <% 1.upto(4) do |step| %><li class="faq-demo-step-<%= step %>"><%= step %></li><% end %>
   </ol>
   <div class="faq-demo-scenes">
     <div class="faq-demo-page">
@@ -20,30 +22,44 @@
         <% end %>
       </ol>
     </div>
-    <div class="card section builder faq-demo-form">
-      <span class="kind-button" style="--kind: #9c5b2e"><%= t("#{demo}.kind") %><%= icon(:down) %></span>
-      <div class="card-name faq-demo-input" data-cursor="15.5%" data-cursor-x="0.6">
-        <span class="faq-demo-placeholder"><%= t("topics.edit.name") %></span>
-        <span class="faq-demo-ask" style="--chars: <%= title.length %>"><%= title %></span>
+    <div class="faq-demo-form">
+      <div class="faq-demo-top">
+        <span class="saved-at faq-demo-draft"><%= t("topics.history.saved_at", time: "16:24") %> · <span class="unpublished"><%= t("topics.unpublished") %></span></span>
+        <span class="publish-split faq-demo-publish">
+          <span class="add-card publish" data-cursor="87%~ 89%"><%= t("topics.publication.publish") %></span>
+          <span class="publish-help"><%= icon(:faq) %></span>
+        </span>
       </div>
-      <div class="parts">
-        <div class="faq-demo-added faq-demo-added-text">
-          <div>
-            <div class="part faq-demo-below">
-              <div class="part-text"><span class="faq-demo-ask" style="--chars: <%= text.length %>"><%= text %></span></div>
+      <div class="card section builder">
+        <span class="kind-button" style="--kind: #9c5b2e"><%= t("#{demo}.kind") %><%= icon(:down) %></span>
+        <div class="card-name faq-demo-input" data-cursor="15.5%" data-cursor-x="0.6">
+          <span class="faq-demo-placeholder"><%= t("topics.edit.name") %></span>
+          <span class="faq-demo-ask" style="--chars: <%= title.length %>"><%= title %></span>
+        </div>
+        <div class="parts">
+          <div class="faq-demo-added faq-demo-added-text">
+            <div>
+              <div class="part faq-demo-below">
+                <div class="part-text"><span class="faq-demo-ask" style="--chars: <%= text.length %>"><%= text %></span></div>
+              </div>
+            </div>
+          </div>
+          <div class="faq-demo-added faq-demo-added-people">
+            <div>
+              <div class="part faq-demo-dragged">
+                <span class="part-grip" data-cursor="65%~ 67% 80%~"><%= icon(:grip) %></span>
+                <div class="line"><span class="monogram line-av"><%= initials_for(person) %></span><span class="faq-demo-name"><%= person %></span><span class="faq-demo-role"><%= t("#{demo}.role") %></span></div>
+              </div>
             </div>
           </div>
         </div>
-        <div class="faq-demo-added faq-demo-added-people">
-          <div>
-            <div class="part faq-demo-dragged">
-              <span class="part-grip" data-cursor="65%~ 67% 80%~"><%= icon(:grip) %></span>
-              <div class="line"><span class="monogram line-av"><%= initials_for(person) %></span><span class="faq-demo-name"><%= person %></span><span class="faq-demo-role"><%= t("#{demo}.role") %></span></div>
-            </div>
-          </div>
-        </div>
+        <div class="part-insert part-insert-last"><span class="part-insert-btn" data-cursor="29.5% 45.5%"><%= icon(:plus) %></span></div>
       </div>
-      <div class="part-insert part-insert-last"><span class="part-insert-btn" data-cursor="29.5% 45.5%"><%= icon(:plus) %></span></div>
+    </div>
+    <div class="show faq-demo-shown">
+      <%= render "faqs/demo_card", organization: local_assigns.fetch(:organization) { t("faqs.show.questions.widget.demo.organization") },
+            title: title, updated: t("ago.today"), person: person, role: t("#{demo}.role"), text: text %>
+      <p class="toast"><%= icon(:check) %><%= t("topics.show.published") %></p>
     </div>
   </div>
 </div>
