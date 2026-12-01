@@ -2024,6 +2024,8 @@ html:has(.modal[open]) { overflow: hidden; }
   --leaves: intro-video-scene-out; --leaves-for: var(--fade); --leaves-ease: ease-in-out; --leaves-at: calc(var(--length) - var(--fade));
 }
 .intro-video-scene[data-enters] { --enters-for: var(--slide); --enters-ease: var(--slide-ease); }
+/* The first one is there from the start: it is what the video stands on before it is played. */
+.intro-video-scene:first-of-type { --enters: none; }
 .intro-video-scene[data-enters=in] { --enters: intro-video-from-right; }
 .intro-video-scene[data-enters=out] { --enters: intro-video-from-left; }
 .intro-video-scene[data-leaves=in] { --leaves: intro-video-to-left; }
@@ -2062,11 +2064,35 @@ html:has(.modal[open]) { overflow: hidden; }
 @keyframes intro-video-rise { from { opacity: 0; transform: translateY(14px); } }
 @keyframes intro-video-pop { 0% { opacity: 0; transform: scale(.6); } 60% { opacity: 1; transform: scale(1.06); } }
 .intro-video-home { max-width: 520px; }
-.intro-video-before { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; }
-.intro-video-before li {
-  padding: 6px 14px; border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 14px;
-  text-decoration: line-through; box-shadow: var(--shadow);
+/* The first scene (faqs/intro_video/_intro). A welcome in the middle, which leaves at --at. Then where things were
+   kept, each a picture with its name at --x and --y of the frame: it comes in at --at, grows and shrinks back when
+   the voice names it (--named), and at --gathers goes into the app's icon, which shows in the middle at its own
+   --at and gives a beat when the voice says "acá" (--here). */
+.intro-video-opening { position: relative; height: 430px; }
+.intro-video-welcome {
+  position: absolute; inset: 0; display: grid; place-content: start center; justify-items: center; gap: 10px; padding: 96px 10% 0; text-align: center;
+  animation: intro-video-leave .5s ease var(--at) both;
 }
+.intro-video-welcome b { font-size: 30px; line-height: 1.15; letter-spacing: -.02em; color: var(--text); }
+.intro-video-welcome span { max-width: 32ch; font-size: 16px; color: var(--muted); }
+@keyframes intro-video-leave { to { opacity: 0; scale: .96; visibility: hidden; } }
+.intro-video-thing {
+  position: absolute; left: var(--x); top: var(--y); display: grid; justify-items: center; gap: 6px; width: 96px; margin: -42px 0 0 -48px;
+  font-size: 12px; line-height: 1.2; color: var(--muted); text-align: center;
+  animation: intro-video-pop .45s cubic-bezier(.2, .8, .2, 1) var(--at) both, intro-video-named .8s ease-in-out var(--named) both,
+    intro-video-gather .7s cubic-bezier(.5, 0, .8, .4) var(--gathers) forwards;
+}
+.intro-video-thing svg { width: 60px; height: 60px; filter: drop-shadow(0 4px 10px rgba(30,30,20,.12)); }
+@keyframes intro-video-named { 0%, 100% { scale: 1; } 50% { scale: var(--grows, 1.6); z-index: 1; } }
+@keyframes intro-video-gather { to { left: 50%; top: 46%; scale: .2; opacity: 0; } }
+.intro-video-app {
+  position: absolute; left: 50%; top: 46%; display: grid; justify-items: center; gap: 10px; width: 120px; margin: -64px 0 0 -60px;
+  font-size: 15px; font-weight: 600; color: var(--text);
+  animation: intro-video-app .9s ease var(--at) both, intro-video-here .6s ease-out var(--here) both;
+}
+.intro-video-app svg { width: 104px; height: 104px; border-radius: 24px; box-shadow: 0 12px 32px rgba(30,30,20,.18); }
+@keyframes intro-video-app { from { opacity: 0; transform: scale(.8); } }
+@keyframes intro-video-here { 0%, 100% { scale: 1; } 40% { scale: 1.14; } }
 /* The widget's demo over a company's list of cards, in the corner where the round button is in the app. */
 .intro-video-under { display: grid; }
 .intro-video-under > * { grid-area: 1 / 1; align-self: start; }
@@ -2074,37 +2100,86 @@ html:has(.modal[open]) { overflow: hidden; }
 /* Room for the question and the whole answer, which are longer than the ones of the question about the widget. */
 .intro-video-under .ai-thread { height: 270px; }
 .intro-video-questions { display: flex; flex-direction: column; gap: 1px; max-width: 440px; padding: 12px; border-radius: 20px; }
-/* A card of a company's list dragged above the one before it, in the video's own time (faqs/answers/_search): it
-   lifts, goes up by its height while the other comes down by its own, and lands. Its grip shows while it is held. */
-.intro-video-lift, .intro-video-drop { animation-duration: .9s; animation-timing-function: ease-in-out; }
-.intro-video-lift { z-index: 1; animation-name: intro-video-lift; }
-.intro-video-drop { animation-name: intro-video-drop; }
-.intro-video-lift .entry-grip { animation: intro-video-grip 1.8s calc(var(--at) - .5s) both; }
-@keyframes intro-video-lift {
-  0% { background: var(--surface); box-shadow: none; transform: none; }
-  15% { background: var(--surface); box-shadow: 0 12px 32px rgba(30,30,20,.14), 0 0 0 2px var(--h-bg); transform: none; }
-  85% { background: var(--surface); box-shadow: 0 12px 32px rgba(30,30,20,.14), 0 0 0 2px var(--h-bg); transform: translateY(-100%); }
-  100% { background: var(--surface); box-shadow: none; transform: translateY(-100%); }
-}
-@keyframes intro-video-drop { 0%, 15% { transform: none; } 85%, 100% { transform: translateY(100%); } }
-@keyframes intro-video-grip { 0%, 100% { opacity: 0; } 15%, 85% { opacity: 1; } }
 /* A page that scrolls in a window (faqs/intro_video/_search): the window is as tall as the stage has room for, and
-   the page inside it goes down to its end, blurred as a fast scroll is on video, stays there while it grows, and
-   at --back comes up again in a blink. A card that grows into a list (.intro-video-grow) opens from nothing. */
+   the page inside it goes down to its end, stays there while it grows, and at --back comes up again in a blink.
+   A card that grows into a list (.intro-video-grow) opens from nothing. */
 .intro-video-scroll { height: 488px; margin: 0 -12px -12px; padding: 0 12px 12px; overflow: hidden; }
 .intro-video-scroll > div {
   --end: translateY(min(0px, calc(476px - 100%)));
   animation: intro-video-scroll-down var(--for) var(--at) both, intro-video-scroll-up .5s cubic-bezier(.3, 0, .1, 1) var(--back) forwards;
 }
-@keyframes intro-video-scroll-down {
-  0% { transform: none; filter: none; } 10% { transform: var(--end); filter: blur(1.1px); }
-  100% { transform: var(--end); filter: blur(1.1px); }
-}
-@keyframes intro-video-scroll-up {
-  0% { transform: var(--end); filter: blur(1.1px); } 50% { filter: blur(4px); } 100% { transform: none; filter: none; }
-}
-.intro-video-grow { animation-name: intro-video-grow; animation-duration: .25s; overflow: hidden; }
+@keyframes intro-video-scroll-down { 0% { transform: none; } 10%, 100% { transform: var(--end); } }
+@keyframes intro-video-scroll-up { 0% { transform: var(--end); } 100% { transform: none; } }
+.intro-video-grow { animation-name: intro-video-grow; animation-duration: .12s; overflow: hidden; }
 @keyframes intro-video-grow { from { max-height: 0; padding-block: 0; opacity: 0; } to { max-height: 90px; opacity: 1; } }
+/* The search asked aloud (faqs/answers/_search, in the video), in the scene's own time. At --press the box gives its
+   place to what is heard, and for --listens the field is as the app's while it listens: the wave, the microphone
+   lit as a stop, each word written when it is said. At --stop the bar works for --seeks, and at --found the list
+   gives way to the cards found. Each of these lasts from one second to another and is kept from end to end, so
+   it starts and ends as the thing is without it: an animation that is over and kept nothing can't be put back at
+   a second of the video. */
+.intro-video-aloud .ai-field { animation: intro-video-field-on var(--listens) var(--press) both; }
+.intro-video-aloud .faq-demo-input { overflow: hidden; animation: intro-video-hush .01s var(--press) forwards; }
+.intro-video-aloud .ai-field-live { display: flex; flex: 0 0 0px; padding: 0; animation: intro-video-live .01s var(--press) forwards; }
+.intro-video-aloud .ai-field-mini-wave {
+  display: flex; width: 0; margin: 0; overflow: hidden; opacity: 0; animation: intro-video-wave-on var(--listens) var(--press) both;
+}
+.intro-video-aloud .ai-field-mic {
+  animation: faq-search-mic var(--clock) infinite both, intro-video-mic-on var(--listens) var(--press) both,
+    ai-field-pulse 1.4s ease-out var(--press) var(--pulses) both;
+}
+.intro-video-aloud .ai-field-mic .t-ico { grid-area: 1 / 1; }
+.intro-video-aloud .ai-field-mic .t-ico:first-child { animation: intro-video-off var(--listens) var(--press) both; }
+.intro-video-aloud .ai-field-mic .t-ico:last-child { display: block; opacity: 0; animation: intro-video-on var(--listens) var(--press) both; }
+.intro-video-aloud .intro-video-seeking { animation: search-bar 1.3s ease-in-out infinite, intro-video-on var(--seeks) var(--stop) both; }
+.intro-video-aloud .faq-demo-all { animation: faq-all var(--clock) infinite both, intro-video-gone .2s var(--found) forwards; }
+.intro-video-word { animation-name: intro-video-word; animation-duration: .3s; }
+.intro-video-heard { animation-name: intro-video-scene; animation-duration: .2s; }
+.intro-video-heard .entry-peek { white-space: normal; }
+@keyframes intro-video-field-on { 0%, 100% { border-color: #e1e1da; } 2%, 98% { border-color: var(--ai-violet); } }
+@keyframes intro-video-hush { to { flex: 0 0 0px; padding-inline: 0; opacity: 0; } }
+@keyframes intro-video-live { to { flex: 1 1 0px; padding: 0 6px; } }
+@keyframes intro-video-wave-on { 0%, 100% { width: 0; margin-right: 0; opacity: 0; } 1%, 99% { width: 27px; margin-right: 4px; opacity: 1; } }
+@keyframes intro-video-mic-on { 0%, 100% { background: #f3f0fe; color: var(--ai-violet); } 1%, 99% { background: var(--ai-mix); color: #fff; } }
+@keyframes intro-video-on { 0%, 100% { opacity: 0; } 1%, 99% { opacity: 1; } }
+@keyframes intro-video-off { 0%, 100% { opacity: 1; } 1%, 99% { opacity: 0; } }
+@keyframes intro-video-gone { to { opacity: 0; visibility: hidden; } }
+@keyframes intro-video-word { from { margin-right: 0; font-size: 0; opacity: 0; } }
+/* Where an idea goes (faqs/intro_video/_feedback): over the demo, at --at, the one who gets it. The sheet flies to
+   his hands, his eyes go along its lines from --reads for --reading and come back up, and at --throws the sheet
+   goes to the bin. What he says pops up after. The pointer waits in a corner (.intro-video-rest). */
+.intro-video-desk { position: relative; }
+.intro-video-reader {
+  position: absolute; inset: -4px; z-index: 1; display: grid; place-items: center; background: var(--bg);
+  animation-name: intro-video-scene;
+}
+.intro-video-reader svg { width: min(420px, 100%); }
+.intro-video-sheet, .intro-video-hands, .intro-video-eyes { transform-box: fill-box; transform-origin: center; }
+.intro-video-sheet {
+  animation: intro-video-sheet-in .7s cubic-bezier(.2, .8, .2, 1) calc(var(--at) + .3s) both,
+    intro-video-sheet-out .8s cubic-bezier(.4, 0, .7, 1) var(--throws) forwards;
+}
+.intro-video-hands {
+  animation: intro-video-hands-in .4s ease-out calc(var(--at) + .6s) both, intro-video-hands-out .4s ease-in calc(var(--throws) + .2s) forwards;
+}
+.intro-video-eyes { animation: intro-video-read var(--reading) ease-in-out var(--reads) both; }
+@keyframes intro-video-sheet-in { from { opacity: 0; transform: translate(-240px, -200px) rotate(-30deg) scale(.5); } }
+@keyframes intro-video-sheet-out {
+  0% { opacity: 1; transform: none; } 45% { opacity: 1; transform: translate(110px, -120px) rotate(150deg) scale(.6); }
+  90% { opacity: 1; } 100% { opacity: 0; transform: translate(170px, 10px) rotate(320deg) scale(.25); }
+}
+@keyframes intro-video-hands-in { from { transform: translateY(60px); } }
+@keyframes intro-video-hands-out { to { transform: translateY(60px); } }
+@keyframes intro-video-read {
+  0%, 100% { transform: none; } 10% { transform: translate(-2.5px, 5px); } 32% { transform: translate(2.5px, 5px); }
+  36% { transform: translate(-2.5px, 6px); } 58% { transform: translate(2.5px, 6px); } 62% { transform: translate(-2.5px, 7px); }
+  88% { transform: translate(2.5px, 7px); }
+}
+.intro-video-bubble {
+  position: absolute; left: 53%; top: 10%; max-width: 44%; margin: 0; padding: 10px 16px; border-radius: 18px 18px 18px 4px;
+  background: var(--surface); box-shadow: var(--shadow); font-size: 17px; font-weight: 600; line-height: 1.3; color: var(--text);
+}
+.intro-video-rest { position: absolute; left: 6%; bottom: 8%; width: 1px; height: 1px; }
 /* The security measures, thrown one over the other (faqs/intro_video/_security): each lands where its place in the
    list says (--x and --y, from 0 to 1 of the room there is) and leans by --tilt. Over them, where to read more. */
 .intro-video-pile { position: relative; height: 430px; }
@@ -2253,6 +2328,11 @@ html:has(.modal[open]) { overflow: hidden; }
   .intro-video-side { animation: intro-video-side 0s var(--at) both; }
   .intro-video-lock { animation: none; opacity: .18; }
   .intro-video-lock::after, .intro-video-lock path { animation: none; }
+  /* The first scene stands on the app's icon, and on its welcome before the video is played. What is heard and
+     who reads the idea are moves from end to end: neither shows. */
+  .intro-video-welcome, .intro-video-thing, .intro-video-app { animation: none; }
+  .intro-video-thing, .intro-video:not([data-state="idle"]) .intro-video-welcome, .intro-video[data-state="idle"] .intro-video-app { display: none; }
+  .intro-video-heard, .intro-video-reader { display: none; }
   /* Nothing slides, so a scene that leaves doesn't stay in the picture. */
   .intro-video-stage { --slide: 0s; }
   .intro-video-cursor { display: none; }
@@ -2261,5 +2341,9 @@ html:has(.modal[open]) { overflow: hidden; }
   .intro-video-stage { --away: calc(100% + 28px); padding: 14px 14px 8px; }
   .intro-video-under .ai-thread { height: 370px; }
   .intro-video-pile { --zoom: 1; }
+  .intro-video-welcome b { font-size: 24px; }
+  .intro-video-thing { --grows: 1.3; width: 76px; margin: -34px 0 0 -38px; font-size: 11px; }
+  .intro-video-thing svg { width: 46px; height: 46px; }
+  .intro-video-bubble { left: 46%; top: 4%; max-width: 52%; font-size: 15px; }
   .intro-video-pile li { left: calc(var(--x) * (100% - 210px)); width: 210px; }
 }

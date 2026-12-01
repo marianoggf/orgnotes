@@ -1604,11 +1604,8 @@ a made-up subject, with two voices, before building it.
   `faqs/answers/_<key>`, and `cards` the demo of adding a card, now its own partial (`faqs/_demo_adding`). So a pull
   request that changes a demo changes the video with it. Five scenes are the video's own (`faqs/intro_video`):
   the home page, first and last, editing a card, the security measures, and the list of questions.
-- **A card is put above another as the voice says they can be ordered** (> "Cuando dice 'se pueden ordenar como
-  queramos' refiriéndose a las tarjetas, que ordene una"): in the search's scene, before the question is typed,
-  the second card of the list is dragged above the first by its grip. It is a move of the video's own, hung on
-  the word "ordenar" and played in the scene's time, on the rows of the search's demo; the answer about the
-  search doesn't have it.
+- **No card is put in order any more.** One was dragged above another as the voice said the cards can be ordered;
+  his next script took the sentence out, and the move went with it.
 - **A scene on security, before the list of questions** (> "que aparezcan tarjetas con las medidas de seguridad
   … superponiéndose unas a otras, desordenadas, como para que parezca que son muchas"). It opens with his
   sentences, mended where they were typed in a hurry. The measures are the ones of the question about who sees
@@ -1617,23 +1614,31 @@ a made-up subject, with two voices, before building it.
   que aparezca un candado o algo"): a padlock shows there, open, shuts at "preocuparte" and stays behind the
   pile, faint.
 - **It ends back on the home page** (> "Agregá una sesión de cierre que no sea cringe"), with the pointer on the
-  first company; the last company's page slides back to it, as the app does. A line was written for him, and he
-  wrote his own over it.
+  first company. A line was written for him, and he wrote his own over it. It fades in now: the scene before it
+  ends on no page.
 - **The company's page has seven cards in the video** (> "que esta tenga más tarjetas. Aunque no sean de ninguna
   empresa de las 4, sino ejemplos de cosas clásicas de empresas"): made up, in `faqs.show.video.cards`. The
   answer about cards keeps its two.
 - **Cards pile up as the voice says how many there will be** (> "agregá una animación que empiece a agregar
-  tarjetas a lo loco … antes que empiece con lo de 'entre paréntesis', que se scrollee súper rápido hacia
-  arriba de la página"): in the search's scene eighteen more cards grow into the end of the list, faster and
-  faster, and the page scrolls down after them in a window, blurred as a fast scroll is on video; at "aunque"
-  it comes back up to the search's box in half a second. Moves of the video's own, in the scene's time.
+  tarjetas a lo loco"): the search's scene opens on it. Seventy more cards grow into the end of the list, each
+  sooner after the one before, until they can't be read (> "que se acelere la velocidad en la que se van agregando
+  tarjetas hasta el punto que casi ni se pueda leer"), and the page scrolls down after them in a window. Before
+  "por suerte" it comes back up to the search's box in half a second. The scroll was blurred, as a fast one is on
+  video, until he asked for it plain (> "Sacá el efecto blur"). Moves of the video's own, in the scene's time.
+- **The search is asked aloud too** (> "mostrá de manera clara la interacción con el micrófono, cómo se ve lo que
+  uno le dice en tiempo real"): after the demo's typed search, the microphone is pressed as the voice says so, the
+  field looks as the app's does while it listens (the wave, the microphone lit as a stop), and each word the voice
+  says is written in it when it is said, read from the recording's own times (`IntroVideo::Scene#said`). The bar
+  works, and two cards are found. What is said and the two cards are the owner's, a joke on one of the family:
+  made up, and in the locale under his name (`faqs.show.video.search.heard`).
 - **A scene never cuts to the next** (> "que haya un suave fade-out fade-in. Que no sea muy largo, pero ahora
   es muy brusco el cambio"): one that doesn't slide away fades out as it ends, and the next fades in. The slides
   between pages of the app stay. The fades were 0.3 seconds each, and then 0.6 (> "que el tiempo de fade-out y
   fade-in sea más largo, como un respiro entre secciones"). The voice left no room for that: it stopped for as
   little as 0.08 seconds between two scenes. So the recording puts 1.2 seconds of silence in the voice where
   a scene fades into the next (`IntroVideo::BREATH`), the two fades one after the other, and the scene that
-  fades in starts halfway through them. Six breaths, seven seconds more.
+  fades in starts halfway through them. A scene may also wait before its voice or stay after it, with silence put
+  in the same way.
 - **The scene on security ends on the page's own list of questions** (> "se muestre el sidebar del FAQ y haga
   zoom, baje al final, ponga un highlight en el botón … y simule un click"): the pile dims, the list shows over
   it as the sidebar has it, small and whole, and grows from its foot so its end is left in the picture; the
@@ -1671,19 +1676,29 @@ a made-up subject, with two voices, before building it.
   about the security of a property with its answer. All of it is made up and can be rewritten in the locale
   without recording again. The widget's demo sits over a company's list of cards, in the corner where the round
   button is in the app.
-- **The last scene is how to send an idea or a problem** (> "agregá una sección nueva al final que sea cómo mandar
-  feedback"): the demo of the footer's Contanos, from the question about who sees all this, now a partial of its
-  own (`faqs/_demo_contanos`). Its sentences were written for him, picking up the line before it; he kept them but for their closing line.
-  The list of questions lost the "+ Agregar tarjeta" it ended on. In the video the footer ends a company's page
-  (> "poné alguna sección de fondo para que no se vea tanto espacio en blanco. Por ejemplo, que se vea el menú
-  de Aldebaran de las tarjetas y que pida que haya un botón de editar en cada tarjeta"): the first company, by
-  its name and logo from the database, over the made-up cards the search's scene showed, and the idea typed
-  asks for that button (`faqs.show.video.feedback.idea`). The demo takes the page as a block and the idea as a
-  local; in its answer it has neither.
-- **The first scene lists the real companies** (> "Que el video tenga las empresas de verdad (las cuatro)"): the
-  ones in the database, as the home page lists them, with their logos. They are read when the page renders, so
-  nothing of them is written in the locale, and a company added later shows without touching the video. It had
-  three made-up ones. The cards in the demos stay made up.
+- **The scene before the last is how to send an idea or a problem** (> "agregá una sección nueva al final que sea
+  cómo mandar feedback"): the demo of the footer's Contanos, from the question about who sees all this. Then where
+  the idea goes, a joke of the owner's on himself (> "que se muestre como que el mensaje llega en forma de papel a
+  un hombre blanco, de pelo castaño oscuro con anteojos, que lo lea un momento, mire la cámara y lo tire a un
+  tacho de basura. Y que diga 'Ésta que lo voy a hacer'"): as the voice says he will read it with much interest,
+  a drawn man gets it as a sheet of paper, his eyes go along its lines, he looks up, throws it in the bin, and a
+  bubble says his line. The scene stays 4.5 seconds after its voice for that (`IntroVideo::LINGERS`).
+- **It opens on a welcome, and that is what shows before it is played** (> "lo que se vea apenas cargás la página,
+  sea un mensaje de bienvenida"): "¡Bienvenidos a Empresas!" and a line under it, the first scene's first second.
+  The video stood on the end of its first scene until then; the controller now stands on its start, and the first
+  scene doesn't fade in.
+- **Then where all this was kept, around the frame** (> "el logo de WhatsApp, el logo de Gmail, el logo de Word,
+  Excel, una persona, biblioratos, etc."): eight small pictures, each with its name. The one the voice names grows
+  and shrinks back as it is named. The app's icon, a square with mountains and a condor (> "tipo ícono de app de
+  Android"), shows in the middle before "ahora va a estar acá", and as the voice says it every picture goes into
+  it. The pictures of other products are drawn in the partial, plain, to be told apart; none is the product's own
+  logo file.
+- **The home page is a scene of its own, after the first** (> "Se ve el listado de las empresas, se espera 2
+  segundos y ahí continúa el narrador"): the real companies, read from the database as the home page lists them
+  (> "Que el video tenga las empresas de verdad (las cuatro)"). It is looked at for two seconds before its voice
+  (`IntroVideo::WAITS`), which says his new sentence about the page; then the first company is pressed and its
+  page slides in. The sentence came in the cards' scene of his script, and was given a scene so the slide falls
+  between the two.
 - **Between two pages of the app the scenes slide as the app's pages do** (32; > "que sea más fiel a los efectos de
   transición, como cuando hacés click en una empresa y se desliza… para mostrar la lista de tarjetas"). Each scene
   says how deep its page is where it starts and where it ends (`IntroVideo::DEPTHS`, as the pages' `data-depth`):
@@ -1717,10 +1732,10 @@ a made-up subject, with two voices, before building it.
   catch.
 - **The page only shows the video while the recording says what the locale says.** A test fails when they differ
   and names the task to run.
-- **No more than four minutes**: the task refuses a longer recording and a test checks it. It was 90 seconds
-  (> "No más de 90 segundos") until his own script outgrew it: > "Si el video termina durando 3 minutos o 4
-  minutos, está perfecto, pero que no se sienta acelerado." It runs 3:49 now. The music is the same track, played
-  over and over with a crossfade to last that long.
+- **It lasts what it has to** (> "ignorá cualquier límite de tiempo del video que te haya dicho. Ya no me importa
+  eso. Que dure lo que tenga que durar"). It was 90 seconds (> "No más de 90 segundos"), then four minutes, with a
+  test and a task that refused more; both are gone. It runs 4:24 now. The music is the same track, played over
+  and over with a crossfade for five minutes, and the mix starts it over if the video ever lasts longer.
 - **Rioplatense, with a couple of insults**, as the welcome's sun talks (56): > "Un par de insultos son muy
   bienvenidos." What it says now is the owner's own rewrite of the first script, recorded as he wrote it but for the slips of
   typing that change how a word sounds.

@@ -15,18 +15,14 @@ class IntroVideoTest < ActiveSupport::TestCase
     assert IntroVideo.new.recorded?, "What the video says changed: record its voice again with bin/rails intro_video:record"
   end
 
-  test "the video lasts no more than four minutes" do
-    assert_operator IntroVideo.new.length, :<=, IntroVideo::LONGEST
-  end
-
   test "the audio the page plays is as long as the voice it was mixed from" do
     assert_in_delta IntroVideo.new.length, IntroVideo::AUDIO.size.to_f / IntroVideo::BYTES_A_SECOND, 0.2,
       "The voice changed and the audio didn't: mix them again with bin/rails intro_video:mix"
     assert_in_delta IntroVideo::SPOKEN.size, IntroVideo::AUDIO.size, 0.2 * IntroVideo::BYTES_A_SECOND
   end
 
-  test "the music lasts as long as the video may" do
-    assert_operator IntroVideo::MUSIC.size / IntroVideo::BYTES_A_SECOND, :>=, IntroVideo::LONGEST
+  test "the music lasts as long as the video" do
+    assert_operator IntroVideo::MUSIC.size / IntroVideo::BYTES_A_SECOND, :>=, IntroVideo.new.length
   end
 
   test "mixing puts the music under the voice, in an audio as long as the voice" do
@@ -54,7 +50,8 @@ class IntroVideoTest < ActiveSupport::TestCase
   test "between two pages of the app a scene slides in to the deeper one and out to the shallower, and fades otherwise" do
     scenes = IntroVideo.new.scenes.index_by(&:key)
 
-    assert_equal [ nil, "in" ], scenes["intro"].then { |scene| [ scene.enters, scene.leaves ] }, "from the companies to a company"
+    assert_equal [ nil, nil ], scenes["intro"].then { |scene| [ scene.enters, scene.leaves ] }, "no page of the app"
+    assert_equal [ nil, "in" ], scenes["home"].then { |scene| [ scene.enters, scene.leaves ] }, "from the companies to a company"
     assert_equal [ "in", nil ], scenes["cards"].then { |scene| [ scene.enters, scene.leaves ] }, "it ends on a card, as the next starts"
     assert_equal [ nil, nil ], scenes["assistant"].then { |scene| [ scene.enters, scene.leaves ] }, "a card's form, and then a card's page"
     assert_equal [ nil, "in" ], scenes["edit"].then { |scene| [ scene.enters, scene.leaves ] }, "from a card to its form"
@@ -63,8 +60,8 @@ class IntroVideoTest < ActiveSupport::TestCase
     assert_equal [ nil, nil ], scenes["widget"].then { |scene| [ scene.enters, scene.leaves ] }, "the questions after it are no page"
     assert_equal [ nil, nil ], scenes["outro"].then { |scene| [ scene.enters, scene.leaves ] }
     assert_equal [ nil, nil ], scenes["security"].then { |scene| [ scene.enters, scene.leaves ] }, "no page of the app"
-    assert_equal [ nil, "out" ], scenes["feedback"].then { |scene| [ scene.enters, scene.leaves ] }, "from a company back to the companies"
-    assert_equal [ "out", nil ], scenes["closing"].then { |scene| [ scene.enters, scene.leaves ] }
+    assert_equal [ nil, nil ], scenes["feedback"].then { |scene| [ scene.enters, scene.leaves ] }, "it ends on who reads the idea, no page"
+    assert_equal [ nil, nil ], scenes["closing"].then { |scene| [ scene.enters, scene.leaves ] }
     assert_equal scenes.values.map(&:leaves).first(scenes.size - 1), scenes.values.map(&:enters).drop(1), "one leaves the way the next comes in"
   end
 
@@ -96,14 +93,13 @@ class IntroVideoTest < ActiveSupport::TestCase
     assert @video.instance_variable_get(:@mixed), "the music goes under the new voice"
     assert @video.recorded?
     assert_equal 2.0, @video.length
-    first, second = @video.scenes.first(2)
-    assert_equal 0.0, first.at(IntroVideo::Scene.plain(first.says.split.first))
-    assert_in_delta 0.1 * first.says.size, first.at("$"), 0.001
-    assert_in_delta 0.1 * (first.says.size + 1), second.start, 0.001, "a scene starts halfway through the pause before it"
-    assert_in_delta 0.1, second.at(IntroVideo::Scene.plain(second.says.split.first)), 0.001
+    first, second = @video.scenes.values_at(1, 2)
+    assert_equal 0.0, @video.scenes.first.at(IntroVideo::Scene.plain(@video.scenes.first.says.split.first))
+    assert_in_delta second.start - 0.1, first.start + first.at("$"), 0.001
+    assert_in_delta 0.1, second.at(IntroVideo::Scene.plain(second.says.split.first)), 0.001, "a scene that slides in starts halfway through the pause before it"
   end
 
-  test "recording puts a breath in the voice where a scene fades into the next, and none where it slides" do
+  test "recording puts silence in the voice: a breath where a scene fades into the next, and where a scene waits or stays" do
     @video.define_singleton_method(:speak) { |text| IntroVideoTest.spoken(text) }
 
     @video.record
@@ -112,15 +108,27 @@ class IntroVideoTest < ActiveSupport::TestCase
     says = scenes.map(&:says)
     # As it was spoken, a tenth of a second a character and two characters between scenes.
     spoken = says.each_index.map { |index| 0.1 * (says.first(index).sum(&:size) + 2 * index) }
-    fades = scenes.each_index.select { |index| index > 0 && scenes[index].enters.nil? }
-    assert_equal fades.map { |index| (spoken[index] - 0.1).round(3) }, @video.instance_variable_get(:@paused), "the voice is cut halfway through those pauses"
-    scenes.each_with_index do |scene, index|
-      breaths = fades.count { |fade| fade <= index }
-      first = spoken[index] + breaths * IntroVideo::BREATH
-      assert_in_delta first, scene.start + scene.at(IntroVideo::Scene.plain(scene.says.split.first)), 0.002, "#{scene.key} is said after #{breaths} breaths"
-      next if index.zero?
-      assert_in_delta first - 0.1 - (fades.include?(index) ? IntroVideo::BREATH / 2 : 0), scene.start, 0.002, "#{scene.key} starts halfway through its pause"
+    silences = scenes.each_index.drop(1).to_h do |index|
+      fade = scenes[index].enters ? 0 : IntroVideo::BREATH
+      stays = IntroVideo::LINGERS.fetch(scenes[index - 1].key, 0)
+      [ index, { lasts: fade + stays + IntroVideo::WAITS.fetch(scenes[index].key, 0), starts: stays + fade / 2 } ]
     end
+    cuts = @video.instance_variable_get(:@paused)
+    assert_equal silences.select { |_, silence| silence[:lasts] > 0 }.map { |index, silence| [ (spoken[index] - 0.1).round(3), silence[:lasts].round(3) ] }, cuts,
+      "the voice is cut halfway through the pauses between those scenes"
+    assert_operator cuts.size, :<, scenes.size - 1, "none where a scene slides to the next"
+    later = 0
+    scenes.each_with_index do |scene, index|
+      silence = silences.fetch(index, { lasts: 0, starts: 0 })
+      assert_in_delta spoken[index] - 0.1 + later + silence[:starts], scene.start, 0.002, "#{scene.key} starts" unless index.zero?
+      later += silence[:lasts]
+      assert_in_delta spoken[index] + later, scene.start + scene.at(IntroVideo::Scene.plain(scene.says.split.first)), 0.002, "#{scene.key} is said after #{later} seconds of silence"
+    end
+    home, closing = scenes.index_by(&:key).values_at("home", "closing")
+    assert_in_delta IntroVideo::BREATH / 2 + 2.1, home.at(IntroVideo::Scene.plain(home.says.split.first)), 0.002, "the home page is looked at for two seconds before it is spoken of"
+    feedback = scenes.index_by(&:key)["feedback"]
+    assert_in_delta 4.5 + 0.1 + IntroVideo::BREATH / 2, feedback.length - feedback.at("$"), 0.002, "the idea's scene stays after its voice"
+    assert_nil closing.enters
   end
 
   test "a recording of other words is not the video's" do

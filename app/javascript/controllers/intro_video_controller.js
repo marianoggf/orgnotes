@@ -3,7 +3,7 @@ import { Controller } from "@hotwired/stimulus"
 // The introductory video (decision 71): its picture is HTML whose CSS animations all stand still, and the audio is
 // the clock. Whatever second the audio is at, the scene of that second shows and each of its animations is put at
 // the time since the scene started, so playing, pausing and jumping along the bar need nothing else. Before the
-// first play it stands on the first scene's end, as a poster.
+// first play it stands on the first scene's start, its welcome, as a poster.
 //
 // A scene's demo is a loop of CSS animations. It plays through its scene, or, when the scene has cues (data-cues,
 // IntroVideo::Scene#cues), it is at each part of its loop when the voice gets to it: [ seconds into the scene, percent
@@ -20,7 +20,6 @@ export default class extends Controller {
 
   connect() {
     this.starts = this.sceneTargets.map(scene => Number(scene.dataset.start))
-    this.poster = (this.starts[1] ?? this.lengthValue) - 0.4
     this.at = 0
     // A scene that slides away stays in the picture for as long as the slide takes.
     this.slide = parseFloat(getComputedStyle(this.stageTarget).getPropertyValue("--slide"))
@@ -131,7 +130,7 @@ export default class extends Controller {
   // The whole picture at one second of the video.
   show(seconds) {
     this.at = Math.min(seconds, this.lengthValue)
-    const pictured = this.state === "idle" ? this.poster : this.at
+    const pictured = this.state === "idle" ? 0 : this.at
     const current = this.starts.findLastIndex(start => start <= pictured)
     const sliding = pictured - this.starts[current] < this.slide
     this.sceneTargets.forEach((scene, index) => {
@@ -189,7 +188,8 @@ export default class extends Controller {
     }))).filter(spot => !Number.isNaN(spot.at))
   }
 
-  // The pointer at one second of the video. Before its first spot it waits in a corner of the picture.
+  // The pointer at one second of the video. It isn't there until a little before its first spot, and comes from a
+  // corner of the picture.
   point(seconds) {
     const next = this.spots.findIndex(spot => spot.at > seconds)
     const last = this.spots[(next < 0 ? this.spots.length : next) - 1], coming = this.spots[next]
@@ -202,6 +202,7 @@ export default class extends Controller {
       x += (to.x - x) * eased
       y += (to.y - y) * eased
     }
+    this.cursorTarget.hidden = !last && (!coming || seconds < coming.at - 2 * TRAVEL)
     const style = this.cursorTarget.style
     style.setProperty("--x", `${x.toFixed(1)}px`)
     style.setProperty("--y", `${y.toFixed(1)}px`)

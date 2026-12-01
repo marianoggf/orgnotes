@@ -30,8 +30,7 @@ class IntroVideo::Scene
     found = ANCHOR.match(anchor) or raise ArgumentError, "#{anchor.inspect} is not an anchor of a scene"
     spot =
       if found[:word]
-        @words.select { |word, _, _| word == found[:word] }[found[:nth].to_i.clamp(1..) - 1] or
-          raise ArgumentError, "The scene #{key.inspect} doesn't say #{found[:word].inspect}#{" #{found[:nth]} times" if found[:nth]}"
+        @words[index(found)]
       elsif found[:end]
         @words.last
       else
@@ -40,4 +39,18 @@ class IntroVideo::Scene
 
     ((found[:end] ? spot[2] : spot[1]) - start + found[:shift].to_f).round(3)
   end
+
+  # What the scene says from one word to another, both anchors: each word as it is written, without the quotes or
+  # the comma around it, and the seconds from the scene's start it is said at.
+  def said(from, to)
+    first, last = [ from, to ].map { |anchor| index(ANCHOR.match(anchor)) }
+    says.split.zip(@words)[first..last].map { |written, (_, at, _)| [ written.delete(%(",)), (at - start).round(3) ] }
+  end
+
+  private
+    # Where in the scene's words the word of an anchor is.
+    def index(found)
+      @words.each_index.select { |index| @words[index].first == found[:word] }[found[:nth].to_i.clamp(1..) - 1] or
+        raise ArgumentError, "The scene #{key.inspect} doesn't say #{found[:word].inspect}#{" #{found[:nth]} times" if found[:nth]}"
+    end
 end

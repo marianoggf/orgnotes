@@ -1,20 +1,55 @@
 <%# How to send an idea or a problem: the demo of the footer's Contanos, from the question about who sees all this,
     at the end of a company's page, with its cards over the footer, and asking for something about them. The
-    company is the one the first scene opened; the cards are the ones the search's scene showed. %>
+    company is the one the video opened; the cards are the ones the search's scene showed.
+    Then where the idea goes, a joke of the owner's on himself: as the voice says he will read it with much
+    interest, the idea gets to him as a sheet of paper, he reads it, looks up, throws it in the bin and says so. The
+    scene stays for that after its voice (IntroVideo::LINGERS). %>
 <% kinds = [ [ "#b83280", :decision ], [ "#6b6b66", :info ], [ "#9c5b2e", :house ], [ "#2c7a7b", :stamp ] ] %>
-<%= render layout: "faqs/demo_contanos", locals: { idea: t("faqs.show.video.feedback.idea") } do %>
-  <div class="faq-demo-over">
-    <div class="page-top"><span class="back"><%= t("organizations.show.back") %></span><span class="add-card"><%= t("organizations.show.add_topic") %></span></div>
-    <% if (organization = @organizations.first) %>
-      <div class="intro-video-company">
-        <span class="monogram <%= "has-image" if organization.logo.attached? %>" style="<%= look_style(organization, :logo) %>"><%= organization.initials %></span>
-        <b><%= organization.name %></b>
-      </div>
-    <% end %>
-    <ol class="entry-list">
-      <% t("faqs.show.video.search.cards").zip(kinds).each do |card, (color, icon_name)| %>
-        <%= render "faqs/demo_entry", card: card, color: color, icon_name: icon_name, peek: card[:peek] %>
+<% arrives, reads, looks = scene.at("recibir"), scene.at("leer"), scene.at("$+0.4") %>
+<div class="intro-video-desk">
+  <%= render layout: "faqs/demo_contanos", locals: { idea: t("faqs.show.video.feedback.idea") } do %>
+    <div class="faq-demo-over">
+      <div class="page-top"><span class="back"><%= t("organizations.show.back") %></span><span class="add-card"><%= t("organizations.show.add_topic") %></span></div>
+      <% if (organization = @organizations.first) %>
+        <div class="intro-video-company">
+          <span class="monogram <%= "has-image" if organization.logo.attached? %>" style="<%= look_style(organization, :logo) %>"><%= organization.initials %></span>
+          <b><%= organization.name %></b>
+        </div>
       <% end %>
-    </ol>
+      <ol class="entry-list">
+        <% t("faqs.show.video.search.cards").zip(kinds).each do |card, (color, icon_name)| %>
+          <%= render "faqs/demo_entry", card: card, color: color, icon_name: icon_name, peek: card[:peek] %>
+        <% end %>
+      </ol>
+    </div>
+  <% end %>
+  <div class="intro-video-reader intro-video-move"
+       style="--at: <%= arrives %>s; --reads: <%= reads %>s; --reading: <%= (looks - reads).round(3) %>s; --throws: <%= (looks + 1).round(3) %>s">
+    <svg viewBox="0 0 420 300" aria-hidden="true">
+      <path d="M312 232h56l-7 60h-42z" fill="#d9d9d2" stroke="#a9a9a1" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M326 240l3 44M340 240v44M354 240l-3 44" stroke="#a9a9a1" stroke-width="2" stroke-linecap="round"/>
+      <rect x="306" y="224" width="68" height="10" rx="4" fill="#c4c4bc" stroke="#a9a9a1" stroke-width="2"/>
+      <path d="M84 300c0-58 40-84 86-84s86 26 86 84z" fill="#3d5fa8"/>
+      <path d="M152 216l18 22 18-22-6-8h-24z" fill="#fff"/>
+      <rect x="155" y="186" width="30" height="34" rx="10" fill="#edc4a2"/>
+      <circle cx="126" cy="154" r="9" fill="#f3d0b0"/><circle cx="214" cy="154" r="9" fill="#f3d0b0"/>
+      <ellipse cx="170" cy="136" rx="47" ry="50" fill="#3b2a1e"/>
+      <ellipse cx="170" cy="154" rx="42" ry="48" fill="#f6d6b8"/>
+      <path d="M129 136c8-24 28-32 44-30 18 0 32 10 39 30-14-11-28-15-41-13-14 0-30 3-42 13z" fill="#3b2a1e"/>
+      <path d="M138 134q13-6 24 0M178 134q11-6 24 0" fill="none" stroke="#3b2a1e" stroke-width="3" stroke-linecap="round"/>
+      <g class="intro-video-eyes" fill="#2a1d14"><circle cx="151" cy="151" r="3.4"/><circle cx="189" cy="151" r="3.4"/></g>
+      <g fill="rgba(255,255,255,.3)" stroke="#1d1d1b" stroke-width="3">
+        <rect x="136" y="140" width="29" height="22" rx="8"/><rect x="175" y="140" width="29" height="22" rx="8"/>
+        <path d="M165 150h10M136 149l-11-4M204 149l11-4" fill="none" stroke-linecap="round"/>
+      </g>
+      <path d="M158 180q12 7 24 0" fill="none" stroke="#a8674d" stroke-width="3" stroke-linecap="round"/>
+      <g class="intro-video-sheet">
+        <rect x="134" y="206" width="72" height="88" rx="3" fill="#fff" stroke="#c9c9c2" stroke-width="2"/>
+        <path d="M146 224h48M146 238h48M146 252h48M146 266h30" stroke="#b5b5ad" stroke-width="3" stroke-linecap="round"/>
+      </g>
+      <g class="intro-video-hands" fill="#f3d0b0" stroke="#dba983" stroke-width="1.5"><circle cx="132" cy="262" r="11"/><circle cx="208" cy="262" r="11"/></g>
+    </svg>
+    <p class="intro-video-bubble intro-video-move intro-video-pop" style="--at: <%= (looks + 1.8).round(3) %>s"><%= t("faqs.show.video.feedback.answer") %></p>
+    <i class="intro-video-rest" data-cursor="<%= arrives %>~"></i>
   </div>
-<% end %>
+</div>

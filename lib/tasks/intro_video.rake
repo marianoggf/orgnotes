@@ -6,7 +6,6 @@ namespace :intro_video do
 
     video.scenes.each { |scene| puts format("%-10s starts at %5.1fs and lasts %4.1fs", scene.key, scene.start, scene.length) }
     puts format("The video lasts %.1fs", video.length)
-    abort "That is over the #{IntroVideo::LONGEST} seconds it may last: shorten what it says" if video.length > IntroVideo::LONGEST
   end
 
   desc "Mix the introductory video's voice and music again, after changing the music or how loud it is"

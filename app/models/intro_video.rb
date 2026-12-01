@@ -12,7 +12,7 @@ class IntroVideo
   AUDIO = Rails.root.join("app/assets/audio/intro_video.mp3")
   TIMELINE = Rails.root.join("config/intro_video.json")
   # What the audio is mixed from, out of the assets so neither is served alone: the voice as ElevenLabs spoke it, and
-  # a track from Pixabay, played over and over with a crossfade, cut to a little over the longest the video may last.
+  # a track from Pixabay, played over and over with a crossfade for five minutes, and started over if the video ever lasts longer.
   SPOKEN = Rails.root.join("lib/intro_video/voice.mp3")
   MUSIC = Rails.root.join("lib/intro_video/music.mp3")
   # How loud the music plays, of 1: well under the voice, and it gives way further while the voice speaks.
@@ -26,13 +26,16 @@ class IntroVideo
   # How long the voice stops where one scene fades into the next: the fade out and the fade in (--fade in the
   # stylesheet), one after the other.
   BREATH = 1.2
-  # The video never runs longer than this many seconds.
-  LONGEST = 240
+  # The seconds a scene is in the picture before its voice starts, and the seconds it stays after its voice ends:
+  # silence put in the voice too. The home page is looked at before it is spoken of, and the idea that was sent
+  # gets where it was going after the voice says who reads it.
+  WAITS = { "home" => 2 }
+  LINGERS = { "feedback" => 4.5 }
   # How deep in the app the page a scene shows is, where the scene starts and where it ends, as the app's pages say
   # it (data-depth, decision 32): the list of companies 0, a company 1, a card 2, the form of a card that is there 3.
   # A scene with none shows no page.
-  DEPTHS = { "intro" => [ 0, 0 ], "cards" => [ 1, 2 ], "assistant" => [ 2, 2 ], "edit" => [ 2, 2 ], "recover" => [ 3, 3 ],
-    "search" => [ 1, 1 ], "widget" => [ 1, 1 ], "feedback" => [ 1, 1 ], "closing" => [ 0, 0 ] }
+  DEPTHS = { "home" => [ 0, 0 ], "cards" => [ 1, 2 ], "assistant" => [ 2, 2 ], "edit" => [ 2, 2 ], "recover" => [ 3, 3 ],
+    "search" => [ 1, 1 ], "widget" => [ 1, 1 ], "feedback" => [ 1, nil ], "closing" => [ 0, 0 ] }
   # When a scene's demo gets to each step of its loop: the word at which (as IntroVideo::Scene#at reads it) the
   # demo is that far into its loop, in percent, as its keyframes count it. Between two of them the demo runs evenly,
   # or waits when both say the same; after the last it stands still. So the demo follows the voice, however long
@@ -48,9 +51,8 @@ class IntroVideo
       "guarda" => 84, "nadie" => 85, "tocás#2" => 86, "publicar" => 89, "publicar+0.3" => 91, "publicar+0.7" => 93, "$" => 96 },
     # The instruction is typed while the voice says what can be asked (4.5 to 17.5) and sent (20), the assistant
     # writes (24.5 to 44), a task is ticked (60) and another typed by hand (65 to 76), and it saves itself (82.5).
-    "assistant" => { "" => 0, "decís-0.5" => 4, "decís" => 4.5, "adjunto$" => 17.5, "persona$" => 20, "escribe" => 24.5, "vos$" => 36,
-      "cualquiera" => 46, "editás-0.5" => 56.5, "editás" => 60, "editás+0.5" => 65, "corrija" => 76, "deshacer-0.3" => 80,
-      "nada#2$" => 88 },
+    "assistant" => { "" => 0, "decís-0.5" => 4, "decís" => 4.5, "adjunto$" => 17.5, "persona$" => 20, "escribe" => 24.5, "vos#2$" => 36,
+      "cualquiera" => 46, "editás-0.5" => 56.5, "editás" => 60, "editás+0.5" => 65, "corrija" => 76, "$" => 84 },
     # Editar is pressed (10) and the form slides in (13), the text is picked (18 to 22) and written again (22 to
     # 30), and the form says it saved (33). Back on the card (44 to 47), the clock is pressed (54), the history
     # opens (57), and the pointer goes to the version before (70), whose text lights up (75).
@@ -61,17 +63,18 @@ class IntroVideo
     "recover" => { "" => 0, "borra-0.8" => 11, "borra" => 16, "borra+0.8" => 25, "deshacer-0.5" => 30, "deshacer" => 38,
       "deshacer+0.6" => 45, "vuelta$" => 50, "además" => 64, "$" => 90 },
     # The list waits while the voice says why to search. The question is typed as the voice says it (6 to 24) and
-    # sent (28), and the cards found show (44).
-    "search" => { "" => 0, "preguntale-0.6" => 4, "preguntale" => 5, "che" => 6, "catastro$" => 24, "catastro$+0.2" => 28, "trae+0.6" => 44,
-      "trae+1.4" => 50, "$" => 80 },
+    # sent (28), and the cards found show (44) and stay until the microphone is pressed: there the demo goes to
+    # the end of its loop, the box empty over the whole list (88 to 96), and the scene's own moves take over.
+    "search" => { "" => 0, "escribí-0.6" => 4, "escribí" => 5, "che" => 6, "catastro$" => 24, "catastro$+0.2" => 28, "trae+0.6" => 44,
+      "trae+1.4" => 50, "micrófono#2-0.1" => 87, "micrófono#2+0.15" => 96 },
     # The round button is pressed (5.5) and the panel opens, the question is typed as the voice says it (12 to 28)
     # and sent (32), the dots show (35 to 50) and the answer comes (51.5). The panel stays open.
     "widget" => { "" => 0, "tocá-0.6" => 4.5, "tocá" => 5.5, "tocá+0.6" => 9, "preguntale" => 11, "qué#2" => 12, "paso$" => 28,
       "paso$+0.4" => 32, "paso$+0.8" => 35, "resumen-0.3" => 50, "resumen" => 51.5, "$" => 70 },
     # Contanos is pressed (6) and its modal opens, an idea is typed (14 to 36) and sent (45), and the modal says
-    # thanks (59) as the voice says who it gets to. It stays on the thanks.
+    # thanks (59) before the voice says who it gets to. It stays on the thanks.
     "feedback" => { "" => 0, "contanos-0.4" => 3, "tocalo" => 6, "escribí-0.15" => 10, "escribí" => 14, "mandalo-0.1" => 36, "mandalo+0.2" => 45,
-      "mandalo+0.5" => 47, "llega" => 59, "$" => 75 }
+      "mandalo+0.5" => 47, "mandalo+1.1" => 59, "$" => 75 }
   }
 
   def initialize(audio: AUDIO, timeline: TIMELINE, spoken: SPOKEN)
@@ -134,7 +137,7 @@ class IntroVideo
     ].join(";")
 
     @audio.dirname.mkpath
-    mixed = system("ffmpeg", "-y", "-loglevel", "error", "-i", @spoken.to_s, "-i", MUSIC.to_s, "-filter_complex", graph,
+    mixed = system("ffmpeg", "-y", "-loglevel", "error", "-i", @spoken.to_s, "-stream_loop", "-1", "-i", MUSIC.to_s, "-filter_complex", graph,
       "-map", "[audio]", "-t", length.to_s, "-c:a", "libmp3lame", "-b:a", "128k", "-ar", "44100", @audio.to_s)
     raise "Mixing the voice and the music needs ffmpeg (brew install ffmpeg)" if mixed.nil?
     raise "ffmpeg couldn't mix #{@spoken} and #{MUSIC}" unless mixed
@@ -171,24 +174,31 @@ class IntroVideo
       scenes
     end
 
-    # A breath where one scene fades into the next: the voice stops for BREATH seconds there, the scene that fades
-    # in starting halfway through them, and every word after it is said that much later.
+    # The silences between scenes. Where one fades into the next the voice stops for BREATH seconds, a breath, and
+    # the scene that fades in starts halfway through them. The scene before may stay after its voice (LINGERS) and
+    # the next may wait before its own (WAITS). Every word after a silence is said that much later.
     def breathe(scenes)
-      cuts = scenes.each_cons(2).filter_map { |before, after| after[:start] unless slide(before[:key], after[:key]) }
-      return if cuts.empty?
+      silences = scenes.each_cons(2).to_h do |before, after|
+        fade = slide(before[:key], after[:key]) ? 0 : BREATH
+        stays = LINGERS.fetch(before[:key], 0)
+        [ after[:key], { at: after[:start], lasts: (stays + fade + WAITS.fetch(after[:key], 0)).round(3), starts: stays + fade / 2 } ]
+      end.select { |_, silence| silence[:lasts] > 0 }
+      return if silences.empty?
 
-      pause(cuts)
+      pause(silences.values.map { |silence| silence.values_at(:at, :lasts) })
+      later = 0
       scenes.each do |scene|
-        breaths = cuts.count { |cut| cut <= scene[:start] }
-        scene[:words].each { |word| word[1], word[2] = (word[1] + breaths * BREATH).round(3), (word[2] + breaths * BREATH).round(3) }
-        scene[:start] = (scene[:start] + (breaths - (cuts.include?(scene[:start]) ? 0.5 : 0)) * BREATH).round(3)
+        silence = silences[scene[:key]]
+        scene[:start] = (scene[:start] + later + (silence ? silence[:starts] : 0)).round(3)
+        later += silence[:lasts] if silence
+        scene[:words].each { |word| word[1], word[2] = (word[1] + later).round(3), (word[2] + later).round(3) }
       end
     end
 
-    # Puts BREATH seconds of silence in the voice at each of those seconds of it.
+    # Puts silence in the voice: each of cuts is [ the second of the voice it goes at, how many seconds of it ].
     def pause(cuts)
-      parts = [ 0, *cuts, nil ].each_cons(2).each_with_index.map do |(from, to), index|
-        "[v#{index}]atrim=start=#{from}#{":end=#{to}" if to},asetpts=PTS-STARTPTS#{",apad=pad_dur=#{BREATH}" if to}[p#{index}]"
+      parts = [ [ 0 ], *cuts, [ nil ] ].each_cons(2).each_with_index.map do |((from, _), (to, silence)), index|
+        "[v#{index}]atrim=start=#{from}#{":end=#{to}" if to},asetpts=PTS-STARTPTS#{",apad=pad_dur=#{silence}" if to}[p#{index}]"
       end
       graph = "[0:a]asplit=#{parts.size}#{parts.size.times.map { |index| "[v#{index}]" }.join};#{parts.join(";")};" \
         "#{parts.size.times.map { |index| "[p#{index}]" }.join}concat=n=#{parts.size}:v=0:a=1[voice]"

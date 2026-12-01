@@ -211,24 +211,31 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
 
     get faq_url
 
-    before = I18n.t("faqs.show.video.intro.before")
+    words = I18n.t("faqs.show.video.intro")
     companies = Organization.alphabetically
+    intro = IntroVideo.new.scenes.first
     assert_select ".intro-video-scene" do |scenes|
-      assert_equal companies.map(&:name), css_select(scenes[0], ".intro-video-home .row-name").map(&:text), "the home page's companies, as it lists them"
-      assert_select scenes[0], ".intro-video-home .row .pill", companies.first.industry
-      assert_select scenes[0], ".intro-video-before li", before.size
-      assert_select scenes[0], "li.intro-video-move[style^='--at: ']", companies.size + before.size
-      assert_select scenes[1], ".faq-demo-add"
-      assert_select scenes[2], ".faq-demo-assistant"
-      assert_select scenes[3], ".intro-video-edit"
-      assert_select scenes[4], ".faq-demo-recover"
-      assert_select scenes[5], ".faq-demo-search"
-      assert_select scenes[6], ".faq-demo-widget"
-      assert_select scenes[7], ".intro-video-pile"
-      assert_select scenes[8], ".intro-video-questions .faq-link", I18n.t("faqs.show.questions").size
-      assert_select scenes[9], ".faq-demo-contanos .site-foot-link", "Contanos"
-      assert_equal companies.map(&:name), css_select(scenes[10], ".intro-video-home .row-name").map(&:text), "it ends on the home page it started on"
-      assert_select scenes[10], ".intro-video-home li:first-child .row.intro-video-hover[data-cursor$='~']", 1
+      assert_select scenes[0], ".intro-video-opening > .intro-video-welcome b", words.dig(:welcome, :title), "the welcome the video stands on"
+      assert_equal words[:things].values, css_select(scenes[0], ".intro-video-thing small").map(&:text), "where things were kept, each under its picture"
+      assert_select scenes[0], ".intro-video-thing[style*='--x: '][style*='--gathers: '] svg", words[:things].size
+      %w[ papel word pdf whatsapp mail cabeza ].each do |named|
+        assert_select scenes[0], ".intro-video-thing[style*='--named: #{intro.at(named)}s']", 1, "one grows as the voice says #{named}"
+      end
+      assert_select scenes[0], ".intro-video-app[style*='--here: #{intro.at("acá")}s'] svg + small", "Empresas", "the app's icon, where they all go"
+      assert_equal companies.map(&:name), css_select(scenes[1], ".intro-video-home .row-name").map(&:text), "the home page's companies, as it lists them"
+      assert_select scenes[1], ".intro-video-home .row .pill", companies.first.industry
+      assert_select scenes[1], "li.intro-video-move[style^='--at: ']", companies.size
+      assert_select scenes[2], ".faq-demo-add"
+      assert_select scenes[3], ".faq-demo-assistant"
+      assert_select scenes[4], ".intro-video-edit"
+      assert_select scenes[5], ".faq-demo-recover"
+      assert_select scenes[6], ".faq-demo-search"
+      assert_select scenes[7], ".faq-demo-widget"
+      assert_select scenes[8], ".intro-video-pile"
+      assert_select scenes[9], ".intro-video-questions .faq-link", I18n.t("faqs.show.questions").size
+      assert_select scenes[10], ".faq-demo-contanos .site-foot-link", "Contanos"
+      assert_equal companies.map(&:name), css_select(scenes[11], ".intro-video-home .row-name").map(&:text), "it ends on the home page it started on"
+      assert_select scenes[11], ".intro-video-home li:first-child .row.intro-video-hover[data-cursor$='~']", 1
     end
     assert_select ".faq-panel[data-id=cards] .faq-demo-add", 1, "the question about cards still shows its demo"
     assert_select ".faq-panel[data-id=privacy] .faq-demo-contanos", 1, "and the one about who sees all this, sending an idea"
@@ -252,7 +259,7 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       assert_select ".faq-demo-shown .card .card-part", 2
       assert_select ".faq-demo-shown .toast", "Publicada. Ahora la ven todos."
     end
-    assert_select ".intro-video-scene:nth-of-type(2) .faq-demo-shown .page-top .back", "← #{company}", "in the video it is a card of the company the first scene opened"
+    assert_select ".intro-video-scene:nth-of-type(3) .faq-demo-shown .page-top .back", "← #{company}", "in the video it is a card of the company the first scene opened"
   end
 
   test "the video's scene about editing edits the card the second scene added, and opens its history on how it was" do
@@ -262,17 +269,17 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
 
     card, words = I18n.t("faqs.show.questions.cards.demo"), I18n.t("faqs.show.video.edit")
     assert_select ".intro-video-scene" do |scenes|
-      assert_select scenes[3], ".intro-video-edit-card .page-top .back", "← #{Organization.alphabetically.first.name}"
-      assert_select scenes[3], ".intro-video-edit-card .show-edit[data-cursor='8%~ 10%']", "Editar"
-      assert_select scenes[3], ".intro-video-edit-card .card-more[data-cursor='54%']", 1, "the history's clock"
-      assert_equal [ card[:text], words[:text] ], css_select(scenes[3], ".intro-video-edit-card .notes .intro-video-swap > span").map(&:text), "the card as it was and as it is"
-      assert_equal [ card[:text], words[:text] ], css_select(scenes[3], ".intro-video-edit-form .intro-video-edit-text[data-cursor] .intro-video-swap > span").map(&:text)
-      assert_select scenes[3], ".intro-video-edit-form .saved-at", "Guardada 16:31"
-      assert_select scenes[3], ".intro-video-history .modal-title", "Historial"
-      assert_equal words[:versions], css_select(scenes[3], ".intro-video-history .version-when").map(&:text)
-      assert_select scenes[3], ".intro-video-history .version-row[aria-pressed=true][data-cursor] .version-when", words[:versions].second, "the version before the card's own"
-      assert_select scenes[3], ".intro-video-history .version-row .version-now", "Actual"
-      assert_select scenes[3], ".intro-video-history .version-pane mark", card[:text]
+      assert_select scenes[4], ".intro-video-edit-card .page-top .back", "← #{Organization.alphabetically.first.name}"
+      assert_select scenes[4], ".intro-video-edit-card .show-edit[data-cursor='8%~ 10%']", "Editar"
+      assert_select scenes[4], ".intro-video-edit-card .card-more[data-cursor='54%']", 1, "the history's clock"
+      assert_equal [ card[:text], words[:text] ], css_select(scenes[4], ".intro-video-edit-card .notes .intro-video-swap > span").map(&:text), "the card as it was and as it is"
+      assert_equal [ card[:text], words[:text] ], css_select(scenes[4], ".intro-video-edit-form .intro-video-edit-text[data-cursor] .intro-video-swap > span").map(&:text)
+      assert_select scenes[4], ".intro-video-edit-form .saved-at", "Guardada 16:31"
+      assert_select scenes[4], ".intro-video-history .modal-title", "Historial"
+      assert_equal words[:versions], css_select(scenes[4], ".intro-video-history .version-when").map(&:text)
+      assert_select scenes[4], ".intro-video-history .version-row[aria-pressed=true][data-cursor] .version-when", words[:versions].second, "the version before the card's own"
+      assert_select scenes[4], ".intro-video-history .version-row .version-now", "Actual"
+      assert_select scenes[4], ".intro-video-history .version-pane mark", card[:text]
     end
   end
 
@@ -283,12 +290,12 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
 
     privacy = I18n.t("faqs.show.questions.privacy")
     assert_select ".intro-video-scene" do |scenes|
-      assert_select scenes[7], ".intro-video-pile > .intro-video-lock[style*='--shuts: '] svg", 1, "a padlock before the pile"
-      assert_equal privacy[:measures].pluck(:title), css_select(scenes[7], ".intro-video-pile li b").map(&:text)
-      assert_select scenes[7], ".intro-video-pile li.intro-video-move[style*='--x: '][style*='--y: '][style*='--tilt: ']", privacy[:measures].size
-      assert_equal [ "Bienvenida", *I18n.t("faqs.show.questions").values.pluck(:question) ], css_select(scenes[7], ".intro-video-side .faq-link").map(&:text),
+      assert_select scenes[8], ".intro-video-pile > .intro-video-lock[style*='--shuts: '] svg", 1, "a padlock before the pile"
+      assert_equal privacy[:measures].pluck(:title), css_select(scenes[8], ".intro-video-pile li b").map(&:text)
+      assert_select scenes[8], ".intro-video-pile li.intro-video-move[style*='--x: '][style*='--y: '][style*='--tilt: ']", privacy[:measures].size
+      assert_equal [ "Bienvenida", *I18n.t("faqs.show.questions").values.pluck(:question) ], css_select(scenes[8], ".intro-video-side .faq-link").map(&:text),
         "over the pile, the questions as the sidebar lists them"
-      assert_select scenes[7], ".intro-video-side > .intro-video-press:last-child .faq-link.intro-video-hover[data-cursor]", privacy[:question], "the last one is pressed"
+      assert_select scenes[8], ".intro-video-side > .intro-video-press:last-child .faq-link.intro-video-hover[data-cursor]", privacy[:question], "the last one is pressed"
     end
   end
 
@@ -313,26 +320,36 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     search = IntroVideo.new.scenes.index_by(&:key)["search"]
     assert_operator cards.size, :>=, 7
     assert_select ".intro-video-scene" do |scenes|
-      assert_equal cards.first(7).pluck(:title), css_select(scenes[1], ".faq-demo-page .entry-link").map(&:text)
-      assert_select scenes[5], ".intro-video-scroll[style*='--at: #{search.at("tiempo")}s'][style*='--back: #{search.at("aunque")}s'] > div > .faq-demo-search", 1
-      assert_select scenes[5], ".faq-demo-all .entry.intro-video-move.intro-video-grow[style^='--at: ']", 18
+      assert_equal cards.first(7).pluck(:title), css_select(scenes[2], ".faq-demo-page .entry-link").map(&:text)
+      assert_select scenes[6], ".intro-video-scroll[style*='--at: #{search.at("tiempo")}s'][style*='--back: #{search.at("suerte-0.3")}s'] > div > .faq-demo-search", 1
+      assert_select scenes[6], ".faq-demo-all .entry.intro-video-move.intro-video-grow[style^='--at: ']", 70
+      times = css_select(scenes[6], ".faq-demo-all .intro-video-grow").map { |entry| entry["style"][/[\d.]+/].to_f }
+      assert_operator times.last - times[-2], :<, (times[1] - times[0]) / 5, "faster and faster"
+      assert_select scenes[6], ".faq-demo-all .entry[data-cursor]", false, "the pointer doesn't wander over a list that scrolls away"
     end
     assert_select ".faq-panel[data-id=cards] .faq-demo-page .entry-link", I18n.t("faqs.show.questions.cards.demo.existing").size
     assert_select ".faq-panel[data-id=search] .intro-video-grow, .faq-panel[data-id=search] .intro-video-scroll", false
   end
 
-  test "in the video a card of the search's list is dragged above another, and in its answer none is" do
+  test "in the video the search is asked aloud after it is typed, and in its answer it is only typed" do
     sign_in_as users(:mariano)
 
     get faq_url
 
-    at = IntroVideo.new.scenes.index_by(&:key)["search"].at("ordenar")
+    search = IntroVideo.new.scenes.index_by(&:key)["search"]
+    heard = I18n.t("faqs.show.video.search.heard")
     assert_select ".intro-video-scene" do |scenes|
-      assert_select scenes[5], ".faq-demo-all .entry:nth-child(1).intro-video-move.intro-video-drop[style='--at: #{at}s']", 1
-      assert_select scenes[5], ".faq-demo-all .entry:nth-child(2).intro-video-move.intro-video-lift[style='--at: #{at}s'][data-cursor] .entry-grip", 1
-      assert_select scenes[5], ".faq-demo-all .entry[data-cursor]", 1, "the pointer is on the card it drags and on no other"
+      assert_select scenes[6], ".faq-demo-search.intro-video-aloud[style*='--press: #{search.at("micrófono#2")}s'][style*='--found: #{search.at("encontrar#3")}s']", 1
+      assert_select scenes[6], ".ai-field .ai-field-mic[data-cursor$=' #{search.at("micrófono#2")} #{search.at("luis$+0.3")}']", 1, "the microphone is pressed, and pressed again to stop"
+      words = css_select(scenes[6], ".ai-field-live .ai-field-words i.intro-video-word")
+      assert_equal "buscame información del gordo borracho medio villero que trabaja...", words.first(9).map(&:text).join(" "), "what is said, as it is said"
+      assert_equal "Luis", words.last.text, "without the quotes or the comma around it"
+      assert_equal "--at: #{search.at("buscame#2")}s", words.first["style"]
+      assert_equal "--at: #{search.at("luis")}s", words.last["style"]
+      assert_equal heard.pluck(:title), css_select(scenes[6], ".intro-video-heard .entry-link").map(&:text)
+      assert_select scenes[6], ".intro-video-heard .entry.intro-video-rise .entry-peek", heard.first[:peek]
     end
-    assert_select ".faq-panel[data-id=search] .faq-demo-all .entry.intro-video-move, .faq-panel[data-id=search] .entry-grip", false
+    assert_select ".faq-panel[data-id=search] .intro-video-aloud, .faq-panel[data-id=search] .ai-field-live, .faq-panel[data-id=search] .intro-video-heard", false
     assert_select ".faq-panel[data-id=search] .faq-demo-all .entry[data-cursor]", 3
   end
 
@@ -343,10 +360,14 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
 
     words = I18n.t("faqs.show.video")
     assert_select ".intro-video-scene" do |scenes|
-      assert_select scenes[9], ".faq-demo-screen > .faq-demo-over .intro-video-company b", Organization.alphabetically.first.name
-      assert_select scenes[9], ".faq-demo-screen > .faq-demo-over .entry-link", words.dig(:search, :cards).size
-      assert_select scenes[9], ".faq-demo-box .faq-demo-ask", words.dig(:feedback, :idea)
+      assert_select scenes[10], ".faq-demo-screen > .faq-demo-over .intro-video-company b", Organization.alphabetically.first.name
+      assert_select scenes[10], ".faq-demo-screen > .faq-demo-over .entry-link", words.dig(:search, :cards).size
+      assert_select scenes[10], ".faq-demo-box .faq-demo-ask", words.dig(:feedback, :idea)
+      assert_select scenes[10], ".intro-video-desk > .faq-demo-contanos + .intro-video-reader.intro-video-move[style*='--throws: '] svg .intro-video-sheet", 1,
+        "who gets the idea, with it in his hands"
+      assert_select scenes[10], ".intro-video-reader .intro-video-bubble.intro-video-pop", words.dig(:feedback, :answer)
     end
+    assert_select ".faq-panel[data-id=privacy] .intro-video-reader", false
     assert_select ".faq-panel[data-id=privacy] .faq-demo-over", false
     assert_select ".faq-panel[data-id=privacy] .faq-demo-box .faq-demo-ask", I18n.t("faqs.show.questions.privacy.demo.idea")
   end
@@ -358,13 +379,13 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
 
     words = I18n.t("faqs.show.video")
     assert_select ".intro-video-scene" do |scenes|
-      assert_select scenes[5], ".faq-demo-search .faq-demo-ask", words.dig(:search, :query)
-      assert_select scenes[5], ".faq-demo-all .entry:not(.intro-video-grow) .entry-link", words.dig(:search, :cards).size
-      assert_select scenes[5], ".faq-demo-found .entry-peek", words.dig(:search, :reasons).first
-      assert_select scenes[6], ".intro-video-under > .entry-list .entry-link", words.dig(:search, :cards).size, "over the company's cards"
-      assert_select scenes[6], ".intro-video-under > .faq-demo-widget .ai-me", words.dig(:widget, :question)
-      assert_select scenes[6], ".faq-demo-widget .ai-it", words.dig(:widget, :answer)
-      assert_select scenes[6], ".faq-demo-widget .faq-demo-placeholder", "Preguntame sobre #{Organization.alphabetically.first.name}"
+      assert_select scenes[6], ".faq-demo-search .faq-demo-ask", words.dig(:search, :query)
+      assert_select scenes[6], ".faq-demo-all .entry:not(.intro-video-grow) .entry-link", words.dig(:search, :cards).size
+      assert_select scenes[6], ".faq-demo-found .entry-peek", words.dig(:search, :reasons).first
+      assert_select scenes[7], ".intro-video-under > .entry-list .entry-link", words.dig(:search, :cards).size, "over the company's cards"
+      assert_select scenes[7], ".intro-video-under > .faq-demo-widget .ai-me", words.dig(:widget, :question)
+      assert_select scenes[7], ".faq-demo-widget .ai-it", words.dig(:widget, :answer)
+      assert_select scenes[7], ".faq-demo-widget .faq-demo-placeholder", "Preguntame sobre #{Organization.alphabetically.first.name}"
     end
     assert_select ".faq-panel[data-id=search] .faq-demo-ask", I18n.t("faqs.show.questions.search.demo.query")
     assert_select ".faq-panel[data-id=widget] .ai-me", I18n.t("faqs.show.questions.widget.demo.question")
@@ -382,14 +403,15 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       assert_equal video.scenes.map(&:enters), scenes.map { |scene| scene["data-enters"] }
       assert_equal video.scenes.map(&:leaves), scenes.map { |scene| scene["data-leaves"] }
       assert_equal video.scenes.map(&:cues), scenes.map { |scene| scene["data-cues"]&.then { |cues| JSON.parse(cues) } }
-      assert_select scenes[0], ".intro-video-home li:first-child .row.intro-video-hover[data-cursor]", 1, "the first company is pressed"
-      assert_select scenes[0], "[data-cursor]", 1
-      assert_select scenes[1], ".faq-demo-page .add-card[data-cursor='9%']"
-      assert_select scenes[1], ".faq-demo-form .part-grip[data-cursor='65%~ 67% 80%~']"
-      assert_select scenes[1], ".faq-demo-page .entry[data-cursor]", 3, "it wanders over the company's cards"
-      assert_select scenes[8], ".faq-link[data-cursor$='~']", 1
-      assert_select scenes[9], ".site-foot-link[data-cursor='6%']"
-      scenes.each { |scene| assert_select scene, "[data-cursor]", { minimum: 1 }, "every scene has the pointer on something" }
+      assert_select scenes[0], "[data-cursor]", false, "nothing to press in the first scene"
+      assert_select scenes[1], ".intro-video-home li:first-child .row.intro-video-hover[data-cursor]", 1, "the first company is pressed"
+      assert_select scenes[1], "[data-cursor]", 1
+      assert_select scenes[2], ".faq-demo-page .add-card[data-cursor='9%']"
+      assert_select scenes[2], ".faq-demo-form .part-grip[data-cursor='65%~ 67% 80%~']"
+      assert_select scenes[2], ".faq-demo-page .entry[data-cursor]", 3, "it wanders over the company's cards"
+      assert_select scenes[9], ".faq-link[data-cursor$='~']", 1
+      assert_select scenes[10], ".site-foot-link[data-cursor='6%']"
+      scenes.drop(1).each { |scene| assert_select scene, "[data-cursor]", { minimum: 1 }, "every scene after the first has the pointer on something" }
     end
   end
 

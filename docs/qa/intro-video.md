@@ -9,20 +9,24 @@ for recording the voice again.
 
 1. Open "Preguntas frecuentes" from the avatar menu.
    → Under "Acá te contamos cómo se usa todo esto" and the paragraph "Las empresas de la familia…", and over the
-   grey note "¿No está lo que buscás?…", the video stands on its first scene: the companies of
-   the home page, with their logos, and, crossed out, six places where all this was kept before ("un papel" to "la
-   cabeza de alguno"), under a round play button, with no pointer on it. The bar says "0:00" and how long the video
-   is, a little under four minutes.
+   grey note "¿No está lo que buscás?…", the video stands on its welcome: "¡Bienvenidos a Empresas!" and a line
+   under it, over a round play button, with no pointer on it. The bar says "0:00" and how long the video is, about
+   four and a half minutes.
 2. Press play, with the sound on.
    → The voice starts with "Hola, familia". Nothing is written under the picture: the video has no subtitles.
    TODO: try listening to it — would add what the voice has to sound like (Cozzetti, from Argentina, at an even
    volume) and the music under it (quiet, never over the voice, fading out at the end). It was run with the sound
    off; the words were checked against a transcription, and the music's level against the voice's by measuring.
-3. Let it run through the first two scenes, watching the pointer.
-   → The picture follows the voice, without hurry. The companies come in at "app". An arrow moves over the picture
-   as a mouse would: when the voice ends the first scene it goes to the first company, which turns grey under it,
-   and presses it, with a ring around its tip. The companies slide away to the left while the company's cards come
-   in from the right, as the app does when a company is opened, and the arrow stays where it was.
+3. Let it run through the first three scenes, watching the pointer.
+   → The picture follows the voice, without hurry. At "la idea" the welcome gives way to eight small pictures
+   around the frame, each with its name: papers, Word, Excel, a PDF, WhatsApp, a mail, binders and a head. The one
+   the voice names grows and shrinks back as it is named. A square with mountains and a condor, "Empresas" under
+   it, shows in the middle before "ahora", and at "ahora va a estar acá" every picture goes into it. No arrow yet.
+   → The picture fades to the home page's companies, with their logos, which stay for two seconds before the voice
+   says "La página principal…". An arrow moves over the picture as a mouse would: when that sentence ends it goes
+   to the first company, which turns grey under it, and presses it, with a ring around its tip. The companies
+   slide away to the left while the company's cards come in from the right, as the app does when a company is
+   opened, and the arrow stays where it was.
    → The company's page has seven cards. They stay for about sixteen seconds, the pointer going over three of them, and "+ Agregar tarjeta" is
    pressed as the voice says "Agregar tarjeta": the card's form slides in the same way. The title is typed at "un
    título", and then "Guardada 16:24 · Borrador" and a blue "Publicar" with a "?" show over the card. The "+" adds
@@ -41,12 +45,16 @@ for recording the voice again.
    → "Deshacer" slides in from the right, as a card's form does: a text is taken away with its × at "borra" and
    comes back when Deshacer is pressed, as the voice says it.
    → The search's list of cards comes in from the left while the form slides away to the right, as going back does
-   in the app. At "con el tiempo" cards start to show at the end of the list, faster and faster, and the page
-   scrolls down after them, a little blurred, the search's box going out at the top; at "aunque" it scrolls back
-   up in a blink, to the box. At "se pueden ordenar" the arrow takes the second card by the dots that show on its left and drags
-   it above the first, which comes down to its place. Then the search types "Che, buscame tarjetas relacionadas
-   con reclamos a catastro" as the voice says it, and finds two cards. The other scenes fade in. The page under
-   the video doesn't move.
+   in the app. At "con el tiempo" cards start to show at the end of the list, faster and faster until they can't
+   be read, and the page scrolls down after them, sharp, the search's box going out at the top; before "por
+   suerte" it scrolls back up in a blink, to the box. Then the search types "Che, buscame tarjetas relacionadas
+   con reclamos a catastro" as the voice says it, and finds two cards.
+   → At "apretar el botón del micrófono" the arrow presses the microphone at the right of the box: it turns
+   violet with a square in it, a small wave shows beside the badge, and what the voice says from "buscame
+   información…" to "San Luis" is written in the box a word at a time, as each is said, the box growing to four
+   lines. The arrow presses it again, a line works under the box, and at "encontrar" two cards take the list's
+   place: "Mauricio González" and "Rubio borracho queda detenido". The other scenes fade in. The page under the
+   video doesn't move.
    → In the scene after it the round button is in the corner of that same list of cards. It is pressed at "tocá
    el botón redondo", the question about the property is typed as the voice asks it, and the answer comes at
    "un resumen", whole, with the question still showing over it.
@@ -70,16 +78,21 @@ for recording the voice again.
    them "¿Una idea o algo que anda mal? Contanos". Contanos is pressed at "tocalo" and its modal opens over the
    cards, which go dim; "Un botón de editar en cada tarjeta" is typed and sent, and it says "¡Gracias! Le llegó a
    Mariano."
-   → That page slides away to the right and the home page comes in from the left, with the companies, as the
-   voice says "Y ahí estamos"; the arrow goes to the first company at "probar la app", which turns grey under it.
-   The play button turns into a round arrow that starts it again.
+   → At "recibir" the page gives way to a drawn man with dark hair and glasses beside a bin: a sheet of paper
+   flies to his hands, his eyes go along it while the voice says "leer con detenimiento", and after "interés" he
+   looks up, the sheet flies into the bin, and a bubble says "Ésta que lo voy a hacer". The arrow waits in a
+   corner.
+   → The picture fades to the home page, with the companies, as the voice says "Y ahí estamos"; the arrow goes to
+   the first company at "probar la app", which turns grey under it. The play button turns into a round arrow that
+   starts it again.
 9. On a phone, or with the window about 400px wide, play it.
    → The video takes the width of the card, nothing runs off the side, and the text is as big as the page's. The
    arrow is still on what it presses, and the assistant's panel fits in the picture. "Publicar" has no "?" beside
    it, and the history shows its versions over the card as it was, not beside it.
 10. With "Reduce motion" on in the system's settings, play it.
-   → No arrow, and the scenes change without sliding: one never shows over another. The scene about editing stands
-   on the history, open, and the search's page doesn't scroll.
+   → No arrow, and the scenes change without sliding: one never shows over another. Before it is played it stands
+   on its welcome; played, the first scene is the app's icon alone. The scene about editing stands on the history,
+   open, the search's page doesn't scroll and nothing is said into its box, and no man shows after the idea is sent.
 11. Open "¿Qué es una tarjeta?" and watch its animation.
    → Its list has four steps, the last one "Cuando esté lista, tocá Publicar…". After "+ Agregar tarjeta" is
    pressed, the list of cards slides away to the left and the card's form comes in from the right, inside the grey
