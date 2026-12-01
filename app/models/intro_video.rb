@@ -42,7 +42,7 @@ class IntroVideo
       "editar-1.4" => 62, "editar-0.8" => 65, "editar-0.4" => 67, "editar+1.2" => 78, "editar+1.7" => 82, "$" => 90 },
     # The instruction is typed while the voice says what can be asked (4.5 to 17.5) and sent (20), the assistant
     # writes (24.5 to 44), a task is ticked (60) and another typed by hand (65 to 76), and it saves itself (82.5).
-    "assistant" => { "" => 0, "decís-0.5" => 4, "decís" => 4.5, "adjunto$" => 17.5, "persona$" => 20, "escribe" => 24.5, "vos$+0.8" => 40,
+    "assistant" => { "" => 0, "decís-0.5" => 4, "decís" => 4.5, "adjunto$" => 17.5, "persona$" => 20, "escribe" => 24.5, "vos$" => 36,
       "cualquiera" => 46, "editás-0.5" => 56.5, "editás" => 60, "editás+0.5" => 65, "corrija" => 76, "deshacer-0.3" => 80,
       "nada#2$" => 88 },
     # The list waits while the voice says why to search. The question is typed as the voice says it (6 to 24) and
@@ -58,7 +58,7 @@ class IntroVideo
       "deshacer+0.6" => 45, "vuelta$" => 50, "historial$" => 64, "$" => 90 },
     # Contanos is pressed (6) and its modal opens, an idea is typed (14 to 36) and sent (45), and the modal says
     # thanks (59) as the voice says who it gets to. It stays on the thanks.
-    "feedback" => { "" => 0, "contanos-0.4" => 3, "tocalo" => 6, "tocalo+0.5" => 10, "escribí" => 14, "mandalo-0.1" => 36, "mandalo+0.2" => 45,
+    "feedback" => { "" => 0, "contanos-0.4" => 3, "tocalo" => 6, "escribí-0.15" => 10, "escribí" => 14, "mandalo-0.1" => 36, "mandalo+0.2" => 45,
       "mandalo+0.5" => 47, "derecho" => 59, "$" => 75 }
   }
 

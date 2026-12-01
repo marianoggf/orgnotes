@@ -1578,7 +1578,7 @@ a made-up subject, with two voices, before building it.
   button is in the app.
 - **The last scene is how to send an idea or a problem** (> "agregá una sección nueva al final que sea cómo mandar
   feedback"): the demo of the footer's Contanos, from the question about who sees all this, now a partial of its
-  own (`faqs/_demo_contanos`). Its sentences were written for him, in his voice, picking up the line before it.
+  own (`faqs/_demo_contanos`). Its sentences were written for him, picking up the line before it; he kept them but for their closing line.
   The list of questions lost the "+ Agregar tarjeta" it ended on.
 - **The first scene lists the real companies** (> "Que el video tenga las empresas de verdad (las cuatro)"): the
   ones in the database, as the home page lists them, with their logos. They are read when the page renders, so
@@ -1619,7 +1619,7 @@ a made-up subject, with two voices, before building it.
   and names the task to run.
 - **No more than four minutes**: the task refuses a longer recording and a test checks it. It was 90 seconds
   (> "No más de 90 segundos") until his own script outgrew it: > "Si el video termina durando 3 minutos o 4
-  minutos, está perfecto, pero que no se sienta acelerado." It runs 3:08 now. The music is the same track, played
+  minutos, está perfecto, pero que no se sienta acelerado." It runs 2:56 now. The music is the same track, played
   over and over with a crossfade to last that long.
 - **Rioplatense, with a couple of insults**, as the welcome's sun talks (56): > "Un par de insultos son muy
   bienvenidos." What it says now is the owner's own rewrite of the first script, recorded as he wrote it but for the slips of

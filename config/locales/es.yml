@@ -378,7 +378,7 @@ es:
             title: Las tarjetas
             says: >-
               Cada empresa tiene sus tarjetas. Cada tarjeta representa información de cualquier tipo, datos de la
-              empresa, información de inmuebles, contras, eventos (como cuando nos entraron a chorear a la bodega),
+              empresa, información de inmuebles, contratos, eventos (como cuando nos entraron a chorear a la bodega),
               etc. Cada vez que quieras agregar más información, tocás en Agregar tarjeta, le ponés un título y le
               sumás lo que quieras: un texto, una lista, personas, fechas, fotos. Se guarda sola, y nadie más la ve
               hasta que tocás Publicar (nadie la va a ver hasta que la publiques, así que tomate tu tiempo). Además,
@@ -389,7 +389,7 @@ es:
             says: >-
               Suponete que querés agregar una tarjeta pero te da paja escribir. No pasa nada, pedíselo al asistente:
               le decís lo que querés, como agregar un texto sobre algo, resumir lo de un documento adjunto, agregar
-              fechas o datos de persona, y lo escribe por vos. Y si se mandó cualquiera, lo editás vos, le pedís al
+              fechas, o datos de persona, y lo escribe por vos. Y si se mandó cualquiera, lo editás vos, le pedís al
               asistente que lo corrija, o tocás Deshacer y acá no pasó nada.
           search:
             title: El buscador
@@ -422,7 +422,7 @@ es:
             says: >-
               Y hablando de romper las pelotas: si algo anda mal, o se te ocurre una idea para mejorar la app, no te
               la guardes. Al pie de cada página dice Contanos: tocalo, escribí lo que quieras, con tus palabras, y
-              mandalo. Le llega derecho al Mariano. Eso es todo, familia. ¡A usarla!
+              mandalo. Le llega derecho al Mariano.
         # Under the home page of the first scene: where things were kept before.
         intro:
           before:
