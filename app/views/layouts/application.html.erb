@@ -20,7 +20,7 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body <%= tag.attributes(data: { depth: yield(:depth).presence }) %>>
+  <body <%= tag.attributes(data: { depth: yield(:depth).presence, condor_shots: condor_shots }) %>>
     <%= render "shared/landscape" %>
     <main class="wrap">
       <%= yield %>

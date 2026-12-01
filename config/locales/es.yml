@@ -699,3 +699,17 @@ es:
       initials: Iniciales
       image: Foto
       save: Guardar
+  layouts:
+    application:
+      condor_shots:
+        - Mataste al cóndor. Te vas a ir al infierno.
+        - El cóndor era patrimonio de los Andes. Vos ahora sos patrimonio del infierno.
+        - San Pedro vio todo. Te esperan abajo.
+        - Un cóndor menos en la cordillera, una reserva más en el infierno.
+        - La Pachamama anotó tu nombre. En rojo.
+        - Puntería perfecta, alma perdida.
+        - Ese cóndor tenía familia. Nos vemos en el infierno.
+        - Ni el Zonda te salva de esta. Directo al infierno.
+        - El diablo te guardó un lugar, y un malbec tibio.
+        - Le diste. Abajo ya te están calentando la habitación.
+        - Ahora los cóndores van a contar historias sobre vos. De terror.
