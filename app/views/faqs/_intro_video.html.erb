@@ -1,8 +1,9 @@
 <%# The introductory video (IntroVideo, decision 69): scenes of HTML and CSS stacked on a stage, one showing at a time,
-    the voice's audio, and a bar to play, pause and jump. Every animation on the stage
-    stands still until the intro-video controller puts it at the audio's second. A scene is the partial of its key in
-    faqs/intro_video, or else the demo of the question with that key (faqs/answers), stretched to last what the
-    scene says (--length). Between two pages of the app the scenes slide as its pages do (IntroVideo::Scene#enters).
+    the voice's audio, and a bar to play, pause and jump. Every animation on the stage stands still until the
+    intro-video controller puts it at the audio's second. A scene is the partial of its key in faqs/intro_video, or
+    else the demo of the question with that key (faqs/answers). A demo gets to each of its steps when the voice
+    gets to it (IntroVideo::Scene#cues). Between two pages of the app the scenes slide as its pages do
+    (IntroVideo::Scene#enters).
     The pointer goes to whatever a scene marks with data-cursor: the seconds into the scene, or how far into its
     demo ("9%"), at which the pointer presses it, or is just on it when a "~" follows. %>
 <figure class="intro-video" data-controller="intro-video" data-state="idle" aria-label="<%= t("faqs.show.video.label") %>"
@@ -11,7 +12,7 @@
   <div class="intro-video-stage" data-intro-video-target="stage" data-action="click->intro-video#toggle" aria-hidden="true">
     <% video.scenes.each do |scene| %>
       <section class="intro-video-scene" data-intro-video-target="scene" data-start="<%= scene.start %>" style="--length: <%= scene.length %>s"
-               <%= tag.attributes(data: { enters: scene.enters, leaves: scene.leaves }) %>>
+               <%= tag.attributes(data: { enters: scene.enters, leaves: scene.leaves, cues: scene.cues&.to_json }) %>>
         <h3 class="intro-video-title"><%= scene.title %></h3>
         <% if lookup_context.exists?(scene.key, [ "faqs/intro_video" ], true) %>
           <%= render "faqs/intro_video/#{scene.key}", scene: scene %>

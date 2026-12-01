@@ -1,5 +1,6 @@
-<%# A row of a company's list (topics/_entry) for the search's animation, without a card behind it. %>
-<li class="entry">
+<%# A row of a company's list (topics/_entry) for the demos, without a card behind it. cursor: when the introductory
+    video's pointer is on it (faqs/_intro_video). %>
+<%= tag.li class: "entry", data: { cursor: local_assigns[:cursor] } do %>
   <span class="entry-tile" style="--kind: <%= color %>"><%= icon(icon_name) %></span>
   <span class="entry-main">
     <span class="entry-title"><span class="entry-link"><%= card[:title] %></span><span class="kind-pill" style="--kind: <%= color %>"><%= card[:kind] %></span></span>
@@ -7,4 +8,4 @@
   </span>
   <span class="entry-when"><%= card[:when] %></span>
   <span class="chev">›</span>
-</li>
+<% end %>

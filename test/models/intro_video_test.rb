@@ -14,7 +14,7 @@ class IntroVideoTest < ActiveSupport::TestCase
     assert IntroVideo.new.recorded?, "What the video says changed: record its voice again with bin/rails intro_video:record"
   end
 
-  test "the video lasts no more than a minute and a half" do
+  test "the video lasts no more than four minutes" do
     assert_operator IntroVideo.new.length, :<=, IntroVideo::LONGEST
   end
 
@@ -56,9 +56,28 @@ class IntroVideoTest < ActiveSupport::TestCase
     assert_equal [ nil, "in" ], scenes["intro"].then { |scene| [ scene.enters, scene.leaves ] }, "from the companies to a company"
     assert_equal [ "in", nil ], scenes["cards"].then { |scene| [ scene.enters, scene.leaves ] }, "it ends on a card, as the next starts"
     assert_equal [ nil, "out" ], scenes["assistant"].then { |scene| [ scene.enters, scene.leaves ] }, "from a card back to its company"
-    assert_equal [ "out", nil ], scenes["search"].then { |scene| [ scene.enters, scene.leaves ] }, "the widget after it is no page"
+    assert_equal [ "out", nil ], scenes["search"].then { |scene| [ scene.enters, scene.leaves ] }, "the widget after it is on the company too"
+    assert_equal [ nil, "in" ], scenes["widget"].then { |scene| [ scene.enters, scene.leaves ] }, "from the company to a card"
+    assert_equal [ "in", nil ], scenes["recover"].then { |scene| [ scene.enters, scene.leaves ] }, "the questions after it are no page"
     assert_equal [ nil, nil ], scenes["outro"].then { |scene| [ scene.enters, scene.leaves ] }
     assert_equal scenes.values.map(&:leaves).first(scenes.size - 1), scenes.values.map(&:enters).drop(1), "one leaves the way the next comes in"
+  end
+
+  test "a demo follows the voice: its cues hang on words its scene says, and go forward in seconds and through its loop" do
+    scenes = IntroVideo.new.scenes.index_by(&:key)
+
+    assert_equal IntroVideo::CUES.keys, scenes.values.select(&:cues).map(&:key)
+    assert_nil scenes["intro"].cues
+    IntroVideo::CUES.each_key do |key|
+      cues = scenes[key].cues
+      assert_equal [ 0.0, 0 ], cues.first, key
+      cues.each_cons(2) do |(at, percent), (later, further)|
+        assert_operator later, :>, at, "#{key}: #{further}% comes before #{percent}%"
+        assert_operator further, :>=, percent, key
+      end
+      assert_operator cues.last.first, :<=, scenes[key].length + 0.5, key
+      assert_operator cues.last.last, :<=, 96, "#{key}: the demo starts over after that"
+    end
   end
 
   test "recording keeps the audio and when each word of each scene is said" do

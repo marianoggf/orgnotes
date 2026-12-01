@@ -1993,8 +1993,13 @@ html:has(.modal[open]) { overflow: hidden; }
   padding: 6px 14px; border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 14px;
   text-decoration: line-through; box-shadow: var(--shadow);
 }
+/* The widget's demo over a company's list of cards, in the corner where the round button is in the app. */
+.intro-video-under { display: grid; }
+.intro-video-under > * { grid-area: 1 / 1; align-self: start; }
+.intro-video-under > .faq-demo { align-self: end; }
+/* Room for the question and the whole answer, which are longer than the ones of the question about the widget. */
+.intro-video-under .ai-thread { height: 270px; }
 .intro-video-questions { display: flex; flex-direction: column; gap: 1px; max-width: 440px; padding: 12px; border-radius: 20px; }
-.intro-video-go { margin: 16px 0 0; }
 .intro-video-poster {
   position: absolute; inset: 0; display: grid; place-items: center; background: rgba(247,247,245,.6); transition: opacity .2s;
 }
@@ -2031,4 +2036,5 @@ html:has(.modal[open]) { overflow: hidden; }
 }
 @media (max-width: 760px) {
   .intro-video-stage { --away: calc(100% + 28px); padding: 14px 14px 8px; }
+  .intro-video-under .ai-thread { height: 370px; }
 }

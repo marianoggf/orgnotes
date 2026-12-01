@@ -14,8 +14,14 @@ class IntroVideo::Scene
     word.downcase.gsub(/[^\p{L}\p{N}]/, "")
   end
 
-  def initialize(key:, title:, says:, start:, length:, words:, enters: nil, leaves: nil)
-    @key, @title, @says, @start, @length, @words, @enters, @leaves = key, title, says, start, length, words, enters, leaves
+  def initialize(key:, title:, says:, start:, length:, words:, enters: nil, leaves: nil, cues: nil)
+    @key, @title, @says, @start, @length, @words, @enters, @leaves, @cues = key, title, says, start, length, words, enters, leaves, cues
+  end
+
+  # When the scene's demo is how far into its loop (IntroVideo::CUES): [ seconds from the scene's start, percent ],
+  # one after the other. None when the demo just plays through.
+  def cues
+    @cues&.map { |anchor, percent| [ at(anchor), percent ] }
   end
 
   # The seconds from the scene's start to the anchor. A word the scene doesn't say is an error: the view asked for

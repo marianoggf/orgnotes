@@ -20,7 +20,7 @@
   </ul>
 </div>
 <ul class="intro-video-before">
-  <% t("faqs.show.video.intro.before").zip(%w[ papel whatsapp mail cabeza ]).each do |text, word| %>
+  <% t("faqs.show.video.intro.before").zip(%w[ papel word pdf whatsapp mail cabeza ]).each do |text, word| %>
     <li class="intro-video-move intro-video-pop" style="--at: <%= scene.at(word) %>s"><%= text %></li>
   <% end %>
 </ul>

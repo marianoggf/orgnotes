@@ -15,14 +15,14 @@
     <div class="faq-demo-page">
       <div class="page-top"><span class="back"><%= t("organizations.show.back") %></span><span class="add-card" data-cursor="9%"><%= t("organizations.show.add_topic") %></span></div>
       <ol class="entry-list">
-        <% t("#{demo}.existing").zip([ [ "#b83280", :decision ], [ "#6b6b66", :info ] ]).each do |card, (color, icon_name)| %>
-          <%= render "faqs/demo_entry", card: card, color: color, icon_name: icon_name, peek: card[:peek] %>
+        <% t("#{demo}.existing").zip([ [ "#b83280", :decision, "1.5%~" ], [ "#6b6b66", :info, "3%~" ] ]).each do |card, (color, icon_name, cursor)| %>
+          <%= render "faqs/demo_entry", card: card, color: color, icon_name: icon_name, peek: card[:peek], cursor: cursor %>
         <% end %>
       </ol>
     </div>
     <div class="card section builder faq-demo-form">
       <span class="kind-button" style="--kind: #9c5b2e"><%= t("#{demo}.kind") %><%= icon(:down) %></span>
-      <div class="card-name faq-demo-input" data-cursor="15.5%" data-cursor-x="0.1">
+      <div class="card-name faq-demo-input" data-cursor="15.5%" data-cursor-x="0.6">
         <span class="faq-demo-placeholder"><%= t("topics.edit.name") %></span>
         <span class="faq-demo-ask" style="--chars: <%= title.length %>"><%= title %></span>
       </div>

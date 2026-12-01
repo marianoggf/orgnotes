@@ -5,6 +5,10 @@ import { Controller } from "@hotwired/stimulus"
 // the time since the scene started, so playing, pausing and jumping along the bar need nothing else. Before the
 // first play it stands on the first scene's end, as a poster.
 //
+// A scene's demo is a loop of CSS animations. It plays through its scene, or, when the scene has cues (data-cues,
+// IntroVideo::Scene#cues), it is at each part of its loop when the voice gets to it: [ seconds into the scene, percent
+// of the loop ], evenly between two of them.
+//
 // A pointer moves over the picture as a mouse's would over the app. The scenes mark what it presses and when
 // (data-cursor, see faqs/_intro_video), and it is drawn from the second too: on the last thing it had to be on,
 // and on its way to the next one in the moments before.
@@ -20,6 +24,9 @@ export default class extends Controller {
     this.at = 0
     // A scene that slides away stays in the picture for as long as the slide takes.
     this.slide = parseFloat(getComputedStyle(this.stageTarget).getPropertyValue("--slide"))
+    this.cues = this.sceneTargets.map(scene => scene.dataset.cues && JSON.parse(scene.dataset.cues))
+    // A demo's loop lasts a little longer than its scene (--stretch), so it never starts over.
+    this.loops = this.sceneTargets.map((scene, index) => this.lengthOf(index) * parseFloat(getComputedStyle(scene).getPropertyValue("--stretch")))
     this.spots = this.sceneTargets.flatMap((scene, index) => this.spotsOf(scene, index)).sort((one, other) => one.at - other.at)
     // The stage gets its size when the welcome is shown and when the page gets wider or narrower.
     this.resizes = new ResizeObserver(() => this.fit())
@@ -131,13 +138,15 @@ export default class extends Controller {
       scene.classList.toggle("on", index === current || (index === current - 1 && sliding && "leaves" in scene.dataset))
     })
     // The animations are asked for each time: they are made anew whenever the welcome is shown again. What is
-    // inside a scene stops at the scene's end, so a demo doesn't start over while its scene slides away.
+    // inside a scene stops at the scene's end, so nothing starts over while its scene slides away. An animation
+    // as long as the demo's loop is part of the demo, and is where the cues say.
     this.stageTarget.getAnimations({ subtree: true }).forEach(animation => {
       const scene = animation.effect.target.closest(".intro-video-scene")
       if (!scene) return
-      const since = pictured - Number(scene.dataset.start)
-      const whole = animation.effect.target === scene ? since : Math.min(since, this.lengthOf(this.sceneTargets.indexOf(scene)))
-      animation.currentTime = whole * 1000
+      const index = this.sceneTargets.indexOf(scene), since = pictured - this.starts[index]
+      if (animation.effect.target === scene) animation.currentTime = since * 1000
+      else if (Math.abs(animation.effect.getComputedTiming().duration - this.loops[index] * 1000) < 2) animation.currentTime = this.played(index, since) * 1000
+      else animation.currentTime = Math.min(since, this.lengthOf(index)) * 1000
     })
     this.point(pictured)
 
@@ -151,14 +160,33 @@ export default class extends Controller {
     return (this.starts[index + 1] ?? this.lengthValue) - this.starts[index]
   }
 
-  // What a scene has the pointer on, and at which second of the video. A demo's marks are parts of its loop, which
-  // lasts a little longer than its scene (--stretch).
+  // The second of its demo's loop a scene is at, so many seconds after it started.
+  played(index, since) {
+    const cues = this.cues[index]
+    if (!cues) return Math.min(since, this.lengthOf(index))
+    const next = cues.findIndex(([ at ]) => at > since)
+    const [ from, low ] = cues.at(next - 1), [ to, high ] = cues.at(next)
+    const percent = next > 0 ? low + (high - low) * (since - from) / (to - from) : cues.at(next)[1]
+    return percent / 100 * this.loops[index]
+  }
+
+  // How many seconds after its scene started a demo first gets to a part of its loop, if it ever does.
+  reached(index, percent) {
+    const cues = this.cues[index]
+    if (!cues) return percent / 100 * this.loops[index]
+    for (let next = 1; next < cues.length; next++) {
+      const [ from, low ] = cues[next - 1], [ to, high ] = cues[next]
+      if (percent >= low && percent <= high && high > low) return from + (to - from) * (percent - low) / (high - low)
+    }
+  }
+
+  // What a scene has the pointer on, and at which second of the video. A demo's marks are parts of its loop; one
+  // the demo never gets to in the video is left out.
   spotsOf(scene, index) {
-    const loop = this.lengthOf(index) * parseFloat(getComputedStyle(scene).getPropertyValue("--stretch"))
     return [ ...scene.querySelectorAll("[data-cursor]") ].flatMap(element => element.dataset.cursor.split(" ").map(mark => ({
       element, scene, press: !mark.endsWith("~"),
-      at: this.starts[index] + (mark.includes("%") ? parseFloat(mark) / 100 * loop : parseFloat(mark))
-    })))
+      at: this.starts[index] + (mark.includes("%") ? this.reached(index, parseFloat(mark)) : parseFloat(mark))
+    }))).filter(spot => !Number.isNaN(spot.at))
   }
 
   // The pointer at one second of the video. Before its first spot it waits in a corner of the picture.

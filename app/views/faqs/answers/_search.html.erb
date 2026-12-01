@@ -2,14 +2,15 @@
     box, the box works, and the cards that answer it take the list's place, each with the reason it was picked. It
     loops; with reduced motion it stays at the results. The data-cursor marks are for the introductory video's pointer (faqs/_intro_video): how far into the loop it is
     on each thing the demo presses. %>
-<% demo = "faqs.show.questions.search.demo" %>
+<%# The video gives it its own words (demo), for the voice says what is asked. %>
+<% demo = local_assigns.fetch(:demo, "faqs.show.questions.search.demo") %>
 <% query = t("#{demo}.query") %>
 <%# The rows' kinds wear the seeded kinds' colours and icons, in the order of the cards in es.yml. %>
 <% cards = t("#{demo}.cards").zip([ [ "#b83280", :decision ], [ "#6b6b66", :info ], [ "#9c5b2e", :house ], [ "#2c7a7b", :stamp ] ]) %>
 <div class="faq-demo faq-demo-search" aria-hidden="true">
   <div class="ai-field">
     <span class="ai-field-badge"><%= icon(:spark) %></span>
-    <span class="faq-demo-input" data-cursor="5%" data-cursor-x="0.1">
+    <span class="faq-demo-input" data-cursor="5%" data-cursor-x="0.85">
       <span class="faq-demo-placeholder"><%= t("topics.list.find") %></span>
       <span class="faq-demo-ask" style="--chars: <%= query.length %>"><%= query %></span>
     </span>
@@ -18,8 +19,8 @@
   </div>
   <div class="faq-demo-lists">
     <ol class="entry-list faq-demo-all">
-      <% cards.each do |card, (color, icon_name)| %>
-        <%= render "faqs/demo_entry", card: card, color: color, icon_name: icon_name, peek: card[:peek] %>
+      <% cards.each_with_index do |(card, (color, icon_name)), index| %>
+        <%= render "faqs/demo_entry", card: card, color: color, icon_name: icon_name, peek: card[:peek], cursor: ("#{index + 1}%~" if index < 3) %>
       <% end %>
     </ol>
     <ol class="entry-list faq-demo-found">

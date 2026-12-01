@@ -5,14 +5,14 @@
 # What the voice says is in the locale (faqs.show.video.scenes), a title and a "says" for each scene. The voice is
 # recorded once with ElevenLabs (elevenlabs.api_key in the credentials) by `bin/rails intro_video:record`, which
 # keeps the voice, when every word is said (the timeline), and the audio the page plays: the voice over quiet music,
-# mixed with ffmpeg. The scenes hang their moves on those words (IntroVideo::Scene#at), so a new recording needs no
-# retiming. The page only shows the video while the recording says what the locale says.
+# mixed with ffmpeg. The scenes hang their moves on those words (IntroVideo::Scene#at), and a demo gets to each of
+# its steps at one of them (CUES), so a new recording needs no retiming. The page only shows the video while the recording says what the locale says.
 class IntroVideo
   # What the page plays: the voice over the music.
   AUDIO = Rails.root.join("app/assets/audio/intro_video.mp3")
   TIMELINE = Rails.root.join("config/intro_video.json")
   # What the audio is mixed from, out of the assets so neither is served alone: the voice as ElevenLabs spoke it, and
-  # a track from Pixabay cut to a little over the longest the video may last.
+  # a track from Pixabay, played over and over with a crossfade, cut to a little over the longest the video may last.
   SPOKEN = Rails.root.join("lib/intro_video/voice.mp3")
   MUSIC = Rails.root.join("lib/intro_video/music.mp3")
   # How loud the music plays, of 1: well under the voice, and it gives way further while the voice speaks.
@@ -24,10 +24,43 @@ class IntroVideo
   FORMAT = "mp3_44100_128"
   BYTES_A_SECOND = 16_000
   # The video never runs longer than this many seconds.
-  LONGEST = 90
+  LONGEST = 240
   # How deep in the app the page a scene shows is, where the scene starts and where it ends, as the app's pages say
   # it (data-depth, decision 32): the list of companies 0, a company 1, a card 2. A scene with none shows no page.
-  DEPTHS = { "intro" => [ 0, 0 ], "cards" => [ 1, 2 ], "assistant" => [ 2, 2 ], "search" => [ 1, 1 ], "recover" => [ 2, 2 ] }
+  DEPTHS = { "intro" => [ 0, 0 ], "cards" => [ 1, 2 ], "assistant" => [ 2, 2 ], "search" => [ 1, 1 ], "widget" => [ 1, 1 ],
+    "recover" => [ 2, 2 ] }
+  # When a scene's demo gets to each step of its loop: the word at which (as IntroVideo::Scene#at reads it) the
+  # demo is that far into its loop, in percent, as its keyframes count it. Between two of them the demo runs evenly,
+  # or waits when both say the same; after the last it stands still. So the demo follows the voice, however long
+  # the voice takes: a card is added when the voice says to add one. A demo whose keyframes change needs its
+  # percents here changed with them.
+  CUES = {
+    # The company's page waits while the voice says what a card is. Then + Agregar tarjeta (9), the title (16 to
+    # 25), a text (29.5 to 42), a person (45.5 to 50), and the person dragged above the text (67 to 81).
+    "cards" => { "" => 0, "tocás" => 4, "agregar#2" => 9, "agregar#2+0.75" => 13.2, "título-0.4" => 15.5, "título" => 16,
+      "título+1.8" => 25, "texto" => 29.5, "texto+0.5" => 34, "fotos$" => 42, "guarda" => 45.5, "guarda+0.8" => 50, "publicar" => 58,
+      "editar-1.4" => 62, "editar-0.8" => 65, "editar-0.4" => 67, "editar+1.2" => 78, "editar+1.7" => 82, "$" => 90 },
+    # The instruction is typed while the voice says what can be asked (4.5 to 17.5) and sent (20), the assistant
+    # writes (24.5 to 44), a task is ticked (60) and another typed by hand (65 to 76), and it saves itself (82.5).
+    "assistant" => { "" => 0, "decís-0.5" => 4, "decís" => 4.5, "adjunto$" => 17.5, "persona$" => 20, "escribe" => 24.5, "vos$+0.8" => 40,
+      "cualquiera" => 46, "editás-0.5" => 56.5, "editás" => 60, "editás+0.5" => 65, "corrija" => 76, "deshacer-0.3" => 80,
+      "nada#2$" => 88 },
+    # The list waits while the voice says why to search. The question is typed as the voice says it (6 to 24) and
+    # sent (28), and the cards found show (44).
+    "search" => { "" => 0, "preguntale-0.6" => 4, "preguntale" => 5, "che" => 6, "catastro$" => 24, "catastro$+0.2" => 28, "trae+0.6" => 44,
+      "trae+1.4" => 50, "$" => 80 },
+    # The round button is pressed (5.5) and the panel opens, the question is typed as the voice says it (12 to 28)
+    # and sent (32), the dots show (35 to 50) and the answer comes (51.5). The panel stays open.
+    "widget" => { "" => 0, "tocá-0.6" => 4.5, "tocá" => 5.5, "tocá+0.6" => 9, "preguntale" => 11, "qué#2" => 12, "paso$" => 28,
+      "paso$+0.4" => 32, "paso$+0.8" => 35, "resumen-0.3" => 50, "resumen" => 51.5, "$" => 70 },
+    # The pointer goes to a part (11) and its × takes it away (16 to 25); Deshacer (38) brings it back (50).
+    "recover" => { "" => 0, "borra-0.8" => 11, "borra" => 16, "borra+0.8" => 25, "deshacer-0.5" => 30, "deshacer" => 38,
+      "deshacer+0.6" => 45, "vuelta$" => 50, "historial$" => 64, "$" => 90 },
+    # Contanos is pressed (6) and its modal opens, an idea is typed (14 to 36) and sent (45), and the modal says
+    # thanks (59) as the voice says who it gets to. It stays on the thanks.
+    "feedback" => { "" => 0, "contanos-0.4" => 3, "tocalo" => 6, "tocalo+0.5" => 10, "escribí" => 14, "mandalo-0.1" => 36, "mandalo+0.2" => 45,
+      "mandalo+0.5" => 47, "derecho" => 59, "$" => 75 }
+  }
 
   def initialize(audio: AUDIO, timeline: TIMELINE, spoken: SPOKEN)
     @audio, @timeline, @spoken = audio, timeline, spoken
@@ -48,7 +81,7 @@ class IntroVideo
     recorded.each_with_index.map do |scene, index|
       finish = recorded.dig(index + 1, "start") || length
       Scene.new(key: scene["key"], title: script.dig(scene["key"].to_sym, :title), says: scene["says"], start: scene["start"],
-        length: (finish - scene["start"]).round(3), words: scene["words"],
+        length: (finish - scene["start"]).round(3), words: scene["words"], cues: CUES[scene["key"]],
         enters: (slide(recorded[index - 1]["key"], scene["key"]) if index > 0), leaves: slide(scene["key"], recorded.dig(index + 1, "key")))
     end
   end

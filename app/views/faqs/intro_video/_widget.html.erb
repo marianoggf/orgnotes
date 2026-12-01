@@ -1,0 +1,12 @@
+<%# Asking the assistant: the demo of its question, asking what the voice asks, over a company's list of cards, where
+    the round button is in the app. The cards are the ones the search's scene just showed. %>
+<% kinds = [ [ "#b83280", :decision ], [ "#6b6b66", :info ], [ "#9c5b2e", :house ], [ "#2c7a7b", :stamp ] ] %>
+<div class="intro-video-under">
+  <ol class="entry-list">
+    <% t("faqs.show.video.search.cards").zip(kinds).each do |card, (color, icon_name)| %>
+      <%= render "faqs/demo_entry", card: card, color: color, icon_name: icon_name, peek: card[:peek] %>
+    <% end %>
+  </ol>
+  <%= render "faqs/answers/widget", question: t("faqs.show.video.widget.question"), answer: t("faqs.show.video.widget.answer"),
+        organization: @organizations.first&.name %>
+</div>

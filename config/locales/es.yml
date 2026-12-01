@@ -370,46 +370,97 @@ es:
           intro:
             title: Empresas
             says: >-
-              Hola, familia! En esta app vive todo lo de las empresas de la familia. Lo que antes estaba en un papel,
-              en uno de los miles de grupos de WhatsApp, en un mail o en la cabeza de alguno.
+              Hola, familia! Esta app viene a resolver el problema que tenemos de información. La idea es que acá
+              viva todo lo de las empresas de la familia. Lo que antes estaba en un papel, en un documento de Word, en
+              un PDF, en uno de los miles de grupos de WhatsApp, en un mail o en la cabeza de alguno, ahora estaría
+              acá.
           cards:
             title: Las tarjetas
             says: >-
-              Cada empresa tiene sus tarjetas. Tocás Agregar tarjeta, le ponés un título y le sumás lo que quieras:
-              un texto, una lista, personas, fechas, fotos. Se guarda sola, y nadie más la ve hasta que tocás
-              Publicar.
+              Cada empresa tiene sus tarjetas. Cada tarjeta representa información de cualquier tipo, datos de la
+              empresa, información de inmuebles, contras, eventos (como cuando nos entraron a chorear a la bodega),
+              etc. Cada vez que quieras agregar más información, tocás en Agregar tarjeta, le ponés un título y le
+              sumás lo que quieras: un texto, una lista, personas, fechas, fotos. Se guarda sola, y nadie más la ve
+              hasta que tocás Publicar (nadie la va a ver hasta que la publiques, así que tomate tu tiempo). Además,
+              cada tarjeta se puede editar. Y es seguro, porque siempre va a estar el historial de la tarjeta por si
+              querés ver información que estaba antes pero que se haya editado, nada se pierde.
           assistant:
             title: El asistente escribe por vos
             says: >-
-              ¿Te da paja escribir? Pedíselo al asistente: le decís lo que querés, como a una persona, y lo escribe
-              por vos. Y si hizo cualquiera, lo editás vos o tocás Deshacer y acá no pasó nada.
+              Suponete que querés agregar una tarjeta pero te da paja escribir. No pasa nada, pedíselo al asistente:
+              le decís lo que querés, como agregar un texto sobre algo, resumir lo de un documento adjunto, agregar
+              fechas o datos de persona, y lo escribe por vos. Y si se mandó cualquiera, lo editás vos, le pedís al
+              asistente que lo corrija, o tocás Deshacer y acá no pasó nada.
           search:
             title: El buscador
             says: >-
-              Para encontrar algo no hace falta acordarse nada exactamente. Preguntale al buscador como si le
-              estuvieras hablando, y te trae las tarjetas que sirven, con el porqué.
+              También tiene un buscador de tarjetas. Con el tiempo, vamos a tener muchas tarjetas y sería una paja
+              encontrar algo entre ellas, aunque, entre paréntesis, se pueden ordenar como queramos. Pero de igual
+              forma, para encontrar algo no hace falta acordarse nada exactamente. Preguntale al buscador como si le
+              estuvieras hablando, tipo: "Che, buscame tarjetas relacionadas con reclamos a catastro", y te trae las
+              tarjetas que están relacionadas a lo que le pediste... Magia negra.
           widget:
             title: Preguntale al asistente
             says: >-
-              Y si querés una respuesta, tocá el botón redondo de abajo a la derecha: el asistente se sabe todas las
-              tarjetas de memoria.
+              Y qué pasa si no querés buscar una tarjeta en particular, sino preguntarle algo y tener una respuesta.
+              No te preocupés, acá el Mariano pensó en todo: tocá el botón redondo de abajo a la derecha: el asistente
+              se sabe todas las tarjetas de memoria. Preguntale algo como: qué medidas de seguridad se han
+              implementado hasta ahora en el predio de la Juan José Paso, y, si esta información está en una o más
+              tarjetas, el asistente te va a dar un resumen de la situación.
           recover:
             title: Nada se pierde
             says: >-
-              ¿Borraste algo sin querer? Deshacer lo trae de vuelta, y cada tarjeta guarda su historial. Además,
-              todas las noches se hace una copia de seguridad de todo.
+              Pero, ¿qué pasa si alguien se manda cualquiera y borra algo sin querer? Deshacer lo trae de vuelta, y
+              cada tarjeta guarda su historial. Además, todas las noches se hace una copia de seguridad de todo.
           outro:
             title: Preguntas frecuentes
             says: >-
               Lo demás está en las preguntas frecuentes, en esta misma página o le preguntás al Mariano, total le
               encanta que le rompas las pelotas.
+          feedback:
+            title: Ideas y problemas
+            says: >-
+              Y hablando de romper las pelotas: si algo anda mal, o se te ocurre una idea para mejorar la app, no te
+              la guardes. Al pie de cada página dice Contanos: tocalo, escribí lo que quieras, con tus palabras, y
+              mandalo. Le llega derecho al Mariano. Eso es todo, familia. ¡A usarla!
         # Under the home page of the first scene: where things were kept before.
         intro:
           before:
             - un papel
+            - un Word
+            - un PDF
             - un grupo de WhatsApp
             - un mail
             - la cabeza de alguno
+        # What the search's and the widget's demos type and answer in the video, where the voice says what is asked:
+        # the same demos as their questions', with other words. All of it made up.
+        search:
+          query: Che, buscame tarjetas relacionadas con reclamos a catastro
+          cards:
+            - title: Reunión de socios
+              kind: Decisiones
+              peek: Se aprueba el presupuesto de 2027 · Próxima reunión en marzo
+              when: hace 3 días
+            - title: Agrimensor
+              kind: General
+              peek: Pedro Díaz · Hizo la mensura del predio
+              when: hace un mes
+            - title: Alquiler del local
+              kind: Propiedades
+              peek: El contrato vence en junio · Ajusta cada 4 meses
+              when: hace 2 semanas
+            - title: Reclamo a Catastro
+              kind: Trámites
+              peek: Expediente por la mensura · Falta que respondan
+              when: hace 2 meses
+          reasons:
+            - Pedro Díaz hizo la mensura que se presentó en el reclamo
+            - Es el expediente del reclamo a Catastro
+        widget:
+          question: ¿Qué medidas de seguridad se implementaron en el predio de la Juan José Paso?
+          answer: >-
+            Encontré dos tarjetas que hablan de eso. En resumen: se puso una alarma, se sumaron cámaras y se cambió
+            el candado del portón. Está en las tarjetas Seguridad del predio y Reunión de socios.
       # Each question's answer_html, then its partial in faqs/answers if it has one, then more_html. They can show
       # the app's icons where a button is named (FaqsHelper): %{edit}, %{undo}, %{spark}…
       questions:

@@ -1559,11 +1559,27 @@ a made-up subject, with two voices, before building it.
 - **It isn't a video file.** Its picture is HTML and CSS on a stage, and the audio is the clock: every CSS animation
   on the stage stands still, and the `intro-video` controller puts each at the audio's second. Playing, pausing and
   jumping along the bar need nothing else.
-- **A scene is a question's own demo** (55), by its key: the scenes `assistant`, `search`, `widget` and `recover`
-  render `faqs/answers/_<key>`, and `cards` the demo of adding a card, now its own partial (`faqs/_demo_adding`). A
-  demo's loop lasts what its scene says, through its `--clock`. So a pull request that changes a demo changes the
-  video with it. Only the first and last scenes are the video's own (`faqs/intro_video`): the home page, and the
-  list of questions.
+- **A scene is a question's own demo** (55), by its key: the scenes `assistant` and `recover` render
+  `faqs/answers/_<key>`, and `cards` the demo of adding a card, now its own partial (`faqs/_demo_adding`). So a pull
+  request that changes a demo changes the video with it. Only two scenes are the video's own (`faqs/intro_video`):
+  the home page, first, and the list of questions.
+- **A demo follows the voice** (> "esta vista se pasa muy rápido. Que demore un poco más antes de pasar a Agregar
+  tarjeta"; > "que no se sienta acelerado"). It was stretched evenly over its scene, so what it did had nothing
+  to do with what was being said, and the company's cards showed for a second and a half. Now each scene says at
+  which word its demo is how far into its loop (`IntroVideo::CUES`, in the percents the demo's keyframes count
+  in), and the controller plays the loop evenly between two of them and holds it where two say the same. The
+  company's cards wait sixteen seconds, while the voice says what a card is, and "+ Agregar tarjeta" is pressed as
+  the voice says it; the title is typed at "un título", the question as it is spoken, the thanks show at "le
+  llega". A demo whose keyframes change needs its percents there changed with them; a test checks they go forward.
+- **The search and the widget ask what the voice asks.** Their scenes render the same demos with other words
+  (`faqs.show.video.search` and `.widget`): the question about Catastro, the cards it finds, and the question
+  about the security of a property with its answer. All of it is made up and can be rewritten in the locale
+  without recording again. The widget's demo sits over a company's list of cards, in the corner where the round
+  button is in the app.
+- **The last scene is how to send an idea or a problem** (> "agregá una sección nueva al final que sea cómo mandar
+  feedback"): the demo of the footer's Contanos, from the question about who sees all this, now a partial of its
+  own (`faqs/_demo_contanos`). Its sentences were written for him, in his voice, picking up the line before it.
+  The list of questions lost the "+ Agregar tarjeta" it ended on.
 - **The first scene lists the real companies** (> "Que el video tenga las empresas de verdad (las cuatro)"): the
   ones in the database, as the home page lists them, with their logos. They are read when the page renders, so
   nothing of them is written in the locale, and a company added later shows without touching the video. It had
@@ -1601,11 +1617,13 @@ a made-up subject, with two voices, before building it.
   catch.
 - **The page only shows the video while the recording says what the locale says.** A test fails when they differ
   and names the task to run.
-- **No more than 90 seconds** (> "No más de 90 segundos"): the task refuses a longer recording and a test checks it.
-  It runs 76 now. The limit can go up when the video needs it: > "Si hace falta que sea más largo que 90 segundos,
-  está bien."
+- **No more than four minutes**: the task refuses a longer recording and a test checks it. It was 90 seconds
+  (> "No más de 90 segundos") until his own script outgrew it: > "Si el video termina durando 3 minutos o 4
+  minutos, está perfecto, pero que no se sienta acelerado." It runs 3:08 now. The music is the same track, played
+  over and over with a crossfade to last that long.
 - **Rioplatense, with a couple of insults**, as the welcome's sun talks (56): > "Un par de insultos son muy
-  bienvenidos." What it says now is the owner's own rewrite of the first script, recorded as he wrote it.
+  bienvenidos." What it says now is the owner's own rewrite of the first script, recorded as he wrote it but for the slips of
+  typing that change how a word sounds.
 - **The audio is fetched whole before it plays**, once the welcome is on screen: served without byte ranges, as the
   development server does, it can't be jumped through.
 - **The stage is as tall as the tallest moment of any scene**, which the controller finds by running each scene

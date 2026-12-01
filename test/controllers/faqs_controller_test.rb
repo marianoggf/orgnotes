@@ -206,7 +206,7 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the video's scenes are the questions' own demos, between its own first and last scenes" do
+  test "the video's scenes are the app's own demos, after its own first scene and around the list of questions" do
     sign_in_as users(:mariano)
 
     get faq_url
@@ -224,12 +224,33 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       assert_select scenes[4], ".faq-demo-widget"
       assert_select scenes[5], ".faq-demo-recover"
       assert_select scenes[6], ".intro-video-questions .faq-link", I18n.t("faqs.show.questions").size
-      assert_select scenes[6], ".add-card", "+ Agregar tarjeta"
+      assert_select scenes[7], ".faq-demo-contanos .site-foot-link", "Contanos"
     end
     assert_select ".faq-panel[data-id=cards] .faq-demo-add", 1, "the question about cards still shows its demo"
+    assert_select ".faq-panel[data-id=privacy] .faq-demo-contanos", 1, "and the one about who sees all this, sending an idea"
   end
 
-  test "the video's scenes slide as the app's pages do, and a pointer goes to what each of them presses" do
+  test "in the video the search and the widget ask what the voice asks, and in their answers what they asked" do
+    sign_in_as users(:mariano)
+
+    get faq_url
+
+    words = I18n.t("faqs.show.video")
+    assert_select ".intro-video-scene" do |scenes|
+      assert_select scenes[3], ".faq-demo-search .faq-demo-ask", words.dig(:search, :query)
+      assert_select scenes[3], ".faq-demo-all .entry-link", words.dig(:search, :cards).size
+      assert_select scenes[3], ".faq-demo-found .entry-peek", words.dig(:search, :reasons).first
+      assert_select scenes[4], ".intro-video-under > .entry-list .entry-link", words.dig(:search, :cards).size, "over the company's cards"
+      assert_select scenes[4], ".intro-video-under > .faq-demo-widget .ai-me", words.dig(:widget, :question)
+      assert_select scenes[4], ".faq-demo-widget .ai-it", words.dig(:widget, :answer)
+      assert_select scenes[4], ".faq-demo-widget .faq-demo-placeholder", "Preguntame sobre #{Organization.alphabetically.first.name}"
+    end
+    assert_select ".faq-panel[data-id=search] .faq-demo-ask", I18n.t("faqs.show.questions.search.demo.query")
+    assert_select ".faq-panel[data-id=widget] .ai-me", I18n.t("faqs.show.questions.widget.demo.question")
+    assert_select ".faq-panel[data-id=widget] .faq-demo-placeholder", "Preguntame sobre El Ombú"
+  end
+
+  test "the video's scenes slide as the app's pages do, follow the voice, and a pointer goes to what each of them presses" do
     sign_in_as users(:mariano)
 
     get faq_url
@@ -239,11 +260,14 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".intro-video-scene" do |scenes|
       assert_equal video.scenes.map(&:enters), scenes.map { |scene| scene["data-enters"] }
       assert_equal video.scenes.map(&:leaves), scenes.map { |scene| scene["data-leaves"] }
+      assert_equal video.scenes.map(&:cues), scenes.map { |scene| scene["data-cues"]&.then { |cues| JSON.parse(cues) } }
       assert_select scenes[0], ".intro-video-home li:first-child .row.intro-video-hover[data-cursor]", 1, "the first company is pressed"
       assert_select scenes[0], "[data-cursor]", 1
       assert_select scenes[1], ".faq-demo-page .add-card[data-cursor='9%']"
       assert_select scenes[1], ".faq-demo-form .part-grip[data-cursor='65%~ 67% 80%~']"
-      assert_select scenes[6], ".add-card[data-cursor]"
+      assert_select scenes[1], ".faq-demo-page .entry[data-cursor]", 2, "it wanders over the company's cards"
+      assert_select scenes[6], ".faq-link[data-cursor$='~']", 1
+      assert_select scenes[7], ".site-foot-link[data-cursor='6%']"
       scenes.each { |scene| assert_select scene, "[data-cursor]", { minimum: 1 }, "every scene has the pointer on something" }
     end
   end

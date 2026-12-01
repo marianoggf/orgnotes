@@ -43,7 +43,9 @@ screens.
   against `git diff --stat origin/main...HEAD`, and only open an answer whose topic the diff touches. Fix what
   it now gets wrong, or say in one line that nothing needed changing.
 - The introductory video on the FAQ's welcome (`IntroVideo`, decision 69) follows the app. Most of its scenes are the
-  questions' own demos, so a change to a demo changes the video and needs nothing else. A change that makes what
+  questions' own demos, so a change to a demo changes the video. Each demo follows the voice through
+  `IntroVideo::CUES`, in the percents its keyframes count in: a change to those keyframes changes its percents
+  there too. A change that makes what
   its voice says wrong or incomplete (`faqs.show.video.scenes` in `config/locales/es.yml`) fixes the sentence in the
   same branch and records the voice again with `bin/rails intro_video:record` (it uses `elevenlabs.api_key` in the
   credentials, and ffmpeg to put the music under the voice), committing the new `lib/intro_video/voice.mp3`,
