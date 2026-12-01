@@ -2,9 +2,11 @@
     box, the box works, and the cards that answer it take the list's place, each with the reason it was picked. It
     loops; with reduced motion it stays at the results. The data-cursor marks are for the introductory video's pointer (faqs/_intro_video): how far into the loop it is
     on each thing the demo presses. %>
-<%# The video gives it its own words (demo), for the voice says what is asked. %>
+<%# The video gives it its own words (demo), for the voice says what is asked, and the second of its scene at which
+    the second card of the list is dragged above the first (reorder), in the video's own time and not the loop's. %>
 <% demo = local_assigns.fetch(:demo, "faqs.show.questions.search.demo") %>
 <% query = t("#{demo}.query") %>
+<% reorder = local_assigns[:reorder] %>
 <%# The rows' kinds wear the seeded kinds' colours and icons, in the order of the cards in es.yml. %>
 <% cards = t("#{demo}.cards").zip([ [ "#b83280", :decision ], [ "#6b6b66", :info ], [ "#9c5b2e", :house ], [ "#2c7a7b", :stamp ] ]) %>
 <div class="faq-demo faq-demo-search" aria-hidden="true">
@@ -20,7 +22,13 @@
   <div class="faq-demo-lists">
     <ol class="entry-list faq-demo-all">
       <% cards.each_with_index do |(card, (color, icon_name)), index| %>
-        <%= render "faqs/demo_entry", card: card, color: color, icon_name: icon_name, peek: card[:peek], cursor: ("#{index + 1}%~" if index < 3) %>
+        <% if reorder && index < 2 %>
+          <%= render "faqs/demo_entry", card: card, color: color, icon_name: icon_name, peek: card[:peek],
+                move: { class: index.zero? ? "intro-video-drop" : "intro-video-lift", at: reorder, grip: index == 1 },
+                cursor: ("#{(reorder - 0.5).round(3)}~ #{reorder} #{(reorder + 0.9).round(3)}~" if index == 1) %>
+        <% else %>
+          <%= render "faqs/demo_entry", card: card, color: color, icon_name: icon_name, peek: card[:peek], cursor: ("#{index + 1}%~" if index < 3 && !reorder) %>
+        <% end %>
       <% end %>
     </ol>
     <ol class="entry-list faq-demo-found">

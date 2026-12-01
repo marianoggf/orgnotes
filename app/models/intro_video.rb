@@ -29,7 +29,7 @@ class IntroVideo
   # it (data-depth, decision 32): the list of companies 0, a company 1, a card 2, the form of a card that is there 3.
   # A scene with none shows no page.
   DEPTHS = { "intro" => [ 0, 0 ], "cards" => [ 1, 2 ], "assistant" => [ 2, 2 ], "edit" => [ 2, 2 ], "recover" => [ 3, 3 ],
-    "search" => [ 1, 1 ], "widget" => [ 1, 1 ], "feedback" => [ 1, 1 ] }
+    "search" => [ 1, 1 ], "widget" => [ 1, 1 ], "feedback" => [ 1, 1 ], "closing" => [ 0, 0 ] }
   # When a scene's demo gets to each step of its loop: the word at which (as IntroVideo::Scene#at reads it) the
   # demo is that far into its loop, in percent, as its keyframes count it. Between two of them the demo runs evenly,
   # or waits when both say the same; after the last it stands still. So the demo follows the voice, however long
@@ -68,7 +68,7 @@ class IntroVideo
     # Contanos is pressed (6) and its modal opens, an idea is typed (14 to 36) and sent (45), and the modal says
     # thanks (59) as the voice says who it gets to. It stays on the thanks.
     "feedback" => { "" => 0, "contanos-0.4" => 3, "tocalo" => 6, "escribí-0.15" => 10, "escribí" => 14, "mandalo-0.1" => 36, "mandalo+0.2" => 45,
-      "mandalo+0.5" => 47, "derecho" => 59, "$" => 75 }
+      "mandalo+0.5" => 47, "llega" => 59, "$" => 75 }
   }
 
   def initialize(audio: AUDIO, timeline: TIMELINE, spoken: SPOKEN)

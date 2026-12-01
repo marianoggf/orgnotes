@@ -61,7 +61,9 @@ class IntroVideoTest < ActiveSupport::TestCase
     assert_equal [ "out", nil ], scenes["search"].then { |scene| [ scene.enters, scene.leaves ] }, "the widget after it is on the company too"
     assert_equal [ nil, nil ], scenes["widget"].then { |scene| [ scene.enters, scene.leaves ] }, "the questions after it are no page"
     assert_equal [ nil, nil ], scenes["outro"].then { |scene| [ scene.enters, scene.leaves ] }
-    assert_equal [ nil, nil ], scenes["feedback"].then { |scene| [ scene.enters, scene.leaves ] }
+    assert_equal [ nil, nil ], scenes["security"].then { |scene| [ scene.enters, scene.leaves ] }, "no page of the app"
+    assert_equal [ nil, "out" ], scenes["feedback"].then { |scene| [ scene.enters, scene.leaves ] }, "from a company back to the companies"
+    assert_equal [ "out", nil ], scenes["closing"].then { |scene| [ scene.enters, scene.leaves ] }
     assert_equal scenes.values.map(&:leaves).first(scenes.size - 1), scenes.values.map(&:enters).drop(1), "one leaves the way the next comes in"
   end
 

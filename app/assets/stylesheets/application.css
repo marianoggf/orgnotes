@@ -2043,6 +2043,35 @@ html:has(.modal[open]) { overflow: hidden; }
 /* Room for the question and the whole answer, which are longer than the ones of the question about the widget. */
 .intro-video-under .ai-thread { height: 270px; }
 .intro-video-questions { display: flex; flex-direction: column; gap: 1px; max-width: 440px; padding: 12px; border-radius: 20px; }
+/* A card of a company's list dragged above the one before it, in the video's own time (faqs/answers/_search): it
+   lifts, goes up by its height while the other comes down by its own, and lands. Its grip shows while it is held. */
+.intro-video-lift, .intro-video-drop { animation-duration: .9s; animation-timing-function: ease-in-out; }
+.intro-video-lift { z-index: 1; animation-name: intro-video-lift; }
+.intro-video-drop { animation-name: intro-video-drop; }
+.intro-video-lift .entry-grip { animation: intro-video-grip 1.8s calc(var(--at) - .5s) both; }
+@keyframes intro-video-lift {
+  0% { background: var(--surface); box-shadow: none; transform: none; }
+  15% { background: var(--surface); box-shadow: 0 12px 32px rgba(30,30,20,.14), 0 0 0 2px var(--h-bg); transform: none; }
+  85% { background: var(--surface); box-shadow: 0 12px 32px rgba(30,30,20,.14), 0 0 0 2px var(--h-bg); transform: translateY(-100%); }
+  100% { background: var(--surface); box-shadow: none; transform: translateY(-100%); }
+}
+@keyframes intro-video-drop { 0%, 15% { transform: none; } 85%, 100% { transform: translateY(100%); } }
+@keyframes intro-video-grip { 0%, 100% { opacity: 0; } 15%, 85% { opacity: 1; } }
+/* The security measures, thrown one over the other (faqs/intro_video/_security): each lands where its place in the
+   list says (--x and --y, from 0 to 1 of the room there is) and leans by --tilt. Over them, where to read more. */
+.intro-video-pile { position: relative; height: 430px; }
+.intro-video-pile ul { list-style: none; margin: 0; padding: 0; }
+.intro-video-pile li {
+  position: absolute; left: calc(var(--x) * (100% - 260px)); top: calc(var(--y) * 300px); display: flex; align-items: flex-start; gap: 10px;
+  width: 260px; padding: 12px 14px; border-radius: 14px; background: var(--surface); color: var(--muted); font-size: 12.5px;
+  line-height: 1.4; box-shadow: 0 1px 2px rgba(30,30,20,.08), 0 8px 24px rgba(30,30,20,.08); rotate: var(--tilt);
+}
+.intro-video-pile b { display: block; margin-bottom: 2px; font-size: 13.5px; color: var(--text); }
+.intro-video-pile b + span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.intro-video-pile > .faq-link {
+  position: absolute; left: 50%; bottom: 8px; width: max-content; max-width: 100%; translate: -50% 0; padding: 12px 18px;
+  border-radius: 14px; background: var(--h-bg); color: var(--h-fg); font-weight: 500; box-shadow: 0 8px 28px rgba(30,30,20,.16);
+}
 /* The scene about editing (faqs/intro_video/_edit), a loop as the demos are: the card's page and its form slide in
    their box as the app's pages do, and the history's modal opens over them. Two things stacked (.intro-video-swap)
    are the same words before and after the edit. Outside the keyframes it is as it ends: the history open over
@@ -2150,4 +2179,5 @@ html:has(.modal[open]) { overflow: hidden; }
 @media (max-width: 760px) {
   .intro-video-stage { --away: calc(100% + 28px); padding: 14px 14px 8px; }
   .intro-video-under .ai-thread { height: 370px; }
+  .intro-video-pile li { left: calc(var(--x) * (100% - 210px)); width: 210px; }
 }

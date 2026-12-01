@@ -1561,8 +1561,21 @@ a made-up subject, with two voices, before building it.
   jumping along the bar need nothing else.
 - **A scene is a question's own demo** (55), by its key: the scenes `assistant` and `recover` render
   `faqs/answers/_<key>`, and `cards` the demo of adding a card, now its own partial (`faqs/_demo_adding`). So a pull
-  request that changes a demo changes the video with it. Three scenes are the video's own (`faqs/intro_video`):
-  the home page, first, editing a card, and the list of questions.
+  request that changes a demo changes the video with it. Five scenes are the video's own (`faqs/intro_video`):
+  the home page, first and last, editing a card, the security measures, and the list of questions.
+- **A card is put above another as the voice says they can be ordered** (> "Cuando dice 'se pueden ordenar como
+  queramos' refiriéndose a las tarjetas, que ordene una"): in the search's scene, before the question is typed,
+  the second card of the list is dragged above the first by its grip. It is a move of the video's own, hung on
+  the word "ordenar" and played in the scene's time, on the rows of the search's demo; the answer about the
+  search doesn't have it.
+- **A scene on security, before the list of questions** (> "que aparezcan tarjetas con las medidas de seguridad
+  … superponiéndose unas a otras, desordenadas, como para que parezca que son muchas"). It opens with his
+  sentences, mended where they were typed in a hurry. The measures are the ones of the question about who sees
+  all this, read from the locale, so a measure added there is in the pile; each lands and leans by its place in
+  the list. It ends on that question's title, with the pointer on it, as the voice says where to read more.
+- **It ends back on the home page** (> "Agregá una sesión de cierre que no sea cringe"): "Y eso es todo. Ahora
+  andá y cargá algo, que la app no se llena sola.", written for him, with the pointer on the first company. The
+  last company's page slides back to it, as the app does.
 - **Adding a card ends on Publicar** (> "Cuando dice que nadie la va a ver hasta que ponés publicar: agregá el
   botón de publicar al video y la interacción"). The demo's form has the draft's row over it once the title is
   typed, as the app's has after its first save: "Guardada 16:24 · Borrador" and the "Publicar | ?" pill (65).
@@ -1640,7 +1653,7 @@ a made-up subject, with two voices, before building it.
   and names the task to run.
 - **No more than four minutes**: the task refuses a longer recording and a test checks it. It was 90 seconds
   (> "No más de 90 segundos") until his own script outgrew it: > "Si el video termina durando 3 minutos o 4
-  minutos, está perfecto, pero que no se sienta acelerado." It runs 3:00 now. The music is the same track, played
+  minutos, está perfecto, pero que no se sienta acelerado." It runs 3:28 now. The music is the same track, played
   over and over with a crossfade to last that long.
 - **Rioplatense, with a couple of insults**, as the welcome's sun talks (56): > "Un par de insultos son muy
   bienvenidos." What it says now is the owner's own rewrite of the first script, recorded as he wrote it but for the slips of

@@ -1,0 +1,21 @@
+<%# The home page for the video's first and last scenes: the companies as it lists them, read from the database.
+    rise: the anchor (IntroVideo::Scene#at) the companies come in from, one after the other. hover: the second of
+    the scene at which the first one turns grey under the pointer. cursor: the pointer's marks for it. %>
+<div class="panel intro-video-home">
+  <ul class="rows">
+    <% @organizations.each_with_index do |organization, index| %>
+      <li class="intro-video-move intro-video-rise" style="--at: <%= scene.at("#{rise}+#{(index * 0.3).round(1)}") %>s">
+        <%= tag.span class: [ "row", ("intro-video-move intro-video-hover" if index.zero?) ], style: ("--at: #{hover}s" if index.zero?),
+              data: { cursor: (cursor if index.zero?) } do %>
+          <span class="monogram <%= "has-image" if organization.logo.attached? %>" style="<%= look_style(organization, :logo) %>"><%= organization.initials %></span>
+          <span>
+            <div class="row-name"><%= organization.name %></div>
+            <div class="row-sub"><%= organization.tagline %></div>
+          </span>
+          <span><% if organization.industry.present? %><span class="pill"><%= organization.industry %></span><% end %></span>
+          <span class="chev">›</span>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+</div>

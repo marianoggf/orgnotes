@@ -224,8 +224,11 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       assert_select scenes[4], ".faq-demo-recover"
       assert_select scenes[5], ".faq-demo-search"
       assert_select scenes[6], ".faq-demo-widget"
-      assert_select scenes[7], ".intro-video-questions .faq-link", I18n.t("faqs.show.questions").size
-      assert_select scenes[8], ".faq-demo-contanos .site-foot-link", "Contanos"
+      assert_select scenes[7], ".intro-video-pile"
+      assert_select scenes[8], ".intro-video-questions .faq-link", I18n.t("faqs.show.questions").size
+      assert_select scenes[9], ".faq-demo-contanos .site-foot-link", "Contanos"
+      assert_equal companies.map(&:name), css_select(scenes[10], ".intro-video-home .row-name").map(&:text), "it ends on the home page it started on"
+      assert_select scenes[10], ".intro-video-home li:first-child .row.intro-video-hover[data-cursor$='~']", 1
     end
     assert_select ".faq-panel[data-id=cards] .faq-demo-add", 1, "the question about cards still shows its demo"
     assert_select ".faq-panel[data-id=privacy] .faq-demo-contanos", 1, "and the one about who sees all this, sending an idea"
@@ -273,6 +276,34 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the video's scene about security piles up the measures of the question about who sees all this, and names it" do
+    sign_in_as users(:mariano)
+
+    get faq_url
+
+    privacy = I18n.t("faqs.show.questions.privacy")
+    assert_select ".intro-video-scene" do |scenes|
+      assert_equal privacy[:measures].pluck(:title), css_select(scenes[7], ".intro-video-pile li b").map(&:text)
+      assert_select scenes[7], ".intro-video-pile li.intro-video-move[style*='--x: '][style*='--y: '][style*='--tilt: ']", privacy[:measures].size
+      assert_select scenes[7], ".intro-video-pile > .faq-link[data-cursor$='~']", privacy[:question]
+    end
+  end
+
+  test "in the video a card of the search's list is dragged above another, and in its answer none is" do
+    sign_in_as users(:mariano)
+
+    get faq_url
+
+    at = IntroVideo.new.scenes.index_by(&:key)["search"].at("ordenar")
+    assert_select ".intro-video-scene" do |scenes|
+      assert_select scenes[5], ".faq-demo-all .entry:nth-child(1).intro-video-move.intro-video-drop[style='--at: #{at}s']", 1
+      assert_select scenes[5], ".faq-demo-all .entry:nth-child(2).intro-video-move.intro-video-lift[style='--at: #{at}s'][data-cursor] .entry-grip", 1
+      assert_select scenes[5], ".faq-demo-all .entry[data-cursor]", 1, "the pointer is on the card it drags and on no other"
+    end
+    assert_select ".faq-panel[data-id=search] .faq-demo-all .entry.intro-video-move, .faq-panel[data-id=search] .entry-grip", false
+    assert_select ".faq-panel[data-id=search] .faq-demo-all .entry[data-cursor]", 3
+  end
+
   test "in the video an idea is sent from the end of a company's page, and in its answer from an empty one" do
     sign_in_as users(:mariano)
 
@@ -280,9 +311,9 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
 
     words = I18n.t("faqs.show.video")
     assert_select ".intro-video-scene" do |scenes|
-      assert_select scenes[8], ".faq-demo-screen > .faq-demo-over .intro-video-company b", Organization.alphabetically.first.name
-      assert_select scenes[8], ".faq-demo-screen > .faq-demo-over .entry-link", words.dig(:search, :cards).size
-      assert_select scenes[8], ".faq-demo-box .faq-demo-ask", words.dig(:feedback, :idea)
+      assert_select scenes[9], ".faq-demo-screen > .faq-demo-over .intro-video-company b", Organization.alphabetically.first.name
+      assert_select scenes[9], ".faq-demo-screen > .faq-demo-over .entry-link", words.dig(:search, :cards).size
+      assert_select scenes[9], ".faq-demo-box .faq-demo-ask", words.dig(:feedback, :idea)
     end
     assert_select ".faq-panel[data-id=privacy] .faq-demo-over", false
     assert_select ".faq-panel[data-id=privacy] .faq-demo-box .faq-demo-ask", I18n.t("faqs.show.questions.privacy.demo.idea")
@@ -324,8 +355,8 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       assert_select scenes[1], ".faq-demo-page .add-card[data-cursor='9%']"
       assert_select scenes[1], ".faq-demo-form .part-grip[data-cursor='65%~ 67% 80%~']"
       assert_select scenes[1], ".faq-demo-page .entry[data-cursor]", 2, "it wanders over the company's cards"
-      assert_select scenes[7], ".faq-link[data-cursor$='~']", 1
-      assert_select scenes[8], ".site-foot-link[data-cursor='6%']"
+      assert_select scenes[8], ".faq-link[data-cursor$='~']", 1
+      assert_select scenes[9], ".site-foot-link[data-cursor='6%']"
       scenes.each { |scene| assert_select scene, "[data-cursor]", { minimum: 1 }, "every scene has the pointer on something" }
     end
   end

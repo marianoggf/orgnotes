@@ -1,6 +1,10 @@
 <%# A row of a company's list (topics/_entry) for the demos, without a card behind it. cursor: when the introductory
-    video's pointer is on it (faqs/_intro_video). %>
-<%= tag.li class: "entry", data: { cursor: local_assigns[:cursor] } do %>
+    video's pointer is on it (faqs/_intro_video). move: the video's own move of the row, its class and the second
+    it starts at, and whether it shows its grip, where the pointer holds it. %>
+<% move = local_assigns[:move] %>
+<%= tag.li class: [ "entry", ("intro-video-move #{move[:class]}" if move) ], style: ("--at: #{move[:at]}s" if move),
+      data: { cursor: local_assigns[:cursor], cursor_x: (0.03 if move&.dig(:grip)) } do %>
+  <% if move&.dig(:grip) %><span class="entry-grip"><%= icon(:grip) %></span><% end %>
   <span class="entry-tile" style="--kind: <%= color %>"><%= icon(icon_name) %></span>
   <span class="entry-main">
     <span class="entry-title"><span class="entry-link"><%= card[:title] %></span><span class="kind-pill" style="--kind: <%= color %>"><%= card[:kind] %></span></span>

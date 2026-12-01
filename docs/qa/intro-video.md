@@ -12,7 +12,7 @@ for recording the voice again.
    grey note "¿No está lo que buscás?…", the video stands on its first scene: the companies of
    the home page, with their logos, and, crossed out, six places where all this was kept before ("un papel" to "la
    cabeza de alguno"), under a round play button, with no pointer on it. The bar says "0:00" and how long the video
-   is, three minutes.
+   is, three and a half minutes.
 2. Press play, with the sound on.
    → The voice starts with "Hola, familia". Nothing is written under the picture: the video has no subtitles.
    TODO: try listening to it — would add what the voice has to sound like (Cozzetti, from Argentina, at an even
@@ -31,7 +31,7 @@ for recording the voice again.
    → Publicar is pressed as the voice says "Publicar": the card's page takes the form's place without sliding,
    with the clock and "Editar" in its top row and "← " and the first company's name, and under the card a green
    "Publicada. Ahora la ven todos." The fourth of the numbers over the picture is lit.
-4. Let it run through the next four scenes.
+4. Let it run through the next five scenes.
    → The assistant's instruction is typed while the voice says what can be asked of it.
    → "Editar una tarjeta" starts on the page of the card the second scene added. "Editar" is pressed as the voice
    says it and the form slides in from the right; its text is picked, in blue, and written again as "Vence el 5
@@ -41,11 +41,17 @@ for recording the voice again.
    → "Deshacer" slides in from the right, as a card's form does: a text is taken away with its × at "borra" and
    comes back when Deshacer is pressed, as the voice says it.
    → The search's list of cards comes in from the left while the form slides away to the right, as going back does
-   in the app. The search types "Che, buscame tarjetas relacionadas con reclamos a catastro" as the voice says it,
-   and finds two cards. The other scenes fade in. The page under the video doesn't move.
+   in the app. At "se pueden ordenar" the arrow takes the second card by the dots that show on its left and drags
+   it above the first, which comes down to its place. Then the search types "Che, buscame tarjetas relacionadas
+   con reclamos a catastro" as the voice says it, and finds two cards. The other scenes fade in. The page under
+   the video doesn't move.
    → In the scene after it the round button is in the corner of that same list of cards. It is pressed at "tocá
    el botón redondo", the question about the property is typed as the voice asks it, and the answer comes at
    "un resumen", whole, with the question still showing over it.
+   → "Seguridad" starts empty. From "medidas de seguridad" to "lamentar" small white cards, each a security
+   measure with its check, fall one over the other, leaning this way and that, until there is a pile of them. At
+   "buscá" the question "¿Quién puede ver todo esto? ¿Es seguro?" shows in blue under the pile, with the arrow
+   on it.
 5. Click the bar near its middle.
    → The voice goes on from there, and the scene and the sentence are the ones of that moment.
 6. Press pause.
@@ -53,10 +59,13 @@ for recording the voice again.
 7. Press play, and while it talks click "¿Qué es una tarjeta?" on the list.
    → The voice stops. Back on "Bienvenida", the video is paused at the second it was left at.
 8. Jump near the end and let it finish.
-   → After the list of questions, the last scene is the first company's page: its logo and name over four cards,
-   and under them "¿Una idea o algo que anda mal? Contanos". Contanos is pressed at "tocalo" and its modal opens
-   over the cards, which go dim; "Un botón de editar en cada tarjeta" is typed and sent, and it ends on "¡Gracias!
-   Le llegó a Mariano." The play button turns into a round arrow that starts it again.
+   → After the list of questions comes the first company's page: its logo and name over four cards, and under
+   them "¿Una idea o algo que anda mal? Contanos". Contanos is pressed at "tocalo" and its modal opens over the
+   cards, which go dim; "Un botón de editar en cada tarjeta" is typed and sent, and it says "¡Gracias! Le llegó a
+   Mariano."
+   → That page slides away to the right and the home page comes in from the left, with the companies, as the
+   voice says "Y eso es todo"; the arrow goes to the first company, which turns grey under it. The play button
+   turns into a round arrow that starts it again.
 9. On a phone, or with the window about 400px wide, play it.
    → The video takes the width of the card, nothing runs off the side, and the text is as big as the page's. The
    arrow is still on what it presses, and the assistant's panel fits in the picture. "Publicar" has no "?" beside

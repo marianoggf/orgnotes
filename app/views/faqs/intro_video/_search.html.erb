@@ -1,2 +1,3 @@
-<%# The search: the demo of its question, asking what the voice asks. %>
-<%= render "faqs/answers/search", demo: "faqs.show.video.search" %>
+<%# The search: the demo of its question, asking what the voice asks. Before it, as the voice says the cards can be
+    put in any order, the second card is dragged above the first. %>
+<%= render "faqs/answers/search", demo: "faqs.show.video.search", reorder: scene.at("ordenar") %>
