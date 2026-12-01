@@ -1569,6 +1569,27 @@ y dispararle al cóndor. Este tiene que caer y un toaster tiene que decirle que 
   down.
 - **A secret:** not in the FAQ, nor in `docs/qa/`.
 
+## 70. The session closes itself after 20 minutes without use, with a warning a minute before
+
+> "Agregar timer de deslogueo cada 20m"
+
+Until now a session never expired: only *Cerrar sesión* ended it.
+
+- **20 minutes without use, not 20 minutes from signing in.** Every signed-in request counts as use: opening a page,
+  and each save as you type (the card's background save only sends when something was changed by hand). Asking how
+  long is left doesn't count. Use is `Session#last_active_at`, checked and stamped on every request; a session past
+  it is destroyed, and the sign-in page says it closed after 20 minutes without use. After signing in again you're
+  back on the page you were on.
+- **A warning a minute before** ("¿Seguís por acá?", the app's one modal). Seguir conectado, or closing the modal any
+  other way, counts as use. With a minute to go the page asks the server how much is left first, so a save in the
+  background, or another tab, keeps it from warning for nothing. When the time is up the page opens itself again
+  and lands on the sign-in. A computer that slept checks as soon as the page is seen again.
+- Nothing typed is lost: what's typed is saved within half a second, and saving is use, so a session can only close
+  20 minutes after the last thing was saved.
+- **Same for everyone**, no "remember me".
+- **Only the browser session.** The Claude connector's tokens (58) keep their own lifetimes. Live updates (Action
+  Cable) refuse an expired session too.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

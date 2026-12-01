@@ -26,6 +26,7 @@
       <%= yield %>
     </main>
     <%= render "feedbacks/footer" if authenticated? %>
+    <%= render "sessions/timeout" if authenticated? %>
     <%= render "ai_models/slider" if Rails.env.local? && authenticated? %>
   </body>
 </html>

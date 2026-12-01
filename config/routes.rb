@@ -1,5 +1,5 @@
 Rails.application.routes.draw do
-  resource :session, only: %i[ new destroy ]
+  resource :session, only: %i[ new show update destroy ]
   match "auth/:provider/callback", to: "sessions#create", via: %i[ get post ], as: :omniauth_callback
   get "auth/failure", to: "sessions#new"
 

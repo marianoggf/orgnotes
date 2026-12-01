@@ -1,5 +1,5 @@
 module ApplicationCable
-  # Only someone signed in gets live updates, through the same session cookie as the pages.
+  # Only someone signed in gets live updates, through the same session cookie as the pages, while it hasn't expired.
   class Connection < ActionCable::Connection::Base
     identified_by :current_user
 
@@ -9,7 +9,7 @@ module ApplicationCable
 
     private
       def set_current_user
-        if session = Session.find_by(id: cookies.signed[:session_id])
+        if (session = Session.find_by(id: cookies.signed[:session_id])) && !session.expired?
           self.current_user = session.user
         end
       end

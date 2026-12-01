@@ -85,6 +85,11 @@ es:
       developer: Entrar como %{email} (desarrollo)
     create:
       not_allowed: Esa cuenta no tiene acceso.
+    expired: Tu sesión se cerró después de 20 minutos sin uso. Volvé a entrar para seguir.
+    timeout:
+      title: ¿Seguís por acá?
+      text: Hace casi 20 minutos que no usás la app. Por seguridad, la sesión se cierra en un minuto.
+      stay: Seguir conectado
 
   # What Claude's apps show for the connector's tools.
   mcp:
@@ -660,7 +665,7 @@ es:
             - title: Cookie de sesión firmada con HMAC, HttpOnly y SameSite.
               text: No se puede falsificar ni leer desde JavaScript.
             - title: Sesiones auditadas y revocables del lado del servidor.
-              text: Cada una queda registrada con su user agent y su IP, y Cerrar sesión la invalida en el servidor.
+              text: Cada una queda registrada con su user agent y su IP, se cierra sola tras 20 minutos sin uso (con un aviso un minuto antes) y Cerrar sesión la invalida en el servidor.
             - title: Protección contra CSRF.
               text: Cada formulario lleva un token que otro sitio no puede obtener, y el login y el logout también van por POST, así nadie puede actuar en tu nombre desde otra página.
             - title: Defensas contra inyección (XSS, SQL injection, mass assignment).

@@ -1,5 +1,6 @@
 # Every page needs a signed-in user. A database-backed session, found through a signed cookie, as the Rails 8
 # authentication generator does it, without the password parts: signing in is Google's job (SessionsController).
+# Each signed-in request counts as use; a session 20 minutes without one is over (decision 70).
 module Authentication
   extend ActiveSupport::Concern
 
@@ -20,20 +21,27 @@ module Authentication
     end
 
     def require_authentication
-      resume_session || request_authentication
+      resume_session&.used || request_authentication
     end
 
     def resume_session
-      Current.session ||= find_session_by_cookie
+      Current.session ||= find_session_by_cookie&.then { |found| found.expired? ? end_expired_session(found) : found }
     end
 
     def find_session_by_cookie
       Session.find_by(id: cookies.signed[:session_id]) if cookies.signed[:session_id]
     end
 
+    def end_expired_session(expired)
+      expired.destroy
+      cookies.delete(:session_id)
+      @session_expired = true
+      nil
+    end
+
     def request_authentication
       session[:return_to_after_authenticating] = request.url
-      redirect_to new_session_path
+      redirect_to new_session_path, alert: (t("sessions.expired") if @session_expired)
     end
 
     def after_authentication_url
