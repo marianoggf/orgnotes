@@ -1,7 +1,8 @@
 <%# Adding a card, played in CSS on copies of the company page and the card form (decision 55), with the step it
     plays lit above it: + Agregar tarjeta is pressed (1), a title is typed and two parts are added with the + after
     the last one (2), and the second is dragged above the first by its grip (3). It loops; with reduced motion it
-    stays at the card as it ends. %>
+    stays at the card as it ends. The data-cursor marks are for the introductory video's pointer (faqs/_intro_video): how far into the loop it is
+    on each thing the demo presses. %>
 <% demo = "faqs.show.questions.cards.demo" %>
 <% title = t("#{demo}.title") %>
 <% text = t("#{demo}.text") %>
@@ -12,7 +13,7 @@
   </ol>
   <div class="faq-demo-scenes">
     <div class="faq-demo-page">
-      <div class="page-top"><span class="back"><%= t("organizations.show.back") %></span><span class="add-card"><%= t("organizations.show.add_topic") %></span></div>
+      <div class="page-top"><span class="back"><%= t("organizations.show.back") %></span><span class="add-card" data-cursor="9%"><%= t("organizations.show.add_topic") %></span></div>
       <ol class="entry-list">
         <% t("#{demo}.existing").zip([ [ "#b83280", :decision ], [ "#6b6b66", :info ] ]).each do |card, (color, icon_name)| %>
           <%= render "faqs/demo_entry", card: card, color: color, icon_name: icon_name, peek: card[:peek] %>
@@ -21,7 +22,7 @@
     </div>
     <div class="card section builder faq-demo-form">
       <span class="kind-button" style="--kind: #9c5b2e"><%= t("#{demo}.kind") %><%= icon(:down) %></span>
-      <div class="card-name faq-demo-input">
+      <div class="card-name faq-demo-input" data-cursor="15.5%" data-cursor-x="0.1">
         <span class="faq-demo-placeholder"><%= t("topics.edit.name") %></span>
         <span class="faq-demo-ask" style="--chars: <%= title.length %>"><%= title %></span>
       </div>
@@ -36,13 +37,13 @@
         <div class="faq-demo-added faq-demo-added-people">
           <div>
             <div class="part faq-demo-dragged">
-              <span class="part-grip"><%= icon(:grip) %></span>
+              <span class="part-grip" data-cursor="65%~ 67% 80%~"><%= icon(:grip) %></span>
               <div class="line"><span class="monogram line-av"><%= initials_for(person) %></span><span class="faq-demo-name"><%= person %></span><span class="faq-demo-role"><%= t("#{demo}.role") %></span></div>
             </div>
           </div>
         </div>
       </div>
-      <div class="part-insert part-insert-last"><span class="part-insert-btn"><%= icon(:plus) %></span></div>
+      <div class="part-insert part-insert-last"><span class="part-insert-btn" data-cursor="29.5% 45.5%"><%= icon(:plus) %></span></div>
     </div>
   </div>
 </div>

@@ -1562,8 +1562,27 @@ a made-up subject, with two voices, before building it.
 - **A scene is a question's own demo** (55), by its key: the scenes `assistant`, `search`, `widget` and `recover`
   render `faqs/answers/_<key>`, and `cards` the demo of adding a card, now its own partial (`faqs/_demo_adding`). A
   demo's loop lasts what its scene says, through its `--clock`. So a pull request that changes a demo changes the
-  video with it. Only the first and last scenes are the video's own (`faqs/intro_video`): the home page with
-  made-up companies, and the list of questions.
+  video with it. Only the first and last scenes are the video's own (`faqs/intro_video`): the home page, and the
+  list of questions.
+- **The first scene lists the real companies** (> "Que el video tenga las empresas de verdad (las cuatro)"): the
+  ones in the database, as the home page lists them, with their logos. They are read when the page renders, so
+  nothing of them is written in the locale, and a company added later shows without touching the video. It had
+  three made-up ones. The cards in the demos stay made up.
+- **Between two pages of the app the scenes slide as the app's pages do** (32; > "que sea más fiel a los efectos de
+  transición, como cuando hacés click en una empresa y se desliza… para mostrar la lista de tarjetas"). Each scene
+  says how deep its page is where it starts and where it ends (`IntroVideo::DEPTHS`, as the pages' `data-depth`):
+  to a deeper page the next scene comes in from the right, back to a shallower one from the left, and any other
+  change of scene fades. So the companies give way to a company's cards by sliding, and the card goes back to its
+  company the same way. The slide's length and easing are one pair of variables (`--slide`, `--slide-ease`) the
+  app's pages and the video both use. In the demo of adding a card, the company's page and the card's form slide
+  too, in the question's answer as well.
+- **A pointer moves over the picture** (> "se tiene que ver el cursor del mouse cuando se mueve por la app"): an
+  arrow the controller draws from the audio's second, as everything else. A scene marks what it presses and when
+  with `data-cursor` (seconds into the scene, or how far into a demo's loop, `"9%"`; a `~` after it is being on
+  something without pressing it), and the pointer is on the last of those, on its way to the next in the last 0.6
+  seconds before it, with a ring around its tip at a press. It stays put while the pages slide, and follows what
+  moves under it, as a part being dragged. A demo that changes when something is pressed changes its mark with it.
+  The demos in the answers show no pointer. Not shown with reduced motion.
 - **What the voice says is in the locale** (`faqs.show.video.scenes`), a title and a `says` for each scene, and the
   subtitles are those sentences.
 - **The voice is recorded with ElevenLabs** by `bin/rails intro_video:record`: one request for the whole script,
@@ -1580,7 +1599,8 @@ a made-up subject, with two voices, before building it.
 - **The page only shows the video while the recording says what the locale says.** A test fails when they differ
   and names the task to run.
 - **No more than 90 seconds** (> "No más de 90 segundos"): the task refuses a longer recording and a test checks it.
-  It runs 74 now.
+  It runs 75 now. The limit can go up when the video needs it: > "Si hace falta que sea más largo que 90 segundos,
+  está bien."
 - **Rioplatense, with a couple of insults**, as the welcome's sun talks (56): > "Un par de insultos son muy
   bienvenidos." What it says now is the owner's own rewrite of the first script, recorded as he wrote it.
 - **The audio is fetched whole before it plays**, once the welcome is on screen: served without byte ranges, as the

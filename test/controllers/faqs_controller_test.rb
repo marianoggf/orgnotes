@@ -212,11 +212,13 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
 
     get faq_url
 
-    intro = I18n.t("faqs.show.video.intro")
+    before = I18n.t("faqs.show.video.intro.before")
+    companies = Organization.alphabetically
     assert_select ".intro-video-scene" do |scenes|
-      assert_select scenes[0], ".intro-video-home .row-name", "El Ombú"
-      assert_select scenes[0], ".intro-video-before li", intro[:before].size
-      assert_select scenes[0], ".intro-video-move[style^='--at: ']", intro[:companies].size + intro[:before].size
+      assert_equal companies.map(&:name), css_select(scenes[0], ".intro-video-home .row-name").map(&:text), "the home page's companies, as it lists them"
+      assert_select scenes[0], ".intro-video-home .row .pill", companies.first.industry
+      assert_select scenes[0], ".intro-video-before li", before.size
+      assert_select scenes[0], "li.intro-video-move[style^='--at: ']", companies.size + before.size
       assert_select scenes[1], ".faq-demo-add"
       assert_select scenes[2], ".faq-demo-assistant"
       assert_select scenes[3], ".faq-demo-search"
@@ -226,6 +228,25 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       assert_select scenes[6], ".add-card", "+ Agregar tarjeta"
     end
     assert_select ".faq-panel[data-id=cards] .faq-demo-add", 1, "the question about cards still shows its demo"
+  end
+
+  test "the video's scenes slide as the app's pages do, and a pointer goes to what each of them presses" do
+    sign_in_as users(:mariano)
+
+    get faq_url
+
+    video = IntroVideo.new
+    assert_select ".intro-video-stage .intro-video-cursor[data-intro-video-target=cursor]", 1
+    assert_select ".intro-video-scene" do |scenes|
+      assert_equal video.scenes.map(&:enters), scenes.map { |scene| scene["data-enters"] }
+      assert_equal video.scenes.map(&:leaves), scenes.map { |scene| scene["data-leaves"] }
+      assert_select scenes[0], ".intro-video-home li:first-child .row.intro-video-hover[data-cursor]", 1, "the first company is pressed"
+      assert_select scenes[0], "[data-cursor]", 1
+      assert_select scenes[1], ".faq-demo-page .add-card[data-cursor='9%']"
+      assert_select scenes[1], ".faq-demo-form .part-grip[data-cursor='65%~ 67% 80%~']"
+      assert_select scenes[6], ".add-card[data-cursor]"
+      scenes.each { |scene| assert_select scene, "[data-cursor]", { minimum: 1 }, "every scene has the pointer on something" }
+    end
   end
 
   test "the welcome has no video while its recording says something else" do

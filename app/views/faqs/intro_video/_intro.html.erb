@@ -1,25 +1,26 @@
-<%# What the app is: the home page with made-up companies, which come in as the voice says "app", and under it where
-    all this was kept before, each crossed out as it is named. %>
-<% intro = "faqs.show.video.intro" %>
+<%# What the app is: the home page with the companies as it lists them, which come in as the voice says "app", and
+    under it where all this was kept before, each crossed out as it is named. When the voice is done the pointer
+    goes to the first company and presses it, and the next scene slides in as that company's page does. %>
 <div class="panel intro-video-home">
   <ul class="rows">
-    <% t("#{intro}.companies").each_with_index do |company, index| %>
+    <% @organizations.each_with_index do |organization, index| %>
       <li class="intro-video-move intro-video-rise" style="--at: <%= scene.at("app+#{index * 0.3}") %>s">
-        <span class="row">
-          <span class="monogram"><%= initials_for(company[:name]) %></span>
+        <%= tag.span class: [ "row", ("intro-video-move intro-video-hover" if index.zero?) ], style: ("--at: #{scene.at("$")}s" if index.zero?),
+              data: { cursor: ("#{scene.at("$")}~ #{(scene.length - 0.15).round(3)}" if index.zero?) } do %>
+          <span class="monogram <%= "has-image" if organization.logo.attached? %>" style="<%= look_style(organization, :logo) %>"><%= organization.initials %></span>
           <span>
-            <div class="row-name"><%= company[:name] %></div>
-            <div class="row-sub"><%= company[:tagline] %></div>
+            <div class="row-name"><%= organization.name %></div>
+            <div class="row-sub"><%= organization.tagline %></div>
           </span>
-          <span><span class="pill"><%= company[:industry] %></span></span>
+          <span><% if organization.industry.present? %><span class="pill"><%= organization.industry %></span><% end %></span>
           <span class="chev">›</span>
-        </span>
+        <% end %>
       </li>
     <% end %>
   </ul>
 </div>
 <ul class="intro-video-before">
-  <% t("#{intro}.before").zip(%w[ papel whatsapp mail cabeza ]).each do |text, word| %>
+  <% t("faqs.show.video.intro.before").zip(%w[ papel whatsapp mail cabeza ]).each do |text, word| %>
     <li class="intro-video-move intro-video-pop" style="--at: <%= scene.at(word) %>s"><%= text %></li>
   <% end %>
 </ul>

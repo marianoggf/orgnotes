@@ -6,15 +6,16 @@ class IntroVideo::Scene
   # ("papel+0.3", "$-0.5", or "+1" from the scene's start).
   ANCHOR = /\A(?:(?<word>[\p{L}\p{N}]+)(?:#(?<nth>\d+))?)?(?<end>\$)?(?<shift>[+-]\d+(?:\.\d+)?)?\z/
 
-  attr_reader :key, :title, :says, :start, :length
+  # enters and leaves: which way the scene slides in and away, "in" or "out" (IntroVideo#slide), or nil when it fades.
+  attr_reader :key, :title, :says, :start, :length, :enters, :leaves
 
   # A word as it is looked for: without its punctuation or its capitals.
   def self.plain(word)
     word.downcase.gsub(/[^\p{L}\p{N}]/, "")
   end
 
-  def initialize(key:, title:, says:, start:, length:, words:)
-    @key, @title, @says, @start, @length, @words = key, title, says, start, length, words
+  def initialize(key:, title:, says:, start:, length:, words:, enters: nil, leaves: nil)
+    @key, @title, @says, @start, @length, @words, @enters, @leaves = key, title, says, start, length, words, enters, leaves
   end
 
   # The seconds from the scene's start to the anchor. A word the scene doesn't say is an error: the view asked for

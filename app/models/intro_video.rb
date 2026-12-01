@@ -25,6 +25,9 @@ class IntroVideo
   BYTES_A_SECOND = 16_000
   # The video never runs longer than this many seconds.
   LONGEST = 90
+  # How deep in the app the page a scene shows is, where the scene starts and where it ends, as the app's pages say
+  # it (data-depth, decision 32): the list of companies 0, a company 1, a card 2. A scene with none shows no page.
+  DEPTHS = { "intro" => [ 0, 0 ], "cards" => [ 1, 2 ], "assistant" => [ 2, 2 ], "search" => [ 1, 1 ], "recover" => [ 2, 2 ] }
 
   def initialize(audio: AUDIO, timeline: TIMELINE, spoken: SPOKEN)
     @audio, @timeline, @spoken = audio, timeline, spoken
@@ -45,7 +48,8 @@ class IntroVideo
     recorded.each_with_index.map do |scene, index|
       finish = recorded.dig(index + 1, "start") || length
       Scene.new(key: scene["key"], title: script.dig(scene["key"].to_sym, :title), says: scene["says"], start: scene["start"],
-        length: (finish - scene["start"]).round(3), words: scene["words"])
+        length: (finish - scene["start"]).round(3), words: scene["words"],
+        enters: (slide(recorded[index - 1]["key"], scene["key"]) if index > 0), leaves: slide(scene["key"], recorded.dig(index + 1, "key")))
     end
   end
 
@@ -92,6 +96,15 @@ class IntroVideo
   private
     def timeline
       @recorded ||= (JSON.parse(@timeline.read) if @timeline.exist?)
+    end
+
+    # Which way the picture slides from a scene to the next, as the app does between its pages: "in" to a deeper page,
+    # "out" back to a shallower one. Nothing between pages as deep, or when one of the two shows no page.
+    def slide(from, to)
+      left, entered = DEPTHS.dig(from, 1), DEPTHS.dig(to, 0)
+      return if left.nil? || entered.nil? || left == entered
+
+      entered > left ? "in" : "out"
     end
 
     # The timeline as it is kept: a scene starts halfway through the pause before it, and each of its words is

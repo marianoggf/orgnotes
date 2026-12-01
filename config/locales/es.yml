@@ -402,18 +402,8 @@ es:
             says: >-
               Lo demás está en las preguntas frecuentes, en esta misma página o le preguntás al Mariano, total le
               encanta que le rompas las pelotas. Suerte. Mauricio "come trabas de 22 pesos".
-        # The intro's picture: the home page with made-up companies, and where things were kept before.
+        # Under the home page of the first scene: where things were kept before.
         intro:
-          companies:
-            - name: El Ombú
-              tagline: Campo y hacienda
-              industry: Agro
-            - name: La Posta
-              tagline: Locales para alquilar
-              industry: Inmuebles
-            - name: Los Aromos
-              tagline: Vivero y paisajismo
-              industry: Comercio
           before:
             - un papel
             - un grupo de WhatsApp

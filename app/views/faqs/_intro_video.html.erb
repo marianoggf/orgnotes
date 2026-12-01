@@ -2,14 +2,17 @@
     the voice's audio, its sentences as subtitles, and a bar to play, pause and jump. Every animation on the stage
     stands still until the intro-video controller puts it at the audio's second. A scene is the partial of its key in
     faqs/intro_video, or else the demo of the question with that key (faqs/answers), stretched to last what the
-    scene says (--length). %>
+    scene says (--length). Between two pages of the app the scenes slide as its pages do (IntroVideo::Scene#enters).
+    The pointer goes to whatever a scene marks with data-cursor: the seconds into the scene, or how far into its
+    demo ("9%"), at which the pointer presses it, or is just on it when a "~" follows. %>
 <figure class="intro-video" data-controller="intro-video" data-state="idle" data-subtitles="on" aria-label="<%= t("faqs.show.video.label") %>"
         data-intro-video-length-value="<%= video.length %>"
         data-intro-video-audio-value="<%= audio_path("intro_video.mp3") %>"
         data-intro-video-lines-value="<%= video.scenes.flat_map(&:lines).to_json %>">
   <div class="intro-video-stage" data-intro-video-target="stage" data-action="click->intro-video#toggle" aria-hidden="true">
     <% video.scenes.each do |scene| %>
-      <section class="intro-video-scene" data-intro-video-target="scene" data-start="<%= scene.start %>" style="--length: <%= scene.length %>s">
+      <section class="intro-video-scene" data-intro-video-target="scene" data-start="<%= scene.start %>" style="--length: <%= scene.length %>s"
+               <%= tag.attributes(data: { enters: scene.enters, leaves: scene.leaves }) %>>
         <h3 class="intro-video-title"><%= scene.title %></h3>
         <% if lookup_context.exists?(scene.key, [ "faqs/intro_video" ], true) %>
           <%= render "faqs/intro_video/#{scene.key}", scene: scene %>
@@ -18,6 +21,10 @@
         <% end %>
       </section>
     <% end %>
+    <span class="intro-video-cursor" data-intro-video-target="cursor">
+      <i></i>
+      <svg viewBox="0 0 24 24"><path d="M5 3v16.5l4.6-4.3 3 6.6 2.7-1.2-3-6.5h6.2z" fill="#1d1d1b" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+    </span>
     <span class="intro-video-poster"><%= icon(:play) %></span>
   </div>
   <p class="intro-video-says" data-intro-video-target="says" aria-live="off"></p>

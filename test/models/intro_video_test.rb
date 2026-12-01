@@ -50,6 +50,17 @@ class IntroVideoTest < ActiveSupport::TestCase
     assert scenes.all? { |scene| scene.length > 2 }
   end
 
+  test "between two pages of the app a scene slides in to the deeper one and out to the shallower, and fades otherwise" do
+    scenes = IntroVideo.new.scenes.index_by(&:key)
+
+    assert_equal [ nil, "in" ], scenes["intro"].then { |scene| [ scene.enters, scene.leaves ] }, "from the companies to a company"
+    assert_equal [ "in", nil ], scenes["cards"].then { |scene| [ scene.enters, scene.leaves ] }, "it ends on a card, as the next starts"
+    assert_equal [ nil, "out" ], scenes["assistant"].then { |scene| [ scene.enters, scene.leaves ] }, "from a card back to its company"
+    assert_equal [ "out", nil ], scenes["search"].then { |scene| [ scene.enters, scene.leaves ] }, "the widget after it is no page"
+    assert_equal [ nil, nil ], scenes["outro"].then { |scene| [ scene.enters, scene.leaves ] }
+    assert_equal scenes.values.map(&:leaves).first(scenes.size - 1), scenes.values.map(&:enters).drop(1), "one leaves the way the next comes in"
+  end
+
   test "recording keeps the audio and when each word of each scene is said" do
     said = nil
     @video.define_singleton_method(:speak) { |text| said = text; IntroVideoTest.spoken(text) }

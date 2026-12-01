@@ -1,6 +1,7 @@
 <%# The assistant's widget, played in CSS on a copy of its look (decision 55): the round button is pressed, the panel
     opens, a question is typed and sent, the dots show while it thinks, and its answer arrives naming the card it read.
-    Then the button closes it. It loops; with reduced motion it stays open at the answer. %>
+    Then the button closes it. It loops; with reduced motion it stays open at the answer. The data-cursor marks are for the introductory video's pointer (faqs/_intro_video): how far into the loop it is
+    on each thing the demo presses. %>
 <% demo = "faqs.show.questions.widget.demo" %>
 <% question = t("#{demo}.question") %>
 <div class="faq-demo faq-demo-widget" aria-hidden="true">
@@ -25,6 +26,6 @@
         </div>
       </div>
     </section>
-    <span class="ai-launcher"><span class="ai-chat"><%= icon(:spark) %></span><span class="ai-x"><%= icon(:remove) %></span></span>
+    <span class="ai-launcher" data-cursor="5.5% 84.5%"><span class="ai-chat"><%= icon(:spark) %></span><span class="ai-x"><%= icon(:remove) %></span></span>
   </div>
 </div>

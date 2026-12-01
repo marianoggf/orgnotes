@@ -4,14 +4,23 @@ import { Controller } from "@hotwired/stimulus"
 // the clock. Whatever second the audio is at, the scene of that second shows and each of its animations is put at
 // the time since the scene started, so playing, pausing and jumping along the bar need nothing else. Before the
 // first play it stands on the first scene's end, as a poster.
+//
+// A pointer moves over the picture as a mouse's would over the app. The scenes mark what it presses and when
+// (data-cursor, see faqs/_intro_video), and it is drawn from the second too: on the last thing it had to be on,
+// and on its way to the next one in the moments before.
+const TRAVEL = 0.6, PRESS = 0.45
+
 export default class extends Controller {
-  static targets = [ "stage", "scene", "audio", "says", "play", "track", "time" ]
+  static targets = [ "stage", "scene", "audio", "says", "play", "track", "time", "cursor" ]
   static values = { length: Number, lines: Array, audio: String }
 
   connect() {
     this.starts = this.sceneTargets.map(scene => Number(scene.dataset.start))
     this.poster = (this.starts[1] ?? this.lengthValue) - 0.05
     this.at = 0
+    // A scene that slides away stays in the picture for as long as the slide takes.
+    this.slide = parseFloat(getComputedStyle(this.stageTarget).getPropertyValue("--slide"))
+    this.spots = this.sceneTargets.flatMap((scene, index) => this.spotsOf(scene, index)).sort((one, other) => one.at - other.at)
     // The stage gets its size when the welcome is shown and when the page gets wider or narrower.
     this.resizes = new ResizeObserver(() => this.fit())
     this.resizes.observe(this.stageTarget)
@@ -39,7 +48,7 @@ export default class extends Controller {
     let tallest = 0
     this.sceneTargets.forEach((scene, index) => {
       const animations = scene.getAnimations({ subtree: true })
-      const length = (this.starts[index + 1] ?? this.lengthValue) - this.starts[index]
+      const length = this.lengthOf(index)
       for (let step = 0; step <= 16; step++) {
         animations.forEach(animation => { animation.currentTime = length * step / 16 * 1000 })
         tallest = Math.max(tallest, scene.offsetHeight)
@@ -123,18 +132,73 @@ export default class extends Controller {
     this.at = Math.min(seconds, this.lengthValue)
     const pictured = this.state === "idle" ? this.poster : this.at
     const current = this.starts.findLastIndex(start => start <= pictured)
-    this.sceneTargets.forEach((scene, index) => scene.classList.toggle("on", index === current))
-    // The animations are asked for each time: they are made anew whenever the welcome is shown again.
+    const sliding = pictured - this.starts[current] < this.slide
+    this.sceneTargets.forEach((scene, index) => {
+      scene.classList.toggle("on", index === current || (index === current - 1 && sliding && "leaves" in scene.dataset))
+    })
+    // The animations are asked for each time: they are made anew whenever the welcome is shown again. What is
+    // inside a scene stops at the scene's end, so a demo doesn't start over while its scene slides away.
     this.stageTarget.getAnimations({ subtree: true }).forEach(animation => {
       const scene = animation.effect.target.closest(".intro-video-scene")
-      if (scene) animation.currentTime = (pictured - Number(scene.dataset.start)) * 1000
+      if (!scene) return
+      const since = pictured - Number(scene.dataset.start)
+      const whole = animation.effect.target === scene ? since : Math.min(since, this.lengthOf(this.sceneTargets.indexOf(scene)))
+      animation.currentTime = whole * 1000
     })
+    this.point(pictured)
 
     const line = this.linesValue.find(line => this.at >= line.from - 0.15 && this.at <= line.to + 0.3)
     this.saysTarget.textContent = this.state !== "idle" && line ? line.text : ""
     this.trackTarget.style.setProperty("--played", this.at / this.lengthValue)
     this.trackTarget.setAttribute("aria-valuenow", Math.round(this.at))
     this.timeTarget.textContent = `${this.clock(this.at)} / ${this.clock(this.lengthValue)}`
+  }
+
+  // How long a scene lasts.
+  lengthOf(index) {
+    return (this.starts[index + 1] ?? this.lengthValue) - this.starts[index]
+  }
+
+  // What a scene has the pointer on, and at which second of the video. A demo's marks are parts of its loop, which
+  // lasts a little longer than its scene (--stretch).
+  spotsOf(scene, index) {
+    const loop = this.lengthOf(index) * parseFloat(getComputedStyle(scene).getPropertyValue("--stretch"))
+    return [ ...scene.querySelectorAll("[data-cursor]") ].flatMap(element => element.dataset.cursor.split(" ").map(mark => ({
+      element, scene, press: !mark.endsWith("~"),
+      at: this.starts[index] + (mark.includes("%") ? parseFloat(mark) / 100 * loop : parseFloat(mark))
+    })))
+  }
+
+  // The pointer at one second of the video. Before its first spot it waits in a corner of the picture.
+  point(seconds) {
+    const next = this.spots.findIndex(spot => spot.at > seconds)
+    const last = this.spots[(next < 0 ? this.spots.length : next) - 1], coming = this.spots[next]
+    const from = last ? this.place(last) : { x: this.stageTarget.offsetWidth * 0.78, y: this.stageTarget.offsetHeight * 0.72 }
+    let { x, y } = from
+    if (coming) {
+      const travel = Math.min(TRAVEL, coming.at - (last?.at ?? 0))
+      const gone = Math.min(Math.max((seconds - coming.at + travel) / travel, 0), 1)
+      const eased = gone * gone * (3 - 2 * gone), to = this.place(coming)
+      x += (to.x - x) * eased
+      y += (to.y - y) * eased
+    }
+    const style = this.cursorTarget.style
+    style.setProperty("--x", `${x.toFixed(1)}px`)
+    style.setProperty("--y", `${y.toFixed(1)}px`)
+    style.setProperty("--click", last?.press ? Math.min((seconds - last.at) / PRESS, 1).toFixed(3) : 1)
+  }
+
+  // Where a spot is on the stage, as if its page stood still: the pointer doesn't slide with the pages. A page is
+  // the spot's scene, or inside the cards' demo the company's page and the card's form, which slide in their box.
+  // The pointer does follow what moves inside a page, as a part that is dragged.
+  place({ element, scene }) {
+    const page = element.closest(".faq-demo-scenes > *") || scene
+    const box = element.getBoundingClientRect(), slid = page.getBoundingClientRect(), whole = scene.getBoundingClientRect()
+    const still = page === scene ? whole : page.parentElement.getBoundingClientRect()
+    return {
+      x: scene.offsetLeft + still.left - whole.left + box.left - slid.left + box.width * Number(element.dataset.cursorX ?? 0.5),
+      y: scene.offsetTop + still.top - whole.top + box.top - slid.top + box.height * 0.55
+    }
   }
 
   clock(seconds) {
