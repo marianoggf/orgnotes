@@ -468,7 +468,9 @@ to the prototype and to the sections above.
 - **Files are hard-linked to the previous backup** when it already has them (stored files never change), so each
   backup is complete on its own without thirty full copies of every picture and video.
 - **Nightly at 3am** through Solid Queue's recurring tasks, in production only; in development it runs by hand.
-- GitHub CI's PostgreSQL is pinned to 14, the version used here, so `pg_dump` in the tests matches the server.
+- GitHub CI's PostgreSQL is pinned to 17, the version used here and in production, so `pg_dump` in the tests
+  matches the server. The production image's `postgresql-client` comes from the Ruby image's Debian 13 (trixie),
+  which ships 17: `pg_dump` can't dump a server newer than itself.
 
 ## 21. The Rails app is started: orgnotes
 
