@@ -1,11 +1,14 @@
 <%# How safe all this is: the security measures of the question about who sees it, each a small card, thrown one over
     the other while the voice says how many there are, from "medidas" to "lamentar". Where each lands and how it
-    leans comes from its place in the list, so the pile is the same every time. Then that question's title shows
-    over the pile, with the pointer on it, as the voice says where to read more. %>
+    leans comes from its place in the list, so the pile is the same every time. Then, as the voice says where to
+    read more, the pile dims and the list of questions of this page shows over it, as its sidebar has it, and
+    grows towards its end, where that question is: the pointer goes on it and presses it. Nothing opens; the
+    scene ends there. %>
 <% measures = t("faqs.show.questions.privacy.measures") %>
 <% from, to = scene.at("medidas"), scene.at("lamentar") %>
+<% shows, zooms, hovers, presses = scene.at("info"), scene.at("buscá"), scene.at("seguridad#2"), scene.at("frecuentes") %>
 <div class="intro-video-pile">
-  <ul>
+  <ul class="intro-video-move intro-video-dim" style="--at: <%= shows %>s">
     <% measures.each_with_index do |measure, index| %>
       <% at = (from + (to - from) * index / (measures.size - 1)).round(3) %>
       <li class="intro-video-move intro-video-pop"
@@ -15,6 +18,17 @@
       </li>
     <% end %>
   </ul>
-  <%= tag.span t("faqs.show.questions.privacy.question"), class: "faq-link intro-video-move intro-video-rise",
-        style: "--at: #{scene.at("buscá")}s", data: { cursor: "#{scene.at("sección")}~" } %>
+  <div class="card intro-video-side" style="--at: <%= shows %>s; --zooms: <%= zooms %>s">
+    <span class="faq-link on"><%= t("faqs.show.welcome.label") %></span>
+    <% t("faqs.show.questions").each do |key, question| %>
+      <% if key == :privacy %>
+        <span class="intro-video-move intro-video-press" style="--at: <%= presses %>s">
+          <%= tag.span question[:question], class: "faq-link intro-video-move intro-video-hover", style: "--at: #{hovers}s",
+                data: { cursor: "#{hovers}~ #{presses}" } %>
+        </span>
+      <% else %>
+        <span class="faq-link"><%= question[:question] %></span>
+      <% end %>
+    <% end %>
+  </div>
 </div>

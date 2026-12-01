@@ -3,7 +3,8 @@
     loops; with reduced motion it stays at the results. The data-cursor marks are for the introductory video's pointer (faqs/_intro_video): how far into the loop it is
     on each thing the demo presses. %>
 <%# The video gives it its own words (demo), for the voice says what is asked, and the second of its scene at which
-    the second card of the list is dragged above the first (reorder), in the video's own time and not the loop's. %>
+    the second card of the list is dragged above the first (reorder), in the video's own time and not the loop's.
+    flood: more cards for the end of the list, each with the second it shows at. %>
 <% demo = local_assigns.fetch(:demo, "faqs.show.questions.search.demo") %>
 <% query = t("#{demo}.query") %>
 <% reorder = local_assigns[:reorder] %>
@@ -29,6 +30,10 @@
         <% else %>
           <%= render "faqs/demo_entry", card: card, color: color, icon_name: icon_name, peek: card[:peek], cursor: ("#{index + 1}%~" if index < 3 && !reorder) %>
         <% end %>
+      <% end %>
+      <% local_assigns.fetch(:flood, []).each do |card, at| %>
+        <% color, icon_name = demo_kind(card[:kind]) %>
+        <%= render "faqs/demo_entry", card: card, color: color, icon_name: icon_name, peek: card[:peek], move: { class: "intro-video-grow", at: at } %>
       <% end %>
     </ol>
     <ol class="entry-list faq-demo-found">

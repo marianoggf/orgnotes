@@ -1572,10 +1572,29 @@ a made-up subject, with two voices, before building it.
   … superponiéndose unas a otras, desordenadas, como para que parezca que son muchas"). It opens with his
   sentences, mended where they were typed in a hurry. The measures are the ones of the question about who sees
   all this, read from the locale, so a measure added there is in the pile; each lands and leans by its place in
-  the list. It ends on that question's title, with the pointer on it, as the voice says where to read more.
-- **It ends back on the home page** (> "Agregá una sesión de cierre que no sea cringe"): "Y eso es todo. Ahora
-  andá y cargá algo, que la app no se llena sola.", written for him, with the pointer on the first company. The
-  last company's page slides back to it, as the app does.
+  the list.
+- **It ends back on the home page** (> "Agregá una sesión de cierre que no sea cringe"), with the pointer on the
+  first company; the last company's page slides back to it, as the app does. A line was written for him, and he
+  wrote his own over it.
+- **The company's page has seven cards in the video** (> "que esta tenga más tarjetas. Aunque no sean de ninguna
+  empresa de las 4, sino ejemplos de cosas clásicas de empresas"): made up, in `faqs.show.video.cards`. The
+  answer about cards keeps its two.
+- **Cards pile up as the voice says how many there will be** (> "agregá una animación que empiece a agregar
+  tarjetas a lo loco … antes que empiece con lo de 'entre paréntesis', que se scrollee súper rápido hacia
+  arriba de la página"): in the search's scene eighteen more cards grow into the end of the list, faster and
+  faster, and the page scrolls down after them in a window, blurred as a fast scroll is on video; at "aunque"
+  it comes back up to the search's box in half a second. Moves of the video's own, in the scene's time.
+- **A scene never cuts to the next** (> "que haya un suave fade-out fade-in. Que no sea muy largo, pero ahora
+  es muy brusco el cambio"): one that doesn't slide away fades out over its last 0.3 seconds, and the next fades
+  in over as long. The slides between pages of the app stay.
+- **The scene on security ends on the page's own list of questions** (> "se muestre el sidebar del FAQ y haga
+  zoom, baje al final, ponga un highlight en el botón … y simule un click"): the pile dims, the list shows over
+  it as the sidebar has it, small and whole, and grows from its foot so its end is left in the picture; the
+  question about security lights under the pointer and gives when pressed. Nothing opens: the scene fades there.
+- **Nothing with markup goes through a translation** in the video's partials. "Actualizada hace 3 días" over
+  "Actualizada hoy" was built by giving two `<span>`s to a translation that isn't HTML, and showed as text for a
+  whole take: the only look at that page had been with the history's modal over it. A test now fails when
+  anything on the stage is escaped markup.
 - **Adding a card ends on Publicar** (> "Cuando dice que nadie la va a ver hasta que ponés publicar: agregá el
   botón de publicar al video y la interacción"). The demo's form has the draft's row over it once the title is
   typed, as the app's has after its first save: "Guardada 16:24 · Borrador" and the "Publicar | ?" pill (65).
@@ -1653,7 +1672,7 @@ a made-up subject, with two voices, before building it.
   and names the task to run.
 - **No more than four minutes**: the task refuses a longer recording and a test checks it. It was 90 seconds
   (> "No más de 90 segundos") until his own script outgrew it: > "Si el video termina durando 3 minutos o 4
-  minutos, está perfecto, pero que no se sienta acelerado." It runs 3:28 now. The music is the same track, played
+  minutos, está perfecto, pero que no se sienta acelerado." It runs 3:43 now. The music is the same track, played
   over and over with a crossfade to last that long.
 - **Rioplatense, with a couple of insults**, as the welcome's sun talks (56): > "Un par de insultos son muy
   bienvenidos." What it says now is the owner's own rewrite of the first script, recorded as he wrote it but for the slips of

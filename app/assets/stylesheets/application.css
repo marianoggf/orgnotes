@@ -1990,8 +1990,14 @@ html:has(.modal[open]) { overflow: hidden; }
 .intro-video-stage { --away: calc(100% + 44px); position: relative; display: grid; padding: 22px 22px 12px; cursor: pointer; user-select: none; }
 .intro-video-stage *, .intro-video-stage *::before, .intro-video-stage *::after { animation-play-state: paused !important; }
 .intro-video-scene {
-  --stretch: 1.04; grid-area: 1 / 1; align-self: start; min-width: 0; min-height: var(--tallest, 0px);
-  animation: var(--enters, intro-video-scene) .45s both, var(--leaves, none) var(--slide) var(--slide-ease) var(--length) forwards;
+  --stretch: 1.04; --fade: .3s; grid-area: 1 / 1; align-self: start; min-width: 0; min-height: var(--tallest, 0px);
+  animation: var(--enters, intro-video-scene) var(--fade) both,
+    var(--leaves, none) var(--leaves-for, var(--slide)) var(--slide-ease) var(--leaves-at, var(--length)) forwards;
+}
+/* A scene that doesn't slide away fades out as it ends, and the next fades in: never one cut to the other. The
+   last one stays. */
+.intro-video-scene:not([data-leaves], :last-of-type) {
+  --leaves: intro-video-scene-out; --leaves-for: var(--fade); --leaves-at: calc(var(--length) - var(--fade));
 }
 .intro-video-scene[data-enters] { animation-duration: var(--slide); animation-timing-function: var(--slide-ease); }
 .intro-video-scene[data-enters=in] { --enters: intro-video-from-right; }
@@ -2008,6 +2014,7 @@ html:has(.modal[open]) { overflow: hidden; }
 .intro-video-rise { animation-name: intro-video-rise; }
 .intro-video-pop { animation-name: intro-video-pop; }
 @keyframes intro-video-scene { from { opacity: 0; } }
+@keyframes intro-video-scene-out { to { opacity: 0; } }
 @keyframes intro-video-from-right { from { transform: translateX(var(--away)); } }
 @keyframes intro-video-from-left { from { transform: translateX(calc(-1 * var(--away))); } }
 @keyframes intro-video-to-left { to { transform: translateX(calc(-1 * var(--away))); } }
@@ -2057,6 +2064,23 @@ html:has(.modal[open]) { overflow: hidden; }
 }
 @keyframes intro-video-drop { 0%, 15% { transform: none; } 85%, 100% { transform: translateY(100%); } }
 @keyframes intro-video-grip { 0%, 100% { opacity: 0; } 15%, 85% { opacity: 1; } }
+/* A page that scrolls in a window (faqs/intro_video/_search): the window is as tall as the stage has room for, and
+   the page inside it goes down to its end, blurred as a fast scroll is on video, stays there while it grows, and
+   at --back comes up again in a blink. A card that grows into a list (.intro-video-grow) opens from nothing. */
+.intro-video-scroll { height: 488px; margin: 0 -12px -12px; padding: 0 12px 12px; overflow: hidden; }
+.intro-video-scroll > div {
+  --end: translateY(min(0px, calc(476px - 100%)));
+  animation: intro-video-scroll-down var(--for) var(--at) both, intro-video-scroll-up .5s cubic-bezier(.3, 0, .1, 1) var(--back) forwards;
+}
+@keyframes intro-video-scroll-down {
+  0% { transform: none; filter: none; } 10% { transform: var(--end); filter: blur(1.1px); }
+  100% { transform: var(--end); filter: blur(1.1px); }
+}
+@keyframes intro-video-scroll-up {
+  0% { transform: var(--end); filter: blur(1.1px); } 50% { filter: blur(4px); } 100% { transform: none; filter: none; }
+}
+.intro-video-grow { animation-name: intro-video-grow; animation-duration: .25s; overflow: hidden; }
+@keyframes intro-video-grow { from { max-height: 0; padding-block: 0; opacity: 0; } to { max-height: 90px; opacity: 1; } }
 /* The security measures, thrown one over the other (faqs/intro_video/_security): each lands where its place in the
    list says (--x and --y, from 0 to 1 of the room there is) and leans by --tilt. Over them, where to read more. */
 .intro-video-pile { position: relative; height: 430px; }
@@ -2068,10 +2092,24 @@ html:has(.modal[open]) { overflow: hidden; }
 }
 .intro-video-pile b { display: block; margin-bottom: 2px; font-size: 13.5px; color: var(--text); }
 .intro-video-pile b + span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.intro-video-pile > .faq-link {
-  position: absolute; left: 50%; bottom: 8px; width: max-content; max-width: 100%; translate: -50% 0; padding: 12px 18px;
-  border-radius: 14px; background: var(--h-bg); color: var(--h-fg); font-weight: 500; box-shadow: 0 8px 28px rgba(30,30,20,.16);
+/* Over the pile, dimmed, the list of questions as the page's sidebar has it: it shows small, whole, and grows from
+   its foot (--zoom), so its end is what is left in the picture. The question there lights under the pointer and
+   gives when it is pressed. */
+.intro-video-pile { --zoom: 1.3; overflow: hidden; border-radius: 14px; }
+.intro-video-dim { animation-name: intro-video-dim; }
+@keyframes intro-video-dim { to { opacity: .3; filter: blur(1.5px); } }
+.intro-video-side {
+  position: absolute; left: 50%; bottom: 14px; display: flex; flex-direction: column; gap: 1px; width: min(300px, 100%);
+  padding: 12px; border-radius: 20px; translate: -50% 0; scale: .78; transform-origin: 50% 100%;
+  box-shadow: 0 12px 40px rgba(30,30,20,.18);
+  animation: intro-video-side .4s cubic-bezier(.2, .8, .2, 1) var(--at) both, intro-video-zoom .8s cubic-bezier(.3, 0, .1, 1) var(--zooms) forwards;
 }
+.intro-video-side > span { display: flex; }
+.intro-video-side .faq-link { flex: 1; }
+@keyframes intro-video-side { from { opacity: 0; scale: .7; } to { opacity: 1; scale: .78; } }
+@keyframes intro-video-zoom { from { scale: .78; } to { scale: var(--zoom); } }
+.intro-video-press { animation-name: intro-video-press; animation-duration: .3s; }
+@keyframes intro-video-press { 0%, 100% { scale: 1; } 40% { scale: .94; } }
 /* The scene about editing (faqs/intro_video/_edit), a loop as the demos are: the card's page and its form slide in
    their box as the app's pages do, and the history's modal opens over them. Two things stacked (.intro-video-swap)
    are the same words before and after the edit. Outside the keyframes it is as it ends: the history open over
@@ -2171,7 +2209,8 @@ html:has(.modal[open]) { overflow: hidden; }
 .intro-video-time { flex: none; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .intro-video :is(.intro-video-play, .intro-video-track):focus-visible { outline: 3px solid var(--h-bg); outline-offset: 1px; }
 @media (prefers-reduced-motion: reduce) {
-  .intro-video-scene, .intro-video-move { animation: none; }
+  .intro-video-scene, .intro-video-move, .intro-video-scroll > div { animation: none; }
+  .intro-video-side { animation: intro-video-side 0s var(--at) both; }
   /* Nothing slides, so a scene that leaves doesn't stay in the picture. */
   .intro-video-stage { --slide: 0s; }
   .intro-video-cursor { display: none; }
@@ -2179,5 +2218,6 @@ html:has(.modal[open]) { overflow: hidden; }
 @media (max-width: 760px) {
   .intro-video-stage { --away: calc(100% + 28px); padding: 14px 14px 8px; }
   .intro-video-under .ai-thread { height: 370px; }
+  .intro-video-pile { --zoom: 1; }
   .intro-video-pile li { left: calc(var(--x) * (100% - 210px)); width: 210px; }
 }

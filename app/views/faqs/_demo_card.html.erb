@@ -1,5 +1,5 @@
 <%# A card's page (topics/show) for the demos, without a card behind it: its top row, with the history's clock and
-    Editar, and the card as it reads, a person and then a text. cursor: when the introductory video's pointer is on
+    Editar, and the card as it reads: when it was updated (the whole line), a person and then a text. cursor: when the introductory video's pointer is on
     the clock and on Editar (faqs/_intro_video). %>
 <% cursor = local_assigns.fetch(:cursor, {}) %>
 <div class="page-top">
@@ -9,7 +9,7 @@
 </div>
 <section class="card section">
   <h2><%= title %></h2>
-  <p class="updated show-updated"><%= t("topics.show.updated", ago: updated) %></p>
+  <p class="updated show-updated"><%= updated %></p>
   <div class="card-part"><%= render "faqs/answers/anatomy/people", content: [ { name: person, role: role } ] %></div>
   <div class="card-part"><%= render "faqs/answers/anatomy/text", content: text %></div>
 </section>

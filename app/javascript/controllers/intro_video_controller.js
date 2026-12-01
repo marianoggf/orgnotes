@@ -20,7 +20,7 @@ export default class extends Controller {
 
   connect() {
     this.starts = this.sceneTargets.map(scene => Number(scene.dataset.start))
-    this.poster = (this.starts[1] ?? this.lengthValue) - 0.05
+    this.poster = (this.starts[1] ?? this.lengthValue) - 0.4
     this.at = 0
     // A scene that slides away stays in the picture for as long as the slide takes.
     this.slide = parseFloat(getComputedStyle(this.stageTarget).getPropertyValue("--slide"))

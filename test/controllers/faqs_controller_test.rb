@@ -285,8 +285,39 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".intro-video-scene" do |scenes|
       assert_equal privacy[:measures].pluck(:title), css_select(scenes[7], ".intro-video-pile li b").map(&:text)
       assert_select scenes[7], ".intro-video-pile li.intro-video-move[style*='--x: '][style*='--y: '][style*='--tilt: ']", privacy[:measures].size
-      assert_select scenes[7], ".intro-video-pile > .faq-link[data-cursor$='~']", privacy[:question]
+      assert_equal [ "Bienvenida", *I18n.t("faqs.show.questions").values.pluck(:question) ], css_select(scenes[7], ".intro-video-side .faq-link").map(&:text),
+        "over the pile, the questions as the sidebar lists them"
+      assert_select scenes[7], ".intro-video-side > .intro-video-press:last-child .faq-link.intro-video-hover[data-cursor]", privacy[:question], "the last one is pressed"
     end
+  end
+
+  test "nothing in the video shows its markup as text" do
+    sign_in_as users(:mariano)
+
+    get faq_url
+
+    assert_select ".intro-video-stage" do |stages|
+      assert_no_match(/&lt;|&amp;lt;/, stages.first.to_html, "a tag was escaped: markup went through a translation or a string that isn't HTML-safe")
+    end
+    assert_select ".intro-video-edit-card .show-updated .intro-video-swap > span", 2
+    assert_equal [ "Actualizada hace 3 días", "Actualizada hoy" ], css_select(".intro-video-edit-card .show-updated .intro-video-swap > span").map(&:text)
+  end
+
+  test "in the video the company's page has more cards than in its answer, and in the search's scene they pile up" do
+    sign_in_as users(:mariano)
+
+    get faq_url
+
+    cards = I18n.t("faqs.show.video.cards.existing")
+    search = IntroVideo.new.scenes.index_by(&:key)["search"]
+    assert_operator cards.size, :>=, 7
+    assert_select ".intro-video-scene" do |scenes|
+      assert_equal cards.first(7).pluck(:title), css_select(scenes[1], ".faq-demo-page .entry-link").map(&:text)
+      assert_select scenes[5], ".intro-video-scroll[style*='--at: #{search.at("tiempo")}s'][style*='--back: #{search.at("aunque")}s'] > div > .faq-demo-search", 1
+      assert_select scenes[5], ".faq-demo-all .entry.intro-video-move.intro-video-grow[style^='--at: ']", 18
+    end
+    assert_select ".faq-panel[data-id=cards] .faq-demo-page .entry-link", I18n.t("faqs.show.questions.cards.demo.existing").size
+    assert_select ".faq-panel[data-id=search] .intro-video-grow, .faq-panel[data-id=search] .intro-video-scroll", false
   end
 
   test "in the video a card of the search's list is dragged above another, and in its answer none is" do
@@ -327,7 +358,7 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     words = I18n.t("faqs.show.video")
     assert_select ".intro-video-scene" do |scenes|
       assert_select scenes[5], ".faq-demo-search .faq-demo-ask", words.dig(:search, :query)
-      assert_select scenes[5], ".faq-demo-all .entry-link", words.dig(:search, :cards).size
+      assert_select scenes[5], ".faq-demo-all .entry:not(.intro-video-grow) .entry-link", words.dig(:search, :cards).size
       assert_select scenes[5], ".faq-demo-found .entry-peek", words.dig(:search, :reasons).first
       assert_select scenes[6], ".intro-video-under > .entry-list .entry-link", words.dig(:search, :cards).size, "over the company's cards"
       assert_select scenes[6], ".intro-video-under > .faq-demo-widget .ai-me", words.dig(:widget, :question)
@@ -354,7 +385,7 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       assert_select scenes[0], "[data-cursor]", 1
       assert_select scenes[1], ".faq-demo-page .add-card[data-cursor='9%']"
       assert_select scenes[1], ".faq-demo-form .part-grip[data-cursor='65%~ 67% 80%~']"
-      assert_select scenes[1], ".faq-demo-page .entry[data-cursor]", 2, "it wanders over the company's cards"
+      assert_select scenes[1], ".faq-demo-page .entry[data-cursor]", 3, "it wanders over the company's cards"
       assert_select scenes[8], ".faq-link[data-cursor$='~']", 1
       assert_select scenes[9], ".site-foot-link[data-cursor='6%']"
       scenes.each { |scene| assert_select scene, "[data-cursor]", { minimum: 1 }, "every scene has the pointer on something" }

@@ -1,3 +1,13 @@
-<%# The search: the demo of its question, asking what the voice asks. Before it, as the voice says the cards can be
-    put in any order, the second card is dragged above the first. %>
-<%= render "faqs/answers/search", demo: "faqs.show.video.search", reorder: scene.at("ordenar") %>
+<%# The search: the demo of its question, asking what the voice asks. Before it, while the voice says how many cards
+    there will be, cards pile up at the end of the list, faster and faster, and the page scrolls down after them,
+    blurred as it goes; at "aunque" it scrolls back up to the search's box. Then, as the voice says the cards can be
+    put in any order, the second card is dragged above the first. The page scrolls inside a window as tall as the
+    stage has room for (.intro-video-scroll). %>
+<% from, to, back = scene.at("tiempo"), scene.at("ellas"), scene.at("aunque") %>
+<% more = t("faqs.show.video.cards.existing") %>
+<% flood = 18.times.map { |index| [ more[index % more.size], (from + (to - from) * (index / 18.0)**0.7).round(3) ] } %>
+<div class="intro-video-scroll" style="--at: <%= from %>s; --for: <%= (back - from).round(3) %>s; --back: <%= back %>s">
+  <div>
+    <%= render "faqs/answers/search", demo: "faqs.show.video.search", reorder: scene.at("ordenar"), flood: flood %>
+  </div>
+</div>

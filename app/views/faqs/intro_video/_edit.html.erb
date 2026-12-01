@@ -12,7 +12,7 @@
     <div class="show intro-video-edit-card">
       <%= render "faqs/demo_card", organization: @organizations.first&.name, title: title, person: person, role: role,
             cursor: { history: "54%", edit: "8%~ 10%" },
-            updated: tag.span(safe_join([ tag.span(t("ago.days", count: 3)), tag.span(t("ago.today")) ]), class: "intro-video-swap"),
+            updated: tag.span(safe_join([ t("ago.days", count: 3), t("ago.today") ].map { |ago| tag.span(t("topics.show.updated", ago: ago)) }), class: "intro-video-swap"),
             text: tag.span(safe_join([ tag.span(was), tag.span(now) ]), class: "intro-video-swap") %>
     </div>
     <div class="intro-video-edit-form">
