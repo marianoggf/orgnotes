@@ -2,20 +2,25 @@ import { Controller } from "@hotwired/stimulus"
 
 // The landscape behind every page (decision 66): sends the condor up now and then, has it beat its wings and fly away
 // from the pointer, sends a shooting star across the night sky now and then, and keeps every animation in the
-// landscape going from one page to the next.
+// landscape going from one page to the next. For one hunter, a secret (decision 69): near the condor the pointer turns
+// into a sight, and a click on it brings the condor down.
 //
 // The landscape is permanent, so Turbo carries the same element over, but the browser starts its animations again
 // when it's moved. Its clock lives on the element, and on each connect every animation is put back where it was.
 const MIN_WAIT = 3 * 60_000, MAX_WAIT = 7 * 60_000
-const REACH = 120, FLEE = 70, BACK = 18, FAR = 150, STILL_BEATING = 900
+const REACH = 120, BACK = 18, STILL_BEATING = 900
 const STAR_MIN = 8_000, STAR_MAX = 25_000
+// How the condor flees: calmly from everyone, fast and far from the hunter, who sees the sight within AIM px of it.
+const CALM = { flee: 70, far: 150, ease: 2.5 }, HUNTED = { flee: 230, far: 320, ease: 7 }
+const AIM = 200, GRAVITY = 1100, SPIN = 540, FEATHERS = 14
+const CONTROLS = "a, button, input, textarea, select, label, summary, [contenteditable]"
 
 export default class extends Controller {
   static targets = [ "dodge", "bird", "sky" ]
   static values = { first: Number }
 
   connect() {
-    this.clock = this.element.landscapeClock ||= { epoch: Date.now(), due: null, flight: null }
+    this.clock = this.element.landscapeClock ||= { epoch: Date.now(), due: null, flight: null, downed: false }
     this.sync()
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return
 
@@ -23,9 +28,12 @@ export default class extends Controller {
     this.velocity = { x: 0, y: 0 }
     this.fledAt = -Infinity
     this.watch = (event) => this.follow(event)
+    this.trigger = (event) => this.fire(event)
     document.addEventListener("pointermove", this.watch)
+    document.addEventListener("pointerdown", this.trigger)
 
-    if (this.clock.flight) this.waitToLand()
+    if (this.clock.downed) this.land()
+    else if (this.clock.flight) this.waitToLand()
     else this.schedule(this.clock.due ? this.clock.due - Date.now() : this.firstValue * 1000 || null)
     this.nextStar()
   }
@@ -36,6 +44,8 @@ export default class extends Controller {
     cancelAnimationFrame(this.frame)
     this.frame = null
     document.removeEventListener("pointermove", this.watch)
+    document.removeEventListener("pointerdown", this.trigger)
+    document.documentElement.classList.remove("is-aiming")
   }
 
   sync() {
@@ -75,6 +85,8 @@ export default class extends Controller {
 
   land() {
     this.clock.flight = null
+    this.clock.downed = false
+    document.documentElement.classList.remove("is-aiming")
     this.element.classList.remove("is-flying", "is-fleeing")
     this.settle()
     this.schedule()
@@ -86,12 +98,13 @@ export default class extends Controller {
 
   // ---------- out of the pointer's way
   // While the pointer is near, the condor keeps veering off, with some inertia, tilting a little as it climbs or
-  // drops, at most 70 px a second and 150 px off its path, beating its wings. Once the pointer is gone it glides again
-  // and drifts back.
+  // drops, at most 70 px a second and 150 px off its path (from the hunter, 230 and 320, with less inertia), beating
+  // its wings. Once the pointer is gone it glides again and drifts back.
 
   follow(event) {
     this.pointer = { x: event.clientX, y: event.clientY }
-    if (this.clock.flight && !this.frame) {
+    this.aim(event)
+    if (this.clock.flight && !this.clock.downed && !this.frame) {
       this.last = null
       this.frame = requestAnimationFrame((now) => this.step(now))
     }
@@ -99,19 +112,20 @@ export default class extends Controller {
 
   step(now) {
     this.frame = null
-    if (!this.clock.flight) return
+    if (!this.clock.flight || this.clock.downed) return
 
+    const { far: limit, ease: pull } = this.pace
     const dt = Math.min(0.05, (now - (this.last ?? now)) / 1000)
     this.last = now
     const want = this.urge(now)
     this.beat(now)
-    const ease = 1 - Math.exp(-dt * 2.5)
+    const ease = 1 - Math.exp(-dt * pull)
     this.velocity.x += (want.x - this.velocity.x) * ease
     this.velocity.y += (want.y - this.velocity.y) * ease
     this.offset.x += this.velocity.x * dt
     this.offset.y += this.velocity.y * dt
     const far = Math.hypot(this.offset.x, this.offset.y)
-    if (far > FAR) { this.offset.x *= FAR / far; this.offset.y *= FAR / far }
+    if (far > limit) { this.offset.x *= limit / far; this.offset.y *= limit / far }
 
     const still = Math.hypot(this.offset.x, this.offset.y) < 0.3 && Math.hypot(this.velocity.x, this.velocity.y) < 0.3
     const calm = !this.element.classList.contains("is-fleeing")
@@ -128,7 +142,7 @@ export default class extends Controller {
       const distance = Math.hypot(dx, dy) || 1
       if (distance < REACH) {
         this.fledAt = now
-        const urge = FLEE * Math.sqrt(1 - distance / REACH)
+        const urge = this.pace.flee * Math.sqrt(1 - distance / REACH)
         return { x: (dx / distance) * urge, y: (dy / distance) * urge - urge * 0.2 }
       }
     }
@@ -156,11 +170,10 @@ export default class extends Controller {
   }
 
   // The offset is in screen pixels; the drawing's units are the landscape's viewBox (1600 wide, sliced to cover).
-  place() {
+  place(tilt = Math.max(-7, Math.min(7, this.velocity.y * 0.12))) {
     const svg = this.dodgeTarget.ownerSVGElement.getBoundingClientRect()
     const scale = Math.max(svg.width / 1600, svg.height / 140)
     const box = this.dodgeTarget.getBBox()
-    const tilt = Math.max(-7, Math.min(7, this.velocity.y * 0.12))
     this.dodgeTarget.style.transformOrigin = `${box.x + box.width / 2}px ${box.y + box.height / 2}px`
     this.dodgeTarget.style.transform =
       `translate(${this.offset.x / scale}px, ${this.offset.y / scale}px) rotate(${tilt}deg)`
@@ -173,6 +186,103 @@ export default class extends Controller {
     this.frame = null
     this.element.classList.remove("is-fleeing")
     this.dodgeTarget.style.transform = ""
+  }
+
+  get pace() {
+    return this.hunter ? HUNTED : CALM
+  }
+
+  // ---------- the hunt (decision 69)
+  // Only for the hunter, with a mouse: the body, which every page brings anew, carries what the toast may say. Near
+  // the flying condor the pointer is a sight, a click fires (a flash), and one on the condor brings it down: it stops
+  // where it was, falls spinning behind the mountains in a shower of feathers, and a toast sends him to hell. Links
+  // and buttons under the sight work as always. The next flight comes as any other.
+
+  get hunter() {
+    return document.body.dataset.condorShots
+  }
+
+  aim(event) {
+    const box = this.birdTarget.getBoundingClientRect()
+    const near = Boolean(this.hunter) && event.pointerType === "mouse" && Boolean(this.clock.flight) &&
+      !this.clock.downed && box.width > 0 &&
+      Math.hypot(box.left + box.width / 2 - event.clientX, box.top + box.height / 2 - event.clientY) < AIM
+    document.documentElement.classList.toggle("is-aiming", near)
+  }
+
+  fire(event) {
+    if (event.pointerType !== "mouse" || event.button !== 0) return
+    if (!document.documentElement.classList.contains("is-aiming") || event.target.closest(CONTROLS)) return
+
+    this.flash(event.clientX, event.clientY)
+    const box = this.birdTarget.getBoundingClientRect()
+    const hit = event.clientX >= box.left - 4 && event.clientX <= box.right + 4 &&
+      event.clientY >= box.top - 4 && event.clientY <= box.bottom + 4
+    if (hit) this.down(event.clientX, event.clientY)
+  }
+
+  down(x, y) {
+    this.clock.downed = true
+    document.documentElement.classList.remove("is-aiming")
+    this.birdTarget.getAnimations({ subtree: true }).forEach((animation) => animation.pause())
+    this.element.classList.remove("is-fleeing")
+    cancelAnimationFrame(this.frame)
+    this.feathers(x, y)
+    this.toast()
+
+    this.velocity = { x: this.velocity.x * 0.4, y: -90 }
+    this.spin = 0
+    this.last = null
+    this.frame = requestAnimationFrame((now) => this.fall(now))
+  }
+
+  fall(now) {
+    const dt = Math.min(0.05, (now - (this.last ?? now)) / 1000)
+    this.last = now
+    this.velocity.y += GRAVITY * dt
+    this.offset.x += this.velocity.x * dt
+    this.offset.y += this.velocity.y * dt
+    this.spin += SPIN * dt
+    this.place(this.spin)
+    if (this.offset.y > innerHeight) return this.land()
+
+    this.frame = requestAnimationFrame((time) => this.fall(time))
+  }
+
+  flash(x, y) {
+    this.spark("landscape-flash", document.body, x, y)
+  }
+
+  feathers(x, y) {
+    for (let i = 0; i < FEATHERS; i++) {
+      const feather = this.spark("landscape-feather", this.element, x, y)
+      feather.style.setProperty("--dx", `${(Math.random() - 0.5) * 180}px`)
+      feather.style.setProperty("--dy", `${80 + Math.random() * 160}px`)
+      feather.style.setProperty("--from", `${Math.random() * 360}deg`)
+      feather.style.setProperty("--turn", `${(Math.random() - 0.5) * 720}deg`)
+      feather.style.setProperty("--t", `${1.8 + Math.random() * 1.6}s`)
+      feather.classList.toggle("is-pale", i % 3 === 0)
+    }
+  }
+
+  spark(name, parent, x, y) {
+    const spark = document.createElement("i")
+    spark.className = name
+    spark.style.left = `${x}px`
+    spark.style.top = `${y}px`
+    spark.addEventListener("animationend", () => spark.remove())
+    parent.append(spark)
+    return spark
+  }
+
+  toast() {
+    const shots = JSON.parse(this.hunter)
+    const toast = document.createElement("p")
+    toast.className = "toast is-condor"
+    toast.setAttribute("role", "status")
+    toast.textContent = shots[Math.floor(Math.random() * shots.length)]
+    toast.addEventListener("animationend", () => toast.remove())
+    document.body.append(toast)
   }
 
   // ---------- shooting stars at night: a streak of light across the top of the sky, every 8 to 25 seconds

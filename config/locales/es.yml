@@ -699,3 +699,9 @@ es:
       initials: Iniciales
       image: Foto
       save: Guardar
+  layouts:
+    application:
+      condor_shots:
+        - Te vas a ir al infierno, forro.
+        - Sos muy mala leche
+        - Alejate de mis hijos, enfermo
