@@ -1,6 +1,6 @@
 # Every page needs a signed-in user. A database-backed session, found through a signed cookie, as the Rails 8
 # authentication generator does it, without the password parts: signing in is Google's job (SessionsController).
-# Each signed-in request counts as use; a session 20 minutes without one is over (decision 69).
+# Each signed-in request counts as use; a session 20 minutes without one is over (decision 70).
 module Authentication
   extend ActiveSupport::Concern
 

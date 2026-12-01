@@ -60,6 +60,18 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".landscape .condor"
   end
 
+  test "only the hunter's pages say what the toast may say when the condor falls" do
+    get root_url
+
+    assert_select "body[data-condor-shots]", false
+
+    sign_in_as User.create!(email: ApplicationHelper::CONDOR_HUNTER, name: "Mauricio")
+    get root_url
+
+    shots = JSON.parse(css_select("body").first["data-condor-shots"])
+    assert_equal [ "Te vas a ir al infierno, forro.", "Sos muy mala leche", "Alejate de mis hijos, enfermo" ], shots
+  end
+
   test "the sky follows the sun in Mendoza: dawn, day, dusk" do
     { "06:00" => "dawn", "12:00" => "day", "20:40" => "dusk" }.each do |hour, sky|
       travel_to Time.zone.parse("2026-11-27 #{hour}") do

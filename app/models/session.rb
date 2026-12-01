@@ -1,4 +1,4 @@
-# Signed in, on one browser. It closes itself after 20 minutes without use (decision 69): every page or save counts
+# Signed in, on one browser. It closes itself after 20 minutes without use (decision 70): every page or save counts
 # as use, and the page warns a minute before (the session controller in JavaScript).
 class Session < ApplicationRecord
   TIMEOUT = 20.minutes

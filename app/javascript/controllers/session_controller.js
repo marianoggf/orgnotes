@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Twenty minutes without use close the session on the server (decision 69). With a minute to go, the page asks the
+// Twenty minutes without use close the session on the server (decision 70). With a minute to go, the page asks the
 // server how much is left, since a save in the background may have used the session meanwhile, and warns when it's
 // the last minute. Closing the warning, by its button or any other way, is use. Once it's over, the page is opened
 // again: the server sends it to the sign-in, saying why, and back here after.

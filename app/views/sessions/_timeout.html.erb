@@ -1,4 +1,4 @@
-<%# Twenty minutes without use close the session (decision 69). A minute before, this modal says so: Seguir conectado,
+<%# Twenty minutes without use close the session (decision 70). A minute before, this modal says so: Seguir conectado,
     or closing it any other way, keeps it open. %>
 <div data-controller="modal session" data-session-url-value="<%= session_path %>" data-session-seconds-left-value="<%= Current.session.seconds_left %>">
   <%= render layout: "shared/modal", locals: { id: "session-modal", title: t("sessions.timeout.title") } do %>

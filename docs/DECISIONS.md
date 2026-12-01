@@ -1549,7 +1549,27 @@ hour and a half the page said "¡Buenas noches!" with a moon under a sunset sky.
   greeting would say "¡Buen día!" at 3 pm. The owner left that to my call.
 - The Andes at the foot of every page take their colours from the same `part_of_day`, so they turn with it.
 
-## 69. The session closes itself after 20 minutes without use, with a warning a minute before
+## 69. A secret for Mauricio: he can shoot the condor down
+
+MAR-55, an easter egg: > "si el usuario es Mauricio, al acercar el mouse al cóndor, se transforme en una mira [...]
+y dispararle al cóndor. Este tiene que caer y un toaster tiene que decirle que se va a ir al infierno."
+
+- **Only for him** (`ApplicationHelper::CONDOR_HUNTER`), and nothing in the backend: his pages' `<body>` carries what
+  the toast may say (`data-condor-shots`); nobody else's page has it. On the body, not the landscape, because the body
+  comes anew with every page while the landscape is permanent and would keep the last user's.
+- **Only with a mouse**, not on a phone, and never with "reducir movimiento" (the condor doesn't fly then).
+- **Within 200 px of the flying condor the pointer is a red sight**, and a click fires a flash. Over links, buttons and
+  fields the click does what it always did, and they keep their own pointer.
+- **It flees him faster**, so it's harder: 230 px a second instead of 70, up to 320 px off its path, with less inertia.
+- **A hit stops it where it was** and it falls spinning behind the mountains, in a shower of grey and pale feathers.
+  No sound. If he changes page while it falls, it doesn't come back mid-fall: it's gone until the next flight, which
+  comes every 3 to 7 minutes as always.
+- **A dark red toast sends him to hell**, one of three sentences at random, the owner's own: "Te vas a ir al
+  infierno, forro.", "Sos muy mala leche" and "Alejate de mis hijos, enfermo". Eleven gentler proposals were turned
+  down.
+- **A secret:** not in the FAQ, nor in `docs/qa/`.
+
+## 70. The session closes itself after 20 minutes without use, with a warning a minute before
 
 > "Agregar timer de deslogueo cada 20m"
 
