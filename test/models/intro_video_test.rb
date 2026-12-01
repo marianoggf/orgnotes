@@ -127,8 +127,17 @@ class IntroVideoTest < ActiveSupport::TestCase
     home, closing = scenes.index_by(&:key).values_at("home", "closing")
     assert_in_delta IntroVideo::BREATH / 2 + 2.1, home.at(IntroVideo::Scene.plain(home.says.split.first)), 0.002, "the home page is looked at for two seconds before it is spoken of"
     feedback = scenes.index_by(&:key)["feedback"]
-    assert_in_delta 4.5 + 0.1 + IntroVideo::BREATH / 2, feedback.length - feedback.at("$"), 0.002, "the idea's scene stays after its voice"
+    assert_in_delta IntroVideo::LINGERS["feedback"] + 0.1 + IntroVideo::BREATH / 2, feedback.length - feedback.at("$"), 0.002, "the idea's scene stays after its voice"
     assert_nil closing.enters
+  end
+
+  test "a scene says when the voice is speaking in it, a stretch for each run of words" do
+    scene = IntroVideo::Scene.new(key: "one", title: "", says: "Uno dos. Tres", start: 10.0, length: 5,
+      words: [ [ "uno", 10.5, 10.9 ], [ "dos", 11.0, 11.4 ], [ "tres", 12.0, 12.6 ] ])
+
+    assert_equal [ [ 0.5, 0.9 ], [ 2.0, 0.6 ] ], scene.phrases
+    assert_equal [ [ 0.5, 2.1 ] ], scene.phrases(1)
+    assert_equal [ [ "Uno", 0.5 ], [ "dos.", 1.0 ] ], scene.said("uno", "dos")
   end
 
   test "a recording of other words is not the video's" do

@@ -15,8 +15,10 @@ class IntroVideo
   # a track from Pixabay, played over and over with a crossfade for five minutes, and started over if the video ever lasts longer.
   SPOKEN = Rails.root.join("lib/intro_video/voice.mp3")
   MUSIC = Rails.root.join("lib/intro_video/music.mp3")
-  # How loud the music plays, of 1: well under the voice, and it gives way further while the voice speaks.
-  MUSIC_VOLUME = 0.06
+  # How loud the music plays, of 1, while the voice is silent. Under the voice it gives way to about a tenth of
+  # that (the ducking in #mix), and comes back up over a second or so of silence: at one low volume all along, a
+  # long pause sounded as if the audio had cut out.
+  MUSIC_VOLUME = 0.2
   # "Cozzetti", a voice of Mariano's own ElevenLabs account, on the model it sounds best with.
   VOICE = "QU8mpYJTNy1gqtUXAbjo"
   MODEL = "eleven_v4"
@@ -30,12 +32,12 @@ class IntroVideo
   # silence put in the voice too. The home page is looked at before it is spoken of, and the idea that was sent
   # gets where it was going after the voice says who reads it.
   WAITS = { "home" => 2 }
-  LINGERS = { "feedback" => 4.5 }
+  LINGERS = { "feedback" => 10 }
   # How deep in the app the page a scene shows is, where the scene starts and where it ends, as the app's pages say
   # it (data-depth, decision 32): the list of companies 0, a company 1, a card 2, the form of a card that is there 3.
   # A scene with none shows no page.
   DEPTHS = { "home" => [ 0, 0 ], "cards" => [ 1, 2 ], "assistant" => [ 2, 2 ], "edit" => [ 2, 2 ], "recover" => [ 3, 3 ],
-    "search" => [ 1, 1 ], "widget" => [ 1, 1 ], "feedback" => [ 1, nil ], "closing" => [ 0, 0 ] }
+    "search" => [ 1, 1 ], "widget" => [ 1, 1 ], "feedback" => [ 1, nil ] }
   # When a scene's demo gets to each step of its loop: the word at which (as IntroVideo::Scene#at reads it) the
   # demo is that far into its loop, in percent, as its keyframes count it. Between two of them the demo runs evenly,
   # or waits when both say the same; after the last it stands still. So the demo follows the voice, however long
@@ -132,7 +134,7 @@ class IntroVideo
       "[0:a]loudnorm=I=-16:TP=-1.5:LRA=11,aresample=44100,aformat=sample_rates=44100:channel_layouts=stereo,asplit[voice][key]",
       "[1:a]aformat=sample_rates=44100:channel_layouts=stereo,atrim=0:#{length},volume=#{MUSIC_VOLUME}," \
         "afade=t=in:d=2.5,afade=t=out:st=#{(length - 4).round(3)}:d=4[music]",
-      "[music][key]sidechaincompress=threshold=0.04:ratio=4:attack=30:release=600[under]",
+      "[music][key]sidechaincompress=threshold=0.02:ratio=6:attack=30:release=1200[under]",
       "[voice][under]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[audio]"
     ].join(";")
 

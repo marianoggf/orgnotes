@@ -47,6 +47,14 @@ class IntroVideo::Scene
     says.split.zip(@words)[first..last].map { |written, (_, at, _)| [ written.delete(%(",)), (at - start).round(3) ] }
   end
 
+  # When the voice is speaking in the scene: [ the seconds from the scene's start a stretch of speech starts at, how
+  # long it lasts ], one for each run of words with no pause longer than gap between them.
+  def phrases(gap = 0.12)
+    @words.slice_when { |before, after| after[1] - before[2] > gap }.map do |words|
+      [ (words.first[1] - start).round(3), (words.last[2] - words.first[1]).round(3) ]
+    end
+  end
+
   private
     # Where in the scene's words the word of an anchor is.
     def index(found)

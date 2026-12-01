@@ -189,7 +189,7 @@ export default class extends Controller {
   }
 
   // The pointer at one second of the video. It isn't there until a little before its first spot, and comes from a
-  // corner of the picture.
+  // corner of the picture. It leaves when it gets to a spot that is only somewhere to go (.intro-video-rest).
   point(seconds) {
     const next = this.spots.findIndex(spot => spot.at > seconds)
     const last = this.spots[(next < 0 ? this.spots.length : next) - 1], coming = this.spots[next]
@@ -202,7 +202,7 @@ export default class extends Controller {
       x += (to.x - x) * eased
       y += (to.y - y) * eased
     }
-    this.cursorTarget.hidden = !last && (!coming || seconds < coming.at - 2 * TRAVEL)
+    this.cursorTarget.hidden = last ? last.element.matches(".intro-video-rest") : (!coming || seconds < coming.at - 2 * TRAVEL)
     const style = this.cursorTarget.style
     style.setProperty("--x", `${x.toFixed(1)}px`)
     style.setProperty("--y", `${y.toFixed(1)}px`)

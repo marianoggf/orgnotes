@@ -1,3 +1,11 @@
-<%# The end: back on the home page, where the video started, with the pointer on the first company as the voice says
-    to go and try the app. %>
-<%= render "faqs/intro_video/companies", scene: scene, rise: "", hover: scene.at("probar"), cursor: "#{scene.at("probar")}~" %>
+<%# The end: the owner again, whole, in his living room, and this time it is the narrator's voice that he speaks
+    with, so the voice turns out to have been his all along. His mouth moves while the voice speaks, and the
+    picture closes in on his face as he goes. Nothing to press: the pointer is gone since the scene before. %>
+<div class="intro-video-ending">
+  <svg viewBox="0 0 560 420" aria-hidden="true">
+    <g class="intro-video-zoom" style="--at: <%= scene.at("") %>s; --for: <%= scene.at("$") %>s">
+      <%= render "faqs/intro_video/room" %>
+      <%= render "faqs/intro_video/mariano", talks: scene.phrases %>
+    </g>
+  </svg>
+</div>

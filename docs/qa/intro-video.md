@@ -78,13 +78,19 @@ for recording the voice again.
    them "¿Una idea o algo que anda mal? Contanos". Contanos is pressed at "tocalo" and its modal opens over the
    cards, which go dim; "Un botón de editar en cada tarjeta" is typed and sent, and it says "¡Gracias! Le llegó a
    Mariano."
-   → At "recibir" the page gives way to a drawn man with dark hair and glasses beside a bin: a sheet of paper
-   flies to his hands, his eyes go along it while the voice says "leer con detenimiento", and after "interés" he
-   looks up, the sheet flies into the bin, and a bubble says "Ésta que lo voy a hacer". The arrow waits in a
-   corner.
-   → The picture fades to the home page, with the companies, as the voice says "Y ahí estamos"; the arrow goes to
-   the first company at "probar la app", which turns grey under it. The play button turns into a round arrow that
-   starts it again.
+   → At "recibir" the page gives way to a living room with a drawn man standing whole in its middle, before a
+   sofa: dark hair, a short beard, glasses, and "Mariano" on a small tag on his chest. The arrow goes to a corner
+   and is gone. A sheet of paper flies to his hands, and his eyes go along it while the voice says "leer con
+   detenimiento". After "interés" he looks up and walks: his legs swing and the room goes by to the left, a lamp,
+   two frames, a plant and shelves of books, while he stays in the middle, until a bin is beside him. The sheet
+   flies into it and his arms come down.
+   → A bubble comes out beside his head, "¡Ésta que lo voy a hacer!"; it goes, and another says "Estos hippies se
+   creen que soy su empleado", which stays until the picture fades.
+   TODO: try it with the sound on — would add that the music is heard, louder than under the voice, through the
+   ten seconds without a voice. Its level there was measured, not heard.
+   → The picture fades to the same man in the same room, whole, with no bubble: his mouth opens and shuts while
+   the voice says "Y ahí estamos…", and the picture closes in on him until his face fills it at "Chau". The play
+   button turns into a round arrow that starts it again.
 9. On a phone, or with the window about 400px wide, play it.
    → The video takes the width of the card, nothing runs off the side, and the text is as big as the page's. The
    arrow is still on what it presses, and the assistant's panel fits in the picture. "Publicar" has no "?" beside
@@ -93,6 +99,7 @@ for recording the voice again.
    → No arrow, and the scenes change without sliding: one never shows over another. Before it is played it stands
    on its welcome; played, the first scene is the app's icon alone. The scene about editing stands on the history,
    open, the search's page doesn't scroll and nothing is said into its box, and no man shows after the idea is sent.
+   The last scene is the man whole, still, his mouth shut.
 11. Open "¿Qué es una tarjeta?" and watch its animation.
    → Its list has four steps, the last one "Cuando esté lista, tocá Publicar…". After "+ Agregar tarjeta" is
    pressed, the list of cards slides away to the left and the card's form comes in from the right, inside the grey

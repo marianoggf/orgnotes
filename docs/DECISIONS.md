@@ -1613,9 +1613,12 @@ a made-up subject, with two voices, before building it.
   the list. Before the pile there were seven seconds of an empty picture (> "en vez de tanto tiempo de vacío,
   que aparezca un candado o algo"): a padlock shows there, open, shuts at "preocuparte" and stays behind the
   pile, faint.
-- **It ends back on the home page** (> "Agregá una sesión de cierre que no sea cringe"), with the pointer on the
-  first company. A line was written for him, and he wrote his own over it. It fades in now: the scene before it
-  ends on no page.
+- **It ends on the owner, who turns out to be the narrator** (> "Es la misma persona, pero en vez de usar
+  burbujas, que use la voz del narrador. Revelando que Mariano siempre fue el narrador"): he stands whole in his
+  living room, his mouth moves while the voice speaks, a stretch for each run of words
+  (`IntroVideo::Scene#phrases`), and the picture closes in on his face as he goes. It ended back on the home page
+  before (> "Agregá una sesión de cierre que no sea cringe"), with a line written for him, over which he wrote his
+  own.
 - **The company's page has seven cards in the video** (> "que esta tenga más tarjetas. Aunque no sean de ninguna
   empresa de las 4, sino ejemplos de cosas clásicas de empresas"): made up, in `faqs.show.video.cards`. The
   answer about cards keeps its two.
@@ -1678,11 +1681,18 @@ a made-up subject, with two voices, before building it.
   button is in the app.
 - **The scene before the last is how to send an idea or a problem** (> "agregá una sección nueva al final que sea
   cómo mandar feedback"): the demo of the footer's Contanos, from the question about who sees all this. Then where
-  the idea goes, a joke of the owner's on himself (> "que se muestre como que el mensaje llega en forma de papel a
-  un hombre blanco, de pelo castaño oscuro con anteojos, que lo lea un momento, mire la cámara y lo tire a un
-  tacho de basura. Y que diga 'Ésta que lo voy a hacer'"): as the voice says he will read it with much interest,
-  a drawn man gets it as a sheet of paper, his eyes go along its lines, he looks up, throws it in the bin, and a
-  bubble says his line. The scene stays 4.5 seconds after its voice for that (`IntroVideo::LINGERS`).
+  the idea goes, a joke of the owner's on himself, drawn as he asked: a white man with dark brown hair, a short
+  beard and glasses, whole from the start, in the middle of a living room, his name on a tag on his chest
+  (> "La persona tiene que tener un tag en el pecho, sutil, que diga 'Mariano'"). As the voice says he will read
+  it with much interest, the idea gets to him as a sheet of paper and his eyes go along its lines. He walks to
+  the right, staying in the middle and the same size while the room goes by under him (> "que se mueva el living
+  room, como si la cámara estuviera siguiendo a la persona"), until there is a bin, and throws the sheet in. Then
+  he says "¡Ésta que lo voy a hacer!" in a bubble that comes out of him, and when it is gone, "Estos hippies se
+  creen que soy su empleado". The scene stays ten seconds after its voice for that (`IntroVideo::LINGERS`).
+- **The music comes up when the voice is silent** (> "justo en esa parte se corta el audio (hasta la música de
+  fondo)"). It hadn't cut: it played at the one low volume it has under the voice, which in ten seconds of
+  silence sounds like nothing. It now plays at 20% of its volume alone and is ducked to about a tenth of that
+  under the voice, coming back up over a second of silence.
 - **It opens on a welcome, and that is what shows before it is played** (> "lo que se vea apenas cargás la página,
   sea un mensaje de bienvenida"): "¡Bienvenidos a Empresas!" and a line under it, the first scene's first second.
   The video stood on the end of its first scene until then; the controller now stands on its start, and the first
@@ -1734,7 +1744,7 @@ a made-up subject, with two voices, before building it.
   and names the task to run.
 - **It lasts what it has to** (> "ignorá cualquier límite de tiempo del video que te haya dicho. Ya no me importa
   eso. Que dure lo que tenga que durar"). It was 90 seconds (> "No más de 90 segundos"), then four minutes, with a
-  test and a task that refused more; both are gone. It runs 4:24 now. The music is the same track, played over
+  test and a task that refused more; both are gone. It runs 4:29 now. The music is the same track, played over
   and over with a crossfade for five minutes, and the mix starts it over if the video ever lasts longer.
 - **Rioplatense, with a couple of insults**, as the welcome's sun talks (56): > "Un par de insultos son muy
   bienvenidos." What it says now is the owner's own rewrite of the first script, recorded as he wrote it but for the slips of
@@ -1746,8 +1756,8 @@ a made-up subject, with two voices, before building it.
 - Leaving the welcome for another question stops the voice; coming back, the video stands where it was.
 - With reduced motion the demos stand still, as they do in their answers, and the voice and the scenes go on.
 - **Quiet music under the voice** (> "ponele música"), mixed as his narrated videos are: a track from Pixabay
-  at 6% of its volume, giving way further while the voice speaks, fading in over 2.5 seconds and out over the
-  last 4, with the voice brought to -16 LUFS. It is lift music, and quieter than the 10% those videos use
+  low under the voice, fading in over 2.5 seconds and out over the
+  last 4, with the voice brought to -16 LUFS. It is lift music, and quieter under the voice than the 10% those videos use
   (> "que la música esté un poco más baja, y sea de tipo ascensor"); the first track was a calm acoustic guitar.
   No credit for the track anywhere; its license asks for none.
 - **The page still plays one audio**, the voice already over the music, so the audio stays the clock and the

@@ -547,10 +547,14 @@ es:
             - Hoy 16:24
             - Ayer 10:02
         # What the last scene asks for, at the end of a company's page.
-        # The idea the scene sends, and what the one who gets it says as he throws it away.
+        # The idea the scene sends, the name on the chest of the one who gets it, and what he says once he has
+        # thrown it away, one thing and then the other.
         feedback:
           idea: Un botón de editar en cada tarjeta
-          answer: Ésta que lo voy a hacer
+          name: Mariano
+          answers:
+            - ¡Ésta que lo voy a hacer!
+            - Estos hippies se creen que soy su empleado
         widget:
           question: ¿Qué medidas de seguridad se implementaron en el predio de la Juan José Paso?
           answer: >-

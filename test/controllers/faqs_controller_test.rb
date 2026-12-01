@@ -234,8 +234,11 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       assert_select scenes[8], ".intro-video-pile"
       assert_select scenes[9], ".intro-video-questions .faq-link", I18n.t("faqs.show.questions").size
       assert_select scenes[10], ".faq-demo-contanos .site-foot-link", "Contanos"
-      assert_equal companies.map(&:name), css_select(scenes[11], ".intro-video-home .row-name").map(&:text), "it ends on the home page it started on"
-      assert_select scenes[11], ".intro-video-home li:first-child .row.intro-video-hover[data-cursor$='~']", 1
+      closing = IntroVideo.new.scenes.last
+      assert_select scenes[11], ".intro-video-ending svg > .intro-video-zoom[style*='--for: #{closing.at("$")}s'] > .intro-video-room", 1, "it ends on the owner, in his living room"
+      assert_select scenes[11], ".intro-video-zoom text", "Mariano", "his name on his chest"
+      assert_select scenes[11], ".intro-video-zoom .intro-video-mouth[style^='--at: ']", closing.phrases.size, "his mouth moves while the voice speaks"
+      assert_select scenes[11], ".intro-video-home, .intro-video-sheet, .intro-video-bubble", false
     end
     assert_select ".faq-panel[data-id=cards] .faq-demo-add", 1, "the question about cards still shows its demo"
     assert_select ".faq-panel[data-id=privacy] .faq-demo-contanos", 1, "and the one about who sees all this, sending an idea"
@@ -363,9 +366,17 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       assert_select scenes[10], ".faq-demo-screen > .faq-demo-over .intro-video-company b", Organization.alphabetically.first.name
       assert_select scenes[10], ".faq-demo-screen > .faq-demo-over .entry-link", words.dig(:search, :cards).size
       assert_select scenes[10], ".faq-demo-box .faq-demo-ask", words.dig(:feedback, :idea)
-      assert_select scenes[10], ".intro-video-desk > .faq-demo-contanos + .intro-video-reader.intro-video-move[style*='--throws: '] svg .intro-video-sheet", 1,
+      assert_select scenes[10], ".intro-video-desk > .faq-demo-contanos + .intro-video-reader.intro-video-move[style*='--walks: '][style*='--throws: '] svg .intro-video-sheet", 1,
         "who gets the idea, with it in his hands"
-      assert_select scenes[10], ".intro-video-reader .intro-video-bubble.intro-video-pop", words.dig(:feedback, :answer)
+      assert_select scenes[10], ".intro-video-reader svg > .intro-video-room", 1, "in his living room, which goes by as he walks"
+      assert_select scenes[10], ".intro-video-reader text", "Mariano"
+      assert_select scenes[10], ".intro-video-reader .intro-video-mouth", false, "he doesn't speak here"
+      bubbles = css_select(scenes[10], ".intro-video-reader .intro-video-bubble")
+      assert_equal words.dig(:feedback, :answers), bubbles.map(&:text), "what he says, one thing and then the other"
+      throws = scenes[10].at_css(".intro-video-reader")["style"][/--throws: ([\d.]+)s/, 1].to_f
+      assert_operator bubbles.first["style"][/[\d.]+/].to_f, :>, throws + 0.8, "once the sheet is in the bin"
+      assert_operator bubbles.last["style"][/[\d.]+/].to_f, :>=, bubbles.first["style"][/[\d.]+/].to_f + 2.5, "the second when the first is gone"
+      assert_operator bubbles.last["style"][/[\d.]+/].to_f + 2, :<, IntroVideo.new.scenes[10].length, "and it stays to be read before the scene ends"
     end
     assert_select ".faq-panel[data-id=privacy] .intro-video-reader", false
     assert_select ".faq-panel[data-id=privacy] .faq-demo-over", false
@@ -411,7 +422,9 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       assert_select scenes[2], ".faq-demo-page .entry[data-cursor]", 3, "it wanders over the company's cards"
       assert_select scenes[9], ".faq-link[data-cursor$='~']", 1
       assert_select scenes[10], ".site-foot-link[data-cursor='6%']"
-      scenes.drop(1).each { |scene| assert_select scene, "[data-cursor]", { minimum: 1 }, "every scene after the first has the pointer on something" }
+      scenes[1..-2].each { |scene| assert_select scene, "[data-cursor]", { minimum: 1 }, "every scene between the first and the last has the pointer on something" }
+      assert_select scenes[10], ".intro-video-rest[data-cursor$='~']", 1, "it leaves when the owner shows"
+      assert_select scenes[11], "[data-cursor]", false
     end
   end
 
