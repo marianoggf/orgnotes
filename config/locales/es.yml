@@ -97,8 +97,10 @@ es:
       read_organization: Leer una empresa
       search_cards: Buscar tarjetas
       read_card: Leer una tarjeta
+      show_cards: Mostrar tarjetas
       create_card: Crear una tarjeta
       edit_card: Editar una tarjeta
+      open_card: Abrir una tarjeta
       publish_card: Publicar una tarjeta
     card_view:
       title: La tarjeta
@@ -107,6 +109,8 @@ es:
       open: Abrir en la app
       waiting: Esperando la tarjeta…
       failed: No se pudo. Probá de nuevo.
+      back: "← Volver"
+      new_card: Hacé una tarjeta nueva con esto.
 
   oauth:
     authorizations:
@@ -843,8 +847,9 @@ es:
             está bien tocás <span class="faq-btn">Publicar</span>. Hasta entonces solo la ves vos.</li>
             </ol>
           more_html: >-
-            <p>Claude mira primero las tarjetas que ya hay, te pregunta si algo no está claro, arma la tarjeta o cambia
-            una que exista, y te pasa el link. Al final te hace un par de preguntas por si querés ajustar algo, y si le
+            <p>Claude mira primero las tarjetas que ya hay. Si alguna habla de lo mismo, te las muestra en la charla
+            como en la lista de la app, cada una con por qué, y vos elegís: sumarlo a una, abrirla y cambiarla ahí, o
+            hacer una nueva. Si algo no está claro te pregunta, arma o cambia la tarjeta, y te pasa el link. Al final te hace un par de preguntas por si querés ajustar algo, y si le
             decís que sí, te sugiere mejoras revisando las otras tarjetas de la empresa.</p>
             <p class="faq-tip">%{info}Lo que Claude crea queda como <b>Borrador</b>: solo lo ves vos hasta que tocás
             <span class="faq-btn">Publicar</span>, en la charla o en la tarjeta. Claude no puede publicar. Y cada cambio que hace queda en el

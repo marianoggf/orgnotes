@@ -6,7 +6,10 @@
     dragged by their grip, Enter adds a line and Backspace in an empty one removes it. Like the app, it saves by
     itself every 10 seconds after a change, when it's hidden or closed, and from the disk: each save is one edit_card,
     one version in the card's history. Its creator can press Publicar (publish_card). Claude is told what changed, so
-    the chat goes on from the card as it is. %>
+    the chat goes on from the card as it is.
+    From show_cards it shows instead the cards related to what the user wants to note down, as the company's list in
+    the app does (mcp/_cards): a row opens its card here as its form (open_card), with a way back to the list, and
+    "+ Agregar tarjeta" asks Claude for a new one in the chat. %>
 <% words = t("mcp.card_view").merge(saved_auto: t("topics.history.saved_auto"), saved_button: t("topics.history.saved_button"), kind_label: t("topics.kind.label", kind: "%{kind}")) %>
 <html lang="es">
 <head>
@@ -41,7 +44,7 @@
   const note = document.getElementById("note")
   const $ = (selector, root = app) => root.querySelector(selector)
   const $$ = (selector, root = app) => [ ...root.querySelectorAll(selector) ]
-  let card = null, kind = null, edited = false, saving = null, nextId = 1, added = 0
+  let card = null, kind = null, edited = false, saving = null, nextId = 1, added = 0, list = null
   const pending = new Map()
 
   // JSON-RPC with the host, over postMessage.
@@ -78,15 +81,52 @@
 
   // A tool's answer: the card, its form's HTML and, when it's the user's to publish, the key, in structuredContent.
   const show = (result) => {
-    if (result?.structuredContent?.card_id) {
+    if (result?.structuredContent?.list_html) {
+      list = result.structuredContent.list_html
+      showList()
+    } else if (result?.structuredContent?.card_id) {
       card = result.structuredContent
       kind = card.kind
       app.innerHTML = card.html
       say("")
-    } else if (!card) {
+    } else if (!card && !list) {
       say(result?.content?.[0]?.text || "", true)
     }
   }
+
+  // ——— The list from show_cards: a row opens its card here, as its form; "← Volver" brings the list back.
+  const showList = () => {
+    card = null
+    app.innerHTML = list
+    say("")
+  }
+
+  const openCard = async (id) => {
+    try {
+      const result = await request("tools/call", { name: "open_card", arguments: { card_id: id } })
+      if (result.isError) throw new Error(result.content?.[0]?.text)
+      card = result.structuredContent
+      kind = card.kind
+      app.innerHTML = card.html
+      const back = $(".page-top .back")
+      back.textContent = words.back
+      back.dataset.toList = ""
+      say("")
+      tellClaude(`The user opened "${card.title}" (card ${card.card_id}) from the list, to change it in its view in the chat.`)
+    } catch (failure) {
+      report(failure.message)
+      say(words.failed, true)
+    }
+  }
+
+  const backToList = async () => {
+    await save()
+    showList()
+  }
+
+  // "+ Agregar tarjeta": a new card is made from the chat, so Claude is asked for it there.
+  const askNewCard = () => request("ui/message", { role: "user", content: [ { type: "text", text: words.new_card } ] })
+    .catch((failure) => { report(failure.message); say(words.failed, true) })
 
   // ——— Reading the form: each part's content as the connector writes it, or null when it's empty.
   const fields = (line) => $$("input:not([type=hidden]):not([type=checkbox])", line).map((input) => input.value.trim())
@@ -230,7 +270,14 @@
   app.addEventListener("click", async (event) => {
     const target = event.target
     const link = target.closest("a[href]")
-    if (link) { event.preventDefault(); closeMenus(); return open(link.href) }
+    if (link) {
+      event.preventDefault()
+      closeMenus()
+      if (link.matches(".entry-link")) return openCard(Number(link.getAttribute("href").match(/(\d+)$/)[1]))
+      if (link.matches("[data-to-list]")) return backToList()
+      return open(link.href)
+    }
+    if (target.closest("[data-new-card]")) return askNewCard()
 
     if (target.closest(".card-more-menu")) return toggle(target.closest("button"), $(".card-menu .me-menu"))
     if (target.closest(".kind-button")) return toggle(target.closest("button"), $(".kind-menu"))
@@ -410,7 +457,7 @@
   request("ui/initialize", {
     protocolVersion: "2026-01-26",
     appCapabilities: { availableDisplayModes: [ "inline" ] },
-    appInfo: { name: "affari-ferrari-card", version: "3" }
+    appInfo: { name: "affari-ferrari-card", version: "4" }
   }).then(() => {
     notify("ui/notifications/initialized", {})
     sendHeight()

@@ -176,7 +176,38 @@ class MCP::ServerTest < ActiveSupport::TestCase
     assert_equal %w[ model app ], tools["create_card"].dig(:_meta, :ui, :visibility)
     assert_equal "ui://affari-ferrari/card", tools["edit_card"].dig(:_meta, :ui, :resourceUri)
     assert_equal %w[ app ], tools["publish_card"].dig(:_meta, :ui, :visibility)
+    assert_equal %w[ model app ], tools["show_cards"].dig(:_meta, :ui, :visibility)
+    assert_equal %w[ app ], tools["open_card"].dig(:_meta, :ui, :visibility)
     assert_nil tools["read_card"][:_meta]
+  end
+
+  test "show_cards lists the cards Claude picked as the app does, each with why, and says to write nothing yet" do
+    shown = call("show_cards", cards: [ { card_id: topics(:shed).id, reason: "Ya tiene los datos del galpón" }, { card_id: topics(:idea).id, reason: "" } ])
+    list = shown.dig(:structuredContent, :list_html)
+
+    assert_equal [ "El galpón", "Una idea suelta" ], shown.dig(:structuredContent, :cards).pluck(:title)
+    assert_match %(<li class="entry">), list
+    assert_match "Ya tiene los datos del galpón", list
+    assert_match %(href="/topics/#{topics(:idea).id}"), list
+    assert_match "Borrador", list
+    assert_match "+ Agregar tarjeta", list
+    assert_match %(href="http://orgnotes.test/organizations/#{organizations(:bosque).to_param}">← Bosque SAS), list
+    text = shown.dig(:content, 0, :text)
+    assert_match "word for word:\n\n¿Lo sumo a una de estas o hago una tarjeta nueva? También podés abrir una ahí arriba y cambiarla vos.", text
+    assert_match "Write nothing until they answer.", text
+
+    assert_no_match "← ", call("show_cards", cards: [ { card_id: topics(:shed).id, reason: "Galpón" }, { card_id: topics(:about).id, reason: "Campo" } ]).dig(:structuredContent, :list_html)
+    assert_match "Someone else's unpublished cards", error("show_cards", cards: [ { card_id: topics(:others_idea).id, reason: "Suya" } ])
+    assert_match "at least one card", error("show_cards", cards: [])
+  end
+
+  test "open_card gives the view a card's form, as create_card does, and never someone else's unpublished one" do
+    opened = call("open_card", card_id: topics(:idea).id)
+    assert_equal topics(:idea), Topic.find_signed(opened.dig(:structuredContent, :publish_key), purpose: :publish)
+    assert_match %(class="add-card publish"), opened.dig(:structuredContent, :html)
+    assert_match "opened \"Una idea suelta\" from the list", opened.dig(:content, 0, :text)
+
+    assert_match "Someone else's unpublished cards", error("open_card", card_id: topics(:others_idea).id)
   end
 
   test "create_card and edit_card give the view the card, and the key to publish it only while it's the user's to publish" do

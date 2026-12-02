@@ -1,0 +1,54 @@
+# The cards about what the user wants to note down, shown in the chat as the company's list in the app shows them
+# (MCP::CardView), so the user picks before anything is written: add to one of them, open one and change it
+# themselves, or make a new one. Claude picks the cards (after search_cards) and says why each one is related.
+class MCP::Tools::ShowCards < MCP::Tool
+  LIMIT = 10
+
+  def definition
+    {
+      name: name, title: I18n.t("mcp.tools.#{name}"),
+      description: "Show the user, in the chat and as the app lists them, the cards related to what they want to note down, " \
+        "each with why it's related, so they choose: add to one of them, or make a new one. Use it before writing whenever " \
+        "existing cards are about the same thing, instead of picking one yourself.",
+      inputSchema: {
+        type: "object", additionalProperties: false, required: %w[ cards ],
+        properties: {
+          cards: {
+            type: "array", minItems: 1, maxItems: LIMIT, description: "The related cards, the most related first.",
+            items: {
+              type: "object", additionalProperties: false, required: %w[ card_id reason ],
+              properties: {
+                card_id: { type: "integer" },
+                reason: { type: "string", description: "Why it's related, in one short line in Spanish, like \"Ya tiene los datos del edificio\"." }
+              }
+            }
+          }
+        }
+      },
+      annotations: { readOnlyHint: true, openWorldHint: false },
+      _meta: MCP::CardView.tool_meta
+    }
+  end
+
+  def call(arguments)
+    picks = objects(arguments, "cards").first(LIMIT)
+    raise MCP::Tools::Error, "Give at least one card, with its card_id and why it's related." if picks.empty?
+
+    found = picks.map { |pick| [ card(pick["card_id"]), pick["reason"].to_s.strip ] }.uniq(&:first)
+    html = ApplicationController.render(partial: "mcp/cards", locals: { found: found, organization_url: organization_url(found) })
+
+    { text: "#{found.size == 1 ? "This card is" : "These cards are"} shown in the chat, as the app lists them: " \
+        "#{found.map { |topic, _| "\"#{topic.title}\" (#{topic.id})" }.join(", ")}. The user can open one there and change it " \
+        "themselves, or press \"+ Agregar tarjeta\" to ask you for a new one. Your whole answer to the user, word for word:\n\n" \
+        "¿Lo sumo a #{found.size == 1 ? "esta tarjeta" : "una de estas"} o hago una tarjeta nueva? También podés abrir " \
+        "#{found.size == 1 ? "la tarjeta" : "una"} ahí arriba y cambiarla vos.\n\nWrite nothing until they answer.",
+      structuredContent: { list_html: html, cards: found.map { |topic, reason| { card_id: topic.id, title: topic.title, reason: reason } } } }
+  end
+
+  private
+    # The company's page, when all the cards are from one company: the list's way back, as in the app.
+    def organization_url(found)
+      organizations = found.map { |topic, _| topic.organization }.uniq
+      @base_url + Rails.application.routes.url_helpers.organization_path(organizations.first) if organizations.one?
+    end
+end

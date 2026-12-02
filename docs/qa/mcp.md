@@ -49,6 +49,10 @@ TODO: try the card's view in claude.ai once this is deployed (decision 78): ask 
 title and a list item in the card shown in the chat, add a part from the +, wait for "Guardado automáticamente",
 then press Publicar — would add a step saying the card shows in the chat as its form in the app with "Borrador",
 each save leaves a version in its history, and Publicar takes "Borrador" away and Claude knows.
+TODO: try "/affari-ferrari-local quiero agregar algo sobre …" in Claude Desktop with cards about it, open one from the
+list, change it, press "← Volver" and "+ Agregar tarjeta" — would add a step saying the related cards show as the
+company's list with why each one, Claude asks and writes nothing, a row opens its form, and "+ Agregar tarjeta" asks
+Claude for a new one.
 TODO: try installing the plugin from Claude (Plugins → + → Add marketplace → marianoggf/affari-ferrari → Install →
 Connect) once this is deployed — would add the steps that install it and use /affari-ferrari, and replace adding the
 connector by hand.

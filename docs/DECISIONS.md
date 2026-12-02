@@ -2006,6 +2006,16 @@ The comparison is in `docs/hosting.html`.
   for what isn't on the card or isn't obvious. > "Qué el output sea corto, al menos que hay algo que decir que no
   esté en la tarjeta o que sea obvio." Said in the connector's instructions, Claude Desktop kept answering at length,
   so `create_card`'s and `edit_card`'s answers say it too, with the line already written.
+- **When there are cards about it, the user picks, from the app's list** (> "que no asuma que quiere agregar algo a la
+  tarjeta. Primero que liste las tarjetas que tienen relación con lo que el usuario está diciendo. Qué ofresca
+  editarlas u ofrezca crear una nueva. Que use la interfaz del index de las tarjetas."): Claude no longer adds to the
+  card that seems to fit. It calls `show_cards` with the related cards, each with why, and the chat shows them as the
+  company's list in the app (`mcp/_cards`, from `topics/_entry`), the reason where a search shows the matching line,
+  with the way back to the company and "+ Agregar tarjeta" on top. Claude asks one question ("¿Lo sumo a una de estas
+  o hago una tarjeta nueva?") and writes nothing until the user answers. A row opens that card's form right there
+  (`open_card`, visible to the view alone, since Claude reads cards with `read_card` and shows nothing), with "←
+  Volver" back to the list. "+ Agregar tarjeta" can't create the card itself, since what goes in it is in the chat, so
+  it sends the user's message asking Claude for one (`ui/message`).
 - **The family installs it as a plugin**, like Canva's: one install brings the connector and the command
   `/affari-ferrari`, a skill that tells Claude to use it. > "Puede también aparecer cómo un skill tipo:
   /affari-ferrari". An MCP prompt was tried first, but Claude Desktop doesn't list a connector's prompts under "/"; it
