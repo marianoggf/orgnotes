@@ -872,7 +872,10 @@ es:
           # The security measures, each checked against the code: shown as a list with checks (faqs/answers/_privacy).
           measures:
             - title: Autenticación en dos pasos, con Google (OAuth 2.0) y un PIN propio.
-              text: Google verifica la identidad y solo se acepta un email verificado. Después se pide un PIN de cuatro números, que se guarda solo como hash (bcrypt). No se aceptan los fáciles de adivinar, como 1234 o 0000, y con 5 intentos mal la sesión se cierra.
+              text: Google verifica la identidad. Después se pide un PIN de cuatro números, que se guarda solo como hash (bcrypt). No se aceptan los fáciles de adivinar, como 1234 o 0000, y con 5 intentos mal la sesión se cierra.
+            # The accounts of config.x.allowed_emails, without their @gmail.com: a test fails when the two differ.
+            - title: Cuatro cuentas, ninguna más.
+              text: "La app solo acepta 4 emails de Google: marianoggf, crisnamama, nataliagonzalezferrari y mauricio_201."
             - title: Principio de mínimo privilegio en los scopes de OAuth.
               text: Solo se piden nombre y email (scopes profile y email). Nada de tu correo, tus archivos ni tus contactos.
             - title: Control de acceso por allowlist.

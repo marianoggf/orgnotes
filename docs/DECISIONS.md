@@ -2018,6 +2018,9 @@ le faltan un montón de cosas".
   proposals, > "Malisimo los textos" for the first ones): in Mariano's own voice, it says he made the app for the
   family and it just started, asks for anything (what they like, don't understand, want added or taken out), then
   plays Contanos and the assistant's thumbs as the privacy answer did, and ends "Me llega solo a mí, y lo leo todo."
+- **The two-step sign-in measure is split in two**, its email part a measure of its own: "Cuatro cuentas, ninguna
+  más." names the four Google accounts, without their @gmail.com, > "La app solo acepta 4 emails de Google". They are
+  written in es.yml, and a test fails when they and `config.x.allowed_emails` differ.
 - The intro video's security scene shows the sidebar with the new question, so the privacy one it presses is next to
   last. Its voice doesn't change.
 

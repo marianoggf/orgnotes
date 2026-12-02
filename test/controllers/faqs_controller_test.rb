@@ -81,6 +81,9 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       assert_select ".faq-checks li", I18n.t("faqs.show.questions.privacy.measures").size
       assert_select ".faq-checks li .faq-check svg", I18n.t("faqs.show.questions.privacy.measures").size
       assert_select ".faq-checks li b", "Archivos protegidos por la misma sesión."
+      accounts = Rails.application.config.x.allowed_emails.map { |email| email.delete_suffix("@gmail.com") }
+      assert_select ".faq-checks li", text: "Cuatro cuentas, ninguna más.La app solo acepta #{accounts.size} emails de Google: " \
+        "#{accounts[..-2].join(", ")} y #{accounts.last}.", count: 1
       assert_select ".faq-demo-contanos, .faq-demo-thumbs", false
     end
   end
