@@ -55,8 +55,7 @@ class IntroVideoTest < ActiveSupport::TestCase
     assert_equal [ nil, "in" ], scenes["home"].then { |scene| [ scene.enters, scene.leaves ] }, "from the companies to a company"
     assert_equal [ "in", nil ], scenes["cards"].then { |scene| [ scene.enters, scene.leaves ] }, "it ends on a card, as the next starts"
     assert_equal [ nil, nil ], scenes["assistant"].then { |scene| [ scene.enters, scene.leaves ] }, "a card's form, and then a card's page"
-    assert_equal [ nil, "in" ], scenes["edit"].then { |scene| [ scene.enters, scene.leaves ] }, "from a card to its form"
-    assert_equal [ "in", "out" ], scenes["recover"].then { |scene| [ scene.enters, scene.leaves ] }, "and from the form back to the company"
+    assert_equal [ nil, "out" ], scenes["edit"].then { |scene| [ scene.enters, scene.leaves ] }, "from a card back to the company"
     assert_equal [ "out", nil ], scenes["search"].then { |scene| [ scene.enters, scene.leaves ] }, "the widget after it is on the company too"
     assert_equal [ nil, nil ], scenes["widget"].then { |scene| [ scene.enters, scene.leaves ] }, "the questions after it are no page"
     assert_equal [ nil, nil ], scenes["outro"].then { |scene| [ scene.enters, scene.leaves ] }

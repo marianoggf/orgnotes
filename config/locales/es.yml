@@ -412,11 +412,6 @@ es:
             says: >-
               Además, cada tarjeta se puede editar. Y es seguro, porque siempre va a estar el historial de la tarjeta
               por si querés ver información que estaba antes pero que se haya editado, nada se pierde.
-          recover:
-            title: Deshacer
-            says: >-
-              Pero, ¿qué pasa si alguien se manda cualquiera y borra algo sin querer? Deshacer lo trae de vuelta.
-              Además, todas las noches se hace una copia de seguridad de todo.
           search:
             title: El buscador
             says: >-
@@ -426,24 +421,21 @@ es:
               a alguien, tipo: "Che, buscame tarjetas relacionadas con reclamos a catastro", y te trae las tarjetas
               que están relacionadas a lo que le pediste. Además, también podés usar el micrófono y así hasta te
               ahorrás de tipear. Por ejemplo, podés apretar el botón del micrófono a la derecha del buscador y decirle
-              algo como: "buscame información del gordo borracho medio villero que trabaja... o dice que trabaja,
-              porque el gordo tiene menos ganas de trabajar que nadie, tiene más ganas de jubilarse que nadie... en el
-              campo de San Luis", y te va a encontrar las tarjetas relacionadas. Magia negra. No le busques
-              explicación.
+              algo como: "buscame información del gordo, borracho, medio ciruja que trabaja en San Luis", y te va a
+              encontrar las tarjetas relacionadas. Magia negra.
           widget:
             title: Preguntale al asistente
             says: >-
               Y qué pasa si no querés buscar una tarjeta en particular, sino preguntarle algo específico de la empresa
-              en cuestión y tener una respuesta. Muy fácil: tocá el botón redondo de abajo a la derecha: el asistente
-              se sabe todas las tarjetas de memoria. Preguntale algo como: qué medidas de seguridad se han
-              implementado hasta ahora en el predio de la Juan José Paso, y, si esta información está en una o más
-              tarjetas, el asistente te va a dar un resumen de la situación.
+              en cuestión y tener una respuesta. Muy fácil: tocá el botón del asistente y preguntale lo que quieras,
+              como por ejemplo: qué medidas de seguridad se han implementado hasta ahora en el predio de la Juan José
+              Paso, y, si esta información está en una o más tarjetas, el asistente te va a dar un resumen de la
+              situación.
           security:
             title: Seguridad
             says: >-
-              Quizá te preocupa que toda esta información esté en la nube. No tenés que preocuparte: esta app tiene
-              una cantidad de medidas de seguridad contra todo tipo de amenazas que algunos dirían que es excesiva.
-              Pero, como dice el dicho, más vale prevenir que lamentar. Y si querés más info, buscá la sección de
+              Quizá te preocupa que toda esta información esté en la nube. No te preocupes, se le puso seguridad por
+              todos lados, mucho más de lo necesario para una app así. Y si querés más info, buscá la sección de
               seguridad en las preguntas frecuentes.
           outro:
             title: Preguntas frecuentes

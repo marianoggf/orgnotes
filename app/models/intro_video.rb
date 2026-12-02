@@ -36,8 +36,7 @@ class IntroVideo
   # How deep in the app the page a scene shows is, where the scene starts and where it ends, as the app's pages say
   # it (data-depth, decision 32): the list of companies 0, a company 1, a card 2, the form of a card that is there 3.
   # A scene with none shows no page.
-  DEPTHS = { "home" => [ 0, 0 ], "cards" => [ 1, 2 ], "assistant" => [ 2, 2 ], "edit" => [ 2, 2 ], "recover" => [ 3, 3 ],
-    "search" => [ 1, 1 ], "widget" => [ 1, 1 ], "feedback" => [ 1, nil ] }
+  DEPTHS = { "home" => [ 0, 0 ], "cards" => [ 1, 2 ], "assistant" => [ 2, 2 ], "edit" => [ 2, 2 ], "search" => [ 1, 1 ], "widget" => [ 1, 1 ], "feedback" => [ 1, nil ] }
   # When a scene's demo gets to each step of its loop: the word at which (as IntroVideo::Scene#at reads it) the
   # demo is that far into its loop, in percent, as its keyframes count it. Between two of them the demo runs evenly,
   # or waits when both say the same; after the last it stands still. So the demo follows the voice, however long
@@ -61,9 +60,6 @@ class IntroVideo
     "edit" => { "" => 0, "editar-0.5" => 8, "editar" => 10, "editar+0.4" => 13, "seguro-0.2" => 18, "seguro+0.1" => 20,
       "seguro+0.4" => 22, "siempre+0.1" => 30, "estar" => 40, "historial" => 44, "historial+0.35" => 47, "tarjeta#2-0.15" => 52,
       "tarjeta#2" => 54, "tarjeta#2+0.4" => 57, "antes-0.3" => 68, "antes" => 70, "antes+0.6" => 75, "$" => 90 },
-    # The pointer goes to a part (11) and its × takes it away (16 to 25); Deshacer (38) brings it back (50).
-    "recover" => { "" => 0, "borra-0.8" => 11, "borra" => 16, "borra+0.8" => 25, "deshacer-0.5" => 30, "deshacer" => 38,
-      "deshacer+0.6" => 45, "vuelta$" => 50, "además" => 64, "$" => 90 },
     # The list waits while the voice says why to search. The question is typed as the voice says it (6 to 24) and
     # sent (28), and the cards found show (44) and stay until the microphone is pressed: there the demo goes to
     # the end of its loop, the box empty over the whole list (88 to 96), and the scene's own moves take over.
@@ -250,8 +246,11 @@ class IntroVideo
       key = Rails.application.credentials.dig(:elevenlabs, :api_key)
       raise "Recording needs elevenlabs.api_key in the credentials" if key.blank?
 
-      response = Net::HTTP.post(URI("https://api.elevenlabs.io/v1/text-to-speech/#{VOICE}/with-timestamps?output_format=#{FORMAT}"),
-        { text: text, model_id: MODEL }.to_json, "xi-api-key" => key, "Content-Type" => "application/json")
+      # Speaking five minutes can take longer than the minute Net::HTTP waits by default.
+      uri = URI("https://api.elevenlabs.io/v1/text-to-speech/#{VOICE}/with-timestamps?output_format=#{FORMAT}")
+      response = Net::HTTP.start(uri.host, uri.port, use_ssl: true, read_timeout: 300) do |http|
+        http.post(uri.request_uri, { text: text, model_id: MODEL }.to_json, "xi-api-key" => key, "Content-Type" => "application/json")
+      end
       raise "ElevenLabs answered #{response.code}: #{response.body.truncate(300)}" unless response.is_a?(Net::HTTPSuccess)
 
       JSON.parse(response.body)

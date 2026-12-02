@@ -11,7 +11,7 @@ for recording the voice again.
    → Under "Acá te contamos cómo se usa todo esto" and the paragraph "Las empresas de la familia…", and over the
    grey note "¿No está lo que buscás?…", the video stands on its welcome: "¡Bienvenido!" alone,
    over a round play button, with no pointer on it. The bar says "0:00" and how long the video is, a little
-   under five minutes.
+   over four minutes.
 2. Press play, with the sound on.
    → The voice starts with "Hola, familia". Nothing is written under the picture: the video has no subtitles.
 3. Let it run through the first three scenes, watching the pointer.
@@ -39,9 +39,7 @@ for recording the voice again.
    de cada mes, en efectivo.", and "Guardada 16:31" shows. At "historial" the form slides back to the card, which
    reads the new text, the clock is pressed, and "Historial" opens over the card: three versions, the second
    picked, and beside them the card with its text as it was, which lights up at "antes".
-   → "Deshacer" slides in from the right, as a card's form does: a text is taken away with its × at "borra" and
-   comes back when Deshacer is pressed, as the voice says it.
-   → The search's list of cards comes in from the left while the form slides away to the right, as going back does
+   → The search's list of cards comes in from the left while the card slides away to the right, as going back does
    in the app. At "con el tiempo" cards start to show at the end of the list, faster and faster until they can't
    be read, and the page scrolls down after them, sharp, the search's box going out at the top; before "por
    suerte" it scrolls back up in a blink, to the box. Then the search types "Che, buscame tarjetas relacionadas
@@ -53,10 +51,10 @@ for recording the voice again.
    place: "Mauricio González" and "Rubio borracho queda detenido". The other scenes fade in. The page under the
    video doesn't move.
    → In the scene after it the round button is in the corner of that same list of cards. It is pressed at "tocá
-   el botón redondo", the question about the property is typed as the voice asks it, and the answer comes at
+   el botón del asistente", and its box says "Preguntame sobre" and the second company the home page lists. The question about the property is typed as the voice asks it, and the answer comes at
    "un resumen", whole, with the question still showing over it.
-   → "Seguridad" starts with an open padlock in a blue circle, in the middle. It shuts at "preocuparte", a ring
-   going out from it, and goes faint at "medidas de seguridad". From there to "lamentar" small white cards, each a
+   → "Seguridad" starts with an open padlock in a blue circle, in the middle. It shuts at "preocupes", a ring
+   going out from it, and goes faint at "seguridad". From there to "así" small white cards, each a
    security measure with its check, fall one over the other, leaning this way and that, until there is a pile of them. At
    "más info" the pile dims and the page's list of questions shows over it, small; at "buscá" it grows from its
    foot, so its last ones fill the picture, by their short names as the sidebar has them. "Privacidad y seguridad"
@@ -89,7 +87,7 @@ for recording the voice again.
    creen que soy su empleado", which stays until the picture fades.
    → The picture fades to the same man in the same room, whole, with no bubble: his mouth opens and shuts while
    the voice says "Y ahí estamos…", and the picture closes in on him until his face fills it at "Chau".
-   → It fades to a sign as the welcome's, "¡Gracias por bancarse el video!", "Los quiero." under it and a heart under that, which
+   → It fades to a sign as the welcome's, "¡Gracias por bancarse el video!", "Los quiero." under it and a big grey heart under that, which
    stays six and a half seconds, and there the video ends. The play button turns into a round arrow that starts it
    again.
 9. On a phone, or with the window about 400px wide, play it.

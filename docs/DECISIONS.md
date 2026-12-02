@@ -1893,6 +1893,24 @@ The comparison is in `docs/hosting.html`.
   **Picked 1, "Capsule to pills"**, picked from 4 proposals: the capsule is 35px tall on every page, with a 2px rim
   around a 31px ? and a 31px avatar. The avatar alone (the frequent questions' page) stays 36px.
 
+## 76. The intro video loses its undo scene and some words, and is four minutes and twenty seconds
+
+> "Que me recomendarías recortar del video, sobre todo si hay algo repetitivo?" Then, with the script edited in a
+> local page: "lo de deshacer directamente borralo. Solo confunde".
+
+- **No undo scene.** Editing already says nothing is lost, with the history, and undo said it again with
+  another tool; the nightly copy went with it. The question about getting back what was deleted keeps its demo.
+  The editing scene now slides back to the company's page, where the search starts.
+- **Shorter search, widget and security** (his text, as he wrote it). The search's spoken example is one line,
+  "del gordo, borracho, medio ciruja que trabaja en San Luis", and it ends on "Magia negra". The widget says
+  "tocá el botón del asistente" instead of where the button is. The security scene lost "más vale prevenir que
+  lamentar": its cards are thrown from "seguridad" to "así", and the padlock shuts at "preocupes".
+- **The widget asks about Altair** (> "que ahí diga Altair, no Aldebaran"): its placeholder names the second
+  company the home page lists, so it isn't the company every other scene shows.
+- **The last heart is grey and bigger** (44px, `#9a9a96`), quieter than the pink it was.
+- The recording waits up to five minutes for ElevenLabs: speaking the whole text took longer than the minute
+  Net::HTTP waits by default.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like
