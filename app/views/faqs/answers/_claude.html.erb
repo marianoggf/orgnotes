@@ -1,7 +1,20 @@
 <%# The question about Claude, past its lead: a video of how to install Affari Ferrari in Claude, and one of how to
-    use it there (decision 79), each under its title, once its voice is recorded. %>
+    use it there (decision 79), each under its title, once its voice is recorded. Under the first, the marketplace's
+    address, to copy with a press, saying at what second of the video it's written. %>
 <% @claude_videos.each do |part, video| %>
   <% next unless video.recorded? %>
   <h3 class="faq-video-title"><%= t("faqs.show.questions.claude.#{part}.title") %></h3>
   <%= render "faqs/intro_video", video: video, label: t("faqs.show.questions.claude.#{part}.title") %>
+  <% if part == :install %>
+    <% address = t("faqs.show.claude_video.marketplace.url") %>
+    <% written = video.scenes.find { |scene| scene.key == "claude_marketplace" }.start.to_i %>
+    <div class="faq-copy">
+      <small><%= t("faqs.show.questions.claude.install.copy.about", time: format("%d:%02d", written / 60, written % 60)) %></small>
+      <button type="button" class="faq-copy-field" data-controller="copy" data-copy-text-value="<%= address %>" data-action="copy#copy">
+        <code><%= address %></code>
+        <span class="faq-copy-do"><%= icon(:copy) %><%= t("faqs.show.questions.claude.install.copy.action") %></span>
+        <span class="faq-copy-done"><%= icon(:check) %><%= t("faqs.show.questions.claude.install.copy.done") %></span>
+      </button>
+    </div>
+  <% end %>
 <% end %>

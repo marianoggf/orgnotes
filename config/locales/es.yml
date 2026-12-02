@@ -939,6 +939,10 @@ es:
             todo charlando: que anote algo, que cambie una tarjeta o que te cuente qué dicen.</p>
           install:
             title: Cómo instalarlo
+            copy:
+              about: La dirección del marketplace, la que se escribe en el %{time} del video
+              action: Copiar
+              done: Copiada
             scenes:
               claude_hello:
                 title: Affari Ferrari en Claude

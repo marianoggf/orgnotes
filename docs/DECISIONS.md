@@ -2067,6 +2067,10 @@ The comparison is in `docs/hosting.html`.
   Personalizar, the plugins, Agregar marketplace with `marianoggf/affari-ferrari`, Conectar on the plugin, the app's
   own sign-in, Google's accounts and the app's consent page (decision 78), then the plugin connected. The app's pages
   are its own partials; Claude's are drawn to look like Claude's.
+- **The marketplace's address copies with a press, between the two videos** (> "entre los videos agregá un campo
+  que al hacer click [lo] copi[e] al portapapeles, con muy poquito texto para que explique a que parte del video
+  hace referencia"): one line saying the video writes it at its second (taken from the scene's start), and the
+  address, which a small Stimulus controller (`copy`) puts on the clipboard, saying "Copiada" for a moment.
 - **Claude is told "Affari Ferrari", never the skill's name** (> "que no se muestre como skill (/affari-ferrari)
   sino cómo Affari Ferrari. Que sea todo lo más natural y facil de entender posible.").
 - **Using it** shows a card made in the chat as its view in the app (decision 78), changed there and saved by

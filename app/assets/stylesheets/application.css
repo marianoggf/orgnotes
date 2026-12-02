@@ -2474,6 +2474,16 @@ html:has(.modal[open]) { overflow: hidden; }
 .faq-panel h2 .claude-mark { margin-right: 2px; }
 .faq-video-title { margin: 28px 0 0; font-size: 18px; color: var(--text); letter-spacing: -.01em; }
 .faq-video-title + .intro-video { margin-top: 12px; }
+/* The marketplace's address under the video that writes it, copied with a press. */
+.faq-copy { display: grid; gap: 6px; margin-top: 16px; }
+.faq-copy small { color: var(--muted); font-size: 13.5px; }
+.faq-copy-field { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--text); font: inherit; text-align: left; cursor: pointer; transition: border-color .15s; }
+.faq-copy-field:hover { border-color: var(--faint); }
+.faq-copy-field code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 15px; }
+.faq-copy-field :is(.faq-copy-do, .faq-copy-done) { display: inline-flex; align-items: center; gap: 6px; flex: none; color: var(--muted); font-size: 14px; }
+.faq-copy-field .t-ico { width: 16px; height: 16px; }
+.faq-copy-field .faq-copy-done, .faq-copy-field.copied .faq-copy-do { display: none; }
+.faq-copy-field.copied .faq-copy-done { display: inline-flex; color: #2f7a3a; }
 /* The question about Claude's two videos (faqs/claude_video, decision 79): Claude as it looks in a browser, light, in
    a frame of the stage's width. A page of it (.claude-screen) comes in at --at (.claude-in) and goes at --till
    (.claude-out); one stacked over the other, so the pointer finds what each page marks. */

@@ -180,6 +180,21 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".faq-panel[data-id='claude'] figure.intro-video", text: %r{(^|\s)/affari-ferrari}, count: 0
   end
 
+  test "between the question about Claude's videos, the marketplace's address copies with a press, saying when the video writes it" do
+    sign_in_as users(:mariano)
+    written = IntroVideo.new("claude_install").scenes.find { |scene| scene.key == "claude_marketplace" }.start.to_i
+
+    get faq_url
+
+    assert_select ".faq-panel[data-id='claude'] figure.intro-video[aria-label='Cómo instalarlo'] + .faq-copy + h3.faq-video-title", 1
+    assert_select ".faq-copy small", "La dirección del marketplace, la que se escribe en el 0:#{format("%02d", written)} del video"
+    assert_select ".faq-copy button.faq-copy-field[type=button][data-controller=copy][data-copy-text-value='marianoggf/affari-ferrari'][data-action='copy#copy']" do
+      assert_select "code", "marianoggf/affari-ferrari"
+      assert_select ".faq-copy-do", "Copiar"
+      assert_select ".faq-copy-done", "Copiada"
+    end
+  end
+
   test "in the video of how to use it, the card in the chat names its company once, and adds its words after a space" do
     sign_in_as users(:mariano)
 
