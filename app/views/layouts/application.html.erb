@@ -27,7 +27,7 @@
     </main>
     <%= render "feedbacks/footer" if authenticated? %>
     <% if authenticated? %>
-      <%# Twenty minutes without use lock the session (decisions 70 and 76): then the page opens itself again, on the PIN. %>
+      <%# Twenty minutes without use lock the session (decisions 70 and 77): then the page opens itself again, on the PIN. %>
       <div data-controller="session" data-session-url-value="<%= session_path %>" data-session-seconds-left-value="<%= Current.session.seconds_left %>"></div>
     <% end %>
     <% if notice %>

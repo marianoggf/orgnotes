@@ -1,4 +1,4 @@
-# The PIN, typed on every sign-in with Google and after 20 minutes without use (decision 76), and back to the page.
+# The PIN, typed on every sign-in with Google and after 20 minutes without use (decision 77), and back to the page.
 # A wrong one says how many tries are left; the last one ends the session, back to the sign-in.
 class UnlocksController < ApplicationController
   allow_locked_access

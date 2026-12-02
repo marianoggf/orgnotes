@@ -1,6 +1,6 @@
 module ApplicationCable
   # Only someone signed in gets live updates, through the same session cookie as the pages, while it isn't locked
-  # (decision 76).
+  # (decision 77).
   class Connection < ActionCable::Connection::Base
     identified_by :current_user
 

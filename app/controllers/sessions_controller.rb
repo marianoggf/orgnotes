@@ -1,5 +1,5 @@
 # Signing in is Google's (OmniAuth, config/initializers/omniauth.rb): it comes back to create, and the new session
-# asks for the PIN (decision 76). In development there's also OmniAuth's developer strategy, so the app can be used
+# asks for the PIN (decision 77). In development there's also OmniAuth's developer strategy, so the app can be used
 # without a Google client. Show tells the page how many seconds are left before it locks (0 once it has) without
 # counting as use: the page asks before opening itself again, since a save in the background may have used it since.
 # Destroy is Cerrar sesión, also from the PIN's pages.

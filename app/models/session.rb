@@ -1,4 +1,4 @@
-# Signed in, on one browser. It starts locked: the user's PIN opens it, after Google (decision 76). Twenty minutes
+# Signed in, on one browser. It starts locked: the user's PIN opens it, after Google (decision 77). Twenty minutes
 # without use lock it again (decision 70): every page or save counts as use, and the page opens itself again then, so
 # it lands on the PIN. Five wrong PINs in a row end it.
 class Session < ApplicationRecord

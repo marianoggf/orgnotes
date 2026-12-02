@@ -1,6 +1,6 @@
 <% content_for :title, t(".title") %>
 
-<%# The first time, after Google (decision 76): what the PIN is for, then the PIN, then the PIN again. %>
+<%# The first time, after Google (decision 77): what the PIN is for, then the PIN, then the PIN again. %>
 <%= form_with url: pin_path, scope: :user, class: "card sign-in pin", data: { controller: "pin", turbo: false } do %>
   <div class="pin-step" data-pin-target="step">
     <h1><%= t(".welcome", name: Current.user.name.split.first) %></h1>

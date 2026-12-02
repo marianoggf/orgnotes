@@ -1,4 +1,4 @@
-# A PIN of the app's own, after Google (decision 76). The sessions open when it ships have no unlocked_at, so they ask
+# A PIN of the app's own, after Google (decision 77). The sessions open when it ships have no unlocked_at, so they ask
 # for it on their next request.
 class AddPin < ActiveRecord::Migration[8.1]
   def change

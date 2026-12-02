@@ -1,4 +1,4 @@
-# The PIN chosen the first time someone comes in, after Google (decision 76): typed, then typed again to confirm it.
+# The PIN chosen the first time someone comes in, after Google (decision 77): typed, then typed again to confirm it.
 # Only while they have none: changing it would let whoever finds a computer left open pick their own.
 class PinsController < ApplicationController
   allow_locked_access

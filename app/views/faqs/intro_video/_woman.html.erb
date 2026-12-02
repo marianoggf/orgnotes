@@ -1,0 +1,30 @@
+<%# One of the family, drawn in a circle from a photo the owner gave: long light-brown hair with bangs, a smile, a
+    blue, violet and pink scarf and a dark top. talks: [ the second of the scene her mouth starts moving at, how
+    long ], while her question shows (the first scene). %>
+<% at, lasts = talks %>
+<svg class="intro-video-woman" viewBox="0 0 80 80" aria-hidden="true">
+  <defs>
+    <clipPath id="intro-video-her"><circle cx="40" cy="40" r="39"/></clipPath>
+    <linearGradient id="intro-video-hair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a87a4e"/><stop offset=".55" stop-color="#c39463"/><stop offset="1" stop-color="#d8b07c"/></linearGradient>
+  </defs>
+  <g clip-path="url(#intro-video-her)">
+    <circle cx="40" cy="40" r="39" fill="#eef2f8"/>
+    <path d="M16 34c-2-16 9-25 24-25s26 9 24 25c-1 9 3 16 1 26-1 8 2 14 0 22H15c-2-8 1-14 0-22-2-10 2-17 1-26z" fill="url(#intro-video-hair)"/>
+    <path d="M20 44c-1 8 2 14 0 22M60 44c1 8-2 14 0 22M25 50c0 7 2 12 1 18M55 50c0 7-2 12-1 18" stroke="#9b6f45" stroke-width="1.2" fill="none" opacity=".6"/>
+    <path d="M10 82c2-14 13-20 30-20s28 6 30 20z" fill="#2b2b33"/>
+    <path d="M34 50h12v10c-2 3-10 3-12 0z" fill="#e9bf9f"/>
+    <path d="M27 59c4-3 22-3 26 0 3 3 1 8-3 9-6 2-14 2-20 0-4-1-6-6-3-9z" fill="#3f8fc4"/>
+    <path d="M30 60c3 2 6 2 8 0M44 61c3 1 5 0 7-2" stroke="#7fc0e6" stroke-width="2" stroke-linecap="round" fill="none"/>
+    <path d="M33 66c-2 5 0 12 3 16h9c2-5 2-11-1-15-4-2-8-2-11-1z" fill="#6e5aa8"/>
+    <circle cx="31" cy="63" r="3" fill="#c75a8f"/><circle cx="47" cy="67" r="2.6" fill="#c75a8f"/><circle cx="38" cy="73" r="2.4" fill="#4aa3d6"/><circle cx="42" cy="78" r="2" fill="#c75a8f"/>
+    <ellipse cx="40" cy="38" rx="13" ry="15" fill="#f1cdb0"/>
+    <ellipse cx="31" cy="43" rx="2.8" ry="1.8" fill="#e8a59a" opacity=".55"/><ellipse cx="49" cy="43" rx="2.8" ry="1.8" fill="#e8a59a" opacity=".55"/>
+    <path d="M32 36.5q3-2.4 6 0M42 36.5q3-2.4 6 0" stroke="#4a3426" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+    <path d="M31.5 32.5q3-1.4 6 -.2M42.5 32.3q3-1.2 6 .2" stroke="#8a6340" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+    <path d="M39.5 38.5q-1 4 .2 5" stroke="#d9a888" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+    <path class="intro-video-chatter" d="M34.5 46.5q5.5 4.6 11 0q-5.5 1.6-11 0z" fill="#9c4a43" style="--at: <%= at %>s; --for: <%= lasts %>s"/>
+    <path d="M35.6 46.9q4.4 1.2 8.8 0l-.6 1q-3.8 1-7.6 0z" fill="#fff"/>
+    <path d="M26 34c-1-11 6-17 14-17s15 6 14 17c-2-5-5-8-9-8-1 3-4 4-6 3-3 2-7 2-9 0-2 1-3 3-4 5z" fill="url(#intro-video-hair)"/>
+    <path d="M30 25q4-5 10-6M44 20q5 1 8 5" stroke="#e2bd88" stroke-width="1.4" stroke-linecap="round" fill="none" opacity=".7"/>
+  </g>
+</svg>

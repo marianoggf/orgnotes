@@ -1,6 +1,6 @@
 Rails.application.routes.draw do
   resource :session, only: %i[ new show destroy ]
-  # The PIN, after Google (decision 76): chosen the first time, typed on every sign-in and after 20 minutes without use.
+  # The PIN, after Google (decision 77): chosen the first time, typed on every sign-in and after 20 minutes without use.
   resource :pin, only: %i[ new create ]
   resource :unlock, only: %i[ new create ]
   match "auth/:provider/callback", to: "sessions#create", via: %i[ get post ], as: :omniauth_callback

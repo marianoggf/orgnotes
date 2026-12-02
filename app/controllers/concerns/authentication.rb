@@ -1,7 +1,7 @@
 # Every page needs a signed-in user. A database-backed session, found through a signed cookie, as the Rails 8
 # authentication generator does it, without the password parts: signing in is Google's job (SessionsController).
 # After Google the session is locked until the user's PIN opens it, and 20 minutes without use lock it again
-# (decisions 70 and 76): a locked session only reaches the PIN's pages. Each request on an open one counts as use.
+# (decisions 70 and 77): a locked session only reaches the PIN's pages. Each request on an open one counts as use.
 module Authentication
   extend ActiveSupport::Concern
 

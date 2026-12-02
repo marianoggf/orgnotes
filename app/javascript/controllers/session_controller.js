@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Twenty minutes without use lock the session on the server (decisions 70 and 76). When they should be up, the page
+// Twenty minutes without use lock the session on the server (decisions 70 and 77). When they should be up, the page
 // asks the server how much is left, since a save in the background or another tab may have used the session
 // meanwhile, and once it's locked the page opens itself again: the server sends it to the PIN, and back here after,
 // so what was on the screen doesn't stay there. A computer that slept checks as soon as the page is seen again.

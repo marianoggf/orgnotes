@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// The PIN's four boxes (decision 76): a real field lies over them, unseen, and each number typed puts a dot in the
+// The PIN's four boxes (decision 77): a real field lies over them, unseen, and each number typed puts a dot in the
 // next box. Only numbers go in. A step's button waits for its four. The first time there are two steps, the PIN and
 // the PIN again: Seguir, or Enter, goes from one to the other.
 export default class extends Controller {

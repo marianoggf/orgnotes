@@ -10,7 +10,7 @@ class User < ApplicationRecord
   has_many :created_topics, class_name: "Topic", foreign_key: :creator_id, inverse_of: :creator, dependent: :nullify
   has_one_attached :avatar
   # Four numbers, chosen the first time they come in and asked for after Google and after 20 minutes without use
-  # (decision 76). Only its hash is kept. Not one that's guessed in the first tries: the same number four times, or
+  # (decision 77). Only its hash is kept. Not one that's guessed in the first tries: the same number four times, or
   # four in a row up or down.
   has_secure_password :pin, validations: false
   EASY_PINS = ("0".."9").map { |digit| digit * 4 } +

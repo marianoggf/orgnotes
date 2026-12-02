@@ -1,6 +1,6 @@
 # The PIN, and the lock after 20 minutes
 
-The PIN after Google and the lock after 20 minutes without use (decision 76). The tests cover the server; this is
+The PIN after Google and the lock after 20 minutes without use (decision 77). The tests cover the server; this is
 what the browser shows: the four boxes, the two steps, and the page opening itself again when the session locks.
 
 Before: `bin/dev` running, signed out, and a user with no PIN yet (in `bin/rails console`:
