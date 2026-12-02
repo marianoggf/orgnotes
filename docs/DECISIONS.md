@@ -1931,7 +1931,11 @@ The comparison is in `docs/hosting.html`.
   that allows no outside files. It talks JSON-RPC over postMessage by hand, no SDK, so no Node. It takes the host's
   colours and fonts (its CSS variables), with the app's look as the fallback, so it follows Claude's dark mode too.
 - **Tried locally** with a page that plays the host (the real endpoint, a token, the view in a sandboxed iframe);
-  claude.ai itself can only reach it once it's deployed.
+  claude.ai itself can only reach it once it's deployed. For Claude itself, Claude Desktop reaches the app on this
+  machine through `mcp-remote` (a `claude_desktop_config.json` entry).
+- **The copy on a developer's machine says so** (`config.x.local_copy`, development only): it's "Affari Ferrari
+  (local)", and its instructions tell Claude to use it only when the message says "local" ("En Affari Ferrari local,
+  anotá…"), since production's connector can be on in the same chat with the same name and tools.
 
 ## Standing rules that came out of all this
 

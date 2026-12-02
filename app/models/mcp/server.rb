@@ -29,6 +29,11 @@ class MCP::Server
     - If they accept: read the whole card again; go through the company's other cards (read_organization, search_cards) for information that conflicts with it or repeats it, and for anything else that would make it better; then give your suggestions as a numbered list, one suggestion per item, friendly and concise. Change nothing until they say which ones they want.
   TEXT
 
+  LOCAL = <<~TEXT.freeze
+    This is Affari Ferrari (local), the copy running on the developer's machine, to try changes: not the family's real one. Use it only when the user's message says "local" ("En Affari Ferrari local, anotá…"). Otherwise use the other Affari Ferrari connector if there is one, and if there's only this one, ask before writing.
+
+  TEXT
+
   def initialize(user:, base_url:)
     @tools = MCP::Tools.for(user, base_url).index_by(&:name)
   end
@@ -55,9 +60,18 @@ class MCP::Server
       {
         protocolVersion: PROTOCOL_VERSIONS.include?(params["protocolVersion"]) ? params["protocolVersion"] : PROTOCOL_VERSIONS.first,
         capabilities: { tools: { listChanged: false }, resources: {}, extensions: { MCP::CardView::EXTENSION => {} } },
-        serverInfo: { name: "affari-ferrari", title: "Affari Ferrari", version: Rails.configuration.x.revision.presence || "1" },
-        instructions: INSTRUCTIONS
+        serverInfo: local? ? { name: "affari-ferrari-local", title: "Affari Ferrari (local)", version: version } : { name: "affari-ferrari", title: "Affari Ferrari", version: version },
+        instructions: local? ? LOCAL + INSTRUCTIONS : INSTRUCTIONS
       }
+    end
+
+    # The app running on a developer's machine: Claude may have production's connector on at the same time.
+    def local?
+      Rails.configuration.x.local_copy == true
+    end
+
+    def version
+      Rails.configuration.x.revision.presence || "1"
     end
 
     # A tool's answer, or what went wrong as a result Claude can read and fix (isError), not as a protocol error. A tool

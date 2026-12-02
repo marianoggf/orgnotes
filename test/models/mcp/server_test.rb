@@ -30,6 +30,19 @@ class MCP::ServerTest < ActiveSupport::TestCase
     assert_equal(-32600, @server.reply_to("nope")[:error][:code])
   end
 
+  test "on a developer's machine it says it's the local copy, to be used only when asked for" do
+    production = @server.reply_to("jsonrpc" => "2.0", "id" => 1, "method" => "initialize", "params" => {})[:result]
+    assert_equal "Affari Ferrari", production.dig(:serverInfo, :title)
+    assert_no_match "local", production[:instructions]
+
+    Rails.configuration.x.local_copy = true
+    local = @server.reply_to("jsonrpc" => "2.0", "id" => 1, "method" => "initialize", "params" => {})[:result]
+    assert_equal [ "affari-ferrari-local", "Affari Ferrari (local)" ], local[:serverInfo].values_at(:name, :title)
+    assert_match "only when the user's message says \"local\"", local[:instructions]
+  ensure
+    Rails.configuration.x.local_copy = nil
+  end
+
   test "list_organizations has every company with the cards the user sees, and the kinds" do
     result = json("list_organizations")
 
