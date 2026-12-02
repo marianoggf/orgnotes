@@ -7,7 +7,7 @@ image: orgnotes
 # Deploy to these servers.
 servers:
   web:
-    - 192.168.0.1
+    - 163.176.103.150
   # job:
   #   hosts:
   #     - 192.168.0.1
@@ -20,9 +20,9 @@ servers:
 #
 # Don't use this when deploying to multiple web servers (then you have to terminate SSL at your load balancer).
 #
-# proxy:
-#   ssl: true
-#   host: app.example.com
+proxy:
+  ssl: true
+  host: affariferrari.family
 
 # Where you keep your container images.
 registry:
@@ -40,6 +40,7 @@ registry:
 env:
   secret:
     - RAILS_MASTER_KEY
+    - ORGNOTES_DATABASE_PASSWORD
   clear:
     # Run the Solid Queue Supervisor inside the web server's Puma process to do jobs.
     # When you start using multiple servers, you should split out job processing to a dedicated machine.
@@ -53,7 +54,10 @@ env:
 
     # Match this to any external database server to configure Active Record correctly
     # Use orgnotes-db for a db accessory server on same machine via local kamal docker network.
-    # DB_HOST: 192.168.0.2
+    DB_HOST: orgnotes-db
+
+    # Backups go to their own volume, apart from the app's files (decision 20).
+    ORGNOTES_BACKUP_DIR: /rails/backups
 
     # Log everything from Rails
     # RAILS_LOG_LEVEL: debug
@@ -70,6 +74,7 @@ aliases:
 # Recommended to change this to a mounted volume path that is backed up off server.
 volumes:
   - "orgnotes_storage:/rails/storage"
+  - "orgnotes_backups:/rails/backups"
 
 # Bridge fingerprinted assets, like JS and CSS, between versions to avoid
 # hitting 404 on in-flight requests. Combines all files from new and old
@@ -78,7 +83,7 @@ asset_path: /rails/public/assets
 
 # Configure the image builder.
 builder:
-  arch: amd64
+  arch: arm64
 
   # # Build image via remote server (useful for faster amd64 builds on arm64 computers)
   # remote: ssh://docker@docker-builder-server
@@ -91,10 +96,25 @@ builder:
   #   - RAILS_MASTER_KEY
 
 # Use a different ssh user than root
-# ssh:
-#   user: app
+# Oracle's Ubuntu image signs in as ubuntu, not root.
+ssh:
+  user: ubuntu
 
 # Use accessory services (secrets come from .kamal/secrets).
+accessories:
+  db:
+    image: postgres:17
+    host: 163.176.103.150
+    # Only reachable from the server itself, never from outside.
+    port: "127.0.0.1:5432:5432"
+    env:
+      clear:
+        POSTGRES_USER: orgnotes
+      secret:
+        - POSTGRES_PASSWORD
+    directories:
+      - data:/var/lib/postgresql/data
+
 # accessories:
 #   db:
 #     image: mysql:8.0

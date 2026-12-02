@@ -92,7 +92,8 @@ db/seeds.rb
   keeping the last 30.
 - **Search:** `Organization::Search` and `SearchesController` (decision 30).
 - **MCP connector:** built (decision 54): an OAuth 2.1 server by hand, a stateless MCP endpoint at `/mcp`, six tools.
-- **Not yet:** deployment (claude.ai and the phone need the app online).
+- **Deployment:** done (decision 73): Kamal to an Oracle Cloud VM, at https://affariferrari.family. Every merge to
+  main deploys itself once CI passes (decision 74).
 
 ## Order of work
 

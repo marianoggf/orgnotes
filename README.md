@@ -13,6 +13,14 @@ PostgreSQL, Hotwire with importmap. `CLAUDE.md` has the conventions, `docs/PLAN.
   `ORGNOTES_SEED_DIR` (default `~/Projects/personal/orgnotes-data/seed`), or
   `bin/rails "import:organizations[/path/to/seed]"`. Running it again adds only what's missing.
 
+## Production
+
+https://affariferrari.family, on an Oracle Cloud VM in São Paulo with Postgres 17 beside the app (decision 73).
+Every merge to main deploys itself once CI passes: the `deploy` job in `.github/workflows/ci.yml` runs
+`bin/kamal deploy` on an arm64 runner (decision 74). It needs two repository secrets, `RAILS_MASTER_KEY` and
+`SSH_PRIVATE_KEY` (a key of its own in the server's `authorized_keys` for `ubuntu`). `bin/kamal deploy` from this
+machine still works, with Docker running and SSH access to the server. `bin/kamal console` opens a Rails console there, `bin/kamal logs` follows the logs.
+
 ## Credentials
 
 `bin/rails credentials:edit`:
