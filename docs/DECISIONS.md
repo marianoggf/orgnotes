@@ -1218,10 +1218,18 @@ The initials are part of how the circle looks, like its colour, so they're chang
   its face (not the circle) as if sizing you up and straightens back; asks; and a few seconds later a smile forms
   slowly. It starts and ends as the hour's own sun, in its place and colour (low and orange at dusk, pale at night),
   and is the day's sun while it's up; when it's over the usual sun or moon fades back in where it is.
+- **Its start can't look like a stuck app** (MAR-61: "No se nota al principio y parece que la app está rota"):
+  "Overlay", picked from 10 proposals (a quicker start, a dimmed page, a glow, typing dots, an early hello, an
+  unblocked page, a spotlight, rays, a hop, the greeting saying it), and itself a mix of three of them. From the
+  first moment until you answer, the page (the question, your menu, the list) fades and blurs, a soft shadow covers
+  everything but a light round the sun that follows it as it rises, and the sun pulses and sends out rings until
+  it's up. Answering (the × or "No") lifts it as the sun starts teasing; the timing is unchanged. With reduced motion
+  the page is dimmed under the light, with no pulse.
 - **What it says**, in the user's words: "Esto es nuevo para vos y sé que por ahí la tecnología no es lo tuyo.
-  ¿Por qué no mirás *esta página* primero?", the link going to the frequent questions (decision 55).
+  ¿Por qué no mirás una intro primero?", with no link: your "Dale, vamos a verlo" goes to the frequent questions
+  (decision 55), whose welcome is the intro video (decision 71).
 - **You answer from two bubbles of your own** under its question, each coming out of your circle as in the menu,
-  on the right as in a chat, their tips on the right: "Dale, vamos a verlo" does what the link does, "No se me
+  on the right as in a chat, their tips on the right: "Dale, vamos a verlo" goes to the frequent questions, "No se me
   cantan las pelotas" what the × does.
 - **Its × doesn't end it**: "¿Sos medio cabeza de termo, ah?", then the sun goes to your avatar, slowly reaches
   out and presses it, and as the menu opens moves beside it to point at *Preguntas frecuentes* with both hands:
@@ -1233,10 +1241,10 @@ The initials are part of how the circle looks, like its colour, so they're chang
 - **The bubbles float over the page**, which doesn't move or make room for them. **Until the sun is back in its
   place (or you've gone to the frequent questions), nothing but the bubbles can be clicked**, apart from
   *Preguntas frecuentes* once the sun has pointed at it for 3 seconds: it's only once.
-- **It's closed for good, per user, in the database** (`users.welcome_closed_at`), at the first × or at the link,
+- **It's closed for good, per user, in the database** (`users.welcome_closed_at`), at the first × or at "Dale",
   not in the browser, so it doesn't come back on another device. The rest plays out in that same visit and never
   again. A change to the frequent questions doesn't bring it back.
-- Closing it is `DELETE /welcome`: back home from the × without JavaScript, on to `/faq` from the link, and in the
+- Closing it is `DELETE /welcome`: back home from the × without JavaScript, on to `/faq` from "Dale", and in the
   background (JSON) when the sun still has things to say. Without JavaScript it's only the first bubble.
 - With reduced motion it's the end of the start at once: the sun up, facing you, no glasses, smiling, the bubble
   showing.

@@ -97,6 +97,24 @@ body:has(.landscape[data-sky="night"]) .greeting:not(.faq-sky *) { color: #eef1f
 /* Until the sun is back in its place, nothing but the bubbles can be clicked: not even your menu, which sits above
    everything else. */
 .welcome-shield { position: fixed; inset: 0; z-index: 70; }
+/* From the first moment until you answer, it's clear the page is waiting on the sun ("Overlay", picked from 10
+   proposals, MAR-61): the page fades and blurs, a soft shadow covers all but a light round the sun, which follows it
+   (the controller keeps --sun-x, --sun-y and --sun-r on it), and the sun pulses, sending out rings until it's up. */
+.welcome-shield::before {
+  content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity 1s ease-out;
+  background: radial-gradient(circle calc(var(--sun-r, 26px) * 3) at var(--sun-x, 80%) var(--sun-y, 80px),
+    transparent 0, transparent 55%, rgba(38, 32, 24, .32) 100%);
+}
+.is-dimmed .welcome-shield::before { opacity: 1; }
+[data-controller~="welcome"] :is(h1, .me), [data-controller~="welcome"] + .panel { transition: opacity .8s, filter .8s; }
+.is-dimmed :is(h1, .me), .is-dimmed + .panel { opacity: .35; filter: blur(1.5px) saturate(.6); }
+.sun-buddy-ring {
+  fill: none; stroke: #f6a94e; stroke-width: 10; opacity: 0; transform-box: fill-box; transform-origin: center;
+}
+.is-dimmed:not(.is-up) .sun-buddy-ring { animation: sun-ring 1.3s ease-out infinite; }
+.is-dimmed:not(.is-up) .sun-buddy-face { animation: sun-glow 1.3s ease-in-out infinite; }
+@keyframes sun-ring { 0% { transform: none; opacity: 1; } 100% { transform: scale(2.4); opacity: 0; } }
+@keyframes sun-glow { 50% { fill: #ffbe5c; filter: drop-shadow(0 0 14px #ffb347); } }
 /* 3 seconds after the sun points at the frequent questions, those and the bubble's × are the only way out. */
 .is-armed .welcome-shield { z-index: 50; }
 .is-armed :is(.me-btn, .me-menu .me-item:not([href="/faq"])) { pointer-events: none; }
@@ -192,7 +210,7 @@ body:has(.landscape[data-sky="night"]) .greeting:not(.faq-sky *) { color: #eef1f
 @media (prefers-reduced-motion: reduce) {
   .sun-buddy, .sun-buddy-body, .sun-buddy-look, .sun-buddy-features, .sun-buddy-smile, .sun-buddy-glasses,
   .sun-buddy-arms, .welcome, .welcome-reply { transition: none; animation: none; }
-  .sun-buddy-eyes { animation: none; }
+  .sun-buddy-eyes, .sun-buddy-ring, .sun-buddy-face { animation: none !important; }
 }
 /* ---------- the Andes at the foot of every page: "Cordillera al pie", picked from 10 proposals (decision 66) ----------
    Fixed behind everything (z-index -1, under the page's own boxes and text), and it paints the page's colour. Two pale
