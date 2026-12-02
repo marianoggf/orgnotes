@@ -25,7 +25,7 @@ class MCP::ServerTest < ActiveSupport::TestCase
 
   test "an initialize asking for a version it doesn't know gets the newest, and an unknown method or tool is an error" do
     assert_equal "2025-11-25", @server.reply_to("jsonrpc" => "2.0", "id" => 1, "method" => "initialize", "params" => { "protocolVersion" => "1999-01-01" })[:result][:protocolVersion]
-    assert_equal(-32601, @server.reply_to("jsonrpc" => "2.0", "id" => 1, "method" => "prompts/list")[:error][:code])
+    assert_equal(-32601, @server.reply_to("jsonrpc" => "2.0", "id" => 1, "method" => "sampling/createMessage")[:error][:code])
     assert_equal(-32602, @server.reply_to("jsonrpc" => "2.0", "id" => 1, "method" => "tools/call", "params" => { "name" => "delete_everything" })[:error][:code])
     assert_equal(-32600, @server.reply_to("nope")[:error][:code])
   end
@@ -39,6 +39,22 @@ class MCP::ServerTest < ActiveSupport::TestCase
     local = @server.reply_to("jsonrpc" => "2.0", "id" => 1, "method" => "initialize", "params" => {})[:result]
     assert_equal [ "affari-ferrari-local", "Affari Ferrari (local)" ], local[:serverInfo].values_at(:name, :title)
     assert_match "only when the user's message says \"local\"", local[:instructions]
+  ensure
+    Rails.configuration.x.local_copy = nil
+  end
+
+  test "the connector is a command in the chat, whose request goes in the user's message naming it" do
+    assert_equal({ listChanged: false }, @server.reply_to("jsonrpc" => "2.0", "id" => 1, "method" => "initialize", "params" => {}).dig(:result, :capabilities, :prompts))
+    assert_equal [ "affari-ferrari" ], @server.reply_to("jsonrpc" => "2.0", "id" => 1, "method" => "prompts/list")[:result][:prompts].pluck(:name)
+
+    get = ->(arguments) { @server.reply_to("jsonrpc" => "2.0", "id" => 1, "method" => "prompts/get", "params" => { "name" => "affari-ferrari", "arguments" => arguments }) }
+    assert_equal "En Affari Ferrari: anotá que el vete viene los martes", get.({ "pedido" => " anotá que el vete viene los martes " }).dig(:result, :messages, 0, :content, :text)
+    assert_match "Preguntame qué", get.({}).dig(:result, :messages, 0, :content, :text)
+    assert_equal(-32602, @server.reply_to("jsonrpc" => "2.0", "id" => 1, "method" => "prompts/get", "params" => { "name" => "otro" })[:error][:code])
+
+    Rails.configuration.x.local_copy = true
+    local = @server.reply_to("jsonrpc" => "2.0", "id" => 1, "method" => "prompts/get", "params" => { "name" => "affari-ferrari-local", "arguments" => { "pedido" => "anotá esto" } })
+    assert_equal "En Affari Ferrari local: anotá esto", local.dig(:result, :messages, 0, :content, :text)
   ensure
     Rails.configuration.x.local_copy = nil
   end
@@ -191,9 +207,11 @@ class MCP::ServerTest < ActiveSupport::TestCase
     assert_match "Borrador", view[:html]
     assert_match %(class="add-card publish"), view[:html]
     assert_match %(href="http://orgnotes.test/topics/#{Topic.last.id}"), view[:html]
+    assert_match "Answer the user in one line, like: \"Tarjeta [Seguro](http://orgnotes.test/topics/#{Topic.last.id}) sin publicar creada en Aldea S.A.\"", created.dig(:content, 0, :text)
 
     edited = call("edit_card", card_id: topics(:shed).id, title: "El galpón grande")
     assert_nil edited.dig(:structuredContent, :publish_key)
+    assert_match "Tarjeta [El galpón grande](http://orgnotes.test/topics/#{topics(:shed).id}) actualizada.", edited.dig(:content, 0, :text)
     assert_no_match %(class="add-card publish"), edited.dig(:structuredContent, :html)
   end
 

@@ -107,6 +107,13 @@ es:
       open: Abrir en la app
       waiting: Esperando la tarjeta…
       failed: No se pudo. Probá de nuevo.
+    prompt:
+      description: Anotá algo en %{app}, o preguntale lo que sabe
+      request: Qué querés anotar o saber
+      app: Affari Ferrari
+      local: Affari Ferrari local
+      with_request: "En %{app}: %{request}"
+      without_request: Quiero usar %{app}. Preguntame qué quiero anotar o saber.
 
   oauth:
     authorizations:

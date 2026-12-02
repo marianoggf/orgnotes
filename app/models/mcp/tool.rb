@@ -91,6 +91,16 @@ class MCP::Tool
       { text: text, structuredContent: card_json(topic).merge(html: html, publish_key: key).compact }
     end
 
+    # How to answer the user once a card is written (decision 77). In the tool's own answer, which Claude follows more
+    # closely than the connector's instructions, read once at the start.
+    def reply(topic, done)
+      line = "Tarjeta [#{topic.title}](#{card_url(topic)})#{" sin publicar" unless topic.published?} #{done}"
+      "Answer the user in one line, like: \"#{line.end_with?(".") ? line : "#{line}."}\" " \
+        "Then ask one short follow-up question, like \"¿Querés que cambie algo? También podés cambiarla ahí arriba.\" " \
+        "Don't describe or list what's on the card: it shows right above your answer. Say more only for what isn't on " \
+        "the card or isn't obvious."
+    end
+
     # What to tell the user about where a card stands, after creating or changing it.
     def standing(topic)
       if topic.published?

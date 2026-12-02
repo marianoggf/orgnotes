@@ -34,6 +34,6 @@ class MCP::Tools::CreateCard < MCP::Tool
         created.keep_version
       end
     end
-    with_view("Created \"#{topic.title}\" in #{organization.name}. #{standing(topic)}\n#{card_json(topic).to_json}", topic)
+    with_view("Created \"#{topic.title}\" in #{organization.name}. #{standing(topic)}\n#{reply(topic, "creada en #{organization.name}")}\n#{card_json(topic).to_json}", topic)
   end
 end

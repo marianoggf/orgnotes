@@ -267,10 +267,10 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#topic_kind .kind-option[aria-checked=true]", text: /\AGeneral/
   end
 
-  test "the form's kind pill, and each kind in its menu, say what goes in it" do
+  test "each kind in the form's menu says what goes in it, and the pill, the one picked, doesn't" do
     get edit_topic_url(topics(:new_draft))
 
-    assert_select "#topic_kind .kind-button > .kind-tip[aria-hidden=true]", "Lo básico de la empresa."
+    assert_select "#topic_kind .kind-button .kind-tip", 0
     assert_select "#topic_kind .kind-option[aria-describedby='kind_#{kinds(:staff).id}_tip'] > .kind-tip#kind_#{kinds(:staff).id}_tip",
       "Quienes trabajan en la empresa."
     assert_select "#topic_kind .kind-option > .kind-tip", Kind.count

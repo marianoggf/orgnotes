@@ -1817,8 +1817,9 @@ a made-up subject, with two voices, before building it.
   (Contactos sends the employees to Personal de empresa).
 - **It shows on hover** in a dark tooltip like "Publicar"'s (decision 65), under the kind's pill: in the list, on
   the card's page and in the frequent questions' "what a card is", after a moment, so running the pointer down the
-  list doesn't flash one per row. On the form, on the pill while its menu is shut, and beside every kind in the
-  menu at once, so the description helps to pick, not just to read the one picked.
+  list doesn't flash one per row. On the form, beside every kind in the menu at once, so the description helps to
+  pick; not on the form's pill, the kind already picked, which got in the way while writing the card ("sacá el
+  tooltip del tipo seleccionado cuando se está creando o editando una tarjeta", in the app and in Claude's chat).
 - **In the list the pill is inside the row's link**, above the link's cover so it can be pointed at, so a click on
   it still opens the card.
 - **The card's page shows its kind as the list does**: the kind's icon in its colour on a tile left of the title,
@@ -1939,7 +1940,11 @@ The comparison is in `docs/hosting.html`.
 - **Claude's answer is one line**, since the card is right above it: "Tarjeta [Colmenas y miel](link) sin publicar
   creada en …", and one follow-up question ("¿Querés que cambie algo? También podés cambiarla ahí arriba."). More only
   for what isn't on the card or isn't obvious. > "Qué el output sea corto, al menos que hay algo que decir que no
-  esté en la tarjeta o que sea obvio."
+  esté en la tarjeta o que sea obvio." Said in the connector's instructions, Claude Desktop kept answering at length,
+  so `create_card`'s and `edit_card`'s answers say it too, with the line already written.
+- **The connector is a command too**: `/affari-ferrari` (`/affari-ferrari-local` on a developer's machine), an MCP
+  prompt whose text is the request ("En Affari Ferrari: …"), so the message names the connector without typing it.
+  > "Puede también aparecer cómo un skill tipo: /affari-ferrari ( y /affari-ferrari-local pora local)?"
 - **The page is one ERB template** (`app/views/mcp/card_view.html.erb`) that talks JSON-RPC over postMessage by hand,
   no SDK, so no Node. Its greeting is `ui/initialize` with `appInfo`, and it reports its height only after
   `ui/notifications/initialized`: with `clientInfo`, as an early example in the spec had it, Claude Desktop showed

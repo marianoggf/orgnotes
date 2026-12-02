@@ -57,7 +57,7 @@ class MCP::Tools::EditCard < MCP::Tool
       end
     end
     done = changed ? "Changed \"#{topic.title}\", as a new version in its history." : "Nothing changed: the card already was like that."
-    with_view("#{done} #{standing(topic)}\n#{card_json(topic.reload).to_json}", topic)
+    with_view("#{done} #{standing(topic)}\n#{reply(topic, "actualizada")}\n#{card_json(topic.reload).to_json}", topic)
   end
 
   private
