@@ -1817,6 +1817,24 @@ a made-up subject, with two voices, before building it.
   employee's leaving Personal de empresa, a police report and a power of attorney Legales, a service and a lawyer's
   fees Proveedores.
 
+## 73. A ? beside the avatar opens the frequent question each page is most about
+
+> "/html-alternatives para tener un signo de pregunta para ir al FAQ." Then, on option 7: "esta me gusta. Que esté en
+> todas las páginas. Pero que en cada página redirecciones a una de las preguntas que más asociadas esté la página."
+
+- **Round** (`~/general/faq-button-alternatives`, 10 options plus "Now", on the home page): 1 the app's ? icon, ghost,
+  2 a ? disc twin of the avatar, 3 a white disc with a hairline, 4 a smaller faint ?, 5 an "Ayuda" pill, 6 the word
+  "Ayuda" alone, 7 the ? and the avatar in one white capsule, 8 a tiny ? badge on the avatar, 9 a ? in the greeting's
+  handwriting, 10 a ? in a dashed ring.
+
+  **Picked 7, "Shared capsule"**, picked from 10 proposals: the app's ? icon in the accent blue and the avatar side
+  by side inside one white capsule with a soft shadow, on every page that has the avatar.
+- Each page opens the question it is most about: home the welcome (with the video), a company the one on finding
+  things in it, a card the one on what a card is, the card form the one on who sees a card while it's written, the
+  assistant's proposal the one on the assistant writing a card, settings the one on who can see all this.
+- The frequent questions' own page has no ?: it would open the page it is on. The avatar menu keeps "Preguntas
+  frecuentes" too, and the welcome's bubble still points at it there.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

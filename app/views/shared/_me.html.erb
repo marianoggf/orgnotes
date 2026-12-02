@@ -1,6 +1,11 @@
 <%# You: your initials at the top right of every page, opening a small menu ("Avatar, top right" and "Far right").
-    "Descargar todo" closes it and opens a modal that says what the CSV holds before downloading it. %>
+    "Descargar todo" closes it and opens a modal that says what the CSV holds before downloading it. A page that passes
+    `faq` puts a ? beside the avatar, the two in one capsule, opening the frequent question that page is most about
+    ("Shared capsule", decision 73). The frequent questions' own page has none. %>
 <div class="me" data-controller="menu modal" data-action="keydown.esc@document->menu#close click@document->menu#closeOutside">
+  <% if (faq = local_assigns[:faq]) %>
+    <%= link_to icon(:faq), faq_path(anchor: faq), class: "me-faq", title: t("me.faq"), aria: { label: t("me.faq") } %>
+  <% end %>
   <button class="me-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="<%= Current.user.name %>"
     data-menu-target="button" data-action="menu#toggle">
     <%= avatar_for(Current.user) %>

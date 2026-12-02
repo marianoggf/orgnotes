@@ -428,4 +428,12 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Paneles solares", topics(:idea).reload.title
     assert_not topics(:idea).published?
   end
+
+  test "beside the avatar, a ? opens the frequent question on cards, and the form's the one on who sees a draft" do
+    get topic_url(topics(:people))
+    assert_select ".page-top .me > a.me-faq[href='#{faq_path(anchor: "cards")}']"
+
+    get edit_topic_url(topics(:new_draft))
+    assert_select ".page-top .me > a.me-faq[href='#{faq_path(anchor: "drafts")}']"
+  end
 end

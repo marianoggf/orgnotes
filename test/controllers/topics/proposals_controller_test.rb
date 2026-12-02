@@ -133,4 +133,12 @@ class Topics::ProposalsControllerTest < ActionDispatch::IntegrationTest
       instruction.conversation.messages.create!(role: "assistant", text: "Listo.", content: [ { type: "text", text: "Listo." } ])
       @card.reload.proposal_copy
     end
+
+  test "beside the avatar, a ? opens the frequent question on the assistant writing a card" do
+    @card.propose(users(:mariano))
+
+    get topic_proposal_url(@card)
+
+    assert_select ".page-top .me > a.me-faq[href='#{faq_path(anchor: "assistant")}']"
+  end
 end

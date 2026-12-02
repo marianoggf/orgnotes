@@ -1,7 +1,7 @@
 <% content_for :title, "#{t(".title")} · #{t("app.name")}" %>
 
 <div class="company settings" data-controller="modal">
-  <div class="page-top"><%= link_to t(".back"), root_path, class: "back" %><%= render "shared/me" %></div>
+  <div class="page-top"><%= link_to t(".back"), root_path, class: "back" %><%= render "shared/me", faq: "privacy" %></div>
   <h1><%= t(".title") %></h1>
   <section class="card section">
     <div class="me-who">

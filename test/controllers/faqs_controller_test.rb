@@ -454,4 +454,12 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
   ensure
     I18n.reload!
   end
+
+  test "the frequent questions' own page has no ? beside the avatar" do
+    sign_in_as users(:mariano)
+
+    get faq_url
+
+    assert_select ".me-faq", false
+  end
 end
