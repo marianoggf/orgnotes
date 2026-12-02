@@ -1,0 +1,7 @@
+<%# Where the rest is: the questions of this page, listed one after the other, with the pointer on the first. %>
+<div class="card intro-video-questions">
+  <% t("faqs.show.questions").each_value.with_index do |question, index| %>
+    <%= tag.span question[:question], class: "faq-link intro-video-move intro-video-rise", style: "--at: #{scene.at("+#{(0.3 + index * 0.18).round(2)}")}s",
+          data: { cursor: ("#{scene.at("preguntas")}~" if index.zero?) } %>
+  <% end %>
+</div>

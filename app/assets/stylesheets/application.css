@@ -11,6 +11,9 @@
   --accent: #3d5a80;
   --accent-soft: #e8edf3;
   --shadow: 0 1px 3px rgba(30,30,20,.04), 0 8px 28px rgba(30,30,20,.05);
+  /* How long a page takes to slide to the next, and how it eases (decision 32). */
+  --slide: .35s;
+  --slide-ease: cubic-bezier(.32,.72,0,1);
   /* The AI's own colours, the same on every company (decision 23). */
   --ai-blue: #6387d9;
   --ai-violet: #7c74d9;
@@ -1376,7 +1379,7 @@ html:has(.modal[open]) { overflow: hidden; }
 /* The leaving page stays where its slide took it: without that, in the last frame before the browser takes the
    transition down, it went back into place and showed behind the new page. */
 ::view-transition-old(page), ::view-transition-new(page), ::view-transition-old(page-foot), ::view-transition-new(page-foot) {
-  animation: none; mix-blend-mode: normal; animation-duration: .35s; animation-timing-function: cubic-bezier(.32,.72,0,1);
+  animation: none; mix-blend-mode: normal; animation-duration: var(--slide); animation-timing-function: var(--slide-ease);
   animation-fill-mode: forwards;
 }
 [data-slide=in]::view-transition-old(page), [data-slide=in]::view-transition-old(page-foot) { animation-name: slide-out-left; }
@@ -1576,7 +1579,7 @@ html:has(.modal[open]) { overflow: hidden; }
 .faq-demo .builder { padding: 18px 32px 16px; }
 .faq-demo .kind-button { margin-bottom: 8px; }
 .faq-demo .part-text { white-space: normal; }
-.faq-demo :is(.parts, .faq-demo-new, .faq-demo-gone, .faq-demo-more) { grid-template-columns: minmax(0, 1fr); }
+.faq-demo :is(.parts, .faq-demo-new, .faq-demo-gone, .faq-demo-more, .faq-demo-added) { grid-template-columns: minmax(0, 1fr); }
 .faq-demo-new { display: grid; margin-top: -14px; animation: faq-new var(--clock) infinite both; }
 .faq-demo-new > div, .faq-demo-gone > div { min-height: 0; overflow: hidden; margin: 0 -12px 0 -26px; }
 .faq-demo-new .part { margin: 14px 0 0; animation: faq-writing var(--clock) infinite both; }
@@ -1680,11 +1683,13 @@ html:has(.modal[open]) { overflow: hidden; }
 }
 @keyframes faq-recover-redo { 0%, 46.9%, 97%, 100% { opacity: .4; } 47%, 96% { opacity: 1; } }
 
-/* Adding a card (16 seconds), with the step it plays lit above it: on the company page + Agregar tarjeta is pressed
-   (1); on the card form a title is typed, and the + after the last part adds a text and then a person (2); the
-   person is dragged by its grip above the text (3). Both parts are one line high, so the drag moves each by one
-   part and its gap. */
-.faq-demo-add { --clock: 16s; --swap: 54px; }
+/* Adding a card (19 seconds), with the step it plays lit above it: on the company page + Agregar tarjeta is pressed
+   (1) and the card form slides in as the app's pages do (decision 32); on it a title is typed, which saves the card
+   as a draft ("Guardada · Borrador" and Publicar show over it), and the + after the last part adds a text and then
+   a person (2); the person is dragged by its grip above the text (3), and "Guardada" lights as that is saved;
+   Publicar is pressed (4) and the card's page takes the form's place, with the toast that says it is published.
+   Both parts are one line high, so the drag moves each by one part and its gap. */
+.faq-demo-add { --clock: 19s; --swap: 54px; }
 .faq-demo-steps { display: flex; gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; }
 .faq-demo-steps li {
   display: grid; place-items: center; width: 26px; height: 26px; border-radius: 999px; background: var(--surface);
@@ -1693,19 +1698,34 @@ html:has(.modal[open]) { overflow: hidden; }
 .faq-demo-step-1 { animation: faq-add-step-1 var(--clock) infinite both; }
 .faq-demo-step-2 { animation: faq-add-step-2 var(--clock) infinite both; }
 .faq-demo .faq-demo-step-3 { background: var(--h-bg); color: var(--h-fg); animation: faq-add-step-3 var(--clock) infinite both; }
-.faq-demo-scenes { display: grid; }
+.faq-demo-step-4 { animation: faq-add-step-4 var(--clock) infinite both; }
+.faq-demo-scenes { --away: calc(100% + 32px); display: grid; grid-template-columns: minmax(0, 1fr); overflow: clip; overflow-clip-margin: 16px; }
 .faq-demo-scenes > * { grid-area: 1 / 1; align-self: start; }
-.faq-demo-page { opacity: 0; visibility: hidden; animation: faq-add-page var(--clock) infinite both; }
+.faq-demo-page { visibility: hidden; animation: faq-add-page var(--clock) infinite both; }
 .faq-demo-page .page-top { margin-bottom: 16px; }
 .faq-demo-page .add-card { animation: faq-add-press var(--clock) infinite both; }
 .faq-demo-form { animation: faq-add-form var(--clock) infinite both; }
+.faq-demo-form .faq-demo-top { gap: 10px; }
+.faq-demo-draft { animation: faq-add-draft var(--clock) infinite both; }
+.faq-demo-publish { animation: faq-add-publish var(--clock) infinite both; }
+.faq-demo-publish .publish { animation: faq-add-publish-press var(--clock) infinite both; }
+/* The card's page, as it opens once published: tighter than the app's, to fit the demo's box. */
+.faq-demo-shown { visibility: hidden; animation: faq-add-shown var(--clock) infinite both; }
+.faq-demo .show .page-top { margin-bottom: 16px; }
+.faq-demo .show .section { padding: 22px 30px 26px; }
+.faq-demo .show .section > h2 { font-size: 22px; }
+.faq-demo .show .section p.show-updated { margin-bottom: 16px; }
+.faq-demo .show .card-part + .card-part { margin-top: 12px; }
+.faq-demo .toast {
+  position: static; width: fit-content; margin: 16px auto 0; transform: none; animation: faq-add-toast var(--clock) infinite both;
+}
 .faq-demo-form .faq-demo-input { padding: 0; }
 .faq-demo-form .faq-demo-placeholder { animation: faq-add-placeholder var(--clock) infinite both; }
 .faq-demo-form .card-name .faq-demo-ask { animation: faq-add-title var(--clock) steps(var(--chars)) infinite both; }
 .faq-demo-added { display: grid; margin-top: -14px; }
 .faq-demo-added > div { min-height: 0; margin: 0 -12px 0 -26px; }
 .faq-demo-added .part { height: 40px; margin: 14px 0 0; white-space: nowrap; }
-.faq-demo-added .part-text, .faq-demo-added .line { overflow: hidden; text-overflow: ellipsis; padding: 0; }
+.faq-demo-added .part-text, .faq-demo-added .line { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 0; }
 .faq-demo-added .line { height: 24px; }
 .faq-demo-added .line-av { width: 24px; height: 24px; font-size: 10px; }
 .faq-demo-added-text { animation: faq-add-text var(--clock) infinite both; }
@@ -1724,14 +1744,37 @@ html:has(.modal[open]) { overflow: hidden; }
   0%, 12.9%, 62%, 100% { background: var(--surface); color: var(--faint); } 13%, 61.9% { background: var(--h-bg); color: var(--h-fg); }
 }
 @keyframes faq-add-step-3 {
-  0%, 61.9%, 99.9% { background: var(--surface); color: var(--faint); } 62%, 99.8% { background: var(--h-bg); color: var(--h-fg); }
+  0%, 61.9%, 86%, 100% { background: var(--surface); color: var(--faint); } 62%, 85.9% { background: var(--h-bg); color: var(--h-fg); }
+}
+@keyframes faq-add-step-4 {
+  0%, 85.9%, 99.9% { background: var(--surface); color: var(--faint); } 86%, 99.8% { background: var(--h-bg); color: var(--h-fg); }
 }
 @keyframes faq-add-page {
-  0%, 11% { opacity: 1; visibility: visible; } 13%, 97% { opacity: 0; visibility: hidden; } 100% { opacity: 1; visibility: visible; }
+  0%, 11% { visibility: visible; transform: none; animation-timing-function: var(--slide-ease); }
+  13.2%, 97% { visibility: hidden; transform: translateX(calc(-1 * var(--away))); animation-timing-function: var(--slide-ease); }
+  100% { visibility: visible; transform: none; }
 }
 @keyframes faq-add-form {
-  0%, 11% { opacity: 0; visibility: hidden; } 13%, 97% { opacity: 1; visibility: visible; } 100% { opacity: 0; visibility: hidden; }
+  0%, 11% { visibility: hidden; opacity: 1; transform: translateX(var(--away)); animation-timing-function: var(--slide-ease); }
+  13.2%, 90% { visibility: visible; opacity: 1; transform: none; }
+  91%, 100% { visibility: hidden; opacity: 0; transform: none; }
 }
+/* The card's page comes where the form was, as deep in the app, so it doesn't slide; back to the company it does. */
+@keyframes faq-add-shown {
+  0%, 90% { visibility: hidden; opacity: 0; transform: none; }
+  91%, 97% { visibility: visible; opacity: 1; transform: none; animation-timing-function: var(--slide-ease); }
+  100% { visibility: hidden; opacity: 1; transform: translateX(var(--away)); }
+}
+@keyframes faq-add-draft {
+  0%, 26.5% { opacity: 0; color: var(--faint); } 28%, 82% { opacity: 1; color: var(--faint); }
+  83.5%, 85% { opacity: 1; color: var(--h-fg); } 87%, 100% { opacity: 1; color: var(--faint); }
+}
+@keyframes faq-add-publish { 0%, 26.5% { opacity: 0; } 28%, 100% { opacity: 1; } }
+@keyframes faq-add-publish-press {
+  0%, 86%, 90.5%, 100% { filter: none; transform: none; } 87.5%, 88.4% { filter: brightness(.95); transform: none; }
+  89% { filter: brightness(.95); transform: scale(.94); }
+}
+@keyframes faq-add-toast { 0%, 91% { opacity: 0; transform: translateY(12px); } 92.5%, 100% { opacity: 1; transform: none; } }
 @keyframes faq-add-press {
   0%, 4% { color: var(--muted); transform: none; } 6%, 8% { color: var(--text); box-shadow: 0 3px 10px rgba(30,30,20,.08); transform: none; }
   9% { color: var(--text); transform: scale(.94); } 10.5%, 100% { color: var(--text); transform: none; }
@@ -1839,7 +1882,7 @@ html:has(.modal[open]) { overflow: hidden; }
 /* Contanos (14 seconds): the end of a page with the footer's line. Contanos is pressed and its modal opens, an idea is
    typed and sent, the spinner works and the modal says thanks; Listo closes it. */
 .faq-demo-contanos { --clock: 14s; }
-.faq-demo-screen { position: relative; display: grid; min-height: 390px; border-radius: 14px; overflow: hidden; }
+.faq-demo-screen { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); min-height: 390px; border-radius: 14px; overflow: hidden; }
 .faq-demo-screen > * { grid-area: 1 / 1; }
 .faq-demo-backdrop { background: rgba(40,35,20,.2); opacity: 0; animation: faq-contanos-backdrop var(--clock) infinite both; }
 .faq-demo .faq-demo-modal {
@@ -1870,6 +1913,10 @@ html:has(.modal[open]) { overflow: hidden; }
 .faq-demo-contanos .faq-demo-send > :first-child { animation: faq-contanos-send-label var(--clock) infinite both; }
 .faq-demo-done { animation: faq-contanos-done var(--clock) infinite both; }
 .faq-demo-foot { align-self: end; margin: 0 0 14px; }
+/* In the video the footer ends a company's page, whose cards show behind the modal. */
+.faq-demo-over { align-self: start; padding: 2px 4px 64px; }
+.faq-demo-over .page-top { margin-bottom: 16px; }
+.intro-video-company { display: flex; align-items: center; gap: 10px; margin: 0 0 14px 4px; font-size: 20px; letter-spacing: -.01em; }
 .faq-demo-foot .site-foot-link { animation: faq-contanos-link var(--clock) infinite both; }
 @keyframes faq-contanos-link {
   0%, 3% { text-decoration: none; transform: none; } 4%, 8% { text-decoration: underline; transform: none; }
@@ -1951,5 +1998,387 @@ html:has(.modal[open]) { overflow: hidden; }
   .faq-demo { padding: 14px; margin-left: -10px; margin-right: -10px; }
   .faq-demo .builder { padding: 16px 18px 14px 28px; }
   .faq-demo .entry { padding: 12px 12px 12px 14px; gap: 12px; }
+  .faq-demo-publish .publish-help { display: none; }
+  .faq-demo-publish.publish-split .add-card.publish { border-radius: 999px; padding-right: 14px; }
+  .faq-demo .show .section { padding: 18px 20px 20px; }
   .faq-demo .entry-when { display: none; }
+}
+
+/* The introductory video on the welcome (decision 71): a stage where the scenes are stacked, the one playing showing,
+   over the voice's sentence and the bar. Every animation on the stage stands still: the intro-video controller puts
+   each at the audio's second. A question's demo lasts what its scene says (--length), short of starting over
+   (--stretch). From a page of the app to a deeper or a shallower one, the scenes slide as the app's pages do
+   (decision 32): one leaves while the next comes in, a stage's width away (--away). Any other scene fades in. */
+.intro-video { margin: 18px 0 20px; border-radius: 20px; background: var(--bg); overflow: hidden; }
+.intro-video-stage { --away: calc(100% + 44px); position: relative; display: grid; padding: 22px 22px 12px; cursor: pointer; user-select: none; }
+.intro-video-stage *, .intro-video-stage *::before, .intro-video-stage *::after { animation-play-state: paused !important; }
+.intro-video-scene {
+  --stretch: 1.04; --fade: .6s; grid-area: 1 / 1; align-self: start; min-width: 0; min-height: var(--tallest, 0px);
+  animation: var(--enters, intro-video-scene) var(--enters-for, var(--fade)) var(--enters-ease, ease-in-out) both,
+    var(--leaves, none) var(--leaves-for, var(--slide)) var(--leaves-ease, var(--slide-ease)) var(--leaves-at, var(--length)) forwards;
+}
+/* A scene that doesn't slide away fades out as it ends, and the next fades in: never one cut to the other. The
+   voice stops for as long as the two fades take (IntroVideo::BREATH), a breath between two parts. The last one
+   stays. */
+.intro-video-scene:not([data-leaves], :last-of-type) {
+  --leaves: intro-video-scene-out; --leaves-for: var(--fade); --leaves-ease: ease-in-out; --leaves-at: calc(var(--length) - var(--fade));
+}
+.intro-video-scene[data-enters] { --enters-for: var(--slide); --enters-ease: var(--slide-ease); }
+/* The first one is there from the start: it is what the video stands on before it is played. */
+.intro-video-scene:first-of-type { --enters: none; }
+.intro-video-scene[data-enters=in] { --enters: intro-video-from-right; }
+.intro-video-scene[data-enters=out] { --enters: intro-video-from-left; }
+.intro-video-scene[data-leaves=in] { --leaves: intro-video-to-left; }
+.intro-video-scene[data-leaves=out] { --leaves: intro-video-to-right; }
+/* Not hidden with visibility: a demo makes its own parts visible, and they would show through. */
+.intro-video-scene:not(.on) { opacity: 0 !important; }
+.intro-video-title { margin: 0 0 14px; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--h-fg); }
+.intro-video-scene .faq-demo { --clock: calc(var(--length) * var(--stretch)); margin: 0; padding: 0; }
+/* A move of a scene's own picture: it starts --at seconds into the scene (IntroVideo::Scene#at) and ends as the
+   element is drawn. */
+.intro-video-move { animation: .45s cubic-bezier(.2, .8, .2, 1) var(--at, 0s) both; }
+.intro-video-rise { animation-name: intro-video-rise; }
+.intro-video-pop { animation-name: intro-video-pop; }
+@keyframes intro-video-scene { from { opacity: 0; } }
+@keyframes intro-video-scene-out { to { opacity: 0; } }
+@keyframes intro-video-from-right { from { transform: translateX(var(--away)); } }
+@keyframes intro-video-from-left { from { transform: translateX(calc(-1 * var(--away))); } }
+@keyframes intro-video-to-left { to { transform: translateX(calc(-1 * var(--away))); } }
+@keyframes intro-video-to-right { to { transform: translateX(var(--away)); } }
+/* A row under the pointer, as the home page's rows look under it. */
+.intro-video-hover { animation-name: intro-video-hover; animation-duration: .15s; }
+@keyframes intro-video-hover { to { background: var(--hover); box-shadow: none; } }
+.intro-video[data-state="idle"] .intro-video-hover { animation: none; }
+/* The pointer: the controller puts its tip (--x, --y) on what the picture presses, and a press rings around the
+   tip (--click goes from 0 to 1). Not shown before the first play. */
+.intro-video-cursor {
+  position: absolute; left: -4px; top: -3px; z-index: 2; width: 24px; height: 24px; pointer-events: none;
+  transform: translate(var(--x, 0px), var(--y, 0px));
+}
+.intro-video-cursor svg { position: relative; display: block; width: 24px; height: 24px; filter: drop-shadow(0 1px 2px rgba(30,30,20,.28)); }
+.intro-video-cursor i {
+  position: absolute; left: -14px; top: -15px; width: 36px; height: 36px; border-radius: 50%; background: var(--h-fg);
+  opacity: calc(.32 * (1 - var(--click, 1))); transform: scale(calc(.3 + .7 * var(--click, 1)));
+}
+.intro-video[data-state="idle"] .intro-video-cursor { display: none; }
+@keyframes intro-video-rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes intro-video-pop { 0% { opacity: 0; transform: scale(.6); } 60% { opacity: 1; transform: scale(1.06); } }
+.intro-video-home { max-width: 520px; }
+/* The first scene (faqs/intro_video/_intro). A welcome in the middle, which leaves at --at. Then where things were
+   kept, each a picture with its name at --x and --y of the frame: it comes in at --at, grows and shrinks back when
+   the voice names it (--named), and at --gathers goes into the app's icon, which shows in the middle at its own
+   --at and gives a beat when the voice says "acá" (--here). */
+.intro-video-opening { position: relative; height: 430px; }
+.intro-video-welcome {
+  position: absolute; inset: 0; display: grid; place-content: start center; justify-items: center; gap: 10px; padding: 96px 10% 0; text-align: center;
+  animation: intro-video-leave .5s ease var(--at) both;
+}
+.intro-video-welcome b { font-size: 30px; line-height: 1.15; letter-spacing: -.02em; color: var(--text); }
+.intro-video-welcome span { max-width: 32ch; font-size: 16px; color: var(--muted); }
+/* The last scene's sign, as the welcome's: the picture before it leaves at --leaves and the sign shows at --at. */
+.intro-video-opening > .intro-video-ending { animation: intro-video-leave .6s ease var(--leaves) both; }
+.intro-video-thanks { animation: intro-video-scene .6s ease var(--at) both; }
+@keyframes intro-video-leave { to { opacity: 0; scale: .96; visibility: hidden; } }
+.intro-video-thing {
+  position: absolute; left: var(--x); top: var(--y); display: grid; justify-items: center; gap: 6px; width: 96px; margin: -42px 0 0 -48px;
+  font-size: 12px; line-height: 1.2; color: var(--muted); text-align: center;
+  animation: intro-video-pop .45s cubic-bezier(.2, .8, .2, 1) var(--at) both, intro-video-named .8s ease-in-out var(--named) both,
+    intro-video-gather .7s cubic-bezier(.5, 0, .8, .4) var(--gathers) forwards;
+}
+.intro-video-thing svg { width: 60px; height: 60px; filter: drop-shadow(0 4px 10px rgba(30,30,20,.12)); }
+@keyframes intro-video-named { 0%, 100% { scale: 1; } 50% { scale: var(--grows, 1.6); z-index: 1; } }
+@keyframes intro-video-gather { to { left: 50%; top: 46%; scale: .2; opacity: 0; } }
+.intro-video-app {
+  position: absolute; left: 50%; top: 46%; display: grid; justify-items: center; gap: 10px; width: 120px; margin: -64px 0 0 -60px;
+  font-size: 15px; font-weight: 600; color: var(--text);
+  animation: intro-video-app .9s ease var(--at) both, intro-video-here .6s ease-out var(--here) both;
+}
+.intro-video-app svg { width: 104px; height: 104px; border-radius: 24px; box-shadow: 0 12px 32px rgba(30,30,20,.18); }
+@keyframes intro-video-app { from { opacity: 0; transform: scale(.8); } }
+@keyframes intro-video-here { 0%, 100% { scale: 1; } 40% { scale: 1.14; } }
+/* The widget's demo over a company's list of cards, in the corner where the round button is in the app. */
+.intro-video-under { display: grid; }
+.intro-video-under > * { grid-area: 1 / 1; align-self: start; }
+.intro-video-under > .faq-demo { align-self: end; }
+/* Room for the question and the whole answer, which are longer than the ones of the question about the widget. */
+.intro-video-under .ai-thread { height: 270px; }
+.intro-video-questions { display: flex; flex-direction: column; gap: 1px; max-width: 440px; padding: 12px; border-radius: 20px; }
+/* A page that scrolls in a window (faqs/intro_video/_search): the window is as tall as the stage has room for, and
+   the page inside it goes down to its end, stays there while it grows, and at --back comes up again in a blink.
+   A card that grows into a list (.intro-video-grow) opens from nothing. */
+.intro-video-scroll { height: 488px; margin: 0 -12px -12px; padding: 0 12px 12px; overflow: hidden; }
+.intro-video-scroll > div {
+  --end: translateY(min(0px, calc(476px - 100%)));
+  animation: intro-video-scroll-down var(--for) var(--at) both, intro-video-scroll-up .5s cubic-bezier(.3, 0, .1, 1) var(--back) forwards;
+}
+@keyframes intro-video-scroll-down { 0% { transform: none; } 10%, 100% { transform: var(--end); } }
+@keyframes intro-video-scroll-up { 0% { transform: var(--end); } 100% { transform: none; } }
+.intro-video-grow { animation-name: intro-video-grow; animation-duration: .12s; overflow: hidden; }
+@keyframes intro-video-grow { from { max-height: 0; padding-block: 0; opacity: 0; } to { max-height: 90px; opacity: 1; } }
+/* The search asked aloud (faqs/answers/_search, in the video), in the scene's own time. At --press the box gives its
+   place to what is heard, and for --listens the field is as the app's while it listens: the wave, the microphone
+   lit as a stop, each word written when it is said. At --stop the bar works for --seeks, and at --found the list
+   gives way to the cards found. Each of these lasts from one second to another and is kept from end to end, so
+   it starts and ends as the thing is without it: an animation that is over and kept nothing can't be put back at
+   a second of the video. */
+.intro-video-aloud .ai-field { animation: intro-video-field-on var(--listens) var(--press) both; }
+.intro-video-aloud .faq-demo-input { overflow: hidden; animation: intro-video-hush .01s var(--press) forwards; }
+.intro-video-aloud .ai-field-live { display: flex; flex: 0 0 0px; padding: 0; animation: intro-video-live .01s var(--press) forwards; }
+.intro-video-aloud .ai-field-mini-wave {
+  display: flex; width: 0; margin: 0; overflow: hidden; opacity: 0; animation: intro-video-wave-on var(--listens) var(--press) both;
+}
+.intro-video-aloud .ai-field-mic {
+  animation: faq-search-mic var(--clock) infinite both, intro-video-mic-on var(--listens) var(--press) both,
+    ai-field-pulse 1.4s ease-out var(--press) var(--pulses) both;
+}
+.intro-video-aloud .ai-field-mic .t-ico { grid-area: 1 / 1; }
+.intro-video-aloud .ai-field-mic .t-ico:first-child { animation: intro-video-off var(--listens) var(--press) both; }
+.intro-video-aloud .ai-field-mic .t-ico:last-child { display: block; opacity: 0; animation: intro-video-on var(--listens) var(--press) both; }
+.intro-video-aloud .intro-video-seeking { animation: search-bar 1.3s ease-in-out infinite, intro-video-on var(--seeks) var(--stop) both; }
+.intro-video-aloud .faq-demo-all { animation: faq-all var(--clock) infinite both, intro-video-gone .2s var(--found) forwards; }
+.intro-video-word { animation-name: intro-video-word; animation-duration: .3s; }
+.intro-video-heard { animation-name: intro-video-scene; animation-duration: .2s; }
+.intro-video-heard .entry-peek { white-space: normal; }
+@keyframes intro-video-field-on { 0%, 100% { border-color: #e1e1da; } 2%, 98% { border-color: var(--ai-violet); } }
+@keyframes intro-video-hush { to { flex: 0 0 0px; padding-inline: 0; opacity: 0; } }
+@keyframes intro-video-live { to { flex: 1 1 0px; padding: 0 6px; } }
+@keyframes intro-video-wave-on { 0%, 100% { width: 0; margin-right: 0; opacity: 0; } 1%, 99% { width: 27px; margin-right: 4px; opacity: 1; } }
+@keyframes intro-video-mic-on { 0%, 100% { background: #f3f0fe; color: var(--ai-violet); } 1%, 99% { background: var(--ai-mix); color: #fff; } }
+@keyframes intro-video-on { 0%, 100% { opacity: 0; } 1%, 99% { opacity: 1; } }
+@keyframes intro-video-off { 0%, 100% { opacity: 1; } 1%, 99% { opacity: 0; } }
+@keyframes intro-video-gone { to { opacity: 0; visibility: hidden; } }
+@keyframes intro-video-word { from { margin-right: 0; font-size: 0; opacity: 0; } }
+/* The owner in his living room (faqs/intro_video/_mariano and _room), in a picture of 560 by 420: he is in its
+   middle, and the room is a strip longer than the picture.
+   Where an idea goes (faqs/intro_video/_feedback): the picture shows over the demo at --at. The sheet flies to
+   his hands, which come up to hold it; his eyes go along its lines from --reads for --reading and come back up.
+   At --walks he walks, --steps steps: his legs swing, he bobs, and the room goes by to the left until its bin is
+   beside him. At --throws the sheet goes to the bin and his arms come down. Then what he says, one bubble and,
+   when it is gone, another, each from its own --at. The pointer goes to a corner and leaves (.intro-video-rest). */
+.intro-video-desk { position: relative; }
+.intro-video-reader {
+  position: absolute; inset: -4px; z-index: 1; display: grid; place-items: center; background: var(--bg);
+  animation-name: intro-video-scene;
+}
+.intro-video-ending { position: relative; width: 100%; border-radius: 14px; overflow: hidden; }
+.intro-video-ending svg { display: block; width: 100%; }
+.intro-video-ending text { font-family: inherit; }
+.intro-video-leg, .intro-video-arm, .intro-video-sheet, .intro-video-mouth { transform-box: fill-box; }
+.intro-video-leg { transform-origin: 50% 0; }
+.intro-video-arm { transform-origin: 50% 6%; }
+.intro-video-sheet, .intro-video-mouth { transform-origin: center; }
+.intro-video-reader .intro-video-room { animation: intro-video-walk calc(var(--steps) * .56s) ease-in-out var(--walks) both; }
+.intro-video-reader .intro-video-leg { animation: intro-video-step .56s ease-in-out var(--walks) var(--steps) both; }
+.intro-video-reader .intro-video-leg-b { animation-direction: reverse; }
+.intro-video-reader .intro-video-body { animation: intro-video-bob .28s ease-in-out var(--walks) calc(var(--steps) * 2) both; }
+.intro-video-reader .intro-video-arm {
+  animation: intro-video-hold .4s ease-out calc(var(--at) + .6s) both, intro-video-let-go .35s ease-in var(--throws) forwards;
+}
+.intro-video-reader .intro-video-sheet {
+  animation: intro-video-sheet-in .7s cubic-bezier(.2, .8, .2, 1) calc(var(--at) + .3s) both,
+    intro-video-sheet-out .8s cubic-bezier(.4, 0, .7, 1) var(--throws) forwards;
+}
+.intro-video-reader .intro-video-eyes { animation: intro-video-read var(--reading) ease-in-out var(--reads) both; }
+@keyframes intro-video-walk { to { transform: translateX(-885px); } }
+@keyframes intro-video-step { 0%, 50%, 100% { rotate: 0deg; } 25% { rotate: 15deg; } 75% { rotate: -15deg; } }
+@keyframes intro-video-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
+@keyframes intro-video-hold { to { rotate: var(--lean); } }
+@keyframes intro-video-let-go { from { rotate: var(--lean); } to { rotate: 0deg; } }
+@keyframes intro-video-sheet-in { from { opacity: 0; transform: translate(-260px, -150px) rotate(-30deg) scale(.5); } }
+@keyframes intro-video-sheet-out {
+  0% { opacity: 1; transform: none; } 45% { opacity: 1; transform: translate(52px, -70px) rotate(150deg) scale(.7); }
+  90% { opacity: 1; } 100% { opacity: 0; transform: translate(95px, 128px) rotate(320deg) scale(.3); }
+}
+@keyframes intro-video-read {
+  0%, 100% { transform: none; } 10% { transform: translate(-2px, 4px); } 32% { transform: translate(2px, 4px); }
+  36% { transform: translate(-2px, 5px); } 58% { transform: translate(2px, 5px); } 62% { transform: translate(-2px, 6px); }
+  88% { transform: translate(2px, 6px); }
+}
+/* What he says comes out of him: a bubble over his shoulder, its tail towards his mouth. The first goes when it
+   has been read; the last stays. */
+.intro-video-bubble {
+  position: absolute; left: 57%; bottom: 73%; max-width: 40%; margin: 0; padding: 9px 14px; border-radius: 16px 16px 16px 4px;
+  background: var(--surface); box-shadow: 0 6px 20px rgba(30,30,20,.16); font-size: 15px; font-weight: 600; line-height: 1.3; color: var(--text);
+  transform-origin: 0 100%; animation: intro-video-speak 2.5s ease var(--at) both;
+}
+.intro-video-bubble::after {
+  content: ""; position: absolute; left: -7px; bottom: 0; border: solid transparent; border-width: 0 0 12px 9px; border-bottom-color: var(--surface);
+}
+.intro-video-bubble-last { animation-name: intro-video-speak-on; animation-duration: .35s; }
+@keyframes intro-video-speak { 0% { opacity: 0; scale: .7; } 8%, 88% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: 1; } }
+@keyframes intro-video-speak-on { from { opacity: 0; scale: .7; } }
+.intro-video-rest { position: absolute; left: 4%; bottom: 3%; width: 1px; height: 1px; }
+/* The last scene (faqs/intro_video/_closing): the picture closes in on his face from --at for --for, and his
+   mouth opens and shuts through each stretch of speech, its own --at and --for. */
+.intro-video-zoom { transform-origin: 280px 18px; animation: intro-video-close-in var(--for) ease-in-out var(--at) both; }
+.intro-video-mouth { opacity: 0; animation: intro-video-flap .2s ease-in-out infinite alternate, intro-video-on var(--for) var(--at) both; }
+@keyframes intro-video-close-in { to { transform: scale(2.7); } }
+@keyframes intro-video-flap { from { transform: scaleY(.2); } to { transform: scaleY(1); } }
+/* The security measures, thrown one over the other (faqs/intro_video/_security): each lands where its place in the
+   list says (--x and --y, from 0 to 1 of the room there is) and leans by --tilt. Over them, where to read more. */
+.intro-video-pile { position: relative; height: 430px; }
+.intro-video-pile ul { list-style: none; margin: 0; padding: 0; }
+.intro-video-pile li {
+  position: absolute; left: calc(var(--x) * (100% - 260px)); top: calc(var(--y) * 300px); display: flex; align-items: flex-start; gap: 10px;
+  width: 260px; padding: 12px 14px; border-radius: 14px; background: var(--surface); color: var(--muted); font-size: 12.5px;
+  line-height: 1.4; box-shadow: 0 1px 2px rgba(30,30,20,.08), 0 8px 24px rgba(30,30,20,.08); rotate: var(--tilt);
+}
+.intro-video-pile b { display: block; margin-bottom: 2px; font-size: 13.5px; color: var(--text); }
+.intro-video-pile b + span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+/* Before the pile, a padlock in the middle: it comes in open, shuts at --shuts with a ring going out from it, and
+   at --at, when the measures start to fall, it goes faint and stays behind them. */
+.intro-video-lock {
+  position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: 136px; height: 136px; margin: -68px 0 0 -68px;
+  border-radius: 50%; background: var(--h-bg); color: var(--h-fg);
+  animation: intro-video-pop .5s cubic-bezier(.2, .8, .2, 1) .3s both, intro-video-lock-away .6s ease var(--at) forwards;
+}
+.intro-video-lock::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 3px var(--h-fg); opacity: 0;
+  animation: intro-video-lock-ring .7s ease-out var(--shuts) forwards;
+}
+.intro-video-lock svg { width: 62px; height: 62px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.intro-video-lock path { animation: intro-video-lock-shut .3s cubic-bezier(.3, 1.4, .6, 1) var(--shuts) both; }
+@keyframes intro-video-lock-shut { from { transform: translateY(-3.5px); } }
+@keyframes intro-video-lock-ring { 0% { opacity: .5; scale: 1; } 100% { opacity: 0; scale: 1.6; } }
+@keyframes intro-video-lock-away { to { opacity: .18; scale: .85; } }
+/* Over the pile, dimmed, the list of questions as the page's sidebar has it: it shows small, whole, and grows from
+   its foot (--zoom), so its end is what is left in the picture. The question there lights under the pointer and
+   gives when it is pressed. */
+.intro-video-pile { --zoom: 1.3; overflow: hidden; border-radius: 14px; }
+.intro-video-dim { animation-name: intro-video-dim; }
+@keyframes intro-video-dim { to { opacity: .3; filter: blur(1.5px); } }
+.intro-video-side {
+  position: absolute; left: 50%; bottom: 14px; display: flex; flex-direction: column; gap: 1px; width: min(300px, 100%);
+  padding: 12px; border-radius: 20px; translate: -50% 0; scale: .78; transform-origin: 50% 100%;
+  box-shadow: 0 12px 40px rgba(30,30,20,.18);
+  animation: intro-video-side .4s cubic-bezier(.2, .8, .2, 1) var(--at) both, intro-video-zoom .8s cubic-bezier(.3, 0, .1, 1) var(--zooms) forwards;
+}
+.intro-video-side > span { display: flex; }
+.intro-video-side .faq-link { flex: 1; }
+@keyframes intro-video-side { from { opacity: 0; scale: .7; } to { opacity: 1; scale: .78; } }
+@keyframes intro-video-zoom { from { scale: .78; } to { scale: var(--zoom); } }
+.intro-video-press { animation-name: intro-video-press; animation-duration: .3s; }
+@keyframes intro-video-press { 0%, 100% { scale: 1; } 40% { scale: .94; } }
+/* The scene about editing (faqs/intro_video/_edit), a loop as the demos are: the card's page and its form slide in
+   their box as the app's pages do, and the history's modal opens over them. Two things stacked (.intro-video-swap)
+   are the same words before and after the edit. Outside the keyframes it is as it ends: the history open over
+   the card as edited. */
+.intro-video-edit { display: grid; grid-template-columns: minmax(0, 1fr); }
+.intro-video-edit > * { grid-area: 1 / 1; }
+.intro-video-edit .faq-demo-backdrop { margin: -8px; border-radius: 14px; opacity: 1; animation-name: intro-video-edit-backdrop; }
+.faq-demo .intro-video-history { width: min(580px, calc(100% - 16px)); animation-name: intro-video-edit-history; }
+.intro-video-history .versions { gap: 14px; max-height: none; padding: 14px; }
+@media (min-width: 561px) { .intro-video-history .versions { grid-template-columns: 170px minmax(0, 1fr); } }
+.intro-video-history .version-pane { padding: 16px 18px; }
+.intro-video-history .version-pane > h3 { margin-bottom: 8px; font-size: 18px; }
+.intro-video-history mark {
+  margin: -1px -3px; padding: 1px 3px; border-radius: 4px; background: var(--h-bg); color: inherit;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; animation: intro-video-edit-mark var(--clock) infinite both;
+}
+.intro-video-edit-card { animation: intro-video-edit-card var(--clock) infinite both; }
+.intro-video-edit-form { visibility: hidden; animation: intro-video-edit-form var(--clock) infinite both; }
+.intro-video-edit .show-edit { animation: intro-video-edit-press var(--clock) infinite both; }
+.intro-video-edit .card-more { animation: intro-video-edit-clock var(--clock) infinite both; }
+.intro-video-swap { display: inline-grid; grid-template-columns: minmax(0, 1fr); }
+.intro-video-swap > * { grid-area: 1 / 1; }
+.intro-video-edit-card .intro-video-swap > :first-child { opacity: 0; animation: intro-video-edit-was var(--clock) infinite both; }
+.intro-video-edit-card .intro-video-swap > :last-child { animation: intro-video-edit-now var(--clock) infinite both; }
+.intro-video-edit-form .faq-demo-top { gap: 10px; }
+.intro-video-edit-form .saved-at { animation: intro-video-edit-saved var(--clock) infinite both; }
+.intro-video-edit-form .undo-redo > .faq-demo-undo { animation: intro-video-edit-undo var(--clock) infinite both; }
+.intro-video-edit-text { animation: intro-video-edit-focus var(--clock) infinite both; }
+.intro-video-edit-text .intro-video-swap { display: grid; white-space: nowrap; }
+.intro-video-edit-text .intro-video-swap > * { overflow: hidden; text-overflow: ellipsis; }
+.intro-video-edit-text .intro-video-swap > :first-child {
+  width: fit-content; max-width: 100%; border-radius: 3px; animation: intro-video-edit-picked var(--clock) infinite both;
+}
+.intro-video-edit-text .faq-demo-ask { animation: intro-video-edit-typed var(--clock) steps(var(--chars)) infinite both; }
+@keyframes intro-video-edit-card {
+  0%, 10% { visibility: visible; transform: none; animation-timing-function: var(--slide-ease); }
+  13%, 44% { visibility: hidden; transform: translateX(calc(-1 * var(--away))); animation-timing-function: var(--slide-ease); }
+  47%, 100% { visibility: visible; transform: none; }
+}
+@keyframes intro-video-edit-form {
+  0%, 10% { visibility: hidden; transform: translateX(var(--away)); animation-timing-function: var(--slide-ease); }
+  13%, 44% { visibility: visible; transform: none; animation-timing-function: var(--slide-ease); }
+  47%, 100% { visibility: hidden; transform: translateX(var(--away)); }
+}
+@keyframes intro-video-edit-press {
+  0%, 6% { color: var(--muted); transform: none; } 8%, 9.4% { color: var(--text); box-shadow: 0 3px 10px rgba(30,30,20,.08); transform: none; }
+  10% { color: var(--text); transform: scale(.94); } 11.5%, 100% { color: var(--muted); transform: none; }
+}
+@keyframes intro-video-edit-clock {
+  0%, 50% { color: var(--muted); transform: none; } 52%, 53.4% { color: var(--text); box-shadow: 0 3px 10px rgba(30,30,20,.08); transform: none; }
+  54% { color: var(--text); transform: scale(.94); } 55.5%, 100% { color: var(--text); transform: none; }
+}
+@keyframes intro-video-edit-focus {
+  0%, 17.9%, 31%, 100% { background: var(--surface); box-shadow: none; } 18%, 30% { background: #fafaf7; box-shadow: 0 0 0 2px var(--h-bg); }
+}
+@keyframes intro-video-edit-picked {
+  0%, 19.9% { background: transparent; opacity: 1; } 20%, 21.9% { background: #cfe0fb; opacity: 1; } 22%, 100% { background: transparent; opacity: 0; }
+}
+@keyframes intro-video-edit-typed { 0%, 22% { clip-path: inset(0 100% 0 0); } 30%, 100% { clip-path: inset(0); } }
+@keyframes intro-video-edit-saved {
+  0%, 31% { opacity: 0; color: var(--h-fg); } 33%, 38% { opacity: 1; color: var(--h-fg); } 42%, 100% { opacity: 1; color: var(--faint); }
+}
+@keyframes intro-video-edit-undo { 0%, 31% { opacity: .4; } 33%, 100% { opacity: 1; } }
+@keyframes intro-video-edit-was { 0%, 30% { opacity: 1; } 30.01%, 100% { opacity: 0; } }
+@keyframes intro-video-edit-now { 0%, 30% { opacity: 0; } 30.01%, 100% { opacity: 1; } }
+@keyframes intro-video-edit-backdrop { 0%, 54% { opacity: 0; } 57%, 100% { opacity: 1; } }
+@keyframes intro-video-edit-history {
+  0%, 54% { opacity: 0; transform: translateY(8px) scale(.98); } 57%, 100% { opacity: 1; transform: none; }
+}
+@keyframes intro-video-edit-mark { 0%, 70% { background: transparent; } 75%, 100% { background: var(--h-bg); } }
+.intro-video-poster {
+  position: absolute; inset: 0; display: grid; place-items: center; background: rgba(247,247,245,.6); transition: opacity .2s;
+}
+.intro-video-poster .t-ico {
+  width: 76px; height: 76px; padding: 22px; border-radius: 50%; background: var(--h-fg); color: #fff;
+  box-shadow: 0 8px 28px rgba(30,30,20,.18);
+}
+.intro-video:not([data-state="idle"]) .intro-video-poster { opacity: 0; pointer-events: none; }
+.intro-video-bar { display: flex; align-items: center; gap: 12px; padding: 8px 16px 14px; }
+.intro-video-play {
+  flex: none; display: grid; place-items: center; width: 38px; height: 38px; border: 0; border-radius: 50%;
+  background: var(--h-fg); color: #fff; cursor: pointer;
+}
+.intro-video-play .t-ico { display: none; width: 20px; height: 20px; }
+.intro-video:is([data-state="idle"], [data-state="paused"]) .intro-video-play .t-ico:nth-child(1),
+.intro-video[data-state="playing"] .intro-video-play .t-ico:nth-child(2),
+.intro-video[data-state="ended"] .intro-video-play .t-ico:nth-child(3) { display: block; }
+.intro-video-track { position: relative; flex: 1; height: 26px; border-radius: 8px; cursor: pointer; touch-action: none; }
+.intro-video-track::before, .intro-video-track i { content: ""; position: absolute; left: 0; top: 10px; height: 6px; border-radius: 3px; }
+.intro-video-track::before { right: 0; background: var(--line); }
+.intro-video-track i { width: calc(var(--played, 0) * 100%); background: var(--h-fg); }
+.intro-video-track b {
+  position: absolute; top: 6px; left: calc(var(--played, 0) * 100%); width: 14px; height: 14px; margin-left: -7px;
+  border-radius: 50%; background: var(--h-fg); box-shadow: 0 0 0 3px var(--bg);
+}
+.intro-video-track u { position: absolute; top: 10px; width: 2px; height: 6px; background: var(--bg); }
+.intro-video-time { flex: none; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.intro-video :is(.intro-video-play, .intro-video-track):focus-visible { outline: 3px solid var(--h-bg); outline-offset: 1px; }
+@media (prefers-reduced-motion: reduce) {
+  .intro-video-scene, .intro-video-move, .intro-video-scroll > div { animation: none; }
+  .intro-video-side { animation: intro-video-side 0s var(--at) both; }
+  .intro-video-lock { animation: none; opacity: .18; }
+  .intro-video-lock::after, .intro-video-lock path { animation: none; }
+  /* The first scene stands on the app's icon, and on its welcome before the video is played. What is heard and
+     who reads the idea are moves from end to end: neither shows. */
+  .intro-video-welcome, .intro-video-thing, .intro-video-app { animation: none; }
+  .intro-video-thing, .intro-video:not([data-state="idle"]) .intro-video-welcome, .intro-video[data-state="idle"] .intro-video-app { display: none; }
+  .intro-video-heard, .intro-video-reader { display: none; }
+  .intro-video-zoom, .intro-video-mouth, .intro-video-opening > .intro-video-ending { animation: none; }
+  /* Nothing slides, so a scene that leaves doesn't stay in the picture. */
+  .intro-video-stage { --slide: 0s; }
+  .intro-video-cursor { display: none; }
+}
+@media (max-width: 760px) {
+  .intro-video-stage { --away: calc(100% + 28px); padding: 14px 14px 8px; }
+  .intro-video-under .ai-thread { height: 370px; }
+  .intro-video-pile { --zoom: 1; }
+  .intro-video-welcome b { font-size: 24px; }
+  .intro-video-thing { --grows: 1.3; width: 76px; margin: -34px 0 0 -38px; font-size: 11px; }
+  .intro-video-thing svg { width: 46px; height: 46px; }
+  .intro-video-bubble { left: 59%; top: 3%; bottom: auto; max-width: 40%; padding: 5px 8px; font-size: 11px; transform-origin: 0 50%; }
+  .intro-video-pile li { left: calc(var(--x) * (100% - 210px)); width: 210px; }
 }

@@ -1592,6 +1592,204 @@ Until now a session never expired: only *Cerrar sesión* ended it.
 - **Only the browser session.** The Claude connector's tokens (58) keep their own lifetimes. Live updates (Action
   Cable) refuse an expired session too.
 
+## 71. The welcome of the frequent questions has a video, made of the app's own HTML and CSS and a recorded voice
+
+MAR-49. A video that says what the app is and then how to use it, on the welcome of the frequent questions (55).
+What decided its shape: > "esto es un MVP y el video puede cambiar con cada PR. Quiero algo que no sea muy costoso de
+cambiar." A video file would be recorded again with every change to a screen. Tried first as a 15-second sample on
+a made-up subject, with two voices, before building it.
+
+- **It isn't a video file.** Its picture is HTML and CSS on a stage, and the audio is the clock: every CSS animation
+  on the stage stands still, and the `intro-video` controller puts each at the audio's second. Playing, pausing and
+  jumping along the bar need nothing else.
+- **A scene is a question's own demo** (55), by its key: the scenes `assistant` and `recover` render
+  `faqs/answers/_<key>`, and `cards` the demo of adding a card, now its own partial (`faqs/_demo_adding`). So a pull
+  request that changes a demo changes the video with it. Five scenes are the video's own (`faqs/intro_video`):
+  the home page, first and last, editing a card, the security measures, and the list of questions.
+- **No card is put in order any more.** One was dragged above another as the voice said the cards can be ordered;
+  his next script took the sentence out, and the move went with it.
+- **A scene on security, before the list of questions** (> "que aparezcan tarjetas con las medidas de seguridad
+  … superponiéndose unas a otras, desordenadas, como para que parezca que son muchas"). It opens with his
+  sentences, mended where they were typed in a hurry. The measures are the ones of the question about who sees
+  all this, read from the locale, so a measure added there is in the pile; each lands and leans by its place in
+  the list. Before the pile there were seven seconds of an empty picture (> "en vez de tanto tiempo de vacío,
+  que aparezca un candado o algo"): a padlock shows there, open, shuts at "preocuparte" and stays behind the
+  pile, faint.
+- **It ends on the owner, who turns out to be the narrator** (> "Es la misma persona, pero en vez de usar
+  burbujas, que use la voz del narrador. Revelando que Mariano siempre fue el narrador"): he stands whole in his
+  living room, his mouth moves while the voice speaks, a stretch for each run of words
+  (`IntroVideo::Scene#phrases`), and the picture closes in on his face as he goes. It ended back on the home page
+  before (> "Agregá una sesión de cierre que no sea cringe"), with a line written for him, over which he wrote his
+  own.
+- **The company's page has seven cards in the video** (> "que esta tenga más tarjetas. Aunque no sean de ninguna
+  empresa de las 4, sino ejemplos de cosas clásicas de empresas"): made up, in `faqs.show.video.cards`. The
+  answer about cards keeps its two.
+- **Cards pile up as the voice says how many there will be** (> "agregá una animación que empiece a agregar
+  tarjetas a lo loco"): the search's scene opens on it. Seventy more cards grow into the end of the list, each
+  sooner after the one before, until they can't be read (> "que se acelere la velocidad en la que se van agregando
+  tarjetas hasta el punto que casi ni se pueda leer"), and the page scrolls down after them in a window. Before
+  "por suerte" it comes back up to the search's box in half a second. The scroll was blurred, as a fast one is on
+  video, until he asked for it plain (> "Sacá el efecto blur"). Moves of the video's own, in the scene's time.
+- **The search is asked aloud too** (> "mostrá de manera clara la interacción con el micrófono, cómo se ve lo que
+  uno le dice en tiempo real"): after the demo's typed search, the microphone is pressed as the voice says so, the
+  field looks as the app's does while it listens (the wave, the microphone lit as a stop), and each word the voice
+  says is written in it when it is said, read from the recording's own times (`IntroVideo::Scene#said`). The bar
+  works, and two cards are found. What is said and the two cards are the owner's, a joke on one of the family:
+  made up, and in the locale under his name (`faqs.show.video.search.heard`).
+- **A scene never cuts to the next** (> "que haya un suave fade-out fade-in. Que no sea muy largo, pero ahora
+  es muy brusco el cambio"): one that doesn't slide away fades out as it ends, and the next fades in. The slides
+  between pages of the app stay. The fades were 0.3 seconds each, and then 0.6 (> "que el tiempo de fade-out y
+  fade-in sea más largo, como un respiro entre secciones"). The voice left no room for that: it stopped for as
+  little as 0.08 seconds between two scenes. So the recording puts 1.2 seconds of silence in the voice where
+  a scene fades into the next (`IntroVideo::BREATH`), the two fades one after the other, and the scene that
+  fades in starts halfway through them. A scene may also wait before its voice or stay after it, with silence put
+  in the same way.
+- **The scene on security ends on the page's own list of questions** (> "se muestre el sidebar del FAQ y haga
+  zoom, baje al final, ponga un highlight en el botón … y simule un click"): the pile dims, the list shows over
+  it as the sidebar has it, small and whole, and grows from its foot so its end is left in the picture; the
+  question about security lights under the pointer and gives when pressed. Nothing opens: the scene fades there.
+- **Nothing with markup goes through a translation** in the video's partials. "Actualizada hace 3 días" over
+  "Actualizada hoy" was built by giving two `<span>`s to a translation that isn't HTML, and showed as text for a
+  whole take: the only look at that page had been with the history's modal over it. A test now fails when
+  anything on the stage is escaped markup.
+- **Adding a card ends on Publicar** (> "Cuando dice que nadie la va a ver hasta que ponés publicar: agregá el
+  botón de publicar al video y la interacción"). The demo's form has the draft's row over it once the title is
+  typed, as the app's has after its first save: "Guardada 16:24 · Borrador" and the "Publicar | ?" pill (65).
+  "Guardada" lights at "se guarda sola", Publicar is pressed as the voice says it, and the card's page takes the
+  form's place with the toast "Publicada. Ahora la ven todos.", as the app does. The demo is the question's, so
+  its answer plays the same, with a fourth step lit and a fourth line in its list of steps.
+- **Editing and the history have a scene of their own, after the assistant's** (> "que vaya después de esta
+  sección, ya que esa sección también es de crear"). The sentences were the end of the cards' scene. Its picture
+  is the video's own (`faqs/intro_video/_edit`), a loop that follows the voice as the demos do: on the page of the
+  card the second scene added, Editar is pressed and the form slides in; the text is picked and written again
+  and the form says it saved; back on the card, the clock is pressed and the history opens on the version
+  before, with the text as it was. Its words are the cards demo's and `faqs.show.video.edit`. No question has
+  a demo of the history, so none was made for one.
+- **Undo comes after editing, and says nothing that scene said** (> "Esto debería ir después de lo de editar,
+  pero sin repetir cosas que ya se hayan dicho en esa sección"): it lost "y cada tarjeta guarda su historial",
+  and its title, "Nada se pierde", which the scene before now ends on, became "Deshacer".
+- **A demo follows the voice** (> "esta vista se pasa muy rápido. Que demore un poco más antes de pasar a Agregar
+  tarjeta"; > "que no se sienta acelerado"). It was stretched evenly over its scene, so what it did had nothing
+  to do with what was being said, and the company's cards showed for a second and a half. Now each scene says at
+  which word its demo is how far into its loop (`IntroVideo::CUES`, in the percents the demo's keyframes count
+  in), and the controller plays the loop evenly between two of them and holds it where two say the same. The
+  company's cards wait sixteen seconds, while the voice says what a card is, and "+ Agregar tarjeta" is pressed as
+  the voice says it; the title is typed at "un título", the question as it is spoken, the thanks show at "le
+  llega". A demo whose keyframes change needs its percents there changed with them; a test checks they go forward.
+- **The search and the widget ask what the voice asks.** Their scenes render the same demos with other words
+  (`faqs.show.video.search` and `.widget`): the question about Catastro, the cards it finds, and the question
+  about the security of a property with its answer. All of it is made up and can be rewritten in the locale
+  without recording again. The widget's demo sits over a company's list of cards, in the corner where the round
+  button is in the app.
+- **The scene before the last is how to send an idea or a problem** (> "agregá una sección nueva al final que sea
+  cómo mandar feedback"): the demo of the footer's Contanos, from the question about who sees all this. Then where
+  the idea goes, a joke of the owner's on himself, drawn as he asked: a white man with dark brown hair, a short
+  beard and glasses, whole from the start, in the middle of a living room, his name on a tag on his chest
+  (> "La persona tiene que tener un tag en el pecho, sutil, que diga 'Mariano'"). As the voice says he will read
+  it with much interest, the idea gets to him as a sheet of paper and his eyes go along its lines. He walks to
+  the right while the voice says how much he cares (> "Durante esa narración Mariano tiene que empezar a
+  caminar y al terminar esa oración el papel ya tiene que estar en la basura"), staying in the middle and the
+  same size while the room goes by under him (> "que se mueva el living
+  room, como si la cámara estuviera siguiendo a la persona"), until there is a bin, and throws the sheet in. Then
+  he says "¡Ésta que lo voy a hacer!" in a bubble that comes out of him, and when it is gone, "Estos hippies se
+  creen que soy su empleado". The scene stays six seconds after its voice for the two (`IntroVideo::LINGERS`).
+- **Then a sign with his thanks, and there it ends** (> "un cartel similar … pero que diga: ¡Gracias por bancarse el
+  video! Los quiero. Y que dure 6.5 segundos y ahí termine el video"): the picture of him gives way to it once
+  the voice is done, as the welcome's sign, and the last scene stays after its voice for it, silence put at the
+  end of the voice as between scenes.
+- **A silence goes where the voice is quiet, not halfway between two words' times** (> "el audio, nuevamente,
+  se rompe en esta parte del video"). The times ElevenLabs gives run late: halfway between the last word of a
+  scene and the first of the next was inside the next word, so its first 150 ms played before the silence and
+  were missing after it. The recording now looks at the audio around the pause and cuts in the middle of its
+  longest quiet stretch (`IntroVideo#quiet`), and the next scene starts from there.
+- **One scene can be said again alone.** When he changed a few words of the first scene and nothing else, having
+  heard the rest and liked it, only that scene was spoken again and put in place of the take's first, cut where
+  the silence after it starts and brought to the old one's loudness, and every later word moved by the
+  difference. Done by hand that once: `intro_video:record` still speaks it all, as one text.
+- **The music's joins fall under the voice.** The track has a quiet end and start, and where it was played
+  again fell on the last sign: each copy is now cut at 128 seconds, before its end, so the joins are at about
+  2:05 and 4:10, both while the voice speaks in this take.
+- **The music comes up when the voice is silent** (> "justo en esa parte se corta el audio (hasta la música de
+  fondo)"). It hadn't cut: it played at the one low volume it has under the voice, which in ten seconds of
+  silence sounds like nothing. It now plays at 20% of its volume alone and is ducked to about a tenth of that
+  under the voice, coming back up over a second of silence.
+- **It opens on a welcome, and that is what shows before it is played** (> "lo que se vea apenas cargás la página,
+  sea un mensaje de bienvenida"): "¡Bienvenido!" and nothing else, the first scene's first second. It named the
+  app, and so did the app's icon after it, until he said the app has no name yet (> "Poné solo ¡Bienvenido!
+  Todavía no tengo decidido el nombre de la app").
+  The first scene's title over the picture named it too: it reads "La idea de la app" now, until the next
+  scene's "La página principal".
+  The video stood on the end of its first scene until then; the controller now stands on its start, and the first
+  scene doesn't fade in.
+- **Then where all this was kept, around the frame** (> "el logo de WhatsApp, el logo de Gmail, el logo de Word,
+  Excel, una persona, biblioratos, etc."): eight small pictures, each with its name. The one the voice names grows
+  and shrinks back as it is named. The app's icon, a square with mountains and a condor (> "tipo ícono de app de
+  Android"), shows in the middle before "ahora podría estar acá", and as the voice says it every picture goes into
+  it. The pictures of other products are drawn in the partial, plain, to be told apart; none is the product's own
+  logo file.
+- **The home page is a scene of its own, after the first** (> "Se ve el listado de las empresas, se espera 2
+  segundos y ahí continúa el narrador"): the real companies, read from the database as the home page lists them
+  (> "Que el video tenga las empresas de verdad (las cuatro)"). It is looked at for two seconds before its voice
+  (`IntroVideo::WAITS`), which says his new sentence about the page; then the first company is pressed and its
+  page slides in. The sentence came in the cards' scene of his script, and was given a scene so the slide falls
+  between the two.
+- **Between two pages of the app the scenes slide as the app's pages do** (32; > "que sea más fiel a los efectos de
+  transición, como cuando hacés click en una empresa y se desliza… para mostrar la lista de tarjetas"). Each scene
+  says how deep its page is where it starts and where it ends (`IntroVideo::DEPTHS`, as the pages' `data-depth`):
+  to a deeper page the next scene comes in from the right, back to a shallower one from the left, and any other
+  change of scene fades. So the companies give way to a company's cards by sliding, a card to its form, and the
+  form goes back to its company the same way. The slide's length and easing are one pair of variables (`--slide`, `--slide-ease`) the
+  app's pages and the video both use. In the demo of adding a card, the company's page and the card's form slide
+  too, in the question's answer as well.
+- **A pointer moves over the picture** (> "se tiene que ver el cursor del mouse cuando se mueve por la app"): an
+  arrow the controller draws from the audio's second, as everything else. A scene marks what it presses and when
+  with `data-cursor` (seconds into the scene, or how far into a demo's loop, `"9%"`; a `~` after it is being on
+  something without pressing it), and the pointer is on the last of those, on its way to the next in the last 0.6
+  seconds before it, with a ring around its tip at a press. It stays put while the pages slide, and follows what
+  moves under it, as a part being dragged. A demo that changes when something is pressed changes its mark with it.
+  The demos in the answers show no pointer. Not shown with reduced motion.
+- **What the voice says is in the locale** (`faqs.show.video.scenes`), a title and a `says` for each scene.
+- **The video sits between the welcome's two paragraphs** (> "Que esto esté arriba del video, y que esto abajo"):
+  what the page is over it, and the note about where else to ask under it.
+- **No subtitles** (> "Sacale los subtítulos"). The sentences showed under the picture as they were said, with a
+  button to hide them; both are gone, and the page no longer carries the script.
+- **The voice is recorded with ElevenLabs** by `bin/rails intro_video:record`: one request for the whole script,
+  which writes `app/assets/audio/intro_video.mp3` and, in `config/intro_video.json`, when each word is said. The
+  key is `elevenlabs.api_key` in the credentials, and only that task uses it. Changing a sentence is editing it and
+  running the task: > "Es probable que el audio haya que recrearlo todas las veces, eso está bien." A recording is
+  about 1,100 characters of the account's credits.
+- **The voice is "Cozzetti"**, the owner's own cloned voice in his ElevenLabs account, on Eleven v4. The stock voices
+  are English speakers reading Spanish; an Argentine one from the library, or a cloned one, needs a paid plan to be
+  used through the API.
+- **A move of the video's own picture hangs on a word, not on a second** (`IntroVideo::Scene#at("papel")`), so a new
+  recording needs no retiming. A word the scene no longer says is an error when the page renders, which the tests
+  catch.
+- **The page only shows the video while the recording says what the locale says.** A test fails when they differ
+  and names the task to run.
+- **It lasts what it has to** (> "ignorá cualquier límite de tiempo del video que te haya dicho. Ya no me importa
+  eso. Que dure lo que tenga que durar"). It was 90 seconds (> "No más de 90 segundos"), then four minutes, with a
+  test and a task that refused more; both are gone. It runs 4:47 now. The music is the same track, played over
+  and over with a crossfade for five minutes, and the mix starts it over if the video ever lasts longer.
+- **Rioplatense, with a couple of insults**, as the welcome's sun talks (56): > "Un par de insultos son muy
+  bienvenidos." What it says now is the owner's own rewrite of the first script, recorded as he wrote it but for the slips of
+  typing that change how a word sounds.
+- **The audio is fetched whole before it plays**, once the welcome is on screen: served without byte ranges, as the
+  development server does, it can't be jumped through.
+- **The stage is as tall as the tallest moment of any scene**, which the controller finds by running each scene
+  through, so the page under the video doesn't move while a demo grows.
+- Leaving the welcome for another question stops the voice; coming back, the video stands where it was.
+- With reduced motion the demos stand still, as they do in their answers, and the voice and the scenes go on.
+- **Quiet music under the voice** (> "ponele música"), mixed as his narrated videos are: a track from Pixabay
+  low under the voice, fading in over 2.5 seconds and out over the
+  last 4, with the voice brought to -16 LUFS. It is lift music, and quieter under the voice than the 10% those videos use
+  (> "que la música esté un poco más baja, y sea de tipo ascensor"); the first track was a calm acoustic guitar.
+  No credit for the track anywhere; its license asks for none.
+- **The page still plays one audio**, the voice already over the music, so the audio stays the clock and the
+  player didn't change. `IntroVideo#mix` makes it with ffmpeg from the voice as it was spoken and the track, both
+  kept in `lib/intro_video`, out of the assets so neither is served alone. Recording mixes at its end;
+  `bin/rails intro_video:mix` mixes alone, so another track or volume costs no new recording. ffmpeg is needed
+  only on the machine that records, never where the app runs.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

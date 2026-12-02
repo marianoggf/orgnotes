@@ -1,24 +1,46 @@
 <%# The search over a company's cards, played in CSS on a copy of its look (decision 55): a question is typed in the
     box, the box works, and the cards that answer it take the list's place, each with the reason it was picked. It
-    loops; with reduced motion it stays at the results. %>
-<% demo = "faqs.show.questions.search.demo" %>
+    loops; with reduced motion it stays at the results. The data-cursor marks are for the introductory video's pointer (faqs/_intro_video): how far into the loop it is
+    on each thing the demo presses. %>
+<%# The video gives it its own words (demo), for the voice says what is asked. flood: more cards for the end of the
+    list, each with the second of the scene it shows at. heard: the same search asked aloud, after the demo's, in
+    the video's own time and not the loop's: the seconds the microphone is pressed at (press) and stopped at
+    (stop), each word with the second it is heard at (words), and the cards found (cards) with when they show
+    (found). %>
+<% demo = local_assigns.fetch(:demo, "faqs.show.questions.search.demo") %>
 <% query = t("#{demo}.query") %>
+<% flood, heard = local_assigns.fetch(:flood, []), local_assigns[:heard] %>
 <%# The rows' kinds wear the seeded kinds' colours and icons, in the order of the cards in es.yml. %>
 <% cards = t("#{demo}.cards").zip([ [ "#b83280", :decision ], [ "#6b6b66", :info ], [ "#9c5b2e", :house ], [ "#2c7a7b", :stamp ] ]) %>
-<div class="faq-demo faq-demo-search" aria-hidden="true">
+<%= tag.div class: [ "faq-demo faq-demo-search", ("intro-video-aloud" if heard) ], aria: { hidden: true },
+      style: ("--press: #{heard[:press]}s; --listens: #{(heard[:stop] - heard[:press]).round(3)}s; --stop: #{heard[:stop]}s; --seeks: #{(heard[:found] - heard[:stop]).round(3)}s; --found: #{heard[:found]}s; --pulses: #{((heard[:stop] - heard[:press]) / 1.4).floor}" if heard) do %>
   <div class="ai-field">
     <span class="ai-field-badge"><%= icon(:spark) %></span>
-    <span class="faq-demo-input">
+    <span class="faq-demo-input" data-cursor="5%" data-cursor-x="0.85">
       <span class="faq-demo-placeholder"><%= t("topics.list.find") %></span>
       <span class="faq-demo-ask" style="--chars: <%= query.length %>"><%= query %></span>
     </span>
-    <span class="ai-field-mic"><%= icon(:mic) %><%= icon(:stop) %></span>
+    <% if heard %>
+      <span class="ai-field-mini-wave"><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="ai-field-live">
+        <span class="ai-field-words">
+          <% heard[:words].each do |word, at| %><i class="intro-video-move intro-video-word" style="--at: <%= at %>s"><%= word %></i><% end %>
+        </span>
+      </span>
+    <% end %>
+    <%= tag.span icon(:mic) + icon(:stop), class: "ai-field-mic",
+          data: { cursor: ("#{(heard[:press] - 0.7).round(3)}~ #{heard[:press]} #{heard[:stop]}" if heard) } %>
     <i class="faq-demo-searching"></i>
+    <% if heard %><i class="faq-demo-searching intro-video-seeking"></i><% end %>
   </div>
   <div class="faq-demo-lists">
     <ol class="entry-list faq-demo-all">
-      <% cards.each do |card, (color, icon_name)| %>
-        <%= render "faqs/demo_entry", card: card, color: color, icon_name: icon_name, peek: card[:peek] %>
+      <% cards.each_with_index do |(card, (color, icon_name)), index| %>
+        <%= render "faqs/demo_entry", card: card, color: color, icon_name: icon_name, peek: card[:peek], cursor: ("#{index + 1}%~" if index < 3 && flood.empty?) %>
+      <% end %>
+      <% flood.each do |card, at| %>
+        <% color, icon_name = demo_kind(card[:kind]) %>
+        <%= render "faqs/demo_entry", card: card, color: color, icon_name: icon_name, peek: card[:peek], move: { class: "intro-video-grow", at: at } %>
       <% end %>
     </ol>
     <ol class="entry-list faq-demo-found">
@@ -26,5 +48,14 @@
         <%= render "faqs/demo_entry", card: card, color: color, icon_name: icon_name, peek: reason %>
       <% end %>
     </ol>
+    <% if heard %>
+      <ol class="entry-list intro-video-heard intro-video-move" style="--at: <%= heard[:found] %>s">
+        <% heard[:cards].each_with_index do |card, index| %>
+          <% color, icon_name = demo_kind(card[:kind]) %>
+          <%= render "faqs/demo_entry", card: card, color: color, icon_name: icon_name, peek: card[:peek],
+                move: { class: "intro-video-rise", at: (heard[:found] + index * 0.25).round(3) } %>
+        <% end %>
+      </ol>
+    <% end %>
   </div>
-</div>
+<% end %>

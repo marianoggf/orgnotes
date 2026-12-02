@@ -42,6 +42,17 @@ screens.
   `/merge-and-close` runs, before merging, take a short look: read the question titles in `faqs.show.questions`
   against `git diff --stat origin/main...HEAD`, and only open an answer whose topic the diff touches. Fix what
   it now gets wrong, or say in one line that nothing needed changing.
+- The introductory video on the FAQ's welcome (`IntroVideo`, decision 71) follows the app. Most of its scenes are the
+  questions' own demos, so a change to a demo changes the video. Each demo follows the voice through
+  `IntroVideo::CUES`, in the percents its keyframes count in: a change to those keyframes changes its percents
+  there too. A change that makes what
+  its voice says wrong or incomplete (`faqs.show.video.scenes` in `config/locales/es.yml`) fixes the sentence in the
+  same branch and records the voice again with `bin/rails intro_video:record` (it uses `elevenlabs.api_key` in the
+  credentials, and ffmpeg to put the music under the voice), committing the new `lib/intro_video/voice.mp3`,
+  `app/assets/audio/intro_video.mp3` and `config/intro_video.json`. A change to the music or its volume
+  (`lib/intro_video/music.mp3`, `IntroVideo::MUSIC_VOLUME`) needs only `bin/rails intro_video:mix`. The tests fail
+  while the recording and the locale differ, or when a scene hangs a move on a word it no longer says. When
+  `/merge-and-close` runs, before merging, read `faqs.show.video.scenes` against the diff as the FAQ is read.
 - The CSV download of a company (decision 62) follows the database. A change to organizations, topics, kinds or
   blocks (a new block type, a new or renamed key in a block's `content`) updates the CSV's columns or how that block
   turns into text, and its tests, in the same branch, so the download never drops or garbles data.

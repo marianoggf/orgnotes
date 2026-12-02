@@ -1,11 +1,12 @@
 <%# Undo bringing a part back, played in CSS on a copy of the card form's look (decision 55): the pointer goes to a
     part, its × takes it away, and Deshacer, in the top row, puts it back. It loops; with reduced motion it stays at
-    the card with the part back. %>
+    the card with the part back. The data-cursor marks are for the introductory video's pointer (faqs/_intro_video): how far into the loop it is
+    on each thing the demo presses. %>
 <% demo = "faqs.show.questions.recover.demo" %>
 <% person = t("#{demo}.person") %>
 <div class="faq-demo faq-demo-recover" aria-hidden="true">
   <div class="faq-demo-top history">
-    <span class="undo-redo"><span class="faq-demo-undo"><%= icon(:undo) %></span><span class="faq-demo-redo"><%= icon(:redo) %></span></span>
+    <span class="undo-redo"><span class="faq-demo-undo" data-cursor="38%"><%= icon(:undo) %></span><span class="faq-demo-redo"><%= icon(:redo) %></span></span>
   </div>
   <div class="card section builder">
     <span class="kind-button" style="--kind: #6b6b66"><%= t("#{demo}.kind") %><%= icon(:down) %></span>
@@ -19,7 +20,7 @@
           <div class="part">
             <span class="part-grip"><%= icon(:grip) %></span>
             <div class="part-text"><%= t("#{demo}.text") %></div>
-            <span class="part-remove"><%= icon(:remove) %></span>
+            <span class="part-remove" data-cursor="11%~ 16%"><%= icon(:remove) %></span>
           </div>
         </div>
       </div>

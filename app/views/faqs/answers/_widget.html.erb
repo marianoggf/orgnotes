@@ -1,8 +1,12 @@
 <%# The assistant's widget, played in CSS on a copy of its look (decision 55): the round button is pressed, the panel
     opens, a question is typed and sent, the dots show while it thinks, and its answer arrives naming the card it read.
-    Then the button closes it. It loops; with reduced motion it stays open at the answer. %>
+    Then the button closes it. It loops; with reduced motion it stays open at the answer. The data-cursor marks are for the introductory video's pointer (faqs/_intro_video): how far into the loop it is
+    on each thing the demo presses. %>
+<%# The video gives it its own question, answer and company, for the voice says what is asked. %>
 <% demo = "faqs.show.questions.widget.demo" %>
-<% question = t("#{demo}.question") %>
+<% question = local_assigns.fetch(:question) { t("#{demo}.question") } %>
+<% answer = local_assigns.fetch(:answer) { t("#{demo}.answer") } %>
+<% organization = local_assigns.fetch(:organization) { t("#{demo}.organization") } %>
 <div class="faq-demo faq-demo-widget" aria-hidden="true">
   <div class="ai faq-demo-ai">
     <section class="ai-panel">
@@ -11,20 +15,20 @@
         <div class="ai-msg ai-me"><%= question %></div>
         <div class="faq-demo-reply">
           <span class="ai-typing"><i></i><i></i><i></i></span>
-          <div class="ai-msg ai-it"><%= t("#{demo}.answer") %></div>
+          <div class="ai-msg ai-it"><%= answer %></div>
         </div>
       </div>
       <div class="ai-bar">
         <div class="ai-field">
           <span class="ai-field-badge"><%= icon(:spark) %></span>
           <span class="faq-demo-input">
-            <span class="faq-demo-placeholder"><%= t("assistant.ask_placeholder", organization: t("#{demo}.organization")) %></span>
+            <span class="faq-demo-placeholder"><%= t("assistant.ask_placeholder", organization: organization) %></span>
             <span class="faq-demo-ask" style="--chars: <%= question.length %>"><%= question %></span>
           </span>
           <span class="ai-field-mic"><%= icon(:mic) %><%= icon(:stop) %></span>
         </div>
       </div>
     </section>
-    <span class="ai-launcher"><span class="ai-chat"><%= icon(:spark) %></span><span class="ai-x"><%= icon(:remove) %></span></span>
+    <span class="ai-launcher" data-cursor="5.5% 84.5%"><span class="ai-chat"><%= icon(:spark) %></span><span class="ai-x"><%= icon(:remove) %></span></span>
   </div>
 </div>

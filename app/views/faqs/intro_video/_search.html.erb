@@ -1,0 +1,16 @@
+<%# The search: the demo of its question, asking what the voice asks. Before it, while the voice says how many cards
+    there will be, cards pile up at the end of the list, faster and faster until they can't be read, and the page
+    scrolls down after them; before "por suerte" it scrolls back up to the search's box. After the demo's own
+    search, the same asked aloud: the microphone is pressed, what the voice says is written in the box as it is
+    said, and the search finds two other cards. The page scrolls inside a window as tall as the stage has room for
+    (.intro-video-scroll). %>
+<% from, to, back = scene.at("tiempo"), scene.at("ellas$"), scene.at("suerte-0.3") %>
+<% more = t("faqs.show.video.cards.existing") %>
+<% flood = 70.times.map { |index| [ more[index % more.size], (from + (to - from) * (index / 70.0)**0.5).round(3) ] } %>
+<% heard = { press: scene.at("micrófono#2"), stop: scene.at("luis$+0.3"), found: scene.at("encontrar#3"),
+     words: scene.said("buscame#2", "luis"), cards: t("faqs.show.video.search.heard") } %>
+<div class="intro-video-scroll" style="--at: <%= from %>s; --for: <%= (back - from).round(3) %>s; --back: <%= back %>s">
+  <div>
+    <%= render "faqs/answers/search", demo: "faqs.show.video.search", flood: flood, heard: heard %>
+  </div>
+</div>
