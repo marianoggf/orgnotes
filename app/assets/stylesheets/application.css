@@ -1360,13 +1360,14 @@ html:has(.modal[open]) { overflow: hidden; }
 }
 
 /* ---------- signing in ----------
-   One quiet centred card: a lock, "Entrar", who it's for, and Google's button (dark and rounded, with its "G"). */
+   One quiet centred card: a lock, "Ingresar", and Google's button (dark and rounded, with its "G"). */
 .sign-in { max-width: 420px; margin: 14vh auto 0; padding: 36px 32px; text-align: center; }
 .sign-in-lock {
   display: grid; place-items: center; width: 44px; height: 44px; margin: 0 auto 16px; border-radius: 999px;
   background: var(--accent-soft); color: var(--accent);
 }
 .sign-in-lock .t-ico { width: 20px; height: 20px; }
+.sign-in h1 { margin-bottom: 26px; }
 .sign-in-sub { margin: 6px 0 26px; color: var(--muted); }
 .sign-in .note { margin: 0 0 18px; color: var(--muted); }
 .sign-in .note.alert { color: #b3261e; }

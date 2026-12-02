@@ -405,7 +405,8 @@ to the prototype and to the sections above.
 - **The sign-in page** is one quiet centred card (option 9, "Private", picked from a page of alternatives): a small
   lock in a soft accent circle, "Entrar", and a muted "Solo para la familia" under it, then the full-width dark
   rounded "Entrar con Google" button with the Google "G". It says who the app is for rather than greeting, since
-  nobody is known yet. The tab keeps "Entrar · Empresas". Until the Google client is in the credentials it says so
+  nobody is known yet. The tab keeps "Entrar · Empresas". Since MAR-62 it says "Ingresar" (the tab too), and
+  "Solo para la familia" is gone: the lock says it is private on its own. Until the Google client is in the credentials it says so
   in one muted line instead of showing the button.
 - **Signing in locally** uses OmniAuth's own developer strategy, registered in development only: the sign-in page
   shows a second button, "Entrar como marianoggf@gmail.com (desarrollo)", which goes through the same callback and

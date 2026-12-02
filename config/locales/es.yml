@@ -77,8 +77,7 @@ es:
 
   sessions:
     new:
-      title: Entrar
-      private: Solo para la familia
+      title: Ingresar
       google: Entrar con Google
       not_configured: Todavía no se puede entrar con Google. Falta configurarlo.
       failed: No se pudo entrar con Google. Probá de nuevo.
