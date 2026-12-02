@@ -1,0 +1,68 @@
+<%# Editing a card, and its history: the card the second scene added, on its page. Editar is pressed and the form
+    slides in, as the app's pages do; its text is picked and written again, and the form says it saved. Back on the
+    card, which reads the new text, the clock is pressed and the history opens on the version before, with the text
+    as it was. A loop as the questions' demos are, played once: it follows the voice (IntroVideo::CUES), and the
+    data-cursor marks say how far into it the pointer is on each thing it presses. %>
+<% card = "faqs.show.questions.cards.demo" %>
+<% words = "faqs.show.video.edit" %>
+<% title, person, role, was, now = t("#{card}.title"), t("#{card}.person"), t("#{card}.role"), t("#{card}.text"), t("#{words}.text") %>
+<% people = [ { name: person, role: role } ] %>
+<div class="faq-demo intro-video-edit" aria-hidden="true">
+  <div class="faq-demo-scenes">
+    <div class="show intro-video-edit-card">
+      <%= render "faqs/demo_card", organization: @organizations.first&.name, title: title, person: person, role: role,
+            cursor: { history: "54%", edit: "8%~ 10%" },
+            updated: tag.span(safe_join([ t("ago.days", count: 3), t("ago.today") ].map { |ago| tag.span(t("topics.show.updated", ago: ago)) }), class: "intro-video-swap"),
+            text: tag.span(safe_join([ tag.span(was), tag.span(now) ]), class: "intro-video-swap") %>
+    </div>
+    <div class="intro-video-edit-form">
+      <div class="faq-demo-top history">
+        <span class="saved-at"><%= t("topics.history.saved_at", time: t("#{words}.versions").first.split.last) %></span>
+        <span class="undo-redo"><span class="faq-demo-undo"><%= icon(:undo) %></span><span><%= icon(:redo) %></span></span>
+      </div>
+      <div class="card section builder">
+        <span class="kind-button" style="--kind: #9c5b2e"><%= t("#{card}.kind") %><%= icon(:down) %></span>
+        <div class="card-name"><%= title %></div>
+        <div class="parts">
+          <div class="part">
+            <div class="line"><span class="monogram line-av"><%= initials_for(person) %></span><span class="faq-demo-name"><%= person %></span><span class="faq-demo-role"><%= role %></span></div>
+          </div>
+          <div class="part intro-video-edit-text" data-cursor="18%" data-cursor-x="0.7">
+            <div class="part-text intro-video-swap"><span><%= was %></span><span class="faq-demo-ask" style="--chars: <%= now.length %>"><%= now %></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="faq-demo-backdrop"></div>
+  <div class="modal faq-demo-modal intro-video-history">
+    <div class="modal-head">
+      <span class="modal-title"><%= t("topics.versions.title") %></span>
+      <span class="modal-close"><%= close_icon %></span>
+    </div>
+    <div class="modal-body versions">
+      <ul class="version-list">
+        <% t("#{words}.versions").each_with_index do |saved, index| %>
+          <li>
+            <%= tag.span class: "version-row", aria: { pressed: index == 1 }, data: { cursor: ("70%~" if index == 1), cursor_x: 0.85 } do %>
+              <span class="version-when"><%= saved %></span>
+              <span class="version-title"><%= title %></span>
+              <% if index.zero? %><span class="version-now"><%= t("topics.versions.current") %></span><% end %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+      <div class="version-panes">
+        <section class="card version-pane">
+          <h3><%= title %></h3>
+          <div class="card-part"><%= render "faqs/answers/anatomy/people", content: people %></div>
+          <div class="card-part"><%= render "faqs/answers/anatomy/text", content: tag.mark(was) %></div>
+        </section>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <span class="btn"><%= t("topics.edit.cancel") %></span>
+      <span class="btn primary"><%= t("topics.versions.restore") %></span>
+    </div>
+  </div>
+</div>

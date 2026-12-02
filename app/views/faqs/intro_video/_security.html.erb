@@ -1,0 +1,39 @@
+<%# How safe all this is. A padlock first, open while the voice says what may worry, which shuts at "preocuparte"
+    and stays behind, faint, when the pile starts. Then the security measures of the question about who sees it,
+    each a small card, thrown one over the other while the voice says how many there are, from "medidas" to
+    "lamentar". Where each lands and how it
+    leans comes from its place in the list, so the pile is the same every time. Then, as the voice says where to
+    read more, the pile dims and the list of questions of this page shows over it, as its sidebar has it, and
+    grows towards its end, where that question is: the pointer goes on it and presses it. Nothing opens; the
+    scene ends there. %>
+<% measures = t("faqs.show.questions.privacy.measures") %>
+<% from, to = scene.at("medidas"), scene.at("lamentar") %>
+<% shows, zooms, hovers, presses = scene.at("info"), scene.at("buscá"), scene.at("seguridad#2"), scene.at("frecuentes") %>
+<div class="intro-video-pile">
+  <div class="intro-video-lock" style="--at: <%= from %>s; --shuts: <%= scene.at("preocuparte") %>s">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11V8a4 4 0 0 1 8 0v3"/><rect x="5" y="11" width="14" height="9" rx="2"/></svg>
+  </div>
+  <ul class="intro-video-move intro-video-dim" style="--at: <%= shows %>s">
+    <% measures.each_with_index do |measure, index| %>
+      <% at = (from + (to - from) * index / (measures.size - 1)).round(3) %>
+      <li class="intro-video-move intro-video-pop"
+          style="--at: <%= at %>s; --x: <%= (index * 0.37 % 1).round(2) %>; --y: <%= ((index * 0.61 + 0.15) % 1).round(2) %>; --tilt: <%= index * 7 % 13 - 6 %>deg">
+        <span class="faq-check"><%= icon(:check) %></span>
+        <span><b><%= measure[:title] %></b><span><%= measure[:text] %></span></span>
+      </li>
+    <% end %>
+  </ul>
+  <div class="card intro-video-side" style="--at: <%= shows %>s; --zooms: <%= zooms %>s">
+    <span class="faq-link on"><%= t("faqs.show.welcome.label") %></span>
+    <% t("faqs.show.questions").each do |key, question| %>
+      <% if key == :privacy %>
+        <span class="intro-video-move intro-video-press" style="--at: <%= presses %>s">
+          <%= tag.span question[:question], class: "faq-link intro-video-move intro-video-hover", style: "--at: #{hovers}s",
+                data: { cursor: "#{hovers}~ #{presses}" } %>
+        </span>
+      <% else %>
+        <span class="faq-link"><%= question[:question] %></span>
+      <% end %>
+    <% end %>
+  </div>
+</div>

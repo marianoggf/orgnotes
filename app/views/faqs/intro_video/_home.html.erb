@@ -1,0 +1,5 @@
+<%# The home page, with the companies as it lists them. It is looked at for a moment before the voice says what it is
+    (IntroVideo::WAITS). When the voice is done the pointer goes to the first company and presses it, and the next
+    scene slides in as that company's page does. %>
+<%= render "faqs/intro_video/companies", scene: scene, rise: "", hover: scene.at("$"),
+      cursor: "#{scene.at("$")}~ #{(scene.length - 0.15).round(3)}" %>
