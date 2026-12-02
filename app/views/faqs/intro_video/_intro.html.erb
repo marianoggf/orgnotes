@@ -4,7 +4,7 @@
     as the voice says where it all could be, every picture goes into it. The pictures of other products are drawn
     here, plain, to be told apart: none is the product's own logo. The app's icon has no name under it: it has none yet.
     Then the icon goes up, out of the way, and one of the family asks it, as she would ask a group: she shows just
-    before "preguntar", her question beside her at it, her mouth moving while it shows. The assistant thinks, and
+    before "preguntás", her question beside her at it, her mouth moving while it shows. The assistant thinks, and
     answers in its own colours when the voice is done, and the answer stays to be read (IntroVideo::LINGERS). %>
 <% things = {
      paper: [ 12, 20, "papel", '<rect x="13" y="8" width="22" height="32" rx="3" fill="#fff" stroke="#c9c9c2" stroke-width="1.5"/><path d="M18 17h12M18 23h12M18 29h8" stroke="#b5b5ad" stroke-width="2" stroke-linecap="round"/>' ],
@@ -42,7 +42,7 @@
       </g>
     </svg>
   </span>
-  <% asks, answers = scene.at("preguntar"), scene.at("$+0.3") %>
+  <% asks, answers = scene.at("preguntás"), scene.at("$+0.3") %>
   <div class="intro-video-chat">
     <span class="intro-video-asker" style="--at: <%= (asks - 0.3).round(3) %>s">
       <%= render "faqs/intro_video/woman", talks: [ asks, 1.6 ] %>

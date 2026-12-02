@@ -19,8 +19,8 @@ for recording the voice again.
    around the frame, each with its name: papers, Word, Excel, a PDF, WhatsApp, a mail, binders and a head. The one
    the voice names grows and shrinks back as it is named. A square with mountains and a condor, with no name under
    it, shows in the middle before "ahora", and at "ahora podría estar acá" every picture goes into it. Right after
-   "acá" it goes up and gets smaller. Just before "preguntar" a drawn woman in a circle shows on the left (long
-   light-brown hair with bangs, a blue, violet and pink scarf), and at "preguntar" a white bubble beside her asks
+   "acá" it goes up and gets smaller. Just before "preguntás" a drawn woman in a circle shows on the left (long
+   light-brown hair with bangs, a blue, violet and pink scarf), and at "preguntás" a white bubble beside her asks
    "¿Qué era el edificio de Construcenter?", her mouth moving for a moment. Three dots show on the right, and when
    the voice ends they give way to the answer in a blue-violet bubble, "El de Colón y Brown, en Bahía Blanca…",
    which stays some six seconds before the next scene. No arrow yet.

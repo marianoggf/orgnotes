@@ -1893,7 +1893,7 @@ The comparison is in `docs/hosting.html`.
   **Picked 1, "Capsule to pills"**, picked from 4 proposals: the capsule is 35px tall on every page, with a 2px rim
   around a 31px ? and a 31px avatar. The avatar alone (the frequent questions' page) stays 36px.
 
-## 76. The intro video loses its undo scene and some words, ends its first scene on a question, and is just under four minutes and twenty seconds
+## 76. The intro video loses its undo scene and some words, ends its first scene on a question, and is just over four minutes and twenty seconds
 
 > "Que me recomendarías recortar del video, sobre todo si hay algo repetitivo?" Then, with the script edited in a
 > local page: "lo de deshacer directamente borralo. Solo confunde".
@@ -1913,11 +1913,13 @@ The comparison is in `docs/hosting.html`.
   de nosotros".
 - **The first scene ends on one of the family asking the app**, the third of five endings proposed in a local page
   ("Una charla, como en WhatsApp"), as a nod to the "miles de grupos de WhatsApp": the same chat, now with an
-  answer. The voice adds one sentence, "Y en vez de preguntar en el grupo, le preguntás a la app."
+  answer. The voice adds one sentence, "Y lo mejor: le preguntás lo que quieras, y te contesta." (> "Y lo mejor:
+  le preguntás lo que quieras, y te contesta. Usá eso."). It replaced "Y en vez de preguntar en el grupo,
+  le preguntás a la app.", which he turned down after seeing ten proposals.
   - Right after "acá" the app's icon goes up and shrinks (to 20% of the frame's height, ×0.62, in 0.7 s), to leave
     room below.
   - **The woman asking** is drawn in a circle from a photo he gave: long light-brown hair with bangs, a smile, a
-    blue, violet and pink scarf, a dark top (`faqs/intro_video/_woman`). She shows just before "preguntar" and her
+    blue, violet and pink scarf, a dark top (`faqs/intro_video/_woman`). She shows just before "preguntás" and her
     white bubble at it, and her mouth moves while it shows, a second and a half.
   - **The chat**: three dots, the assistant thinking, from 0.8 s after the question until the answer, which comes
     0.3 s after the voice ends in a bubble on the right with the assistant's gradient (decision 23). The scene stays

@@ -49,7 +49,7 @@ class IntroVideo
     # (67 to 82), "Guardada" lit (84), and Publicar (89), which opens the card, published (91).
     "cards" => { "" => 0, "tocás" => 4, "agregar#2" => 9, "agregar#2+0.75" => 13.2, "título-0.4" => 15.5, "título" => 16,
       "título+1.3" => 25, "título+1.7" => 28, "texto" => 29.5, "texto+0.4" => 34, "lista$" => 42, "personas" => 45.5,
-      "personas+0.5" => 50, "fechas" => 62, "fechas+0.3" => 65, "fechas+0.5" => 67, "fotos$" => 78, "fotos$+0.2" => 82,
+      "personas+0.5" => 50, "fechas" => 62, "fechas+0.3" => 65, "fechas+0.5" => 67, "fotos$" => 78, "guarda-0.1" => 82,
       "guarda" => 84, "nadie" => 85, "tocás#2" => 86, "publicar" => 89, "publicar+0.3" => 91, "publicar+0.7" => 93, "$" => 96 },
     # The instruction is typed while the voice says what can be asked (4.5 to 17.5) and sent (20), the assistant
     # writes (24.5 to 44), a task is ticked (60) and another typed by hand (65 to 76), and it saves itself (82.5).
