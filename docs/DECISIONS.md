@@ -2014,6 +2014,24 @@ PIN of its own.
 - **His words close the sign**, in the muted grey of "Los quiero.", 15px, at most 40 characters a line. They are
   only on the sign, so the voice was not recorded again.
 
+## 79. Every version keeps who saved it, shown nowhere yet
+
+[MAR-67](https://linear.app/marianoggf/issue/MAR-67): "Que se guarde el usuario que creó la tarjeta y editó la
+tarjeta." The creator was already kept (decisions 58 and 65); who edited it was not (decision 42 left it out). Of the
+ticket's open questions, the answers picked:
+
+- **Each version keeps its author**, not only the card its last editor: the history can show who made each one. The
+  card's editor is its last version's author, the one undo, redo and "Volver a esta versión" leave it on: those
+  only move the card between versions, so they make no author of their own.
+- **The assistant's and the connector's versions are in the name of whoever asked**, as the connector's cards
+  already were. A proposal accepted is the version of whoever accepted it.
+- **What came before stays blank**: versions from before this, and the card as it was when a card from before gets
+  its first version, have no author. Nothing is filled in by hand. A user who leaves leaves their versions without
+  one, as their published cards are left without a creator.
+- **Only kept for now**: nothing in the app shows it until where and how is picked from a page of alternatives.
+  The CSV gets an "Editada por" column after "Creada por" (decision 62), and the connector's cards an `edited_by`
+  beside `created_by`.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

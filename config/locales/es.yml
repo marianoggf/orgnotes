@@ -74,6 +74,7 @@ es:
       created: Creada
       updated: Actualizada
       created_by: Creada por
+      edited_by: Editada por
 
   sessions:
     new:

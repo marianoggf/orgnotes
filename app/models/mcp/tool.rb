@@ -74,6 +74,7 @@ class MCP::Tool
       {
         card_id: topic.id, organization_id: topic.organization.slug, organization: topic.organization.name, title: topic.title,
         kind: topic.kind.name, published: topic.published?, **(topic.creator ? { created_by: topic.creator.name } : {}),
+        **(topic.editor ? { edited_by: topic.editor.name } : {}),
         updated: topic.updated_at.to_date.iso8601, url: card_url(topic),
         blocks: topic.blocks.map { |block| { block_id: block.id, **block.to_assistant } }
       }

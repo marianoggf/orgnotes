@@ -44,6 +44,15 @@ class UserTest < ActiveSupport::TestCase
     assert_nil topics(:shed).reload.creator
   end
 
+  test "leaving leaves their versions without an author" do
+    topics(:papers).keep_version(user: users(:ana))
+    version = topics(:papers).versions.last
+
+    users(:ana).destroy
+
+    assert_nil version.reload.user
+  end
+
   test "the PIN is four numbers, typed twice the same, and only its hash is kept" do
     user = users(:ana)
 

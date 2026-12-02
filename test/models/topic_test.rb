@@ -99,6 +99,20 @@ class TopicTest < ActiveSupport::TestCase
     assert_equal "Vez 21", topics(:about).versions.last.title
   end
 
+  test "each version is whoever saved it, the card as it was before its first one nobody's, and undo moves its editor" do
+    draft = topics(:papers).edit_draft
+    Current.set(user: users(:ana)) { draft.update!(title: "Uno") && draft.save_card }
+    Current.set(user: users(:mariano)) { draft.update!(title: "Dos") && draft.save_card }
+
+    assert_equal [ nil, users(:ana), users(:mariano) ], topics(:papers).versions.map(&:user)
+    assert_equal users(:mariano), topics(:papers).editor
+
+    Current.set(user: users(:mariano)) { draft.undo }
+
+    assert_equal users(:ana), topics(:papers).reload.editor, "undo makes no version of its own: the card is Ana's again"
+    assert_nil topics(:about).editor, "a card from before versions had an author has no editor"
+  end
+
   test "undo takes the card and the draft back a version, saving what wasn't saved first, and redo comes back" do
     draft = topics(:papers).edit_draft
     draft.update!(title: "Uno")

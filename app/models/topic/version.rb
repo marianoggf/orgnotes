@@ -7,6 +7,9 @@ class Topic::Version < ApplicationRecord
   belongs_to :topic
   # Versions kept before cards had kinds have none: going back to one leaves the kind as it is.
   belongs_to :kind, optional: true
+  # Who saved it, the assistant's and the connector's versions in the name of whoever asked. Versions from before have
+  # none, and a user who leaves leaves theirs without one.
+  belongs_to :user, optional: true
   has_many_attached :files
 
   scope :active, -> { where(undone: false) }
