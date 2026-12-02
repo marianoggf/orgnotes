@@ -22,6 +22,12 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".me-menu a.me-item:nth-of-type(2)[href='#{faq_path}']", /Preguntas frecuentes/
   end
 
+  test "leaving a page closes the menu, so the next page never shows it open behind it" do
+    get settings_url
+
+    assert_select ".me[data-action~='turbo:visit@document->menu#close']"
+  end
+
   test "a picture is uploaded and shows instead of the initials, and the initials take its place again" do
     patch settings_url, params: { user: { avatar: fixture_file_upload("photo.jpg", "image/jpeg") } }
 

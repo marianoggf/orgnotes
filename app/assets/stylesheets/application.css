@@ -1430,6 +1430,9 @@ html:has(.modal[open]) { overflow: hidden; }
   animation: none; mix-blend-mode: normal; animation-duration: var(--slide); animation-timing-function: var(--slide-ease);
   animation-fill-mode: forwards;
 }
+/* A change of page that doesn't slide (settings) shows only the new page: the leaving one, still in the transition's
+   picture for a frame, showed through under it. */
+:root:not([data-slide])::view-transition-old(page), :root:not([data-slide])::view-transition-old(page-foot) { display: none; }
 [data-slide=in]::view-transition-old(page), [data-slide=in]::view-transition-old(page-foot) { animation-name: slide-out-left; }
 [data-slide=in]::view-transition-new(page), [data-slide=in]::view-transition-new(page-foot) {
   animation-name: slide-in-from-right;
