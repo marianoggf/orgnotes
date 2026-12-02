@@ -194,6 +194,7 @@ class MCP::ServerTest < ActiveSupport::TestCase
     assert_match %(href="http://orgnotes.test/organizations/#{organizations(:bosque).to_param}">← Bosque SAS), list
     text = shown.dig(:content, 0, :text)
     assert_match "word for word:\n\n¿Lo sumo a una de estas o hago una tarjeta nueva? También podés abrir una ahí arriba y cambiarla vos.", text
+    assert_match "If they haven't said yet what they want to add, end it with: \"Y contame qué querés agregar.\"", text
     assert_match "Write nothing until they answer.", text
 
     assert_no_match "← ", call("show_cards", cards: [ { card_id: topics(:shed).id, reason: "Galpón" }, { card_id: topics(:about).id, reason: "Campo" } ]).dig(:structuredContent, :list_html)

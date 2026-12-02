@@ -9,7 +9,8 @@ class MCP::Tools::ShowCards < MCP::Tool
       name: name, title: I18n.t("mcp.tools.#{name}"),
       description: "Show the user, in the chat and as the app lists them, the cards related to what they want to note down, " \
         "each with why it's related, so they choose: add to one of them, or make a new one. Use it before writing whenever " \
-        "existing cards are about the same thing, instead of picking one yourself.",
+        "existing cards are about the same thing, instead of picking one yourself, also when the user hasn't said yet what they " \
+        "want to add: show the cards first.",
       inputSchema: {
         type: "object", additionalProperties: false, required: %w[ cards ],
         properties: {
@@ -41,7 +42,8 @@ class MCP::Tools::ShowCards < MCP::Tool
         "#{found.map { |topic, _| "\"#{topic.title}\" (#{topic.id})" }.join(", ")}. The user can open one there and change it " \
         "themselves, or press \"+ Agregar tarjeta\" to ask you for a new one. Your whole answer to the user, word for word:\n\n" \
         "¿Lo sumo a #{found.size == 1 ? "esta tarjeta" : "una de estas"} o hago una tarjeta nueva? También podés abrir " \
-        "#{found.size == 1 ? "la tarjeta" : "una"} ahí arriba y cambiarla vos.\n\nWrite nothing until they answer.",
+        "#{found.size == 1 ? "la tarjeta" : "una"} ahí arriba y cambiarla vos.\n\nIf they haven't said yet what they want to " \
+        "add, end it with: \"Y contame qué querés agregar.\"\n\nWrite nothing until they answer.",
       structuredContent: { list_html: html, cards: found.map { |topic, reason| { card_id: topic.id, title: topic.title, reason: reason } } } }
   end
 

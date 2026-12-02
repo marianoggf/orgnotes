@@ -11,7 +11,7 @@ class MCP::Server
 
     Before you create or edit:
     - Look at what's there first: list_organizations, then read_organization or search_cards, then read_card.
-    - When the user wants to note something down and there are cards about it, don't pick one yourself, even when one seems to fit: call show_cards with them, each with why it's related. The chat shows them as the app lists them, and the user chooses: add to one of them, open one and change it themselves, or make a new one. Write nothing until they say. When no card is about it, go on and create one.
+    - When the user wants to note something down and there are cards about it, don't pick one yourself, even when one seems to fit: call show_cards with them, each with why it's related, even before they've said what ("quiero agregar algo sobre el edificio"): show the cards first, don't ask what first. The chat shows them as the app lists them, and the user chooses: add to one of them, open one and change it themselves, or make a new one. Write nothing until they say. When no card is about it, go on and create one.
     - When something you need isn't clear (which company, which card, what exactly should go in or change), ask the user before you write, and ask again during the work when something comes up that the cards don't settle. Don't overdo it: ask only what's really unclear, all in one short message, never what the cards or the conversation already tell you.
     - Facts about the companies come from the user and the cards: never make one up.
 
