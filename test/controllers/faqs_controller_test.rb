@@ -104,7 +104,8 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".faq-panel[data-id='cards']" do
       assert_select ".faq-kinds .kind-pill", Kind.count
-      assert_select ".faq-kinds .kind-pill", kinds(:general).name
+      assert_select ".faq-kinds .kind-pill", /\AGeneral/
+      assert_select ".faq-kinds .kind-pill > .kind-tip", kinds(:general).description
       assert_select ".faq-parts li", Block::TYPES.size
       assert_select ".faq-parts li b", "Tareas"
       assert_select ".faq-anatomy-card .faq-anatomy-part", Block::TYPES.size
@@ -330,14 +331,14 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     search = IntroVideo.new.scenes.index_by(&:key)["search"]
     assert_operator cards.size, :>=, 7
     assert_select ".intro-video-scene" do |scenes|
-      assert_equal cards.first(7).pluck(:title), css_select(scenes[2], ".faq-demo-page .entry-link").map(&:text)
+      assert_equal cards.first(7).pluck(:title), css_select(scenes[2], ".faq-demo-page .entry-name").map(&:text)
       assert_select scenes[6], ".intro-video-scroll[style*='--at: #{search.at("tiempo")}s'][style*='--back: #{search.at("suerte-0.3")}s'] > div > .faq-demo-search", 1
       assert_select scenes[6], ".faq-demo-all .entry.intro-video-move.intro-video-grow[style^='--at: ']", 70
       times = css_select(scenes[6], ".faq-demo-all .intro-video-grow").map { |entry| entry["style"][/[\d.]+/].to_f }
       assert_operator times.last - times[-2], :<, (times[1] - times[0]) / 5, "faster and faster"
       assert_select scenes[6], ".faq-demo-all .entry[data-cursor]", false, "the pointer doesn't wander over a list that scrolls away"
     end
-    assert_select ".faq-panel[data-id=cards] .faq-demo-page .entry-link", I18n.t("faqs.show.questions.cards.demo.existing").size
+    assert_select ".faq-panel[data-id=cards] .faq-demo-page .entry-name", I18n.t("faqs.show.questions.cards.demo.existing").size
     assert_select ".faq-panel[data-id=search] .intro-video-grow, .faq-panel[data-id=search] .intro-video-scroll", false
   end
 
@@ -356,7 +357,7 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       assert_equal "Luis", words.last.text, "without the quotes or the comma around it"
       assert_equal "--at: #{search.at("buscame#2")}s", words.first["style"]
       assert_equal "--at: #{search.at("luis")}s", words.last["style"]
-      assert_equal heard.pluck(:title), css_select(scenes[6], ".intro-video-heard .entry-link").map(&:text)
+      assert_equal heard.pluck(:title), css_select(scenes[6], ".intro-video-heard .entry-name").map(&:text)
       assert_select scenes[6], ".intro-video-heard .entry.intro-video-rise .entry-peek", heard.first[:peek]
     end
     assert_select ".faq-panel[data-id=search] .intro-video-aloud, .faq-panel[data-id=search] .ai-field-live, .faq-panel[data-id=search] .intro-video-heard", false
@@ -371,7 +372,7 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     words = I18n.t("faqs.show.video")
     assert_select ".intro-video-scene" do |scenes|
       assert_select scenes[10], ".faq-demo-screen > .faq-demo-over .intro-video-company b", Organization.alphabetically.first.name
-      assert_select scenes[10], ".faq-demo-screen > .faq-demo-over .entry-link", words.dig(:search, :cards).size
+      assert_select scenes[10], ".faq-demo-screen > .faq-demo-over .entry-name", words.dig(:search, :cards).size
       assert_select scenes[10], ".faq-demo-box .faq-demo-ask", words.dig(:feedback, :idea)
       assert_select scenes[10], ".intro-video-desk > .faq-demo-contanos + .intro-video-reader.intro-video-move[style*='--walks: '][style*='--throws: '] svg .intro-video-sheet", 1,
         "who gets the idea, with it in his hands"
@@ -403,9 +404,9 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     words = I18n.t("faqs.show.video")
     assert_select ".intro-video-scene" do |scenes|
       assert_select scenes[6], ".faq-demo-search .faq-demo-ask", words.dig(:search, :query)
-      assert_select scenes[6], ".faq-demo-all .entry:not(.intro-video-grow) .entry-link", words.dig(:search, :cards).size
+      assert_select scenes[6], ".faq-demo-all .entry:not(.intro-video-grow) .entry-name", words.dig(:search, :cards).size
       assert_select scenes[6], ".faq-demo-found .entry-peek", words.dig(:search, :reasons).first
-      assert_select scenes[7], ".intro-video-under > .entry-list .entry-link", words.dig(:search, :cards).size, "over the company's cards"
+      assert_select scenes[7], ".intro-video-under > .entry-list .entry-name", words.dig(:search, :cards).size, "over the company's cards"
       assert_select scenes[7], ".intro-video-under > .faq-demo-widget .ai-me", words.dig(:widget, :question)
       assert_select scenes[7], ".faq-demo-widget .ai-it", words.dig(:widget, :answer)
       assert_select scenes[7], ".faq-demo-widget .faq-demo-placeholder", "Preguntame sobre #{Organization.alphabetically.first.name}"

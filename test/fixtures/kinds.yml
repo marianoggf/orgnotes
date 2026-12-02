@@ -4,13 +4,16 @@ general:
   name: General
   color: "#6b6b66"
   icon: info
+  description: Lo básico de la empresa.
 
-news:
-  name: Novedades
-  color: "#b7791f"
-  icon: news
+staff:
+  name: Personal de empresa
+  color: "#c05621"
+  icon: badge
+  description: Quienes trabajan en la empresa.
 
 decisions:
   name: Decisiones
   color: "#b83280"
   icon: decision
+  description: Algo que hay que decidir o que ya se decidió.
