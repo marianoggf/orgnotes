@@ -625,21 +625,15 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 }
 @keyframes card-new { from { box-shadow: var(--shadow), 0 0 0 3px var(--h-bg); } }
 
-/* ---------- the AI's text field (shared/_ai_field): "Fainter shimmer", picked from 5 rounds of proposals ----------
-   The gradient sparkle badge, a pale blue-to-lilac tint fading out from it, and a faint sheen crossing it every
-   6 seconds. The organization's search and the card form's instructions both use it. */
+/* ---------- the AI's text field (shared/_ai_field): "Plain white" with "Smaller badge"'s tint, picked from 10 proposals
+   (decision 23, round 6). The gradient sparkle badge and a faint blue-to-lilac tint fading out from it by the middle,
+   still: nothing crosses it. The organization's search and the card form's instructions both use it. */
 .ai-field {
   position: relative; overflow: hidden; isolation: isolate; display: flex; align-items: flex-start; gap: 6px;
   padding: 6px; border: 1px solid #e1e1da; border-radius: 24px; box-shadow: 0 1px 2px rgba(0,0,0,.03);
-  background: linear-gradient(90deg, #edf1fc 0%, #f5f0fe 28%, var(--surface) 60%); transition: border-color .15s, box-shadow .3s;
+  background: linear-gradient(90deg, #f4f6fd 0%, #f9f7fe 25%, var(--surface) 50%); transition: border-color .15s, box-shadow .3s;
 }
 .ai-field:focus-within { border-color: var(--ai-violet); }
-.ai-field::before {
-  content: ""; position: absolute; inset: 0 auto 0 0; z-index: -1; width: 45%; pointer-events: none;
-  background: linear-gradient(100deg, transparent 0%, rgba(176,153,239,.11) 45%, rgba(99,135,217,.07) 60%, transparent 100%);
-  transform: translateX(-110%); animation: ai-field-sheen 6s ease-in-out infinite;
-}
-@keyframes ai-field-sheen { 0% { transform: translateX(-110%); } 40%, 100% { transform: translateX(240%); } }
 .ai-field-badge {
   flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; background: var(--ai-mix);
 }
@@ -652,9 +646,8 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
   white-space: pre-wrap; overflow-wrap: anywhere;
 }
 .ai-field textarea::placeholder { color: var(--faint); opacity: 1; }
-/* While the assistant works on it, the sheen speeds up, the badge breathes and its sparkle turns into a spinner. */
+/* While the assistant works on it, the field gets a lilac ring, the badge breathes and its sparkle turns into a spinner. */
 .ai-field.working { border-color: #d6cff6; box-shadow: 0 0 0 4px rgba(176,153,239,.12); }
-.ai-field.working::before { animation-duration: 1.8s; }
 .ai-field.working .ai-field-badge { animation: ai-field-breathe 1.2s ease-in-out infinite; }
 /* What was sent stays in it, muted, until the answer comes. */
 .ai-field.working textarea { color: var(--muted); }
@@ -664,28 +657,28 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 }
 .ai-field.working .ai-field-badge .t-ico { display: none; }
 .ai-field.working .ai-field-spin { display: block; }
-/* Its × while it works, in the microphone's place: the same round button, to stop it. */
+/* Its × while it works, in the microphone's place: the same plain round button, to stop it. */
 .ai-field-stop {
   all: unset; box-sizing: border-box; flex: none; cursor: pointer; display: none; place-items: center;
-  width: 36px; height: 36px; border-radius: 999px; background: #f3f0fe; color: var(--ai-violet); transition: background .15s;
+  width: 36px; height: 36px; border-radius: 999px; color: var(--muted); transition: background .15s, color .15s;
 }
 .ai-field.working .ai-field-stop { display: grid; }
 .ai-field.working .ai-field-mic { display: none; }
-.ai-field-stop:hover { background: #e6e1fb; }
+.ai-field-stop:hover { background: var(--hover); color: var(--ai-violet); }
 .ai-field-stop:focus-visible { outline: 3px solid #e6e1fb; outline-offset: 1px; }
 .ai-field-stop .t-ico { width: 18px; height: 18px; stroke-width: 2.2; }
 @keyframes ai-field-breathe { 50% { box-shadow: 0 0 0 6px rgba(176,153,239,.22); } }
-@media (prefers-reduced-motion: reduce) { .ai-field::before, .ai-field-badge, .ai-field-spin { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .ai-field-badge, .ai-field-spin { animation: none !important; } }
 /* The microphone at its end ("Words arrive in colour", picked from 10 proposals, decision 28): a click turns it into a
-   stop with a small wave beside it, and what's heard is written in the field as it's said, each word arriving in
+   stop with a small wave beside it (a plain grey icon until then, the gradient while it listens), and what's heard is written in the field as it's said, each word arriving in
    the AI's gradient and settling into plain text. */
 .ai-field-mic {
   all: unset; box-sizing: border-box; flex: none; cursor: pointer; display: grid; place-items: center;
-  width: 36px; height: 36px; border-radius: 999px; background: #f3f0fe; color: var(--ai-violet);
+  width: 36px; height: 36px; border-radius: 999px; color: var(--faint);
   transition: background .15s, color .15s, opacity .15s;
 }
 .ai-field-mic[hidden] { display: none; }
-.ai-field-mic:hover { background: #e6e1fb; }
+.ai-field-mic:hover { background: var(--hover); color: var(--ai-violet); }
 .ai-field-mic:focus-visible { outline: 3px solid #e6e1fb; outline-offset: 1px; }
 .ai-field-mic .t-ico { width: 18px; height: 18px; }
 .ai-field-mic .t-ico:last-child { display: none; }
@@ -1052,7 +1045,7 @@ body:has(.proposal-page) .wrap { max-width: 1240px; }
    A chat widget, like Intercom's: a round button in the bottom-right corner opens a panel with the conversation
    (what you said on the right, its answers on the left) and, at its foot, a microphone, a place to type and a send
    button. You say what to add or change, it fills in the form, and you save. It wears the AI's colours, like the
-   topics' search box, without its sheen (decision 23). */
+   topics' search box (decision 23). */
 .builder-col { min-width: 0; }
 /* Instructions for the assistant under the card, and the bar under them: the step it's on while it works, or what
    went wrong, until the card is edited. Its answer isn't shown (decision 38). */
@@ -1497,7 +1490,7 @@ html:has(.modal[open]) { overflow: hidden; }
 }
 .faq-field {
   display: inline-flex; align-items: center; gap: 7px; vertical-align: 0; white-space: nowrap; padding: 1px 12px 1px 2px;
-  border-radius: 999px; border: 1px solid #e1e1da; background: linear-gradient(90deg, #edf1fc 0%, #f5f0fe 35%, var(--surface) 75%);
+  border-radius: 999px; border: 1px solid #e1e1da; background: linear-gradient(90deg, #f4f6fd 0%, #f9f7fe 30%, var(--surface) 62%);
   font-size: 13.5px; line-height: 1.6; color: var(--muted);
 }
 .faq-field i { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 999px; background: var(--ai-mix); }
@@ -2023,7 +2016,7 @@ html:has(.modal[open]) { overflow: hidden; }
 @keyframes faq-thumbs-ask { 0%, 9% { clip-path: inset(0 100% 0 0); } 20%, 49.99% { clip-path: inset(0); } 50%, 100% { clip-path: inset(0 100% 0 0); } }
 @keyframes faq-thumbs-send { 0%, 23%, 27%, 100% { transform: none; } 25% { transform: scale(.94); } }
 @media (prefers-reduced-motion: reduce) {
-  .faq-demo *, .faq-demo .ai-field::before { animation: none !important; }
+  .faq-demo * { animation: none !important; }
   .faq-demo .instruction-bar { display: none; }
 }
 /* The welcome opens under the home page's sky, at the same hour. */
@@ -2185,7 +2178,7 @@ html:has(.modal[open]) { overflow: hidden; }
 @keyframes intro-video-hush { to { flex: 0 0 0px; padding-inline: 0; opacity: 0; } }
 @keyframes intro-video-live { to { flex: 1 1 0px; padding: 0 6px; } }
 @keyframes intro-video-wave-on { 0%, 100% { width: 0; margin-right: 0; opacity: 0; } 1%, 99% { width: 27px; margin-right: 4px; opacity: 1; } }
-@keyframes intro-video-mic-on { 0%, 100% { background: #f3f0fe; color: var(--ai-violet); } 1%, 99% { background: var(--ai-mix); color: #fff; } }
+@keyframes intro-video-mic-on { 0%, 100% { background: transparent; color: var(--faint); } 1%, 99% { background: var(--ai-mix); color: #fff; } }
 @keyframes intro-video-on { 0%, 100% { opacity: 0; } 1%, 99% { opacity: 1; } }
 @keyframes intro-video-off { 0%, 100% { opacity: 1; } 1%, 99% { opacity: 0; } }
 @keyframes intro-video-gone { to { opacity: 0; visibility: hidden; } }

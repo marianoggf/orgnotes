@@ -510,6 +510,11 @@ before it:
   > "But more suble"
 - **Round 5** (10, calmer): **picked 2, "Fainter"**: the same sheen at half the strength, every 6 seconds. It stops
   for people who ask their system for reduced motion.
+- **Round 6** (10, `~/general/ai-field-alternatives`): > "siento que la estética del textfield para ai está medio
+  cargado". **Picked 1, "Plain white", with the tint of 8, "Smaller badge"**: the badge stays, the sheen goes, the
+  tint is half as strong and fades out by the middle, and the microphone (and the × that takes its place while the
+  assistant works) is a plain grey icon that turns violet on hover. Listening still turns the microphone into the
+  gradient, so the colour shows up when something is happening.
 
 The placeholder is "¿Qué tarjeta estás buscando?" (it was "¿Qué estás buscando?" until the microphone came in). The send arrow the options had is left out until AI search exists
 (decision 17 describes it): today the box only narrows the list as you type, and an arrow with nothing to send
@@ -557,7 +562,7 @@ Six rounds of options on a new Aldebaran card (`explorations/card-ask-*-alternat
   apenas el usuario edite el contenido": it also leaves as soon as the card is edited by hand.
 
 How it works:
-- **One component** (`shared/_ai_field`): the badge, the tint and the sheen of decision 23. The search on an
+- **One component** (`shared/_ai_field`): the badge and the tint of decision 23. The search on an
   organization's page and this field both render it, so a change to its look shows in both.
 - **Its own conversation.** The field talks to the draft's second conversation (`instructions`), apart from the
   widget's, so its answers don't open the widget and its messages don't show there. The widget stays as it was.
