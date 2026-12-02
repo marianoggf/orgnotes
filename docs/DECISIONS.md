@@ -1700,6 +1700,10 @@ a made-up subject, with two voices, before building it.
   scene and the first of the next was inside the next word, so its first 150 ms played before the silence and
   were missing after it. The recording now looks at the audio around the pause and cuts in the middle of its
   longest quiet stretch (`IntroVideo#quiet`), and the next scene starts from there.
+- **One scene can be said again alone.** When he changed a few words of the first scene and nothing else, having
+  heard the rest and liked it, only that scene was spoken again and put in place of the take's first, cut where
+  the silence after it starts and brought to the old one's loudness, and every later word moved by the
+  difference. Done by hand that once: `intro_video:record` still speaks it all, as one text.
 - **The music's joins fall under the voice.** The track has a quiet end and start, and where it was played
   again fell on the last sign: each copy is now cut at 128 seconds, before its end, so the joins are at about
   2:05 and 4:10, both while the voice speaks in this take.
@@ -1711,12 +1715,14 @@ a made-up subject, with two voices, before building it.
   sea un mensaje de bienvenida"): "¡Bienvenido!" and nothing else, the first scene's first second. It named the
   app, and so did the app's icon after it, until he said the app has no name yet (> "Poné solo ¡Bienvenido!
   Todavía no tengo decidido el nombre de la app").
+  The first scene's title over the picture named it too: it reads "La idea de la app" now, until the next
+  scene's "La página principal".
   The video stood on the end of its first scene until then; the controller now stands on its start, and the first
   scene doesn't fade in.
 - **Then where all this was kept, around the frame** (> "el logo de WhatsApp, el logo de Gmail, el logo de Word,
   Excel, una persona, biblioratos, etc."): eight small pictures, each with its name. The one the voice names grows
   and shrinks back as it is named. The app's icon, a square with mountains and a condor (> "tipo ícono de app de
-  Android"), shows in the middle before "ahora va a estar acá", and as the voice says it every picture goes into
+  Android"), shows in the middle before "ahora podría estar acá", and as the voice says it every picture goes into
   it. The pictures of other products are drawn in the partial, plain, to be told apart; none is the product's own
   logo file.
 - **The home page is a scene of its own, after the first** (> "Se ve el listado de las empresas, se espera 2
@@ -1760,7 +1766,7 @@ a made-up subject, with two voices, before building it.
   and names the task to run.
 - **It lasts what it has to** (> "ignorá cualquier límite de tiempo del video que te haya dicho. Ya no me importa
   eso. Que dure lo que tenga que durar"). It was 90 seconds (> "No más de 90 segundos"), then four minutes, with a
-  test and a task that refused more; both are gone. It runs 4:46 now. The music is the same track, played over
+  test and a task that refused more; both are gone. It runs 4:47 now. The music is the same track, played over
   and over with a crossfade for five minutes, and the mix starts it over if the video ever lasts longer.
 - **Rioplatense, with a couple of insults**, as the welcome's sun talks (56): > "Un par de insultos son muy
   bienvenidos." What it says now is the owner's own rewrite of the first script, recorded as he wrote it but for the slips of

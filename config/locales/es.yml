@@ -373,12 +373,12 @@ es:
         progress: Avance del video
         scenes:
           intro:
-            title: Empresas
+            title: La idea de la app
             says: >-
-              ¡Hola, familia! La idea de esta app es ayudarnos a organizar y tener en un mismo lugar toda la
+              ¡Hola, familia! La propuesta de esta app es ayudarnos a organizar y tener en un mismo lugar toda la
               información de las empresas, que muchas veces cuesta encontrar o conciliar cuando está repartida por
               distintos lugares. Lo que antes estaba en un papel, en un documento de Word, en un PDF, en alguno de los
-              miles de grupos de WhatsApp, en un mail o, directamente, en la cabeza de alguno de nosotros, ahora va a
+              miles de grupos de WhatsApp, en un mail o, directamente, en la cabeza de alguno de nosotros, ahora podría
               estar acá.
           home:
             title: La página principal
@@ -415,7 +415,7 @@ es:
               esta app tiene un buscador de tarjetas integrado con IA. Entonces, para encontrar algo no hace falta
               acordarse de nada de memoria, o palabras exactas. Escribí en el buscador como si le estuvieras hablando
               a alguien, tipo: "Che, buscame tarjetas relacionadas con reclamos a catastro", y te trae las tarjetas
-              que están relacionadas a lo que le pediste... Además, también podés usar el micrófono y así hasta te
+              que están relacionadas a lo que le pediste. Además, también podés usar el micrófono y así hasta te
               ahorrás de tipear. Por ejemplo, podés apretar el botón del micrófono a la derecha del buscador y decirle
               algo como: "buscame información del gordo borracho medio villero que trabaja... o dice que trabaja,
               porque el gordo tiene menos ganas de trabajar que nadie, tiene más ganas de jubilarse que nadie... en el

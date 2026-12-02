@@ -18,10 +18,10 @@ for recording the voice again.
    volume) and the music under it (quiet, never over the voice, fading out at the end). It was run with the sound
    off; the words were checked against a transcription, and the music's level against the voice's by measuring.
 3. Let it run through the first three scenes, watching the pointer.
-   → The picture follows the voice, without hurry. At "la idea" the welcome gives way to eight small pictures
+   → The picture follows the voice, without hurry. At "la propuesta" the welcome gives way to eight small pictures
    around the frame, each with its name: papers, Word, Excel, a PDF, WhatsApp, a mail, binders and a head. The one
    the voice names grows and shrinks back as it is named. A square with mountains and a condor, with no name under
-   it, shows in the middle before "ahora", and at "ahora va a estar acá" every picture goes into it. No arrow yet.
+   it, shows in the middle before "ahora", and at "ahora podría estar acá" every picture goes into it. No arrow yet.
    → The picture fades to the home page's companies, with their logos, which stay for two seconds before the voice
    says "La página principal…". An arrow moves over the picture as a mouse would: when that sentence ends it goes
    to the first company, which turns grey under it, and presses it, with a ring around its tip. The companies

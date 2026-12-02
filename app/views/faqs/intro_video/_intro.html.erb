@@ -1,7 +1,7 @@
 <%# What the app is for. It opens on a welcome, which is also what the video stands on before it is played. At "la
-    idea" the welcome gives way to where all this was kept before, each a small picture around the frame: the one
+    propuesta" the welcome gives way to where all this was kept before, each a small picture around the frame: the one
     the voice names grows and shrinks back as it is named. The app's icon shows in the middle before "ahora", and
-    as the voice says where it all will be, every picture goes into it. The pictures of other products are drawn
+    as the voice says where it all could be, every picture goes into it. The pictures of other products are drawn
     here, plain, to be told apart: none is the product's own logo. The app's icon has no name under it: it has none yet. %>
 <% things = {
      paper: [ 12, 20, "papel", '<rect x="13" y="8" width="22" height="32" rx="3" fill="#fff" stroke="#c9c9c2" stroke-width="1.5"/><path d="M18 17h12M18 23h12M18 29h8" stroke="#b5b5ad" stroke-width="2" stroke-linecap="round"/>' ],
@@ -14,11 +14,11 @@
      head: [ 10, 66, "cabeza", '<circle cx="24" cy="24" r="18" fill="#e2ebfa"/><circle cx="24" cy="19" r="7" fill="#2f5aa8"/><path d="M10.5 36a14 14 0 0 1 27 0 18 18 0 0 1-27 0z" fill="#2f5aa8"/>' ]
    } %>
 <div class="intro-video-opening">
-  <div class="intro-video-welcome" style="--at: <%= scene.at("idea-0.5") %>s">
+  <div class="intro-video-welcome" style="--at: <%= scene.at("propuesta-0.5") %>s">
     <b><%= t("faqs.show.video.intro.welcome") %></b>
   </div>
   <% things.each_with_index do |(key, (x, y, word, picture)), index| %>
-    <span class="intro-video-thing" style="--x: <%= x %>%; --y: <%= y %>%; --at: <%= scene.at("idea+#{(0.1 + index * 0.08).round(2)}") %>s; --named: <%= word ? scene.at(word) : -1 %>s; --gathers: <%= scene.at("ahora+#{(index * 0.05).round(2)}") %>s">
+    <span class="intro-video-thing" style="--x: <%= x %>%; --y: <%= y %>%; --at: <%= scene.at("propuesta+#{(0.1 + index * 0.08).round(2)}") %>s; --named: <%= word ? scene.at(word) : -1 %>s; --gathers: <%= scene.at("ahora+#{(index * 0.05).round(2)}") %>s">
       <svg viewBox="0 0 48 48" aria-hidden="true"><%= picture.html_safe %></svg>
       <small><%= t("faqs.show.video.intro.things.#{key}") %></small>
     </span>
