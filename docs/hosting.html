@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dónde alojar orgnotes</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f7f7f5;
+    --surface: #ffffff;
+    --text: #1d1d1b;
+    --muted: #6b6b66;
+    --faint: #9a9a94;
+    --line: #ecece7;
+    --hover: #fafaf7;
+    --accent: #3d5a80;
+    --accent-soft: #e8edf3;
+    --good: #2f7a4f;
+    --good-soft: #e6f2ea;
+    --bad: #a5513a;
+    --bad-soft: #f6e9e4;
+    --gold: #a07a1f;
+    --gold-soft: #f6efdc;
+    --shadow: 0 1px 3px rgba(30,30,20,.04), 0 8px 28px rgba(30,30,20,.05);
+    --radius: 18px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration-color: rgba(61,90,128,.35); text-underline-offset: 2px; }
+  code { font: 13px/1 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--accent-soft); color: var(--accent); padding: 2px 6px; border-radius: 6px; }
+  main { max-width: 1120px; margin: 0 auto; padding: 56px 16px 80px; }
+
+  /* Header */
+  .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0 0 10px; }
+  h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.1; letter-spacing: -.025em; margin: 0 0 14px; }
+  .lead { font-size: 17px; color: var(--muted); max-width: 720px; margin: 0 0 22px; }
+  .needs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 44px; padding: 0; list-style: none; }
+  .needs li { font-size: 13px; color: var(--muted); background: var(--surface); box-shadow: var(--shadow); border-radius: 999px; padding: 6px 13px; }
+  .needs li strong { color: var(--text); font-weight: 600; }
+
+  /* Summary cards */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 0 0 64px; }
+  .card {
+    display: block; text-decoration: none; color: inherit;
+    background: var(--surface); box-shadow: var(--shadow); border-radius: var(--radius); padding: 22px 22px 20px;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 2px 6px rgba(30,30,20,.05), 0 14px 36px rgba(30,30,20,.08); }
+  .card .icon { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--accent-soft); font-size: 19px; margin-bottom: 14px; }
+  .card h3 { font-size: 16px; margin: 0 0 4px; }
+  .card p { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+  .card .pick { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; border-top: 1px solid var(--line); padding-top: 14px; }
+  .card .pick span { font-size: 12px; color: var(--faint); display: block; }
+  .card .pick b { font-size: 15px; }
+  .card .pick em { font-style: normal; font-weight: 600; color: var(--accent); white-space: nowrap; }
+
+  /* Case sections */
+  section.case { margin: 0 0 64px; scroll-margin-top: 24px; }
+  .case-head { display: flex; gap: 16px; align-items: flex-start; margin: 0 0 18px; }
+  .case-head .num {
+    flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--accent); color: #fff; font-weight: 700; font-size: 15px; margin-top: 2px;
+  }
+  .case-head h2 { font-size: 23px; letter-spacing: -.015em; margin: 0 0 4px; }
+  .case-head p { margin: 0; color: var(--muted); max-width: 760px; }
+
+  /* Tables */
+  .table-wrap { background: var(--surface); box-shadow: var(--shadow); border-radius: var(--radius); overflow: hidden; }
+  table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+  thead th:nth-child(1) { width: 21%; }
+  thead th:nth-child(2), thead th:nth-child(3) { width: 31%; }
+  thead th:nth-child(4) { width: 17%; }
+  th, td { text-align: left; vertical-align: top; padding: 18px 20px; }
+  thead th { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--faint); padding-top: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  th button {
+    all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 8px; margin: -4px -8px; border-radius: 8px;
+  }
+  th button:hover, th button:focus-visible { background: var(--accent-soft); color: var(--accent); }
+  th button::after { content: "↕"; font-size: 11px; opacity: .6; }
+  th[aria-sort] button { color: var(--accent); }
+  th[aria-sort="ascending"] button::after { content: "↑"; opacity: 1; }
+  th[aria-sort="descending"] button::after { content: "↓"; opacity: 1; }
+  tbody tr + tr td { border-top: 1px solid var(--line); }
+  tbody tr:hover { background: var(--hover); }
+
+  td.name .rank {
+    display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .03em; border-radius: 999px;
+    padding: 2px 9px; margin-bottom: 8px; background: var(--accent-soft); color: var(--accent);
+  }
+  td.name .rank.top { background: var(--gold-soft); color: var(--gold); }
+  td.name b { display: block; font-size: 16px; }
+  td.name small { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+
+  td ul { list-style: none; margin: 0; padding: 0; }
+  td li { position: relative; padding-left: 26px; margin: 0 0 7px; font-size: 14px; }
+  td li:last-child { margin-bottom: 0; }
+  td li::before {
+    position: absolute; left: 0; top: 2px; width: 17px; height: 17px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 10px; font-weight: 700;
+  }
+  td.pros li::before { content: "✓"; background: var(--good-soft); color: var(--good); }
+  td.cons li::before { content: "–"; background: var(--bad-soft); color: var(--bad); }
+
+  td.price .amount { display: inline-block; font-weight: 700; font-size: 15px; background: var(--accent-soft); color: var(--accent); border-radius: 10px; padding: 4px 10px; white-space: nowrap; }
+  td.price .amount.free { background: var(--good-soft); color: var(--good); }
+  td.price small { display: block; color: var(--muted); font-size: 13px; margin-top: 8px; }
+
+  /* Footer notes */
+  .aside { background: var(--accent-soft); border-radius: var(--radius); padding: 20px 24px; margin: 0 0 56px; color: var(--text); }
+  .aside h3 { margin: 0 0 6px; font-size: 15px; color: var(--accent); }
+  .aside p { margin: 0; font-size: 14px; }
+  details.sources { color: var(--muted); font-size: 13px; }
+  details.sources summary { cursor: pointer; font-weight: 600; color: var(--text); font-size: 14px; }
+  details.sources ul { columns: 2 300px; padding-left: 18px; margin: 12px 0 0; }
+  details.sources li { margin: 3px 0; }
+  .stamp { color: var(--faint); font-size: 12px; margin-top: 18px; }
+
+  /* Phones: each row becomes a card */
+  @media (max-width: 760px) {
+    main { padding-top: 36px; }
+    thead { display: none; }
+    .table-wrap { background: none; box-shadow: none; overflow: visible; }
+    table, tbody, tr, td { display: block; width: auto !important; }
+    tbody tr { background: var(--surface); box-shadow: var(--shadow); border-radius: var(--radius); margin-bottom: 14px; }
+    tbody tr + tr td { border-top: 0; }
+    td { padding: 14px 18px 0; }
+    td:last-child { padding-bottom: 18px; }
+    td.pros::before, td.cons::before, td.price::before {
+      display: block; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--faint); margin-bottom: 8px;
+    }
+    td.pros::before { content: "Ventajas"; }
+    td.cons::before { content: "Desventajas"; }
+    td.price::before { content: "Precio"; }
+    .sorter { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+  }
+  @media (min-width: 761px) { .sorter { display: none; } }
+  .sorter button { all: unset; cursor: pointer; font-size: 13px; color: var(--muted); background: var(--surface); box-shadow: var(--shadow); border-radius: 999px; padding: 5px 12px; }
+  .sorter button[aria-pressed="true"] { color: var(--accent); background: var(--accent-soft); }
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">orgnotes · MAR-41</p>
+  <h1>Dónde alojar orgnotes</h1>
+  <p class="lead">
+    Tres casos y tres opciones para cada uno, todas de proveedores grandes y conocidos. La primera de cada caso es
+    la recomendada. Tocá el título de una columna para ordenar la tabla alfabéticamente; tocalo otra vez para
+    invertir el orden.
+  </p>
+  <ul class="needs">
+    <li><strong>Rails 8</strong> con Docker y Kamal</li>
+    <li><strong>PostgreSQL</strong>, cuatro bases</li>
+    <li><strong>Jobs</strong> del asistente dentro de Puma</li>
+    <li><strong>Disco que persista</strong> para los archivos</li>
+  </ul>
+
+  <div class="cards">
+    <a class="card" href="#gratis">
+      <div class="icon">🎁</div>
+      <h3>Gratis</h3>
+      <p>Una VM en una nube grande, sin pagar. Kamal tal cual.</p>
+      <div class="pick"><div><span>Recomendado</span><b>Oracle Cloud</b></div><em>Gratis</em></div>
+    </a>
+    <a class="card" href="#vps">
+      <div class="icon">🖥️</div>
+      <h3>Pagando poco: un VPS</h3>
+      <p>Un servidor propio y estable. Kamal tal cual, Postgres adentro.</p>
+      <div class="pick"><div><span>Recomendado</span><b>Hetzner Cloud</b></div><em>€ 6/mes</em></div>
+    </a>
+    <a class="card" href="#paas">
+      <div class="icon">☁️</div>
+      <h3>Sin administrar servidor</h3>
+      <p>Un PaaS: subís el código y ellos se ocupan del resto.</p>
+      <div class="pick"><div><span>Recomendado</span><b>Render</b></div><em>US$ 13/mes</em></div>
+    </a>
+  </div>
+
+  <section class="case" id="gratis">
+    <div class="case-head">
+      <div class="num">1</div>
+      <div>
+        <h2>Gratis</h2>
+        <p>Solo Oracle da una VM gratis para siempre que alcance de verdad. Google es gratis para siempre pero muy
+          chica; Azure alcanza un año.</p>
+      </div>
+    </div>
+    <div class="sorter" aria-label="Ordenar por"></div>
+    <div class="table-wrap">
+      <table class="sortable">
+        <thead>
+          <tr>
+            <th scope="col"><button type="button">Nombre</button></th>
+            <th scope="col"><button type="button">Ventajas</button></th>
+            <th scope="col"><button type="button">Desventajas</button></th>
+            <th scope="col"><button type="button">Precio</button></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="name" data-sort="Oracle Cloud"><span class="rank top">1º recomendado</span><b>Oracle Cloud</b><small>Always Free, VM Ampere A1</small></td>
+            <td class="pros"><ul>
+              <li>Una VM de verdad, siempre encendida: 2 OCPU y 12 GB de RAM.</li>
+              <li>200 GB de disco que persiste: Postgres y los archivos en el mismo lugar.</li>
+              <li>Regiones cerca: São Paulo, Vinhedo, Santiago.</li>
+            </ul></td>
+            <td class="cons"><ul>
+              <li>En 2026 bajó a la mitad (antes 4 OCPU y 24 GB); puede volver a cambiar.</li>
+              <li>Reclama VMs ociosas: 7 días con CPU, red y memoria bajo 20%.</li>
+              <li>Crear la VM suele fallar por falta de capacidad.</li>
+            </ul></td>
+            <td class="price"><span class="amount free">Gratis</span><small>Para siempre. Pide tarjeta para verificar.</small></td>
+          </tr>
+          <tr>
+            <td class="name" data-sort="Google Cloud"><span class="rank">2º</span><b>Google Cloud</b><small>Free Tier, VM e2-micro</small></td>
+            <td class="pros"><ul>
+              <li>Gratis para siempre y siempre encendida.</li>
+              <li>30 GB de disco que persiste; IP pública sin cargo.</li>
+              <li>US$ 300 de crédito los primeros 90 días.</li>
+            </ul></td>
+            <td class="cons"><ul>
+              <li>1 GB de RAM: Rails, jobs y Postgres juntos van justos y lentos.</li>
+              <li>Solo en Estados Unidos.</li>
+              <li>1 GB de tráfico de salida gratis por mes.</li>
+            </ul></td>
+            <td class="price"><span class="amount free">Gratis</span><small>Para siempre.</small></td>
+          </tr>
+          <tr>
+            <td class="name" data-sort="Microsoft Azure"><span class="rank">3º</span><b>Microsoft Azure</b><small>Cuenta gratis, VM B-series</small></td>
+            <td class="pros"><ul>
+              <li>750 horas por mes de VM chica: una encendida todo el mes.</li>
+              <li>US$ 200 de crédito el primer mes.</li>
+              <li>Región en São Paulo.</li>
+            </ul></td>
+            <td class="cons"><ul>
+              <li>Gratis solo 12 meses; después se paga.</li>
+              <li>1 GB de RAM, igual que Google.</li>
+            </ul></td>
+            <td class="price"><span class="amount free">Gratis 12 meses</span><small>Después, pago por uso.</small></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="case" id="vps">
+    <div class="case-head">
+      <div class="num">2</div>
+      <div>
+        <h2>Pagando poco: un VPS</h2>
+        <p>Lo más simple si lo gratis no alcanza: un servidor con Docker, Postgres en el mismo servidor y la config de
+          Kamal que ya está.</p>
+      </div>
+    </div>
+    <div class="sorter" aria-label="Ordenar por"></div>
+    <div class="table-wrap">
+      <table class="sortable">
+        <thead>
+          <tr>
+            <th scope="col"><button type="button">Nombre</button></th>
+            <th scope="col"><button type="button">Ventajas</button></th>
+            <th scope="col"><button type="button">Desventajas</button></th>
+            <th scope="col"><button type="button">Precio</button></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="name" data-sort="Hetzner Cloud"><span class="rank top">1º recomendado</span><b>Hetzner Cloud</b><small>CX23 o CAX11</small></td>
+            <td class="pros"><ul>
+              <li>2 vCPU y 4 GB de RAM: la app entra sobrada.</li>
+              <li>Lo que más da por el precio entre los conocidos.</li>
+              <li>Empresa europea (GDPR); backups automáticos por un 20% más.</li>
+            </ul></td>
+            <td class="cons"><ul>
+              <li>Subió los precios tres veces en 2026.</li>
+              <li>Los planes baratos a veces no tienen stock.</li>
+              <li>Servidores en Europa y Estados Unidos.</li>
+            </ul></td>
+            <td class="price"><span class="amount">€ 6/mes</span><small>CX23 € 5,49 + IPv4 € 0,50; CAX11 € 5,99.</small></td>
+          </tr>
+          <tr>
+            <td class="name" data-sort="DigitalOcean"><span class="rank">2º</span><b>DigitalOcean</b><small>Droplet Basic</small></td>
+            <td class="pros"><ul>
+              <li>Muy conocido y simple de usar.</li>
+              <li>US$ 200 de crédito los primeros 60 días.</li>
+              <li>Backups y Postgres gestionado si se quieren.</li>
+            </ul></td>
+            <td class="cons"><ul>
+              <li>Por el mismo precio da menos RAM que Hetzner.</li>
+              <li>El de US$ 4 (512 MB) no alcanza; hace falta el de 2 GB.</li>
+              <li>Sin región en Sudamérica.</li>
+            </ul></td>
+            <td class="price"><span class="amount">US$ 12/mes</span><small>Aproximado, droplet de 2 GB.</small></td>
+          </tr>
+          <tr>
+            <td class="name" data-sort="Akamai Cloud"><span class="rank">3º</span><b>Akamai Cloud</b><small>Ex Linode, Shared 2 GB</small></td>
+            <td class="pros"><ul>
+              <li>Región en São Paulo: los datos cerca.</li>
+              <li>De Akamai, una de las redes más grandes.</li>
+              <li>2 GB de RAM y 50 GB de disco.</li>
+            </ul></td>
+            <td class="cons"><ul>
+              <li>En São Paulo cuesta un 40% más.</li>
+              <li>Menos herramientas que DigitalOcean.</li>
+            </ul></td>
+            <td class="price"><span class="amount">US$ 12/mes</span><small>US$ 16,80 en São Paulo.</small></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="case" id="paas">
+    <div class="case-head">
+      <div class="num">3</div>
+      <div>
+        <h2>Sin administrar servidor</h2>
+        <p>Nadie actualiza el sistema ni Postgres: lo hace el proveedor. Cuesta más, y los planes gratis no sirven
+          (apagan la app, borran el disco o vencen la base).</p>
+      </div>
+    </div>
+    <div class="sorter" aria-label="Ordenar por"></div>
+    <div class="table-wrap">
+      <table class="sortable">
+        <thead>
+          <tr>
+            <th scope="col"><button type="button">Nombre</button></th>
+            <th scope="col"><button type="button">Ventajas</button></th>
+            <th scope="col"><button type="button">Desventajas</button></th>
+            <th scope="col"><button type="button">Precio</button></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="name" data-sort="Render"><span class="rank top">1º recomendado</span><b>Render</b><small>Starter + Postgres</small></td>
+            <td class="pros"><ul>
+              <li>Despliega desde GitHub; HTTPS y subdominio gratis.</li>
+              <li>Postgres gestionado con backups.</li>
+              <li>Disco persistente para los archivos, sin cambiar la app.</li>
+            </ul></td>
+            <td class="cons"><ul>
+              <li>El plan gratis apaga la app y borra el disco: hay que pagar.</li>
+              <li>512 MB de RAM en Starter.</li>
+            </ul></td>
+            <td class="price"><span class="amount">US$ 13/mes</span><small>Starter US$ 7 + Postgres US$ 6, más disco.</small></td>
+          </tr>
+          <tr>
+            <td class="name" data-sort="Heroku"><span class="rank">2º</span><b>Heroku</b><small>Basic + Postgres Essential</small></td>
+            <td class="pros"><ul>
+              <li>El PaaS clásico de Rails, de Salesforce.</li>
+              <li>Postgres gestionado con backups.</li>
+            </ul></td>
+            <td class="cons"><ul>
+              <li>Sin disco persistente: los archivos tienen que ir a S3 o R2.</li>
+              <li>Cada base se paga aparte.</li>
+            </ul></td>
+            <td class="price"><span class="amount">US$ 12/mes</span><small>Dyno Basic US$ 7 + Essential-0 US$ 5.</small></td>
+          </tr>
+          <tr>
+            <td class="name" data-sort="Railway"><span class="rank">3º</span><b>Railway</b><small>Plan Hobby</small></td>
+            <td class="pros"><ul>
+              <li>Despliega el Dockerfile; Postgres y volúmenes en el mismo proyecto.</li>
+              <li>Cobra por lo que se usa, por segundo.</li>
+            </ul></td>
+            <td class="cons"><ul>
+              <li>El costo varía con el uso: difícil saberlo de antemano.</li>
+              <li>Más joven que Render y Heroku.</li>
+            </ul></td>
+            <td class="price"><span class="amount">US$ 5/mes + uso</span><small>Incluye US$ 5 de uso.</small></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="aside">
+    <h3>Backups, en cualquier caso</h3>
+    <p>Van aparte (<a href="https://linear.app/marianoggf/issue/MAR-34">MAR-34</a>). Cloudflare R2 da 10 GB gratis
+      para guardarlos fuera del servidor.</p>
+  </div>
+
+  <details class="sources">
+    <summary>Fuentes</summary>
+    <ul>
+      <li><a href="https://docs.oracle.com/en-us/iaas/Content/FreeTier/resourceref.htm">Oracle: Always Free Resources</a></li>
+      <li><a href="https://www.linuxtoday.com/blog/oracle-quietly-cuts-free-tier-ampere-a1-resources-in-half/">Oracle recorta el A1 a la mitad</a></li>
+      <li><a href="https://cloud.google.com/free/docs/compute-getting-started">Google Cloud: Free Tier de Compute Engine</a></li>
+      <li><a href="https://azure.microsoft.com/en-us/free/virtual-machines/">Azure: VMs gratis</a></li>
+      <li><a href="https://www.bitdoze.com/hetzner-cloud-cost-optimized-plans/">Hetzner: precios y stock 2026</a></li>
+      <li><a href="https://wz-it.com/en/blog/hetzner-price-increase-june-2026-cpx-ccx-alternatives/">Hetzner: aumento de junio 2026</a></li>
+      <li><a href="https://www.digitalocean.com/pricing/droplets">DigitalOcean: Droplets</a></li>
+      <li><a href="https://www.akamai.com/cloud/pricing">Akamai Cloud: precios</a></li>
+      <li><a href="https://render.com/pricing">Render: precios</a></li>
+      <li><a href="https://render.com/docs/free">Render: plan gratis</a></li>
+      <li><a href="https://www.salesforce.com/heroku/pricing/">Heroku: precios</a></li>
+      <li><a href="https://devcenter.heroku.com/articles/usage-and-billing">Heroku: Usage &amp; Billing</a></li>
+      <li><a href="https://docs.railway.com/pricing/plans">Railway: planes</a></li>
+      <li><a href="https://developers.cloudflare.com/r2/pricing">Cloudflare R2: precios</a></li>
+    </ul>
+  </details>
+  <p class="stamp">Precios y límites a noviembre de 2026.</p>
+</main>
+
+<script>
+  // Click a column's title to sort its table alphabetically by that column; click again to reverse.
+  // On phones the header is hidden, so the same titles show as buttons above each table.
+  const collator = new Intl.Collator("es", { numeric: true, sensitivity: "base" })
+  const sortText = cell => (cell.dataset.sort ?? cell.textContent).trim()
+
+  document.querySelectorAll("table.sortable").forEach(table => {
+    const headers = [ ...table.querySelectorAll("thead th") ]
+    const body = table.tBodies[0]
+    const sorter = table.closest("section").querySelector(".sorter")
+
+    const sortBy = column => {
+      const ascending = headers[column].getAttribute("aria-sort") !== "ascending"
+      headers.forEach(header => header.removeAttribute("aria-sort"))
+      headers[column].setAttribute("aria-sort", ascending ? "ascending" : "descending")
+      sorter.querySelectorAll("button").forEach((button, index) => {
+        button.setAttribute("aria-pressed", index === column)
+        button.textContent = headers[index].textContent + (index === column ? (ascending ? " ↑" : " ↓") : "")
+      })
+
+      const rows = [ ...body.rows ]
+      rows.sort((a, b) => {
+        const order = collator.compare(sortText(a.cells[column]), sortText(b.cells[column]))
+        return ascending ? order : -order
+      })
+      body.append(...rows)
+    }
+
+    headers.forEach((header, column) => {
+      header.querySelector("button").addEventListener("click", () => sortBy(column))
+
+      const button = document.createElement("button")
+      button.type = "button"
+      button.textContent = header.textContent
+      button.setAttribute("aria-pressed", "false")
+      button.addEventListener("click", () => sortBy(column))
+      sorter.append(button)
+    })
+  })
+</script>
+</body>
+</html>

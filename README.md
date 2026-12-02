@@ -13,6 +13,12 @@ PostgreSQL, Hotwire with importmap. `CLAUDE.md` has the conventions, `docs/PLAN.
   `ORGNOTES_SEED_DIR` (default `~/Projects/personal/orgnotes-data/seed`), or
   `bin/rails "import:organizations[/path/to/seed]"`. Running it again adds only what's missing.
 
+## Production
+
+https://affariferrari.family, on an Oracle Cloud VM in São Paulo with Postgres 17 beside the app (decision 73).
+`bin/kamal deploy` builds the image on this machine and ships it; it needs Docker running and SSH access to the
+server as `ubuntu`. `bin/kamal console` opens a Rails console there, `bin/kamal logs` follows the logs.
+
 ## Credentials
 
 `bin/rails credentials:edit`:
