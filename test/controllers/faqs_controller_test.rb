@@ -77,6 +77,7 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     get faq_url
 
     assert_select ".faq-panel[data-id='privacy']" do
+      assert_select ".faq-checks + p", /solo a #{Rails.configuration.x.allowed_emails.size} cuentas de Google/
       assert_select ".faq-checks ~ .faq-points li", /no lo usa para entrenar su IA y lo elimina/
       assert_select ".faq-checks ~ .faq-note", /Contanos, al pie de cada página/
       assert_select ".faq-demo-contanos + .faq-note", "o con los pulgares del asistente,"

@@ -502,6 +502,7 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
     assert_match "[[recover]] Borré o cambié algo sin querer, ¿lo puedo recuperar?", system
     assert_match "todas las noches se hace una copia de seguridad", system
     assert_match "Archivos protegidos por la misma sesión.", system
+    assert_match "solo a #{Rails.configuration.x.allowed_emails.size} cuentas de Google", system
     assert_no_match "Aldea", system
     assert_no_match "%{", system
     bubble = streams.last.css(".ai-it").first

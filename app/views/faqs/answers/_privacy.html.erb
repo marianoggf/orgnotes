@@ -9,7 +9,7 @@
     <li><span class="faq-check"><%= icon(:check) %></span><span><b><%= measure[:title] %></b><%= measure[:text] %></span></li>
   <% end %>
 </ul>
-<%= faq_t("#{privacy}.simple_html") %>
+<%= faq_t("#{privacy}.simple_html", accounts: Rails.configuration.x.allowed_emails.size) %>
 <%= faq_t("#{privacy}.feedback_html") %>
 
 <%= render "faqs/demo_contanos" %>

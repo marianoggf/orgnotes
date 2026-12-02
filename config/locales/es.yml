@@ -872,9 +872,10 @@ es:
           # After the measures (faqs/answers/_privacy): feedback_html, the footer's animation, feedback_thumbs_html,
           # the thumbs' animation, and feedback_end_html.
           simple_html: >-
-            <p>Dicho simple: para entrar hay que hacerlo con una cuenta de Google que esté en la lista de la familia, y
-            después poner tu PIN; cualquier otra cuenta, aunque tenga el enlace, se queda en la puerta con un “Esa cuenta no tiene acceso”. No hay
-            registro, ni invitaciones, ni forma de pedir permiso desde afuera.</p>
+            <p>Dicho simple: la app deja entrar solo a %{accounts} cuentas de Google, las de la lista de la familia, y
+            después hay que poner el PIN. Ninguna otra puede crear una cuenta ni entrar: aunque tenga el enlace, se
+            queda en la puerta con un “Esa cuenta no tiene acceso”. No hay registro, ni invitaciones, ni forma de pedir
+            permiso desde afuera.</p>
             <ul class="faq-points">
             <li><i>%{spark}</i>Lo que le pedís al asistente o al buscador viaja a Claude, la IA de Anthropic, junto con
             las tarjetas que tiene que leer. Y Anthropic tampoco se lo queda: no lo usa para entrenar su IA y lo
