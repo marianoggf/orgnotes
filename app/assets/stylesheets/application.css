@@ -2147,12 +2147,12 @@ html:has(.modal[open]) { overflow: hidden; }
   position: absolute; left: 50%; top: 46%; display: grid; justify-items: center; gap: 10px; width: 120px; margin: -64px 0 0 -60px;
   font-size: 15px; font-weight: 600; color: var(--text);
   animation: intro-video-app .9s ease var(--at) both, intro-video-here .6s ease-out var(--here) both,
-    intro-video-rise .7s cubic-bezier(.33, 1, .68, 1) var(--rises) forwards;
+    intro-video-app-up .7s cubic-bezier(.33, 1, .68, 1) var(--rises) forwards;
 }
 .intro-video-app svg { width: 104px; height: 104px; border-radius: 24px; box-shadow: 0 12px 32px rgba(30,30,20,.18); }
 @keyframes intro-video-app { from { opacity: 0; transform: scale(.8); } }
 @keyframes intro-video-here { 0%, 100% { scale: 1; } 40% { scale: 1.14; } }
-@keyframes intro-video-rise { to { top: 20%; transform: scale(.62); } }
+@keyframes intro-video-app-up { to { top: 20%; transform: scale(.62); } }
 /* Its end: once the icon has gone up (--rises), one of the family asks it on the left, her bubble beside her, and
    the assistant answers on the right in its own colours (decision 23), as in a chat. Each comes in at its --at; the
    dots show while it thinks, from their --at for --for, and her mouth moves through its own --for. */

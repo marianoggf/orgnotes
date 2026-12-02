@@ -1893,7 +1893,7 @@ The comparison is in `docs/hosting.html`.
   **Picked 1, "Capsule to pills"**, picked from 4 proposals: the capsule is 35px tall on every page, with a 2px rim
   around a 31px ? and a 31px avatar. The avatar alone (the frequent questions' page) stays 36px.
 
-## 76. The intro video loses its undo scene and some words, ends its first scene on a question, and is just over four minutes and twenty seconds
+## 76. The intro video loses its undo scene and some words, ends its first scene on a question, and is just over four minutes
 
 > "Que me recomendarías recortar del video, sobre todo si hay algo repetitivo?" Then, with the script edited in a
 > local page: "lo de deshacer directamente borralo. Solo confunde".
@@ -1922,8 +1922,10 @@ The comparison is in `docs/hosting.html`.
     blue, violet and pink scarf, a dark top (`faqs/intro_video/_woman`). She shows just before "preguntás" and her
     white bubble at it, and her mouth moves while it shows, a second and a half.
   - **The chat**: three dots, the assistant thinking, from 0.8 s after the question until the answer, which comes
-    0.3 s after the voice ends in a bubble on the right with the assistant's gradient (decision 23). The scene stays
-    six seconds after its voice (`IntroVideo::LINGERS`), so the answer can be read before the next one.
+    as the voice says "contesta" in a bubble on the right with the assistant's gradient (decision 23). The scene
+    stays three and a half seconds after its voice (`IntroVideo::LINGERS`), so the answer can be read before the
+    next one. It came at the end of the voice and stayed six seconds at first, which was too long with only the
+    music (> "esta parte se queda sola con la musiquita por demasiado tiempo").
   - **A real question and answer, in the locale** (`faqs.show.video.intro.chat`): "¿Qué era el edificio de
     Construcenter?", answered with the building's history (Colón y Brown, the Hotel Sudamericano of 1908, the Gran
     Hotel Atlántico, a shopping centre, empty since 2005). It is a conscious exception, his choice, to "real company
@@ -1937,6 +1939,21 @@ The comparison is in `docs/hosting.html`.
   them, so a company made after them, for a test or for real, never turns up in it. No names in the code: the
   companies are still read from the database.
 - **The last heart is grey and bigger** (44px, `#9a9a96`), quieter than the pink it was.
+- **Less waiting** (> "cuando arranca esta parte, se demora mucho en arrancar a hablar"). The home page is looked at
+  for half a second before the voice speaks of it, not two (`IntroVideo::WAITS`). The silences that the longer
+  waits had put in the recording were cut out of it by hand, the voice itself untouched, so nothing was recorded
+  again; the video is now about four minutes and fourteen seconds.
+- **The idea's owner looks like Mariano** (> "Usá esto para la cara de Mariano", with a photo): dark hair pulled
+  back with grey in it, a high forehead, a full dark beard greying at the chin, thin glasses and a wide open
+  smile (`faqs/intro_video/_mariano`).
+- **His last bubble comes with "porque esa es su prioridad"** (> "Cuando dice 'por que esa es su prioridad', en ese
+  punto, el video ya tiene que estar en esta parte"). The joke lands on the voice's own words instead of after
+  them: the first bubble shows 2.6 s before, the throw ends before it and the walk before the throw, seven steps
+  instead of eight. The scene stays two and a half seconds after its voice, not six.
+- **Rows that don't shrink.** The app's icon going up had been given a keyframe named as the one every row of the
+  video rises with (`intro-video-rise`), so the home page's companies, the search's heard cards and the outro's
+  list ended at ×0.62 (> "las tarjetas de las empresas se achican"). The icon's keyframe is its own now,
+  `intro-video-app-up`.
 - The recording waits up to five minutes for ElevenLabs: speaking the whole text took longer than the minute
   Net::HTTP waits by default.
 

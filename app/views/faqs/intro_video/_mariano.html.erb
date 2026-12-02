@@ -1,4 +1,5 @@
-<%# The owner, drawn whole, as he asked to be: dark brown hair, a short beard, glasses, and his name on his chest. He
+<%# The owner, drawn whole, his face after a photo he gave: greying dark hair pulled back off a high forehead, a full
+    beard going grey at the chin, thin rectangular glasses and a wide smile, and his name on his chest. He
     stands with his feet at the middle of the picture's floor. sheet: he gets a sheet of paper and holds it (the
     idea's scene). talks: when his mouth moves, [ the second of the scene it starts at, how long ] for each stretch
     of speech (the last scene, where the voice turns out to be his). %>
@@ -11,19 +12,23 @@
     <rect x="-2" y="-217" width="38" height="14" rx="3.5" fill="#fff" opacity=".9"/>
     <text x="17" y="-207" text-anchor="middle" font-size="8.5" font-weight="600" fill="#3b3b38"><%= t("faqs.show.video.feedback.name") %></text>
     <rect x="-11" y="-268" width="22" height="28" rx="8" fill="#edc4a2"/>
-    <path d="M-44-296c-4-56 22-58 44-58 25 0 48 6 44 58 0 10-2 18-7 23h-74c-5-5-7-13-7-23z" fill="#3b2a1e"/>
-    <circle cx="-37" cy="-296" r="7" fill="#f3d0b0"/><circle cx="37" cy="-296" r="7" fill="#f3d0b0"/>
-    <ellipse cy="-298" rx="35" ry="40" fill="#f6d6b8"/>
-    <path d="M-35-302c-1 34 13 46 35 46s36-12 35-46c-4 18-13 27-35 27s-31-9-35-27z" fill="#4a3626"/>
-    <path d="M-13-286q13-7 26 0-13 4-26 0z" fill="#4a3626"/>
-    <path d="M-36-310c6-28 26-34 40-32 18 0 30 12 32 34-12-14-26-18-36-16-14 0-26 4-36 14z" fill="#3b2a1e"/>
-    <path d="M-29-318q11-5 21 0M8-318q10-5 21 0" fill="none" stroke="#3b2a1e" stroke-width="2.6" stroke-linecap="round"/>
-    <g class="intro-video-eyes" fill="#2a1d14"><circle cx="-17" cy="-304" r="3"/><circle cx="17" cy="-304" r="3"/></g>
-    <g fill="rgba(255,255,255,.3)" stroke="#1d1d1b" stroke-width="2.6">
-      <rect x="-30" y="-314" width="26" height="20" rx="7"/><rect x="4" y="-314" width="26" height="20" rx="7"/>
-      <path d="M-4-305h8M-30-306l-8-3M30-306l8-3" fill="none" stroke-linecap="round"/>
+    <path d="M-38-298c-3-36 12-53 38-53s41 17 38 53c-2-9-4-14-7-18h-62c-3 4-5 9-7 18z" fill="#4b4038"/>
+    <circle cx="-36" cy="-297" r="7" fill="#eec9aa"/><circle cx="36" cy="-297" r="7" fill="#eec9aa"/>
+    <ellipse cy="-298" rx="35" ry="40" fill="#f3d2b5"/>
+    <path d="M-34-311c2-22 14-32 34-32s32 10 34 32c-5-12-12-19-20-21q-14-4-28 0c-8 2-15 9-20 21z" fill="#4b4038"/>
+    <path d="M-19-337q-10 6-13 18M-7-341q-4 3-5 8M8-341q4 3 5 8M20-337q9 6 12 17" fill="none" stroke="#a8a29a" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M-35-304c-1 36 13 50 35 50s36-14 35-50c-3 10-8 16-16 18q-19-7-38 0c-8-2-13-8-16-18z" fill="#3a2d25"/>
+    <path d="M-8-259q8 4 16 0M-5-263q5 3 10 0M-10-266q2 4 1 7M10-266q-2 4-1 7" fill="none" stroke="#958e86" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>
+    <path d="M-28-282q-1 8 3 15M28-282q1 8-3 15" fill="none" stroke="#958e86" stroke-width="1.5" stroke-linecap="round" opacity=".6"/>
+    <path d="M-13-282q13 11 26 0-13 2-26 0z" fill="#5a2d22"/>
+    <path d="M-11-281.6q11 2.6 22 0l-1.6 3.4q-9.4 3-18.8 0z" fill="#fff"/>
+    <path d="M-2-299q-3 7 3 8" fill="none" stroke="#dcab88" stroke-width="2" stroke-linecap="round"/>
+    <path d="M-29-320q10-5 21-1M8-321q11-4 21 1" fill="none" stroke="#3a2d25" stroke-width="3" stroke-linecap="round"/>
+    <g class="intro-video-eyes" fill="#2a1d14"><circle cx="-17" cy="-305" r="2.7"/><circle cx="17" cy="-305" r="2.7"/></g>
+    <g fill="rgba(255,255,255,.16)" stroke="#4a4a48" stroke-width="1.5">
+      <rect x="-32" y="-315" width="28" height="19" rx="3"/><rect x="4" y="-315" width="28" height="19" rx="3"/>
+      <path d="M-4-308q4-3 8 0M-32-309l-6-2M32-309l6-2" fill="none" stroke-linecap="round"/>
     </g>
-    <path d="M-8-280q8 5 16 0" fill="none" stroke="#e9b79c" stroke-width="2.6" stroke-linecap="round"/>
     <% local_assigns.fetch(:talks, []).each do |at, lasts| %>
       <ellipse class="intro-video-mouth" cy="-279" rx="7" ry="5.5" fill="#5a2d22" style="--at: <%= at %>s; --for: <%= lasts %>s"/>
     <% end %>

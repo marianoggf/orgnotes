@@ -21,11 +21,11 @@ for recording the voice again.
    it, shows in the middle before "ahora", and at "ahora podría estar acá" every picture goes into it. Right after
    "acá" it goes up and gets smaller. Just before "preguntás" a drawn woman in a circle shows on the left (long
    light-brown hair with bangs, a blue, violet and pink scarf), and at "preguntás" a white bubble beside her asks
-   "¿Qué era el edificio de Construcenter?", her mouth moving for a moment. Three dots show on the right, and when
-   the voice ends they give way to the answer in a blue-violet bubble, "El de Colón y Brown, en Bahía Blanca…",
-   which stays some six seconds before the next scene. No arrow yet.
-   → The picture fades to the home page's companies, with their logos, which stay for two seconds before the voice
-   says "La página principal…". An arrow moves over the picture as a mouse would: when that sentence ends it goes
+   "¿Qué era el edificio de Construcenter?", her mouth moving for a moment. Three dots show on the right, and as
+   the voice says "contesta" they give way to the answer in a blue-violet bubble, "El de Colón y Brown, en Bahía
+   Blanca…", which stays some five seconds before the next scene. No arrow yet.
+   → The picture fades to the home page's companies, with their logos, each row as wide as the frame, and the voice
+   says "La página principal…" right after them. An arrow moves over the picture as a mouse would: when that sentence ends it goes
    to the first company, which turns grey under it, and presses it, with a ring around its tip. The companies
    slide away to the left while the company's cards come in from the right, as the app does when a company is
    opened, and the arrow stays where it was.
@@ -82,14 +82,14 @@ for recording the voice again.
    cards, which go dim; "Un botón de editar en cada tarjeta" is typed and sent, and it says "¡Gracias! Le llegó a
    Mariano."
    → At "recibir" the page gives way to a living room with a drawn man standing whole in its middle, before a
-   sofa: dark hair, a short beard, glasses, and "Mariano" on a small tag on his chest. The arrow goes to a corner
+   sofa: dark hair pulled back with grey in it, a full dark beard greying at the chin, thin glasses, a wide smile,
+   and "Mariano" on a small tag on his chest. The arrow goes to a corner
    and is gone. A sheet of paper flies to his hands, and his eyes go along it while the voice says "leer con
    detenimiento". At "interés" he looks up, and while the voice goes on, "Porque tu opinión es muy valiosa…", he
    walks: his legs swing and the room goes by to the left, a lamp, two frames, a plant and shelves of books, while
-   he stays in the middle, until a bin is beside him. The sheet flies into it and his arms come down as the voice
-   ends on "su prioridad".
-   → A bubble comes out beside his head, "¡Ésta que lo voy a hacer!"; it goes, and another says "Estos hippies se
-   creen que soy su empleado", which stays until the picture fades.
+   he stays in the middle, until a bin is beside him. The sheet flies into it and his arms come down.
+   → A bubble comes out beside his head, "¡Ésta que lo voy a hacer!"; it goes, and as the voice says "porque esa
+   es su prioridad" another says "Estos hippies se creen que soy su empleado", which stays until the picture fades.
    → The picture fades to the same man in the same room, whole, with no bubble: his mouth opens and shuts while
    the voice says "Y ahí estamos…", and the picture closes in on him until his face fills it at "Chau".
    → It fades to a sign as the welcome's, "¡Gracias por bancarse el video!", "Los quiero." under it and a big grey heart under that, which

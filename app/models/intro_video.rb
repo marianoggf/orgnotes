@@ -32,8 +32,8 @@ class IntroVideo
   # silence put in the voice too. The home page is looked at before it is spoken of, the app's answer that ends the
   # first scene is read, the one who got the idea says what he thinks of it once the voice is done, and the video
   # ends on its thanks.
-  WAITS = { "home" => 2 }
-  LINGERS = { "intro" => 6, "feedback" => 6, "closing" => 7.9 }
+  WAITS = { "home" => 0.5 }
+  LINGERS = { "intro" => 3.5, "feedback" => 2.5, "closing" => 7.9 }
   # How deep in the app the page a scene shows is, where the scene starts and where it ends, as the app's pages say
   # it (data-depth, decision 32): the list of companies 0, a company 1, a card 2, the form of a card that is there 3.
   # A scene with none shows no page.

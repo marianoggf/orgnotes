@@ -241,15 +241,15 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       assert_select scenes[0], ".intro-video-app[style*='--here: #{intro.at("acá")}s'] svg", 1, "the app's icon, where they all go"
       assert_select scenes[0], ".intro-video-app small", false, "with no name under it: the app has none yet"
       assert_select scenes[0], ".intro-video-app[style*='--rises: #{intro.at("acá$+0.3")}s']", 1, "it goes up once the voice says acá"
-      asks, answers = intro.at("preguntás"), intro.at("$+0.3")
+      asks, answers = intro.at("preguntás"), intro.at("contesta")
       assert_select scenes[0], ".intro-video-chat" do
         assert_select ".intro-video-asker[style='--at: #{(asks - 0.3).round(3)}s'] svg.intro-video-woman", 1, "one of the family shows just before the voice says preguntás"
         assert_select ".intro-video-woman .intro-video-chatter[style='--at: #{asks}s; --for: 1.6s']", 1, "and her mouth moves while her question shows"
         assert_select ".intro-video-question[style='--at: #{asks}s']", words[:chat][:question], "her question, at preguntás"
         assert_select ".intro-video-thinking[style='--at: #{(asks + 0.8).round(3)}s; --for: #{(answers - asks - 0.8).round(3)}s'] i", 3, "the dots, until the answer"
-        assert_select ".intro-video-answer[style='--at: #{answers}s']", words[:chat][:answer], "the answer, once the voice is done"
+        assert_select ".intro-video-answer[style='--at: #{answers}s']", words[:chat][:answer], "the answer, as the voice says it answers"
       end
-      assert_operator intro.length - answers, :>, 5.5, "which stays to be read before the next scene"
+      assert_operator intro.length - answers, :>, 4, "which stays to be read before the next scene"
       assert_equal companies.map(&:name), css_select(scenes[1], ".intro-video-home .row-name").map(&:text), "the home page's companies, as it lists them"
       assert_select scenes[1], ".intro-video-home .row .pill", companies.first.industry
       assert_select scenes[1], "li.intro-video-move[style^='--at: ']", companies.size
@@ -413,9 +413,9 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       walks = scenes[9].at_css(".intro-video-reader")["style"][/--walks: ([\d.]+)s/, 1].to_f
       assert_operator walks, :>, feedback.at("interés$"), "he walks while the voice says how much he cares"
       assert_operator throws, :>, walks + 2.5
-      assert_in_delta feedback.at("$"), throws + 0.9, 0.01, "and the sheet is in the bin as the voice ends"
       assert_operator bubbles.first["style"][/[\d.]+/].to_f, :>, throws + 0.8, "once the sheet is in the bin"
       assert_operator bubbles.last["style"][/[\d.]+/].to_f, :>=, bubbles.first["style"][/[\d.]+/].to_f + 2.5, "the second when the first is gone"
+      assert_equal "--at: #{feedback.at("porque#2")}s", bubbles.last["style"], "which is as the voice says porque esa es su prioridad"
       assert_operator bubbles.last["style"][/[\d.]+/].to_f + 2, :<, IntroVideo.new.scenes[9].length, "and it stays to be read before the scene ends"
     end
     assert_select ".faq-panel[data-id=privacy] .intro-video-reader", false
