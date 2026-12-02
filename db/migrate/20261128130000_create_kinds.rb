@@ -1,4 +1,4 @@
-# A card's kind: General, Novedades, Decisiones… (decision 47), each with its colour and its icon. Every card has
+# A card's kind: General, Decisiones, Trámites… (decision 47), each with its colour and its icon. Every card has
 # one. The cards there are become General, the kind a new card starts as, which is why it's the column's default.
 class CreateKinds < ActiveRecord::Migration[8.1]
   def up

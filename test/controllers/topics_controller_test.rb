@@ -8,6 +8,8 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select ".show h2", "Con quién hablar"
+    assert_select ".show-head > .entry-tile[style='--kind: #6b6b66'] + .show-head-main .show-title h2 + .kind-pill", /\AGeneral/
+    assert_select ".show-title .kind-pill > .kind-tip[role=tooltip]", "Lo básico de la empresa."
     assert_select ".page-top form[action='#{organization_topics_path(organizations(:aldea))}'] button.show-edit[aria-label='Editar Con quién hablar']", "Editar"
     assert_select ".card .section-edit", 0
     assert_select ".people li", 2
@@ -262,18 +264,27 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".builder #topic_kind + #topic_title"
     assert_select "#topic_kind button.kind-button[aria-expanded=false][data-menu-target=button]", text: /General/
     assert_select "#topic_kind .kind-menu[hidden] form[action='#{topic_path(topics(:new_draft))}'] button.kind-option", 3
-    assert_select "#topic_kind .kind-option[aria-checked=true]", text: "General"
+    assert_select "#topic_kind .kind-option[aria-checked=true]", text: /\AGeneral/
+  end
+
+  test "the form's kind pill, and each kind in its menu, say what goes in it" do
+    get edit_topic_url(topics(:new_draft))
+
+    assert_select "#topic_kind .kind-button > .kind-tip[aria-hidden=true]", "Lo básico de la empresa."
+    assert_select "#topic_kind .kind-option[aria-describedby='kind_#{kinds(:staff).id}_tip'] > .kind-tip#kind_#{kinds(:staff).id}_tip",
+      "Quienes trabajan en la empresa."
+    assert_select "#topic_kind .kind-option > .kind-tip", Kind.count
   end
 
   test "a kind picked on the form is saved into the draft, and the pill comes back redrawn" do
-    patch topic_url(topics(:new_draft)), params: { topic: { kind_id: kinds(:news).id } }, as: :turbo_stream
+    patch topic_url(topics(:new_draft)), params: { topic: { kind_id: kinds(:staff).id } }, as: :turbo_stream
 
-    assert_equal kinds(:news), topics(:new_draft).reload.kind
-    assert_select "turbo-stream[action=replace][target=topic_kind] .kind-button", text: /Novedades/
+    assert_equal kinds(:staff), topics(:new_draft).reload.kind
+    assert_select "turbo-stream[action=replace][target=topic_kind] .kind-button", text: /Personal de empresa/
   end
 
   test "a saved topic's kind doesn't change outside its form" do
-    patch topic_url(topics(:about)), params: { topic: { kind_id: kinds(:news).id } }
+    patch topic_url(topics(:about)), params: { topic: { kind_id: kinds(:staff).id } }
 
     assert_response :unprocessable_entity
     assert_equal kinds(:general), topics(:about).reload.kind

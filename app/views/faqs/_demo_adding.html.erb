@@ -62,7 +62,7 @@
     </div>
     <div class="show faq-demo-shown">
       <%= render "faqs/demo_card", organization: local_assigns.fetch(:organization) { t("faqs.show.questions.widget.demo.organization") },
-            title: title, updated: t("topics.show.updated", ago: t("ago.today")), person: person, role: t("#{demo}.role"), text: text %>
+            title: title, kind: t("#{demo}.kind"), updated: t("topics.show.updated", ago: t("ago.today")), person: person, role: t("#{demo}.role"), text: text %>
       <p class="toast"><%= icon(:check) %><%= t("topics.show.published") %></p>
     </div>
   </div>

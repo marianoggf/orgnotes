@@ -12,7 +12,7 @@ class SearchesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "turbo-stream[action=update][target=search_results] [data-search-target=results]"
-    assert_equal [ "Con quién hablar" ], css_select(".entry-link").map(&:text)
+    assert_equal [ "Con quién hablar" ], css_select(".entry-name").map(&:text)
     assert_select ".entry-peek", "El contador está acá"
     assert_select ".entry-grip", count: 0
   end

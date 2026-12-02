@@ -1,8 +1,9 @@
-<%# What a card is: the kinds a card can have, as their pills, and every part it can hold, with the icon the card form
-    gives it. Both come from the app itself, so the answer stays true when a kind or a part is added. %>
+<%# What a card is: the kinds a card can have, as their pills, which say on hover what goes in them, and every part
+    it can hold, with the icon the card form gives it. Both come from the app itself, so the answer stays true when a
+    kind or a part is added. %>
 <p class="faq-kinds">
   <% Kind.ordered.each do |kind| %>
-    <span class="kind-pill" style="--kind: <%= kind.color %>"><%= icon(kind.icon) %><%= kind.name %></span>
+    <span class="kind-pill" style="--kind: <%= kind.color %>" tabindex="0"><%= icon(kind.icon) %><%= kind.name %><%= kind_tip(kind) %></span>
   <% end %>
 </p>
 <%= faq_t("faqs.show.questions.cards.parts_html") %>

@@ -576,7 +576,7 @@ es:
             medidor, el PDF del contrato o esa idea que no querés olvidarte: si es de la empresa y te sirve tenerlo a
             mano, va en una tarjeta. Cada empresa tiene las suyas, y cada una es solo un título con lo que le quieras
             poner abajo. Sin formularios ni campos obligatorios: la armás a tu gusto.</p>
-            <p>Para encontrarlas de un vistazo, cada tarjeta lleva un tipo al lado del título:</p>
+            <p>Para encontrarlas de un vistazo, cada tarjeta lleva un tipo al lado del título. Pasá el mouse por uno para ver qué va ahí:</p>
           parts_html: <p>Y adentro le podés poner todas estas partes, las que quieras y en el orden que quieras:</p>
           part_kinds:
             text: Un párrafo, para contar lo que haga falta.

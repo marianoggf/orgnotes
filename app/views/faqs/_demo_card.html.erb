@@ -1,15 +1,22 @@
 <%# A card's page (topics/show) for the demos, without a card behind it: its top row, with the history's clock and
-    Editar, and the card as it reads: when it was updated (the whole line), a person and then a text. cursor: when the introductory video's pointer is on
+    Editar, and the card as it reads: its kind (a name from FaqsHelper::KINDS), when it was updated (the whole line), a
+    person and then a text. cursor: when the introductory video's pointer is on
     the clock and on Editar (faqs/_intro_video). %>
 <% cursor = local_assigns.fetch(:cursor, {}) %>
+<% color, icon_name = demo_kind(kind) %>
 <div class="page-top">
   <span class="back">← <%= organization %></span>
   <%= tag.span icon(:history), class: "card-more", data: { cursor: cursor[:history] } %>
   <%= tag.span class: "add-card show-edit", data: { cursor: cursor[:edit] } do %><%= edit_icon %><span><%= t("topics.show.edit_button") %></span><% end %>
 </div>
 <section class="card section">
-  <h2><%= title %></h2>
-  <p class="updated show-updated"><%= updated %></p>
+  <div class="show-head">
+    <span class="entry-tile" style="--kind: <%= color %>"><%= icon(icon_name) %></span>
+    <div class="show-head-main">
+      <div class="show-title"><h2><%= title %></h2><span class="kind-pill kind-tag" style="--kind: <%= color %>"><%= kind %></span></div>
+      <p class="updated show-updated"><%= updated %></p>
+    </div>
+  </div>
   <div class="card-part"><%= render "faqs/answers/anatomy/people", content: [ { name: person, role: role } ] %></div>
   <div class="card-part"><%= render "faqs/answers/anatomy/text", content: text %></div>
 </section>

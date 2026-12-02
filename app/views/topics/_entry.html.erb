@@ -1,5 +1,6 @@
 <%# A row of the organization's list: it opens its topic. Its kind's icon in its colour, and its kind's name in a pill
-    beside the title ("Etiqueta junto al título", picked from 10 proposals, decision 47). In the list it drags into any order; in a search's results
+    beside the title ("Etiqueta junto al título", picked from 10 proposals, decision 47), which says on hover what goes
+    in it (decision 72): it's inside the link, so a click on it opens the card too. In the list it drags into any order; in a search's results
     it doesn't, and Claude's reason it matches takes the place of the line from the topic. An unpublished card, which
     only its creator sees, says so after its kind (decision 54). %>
 <% title = topic.title.presence || t("untitled") %>
@@ -14,8 +15,7 @@
   <span class="entry-tile" style="--kind: <%= topic.kind.color %>"><%= icon(topic.kind.icon) %></span>
   <span class="entry-main">
     <span class="entry-title">
-      <%= link_to title, topic, class: "entry-link", draggable: "false" %>
-      <span class="kind-pill" style="--kind: <%= topic.kind.color %>"><%= topic.kind.name %></span>
+      <%= link_to topic, class: "entry-link", draggable: "false" do %><span class="entry-name"><%= title %></span><span class="kind-pill" style="--kind: <%= topic.kind.color %>"><%= topic.kind.name %><%= kind_tip(topic.kind, aria: { hidden: true }) %></span><% end %>
       <% unless topic.published? %><span class="unpublished"><%= t("topics.unpublished") %></span><% end %>
     </span>
     <span class="entry-peek"><%= local_assigns[:reason].presence || topic.peek %></span>

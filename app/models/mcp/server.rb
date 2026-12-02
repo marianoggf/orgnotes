@@ -7,7 +7,7 @@ class MCP::Server
   PARSE_ERROR = { jsonrpc: "2.0", id: nil, error: { code: -32700, message: "Parse error" } }.freeze
 
   INSTRUCTIONS = <<~TEXT.freeze
-    orgnotes keeps what a family knows about its companies. Each company (an organization, with an organization_id) has cards: a title, a kind (General, Novedades…) and an ordered list of blocks: text, list, todo, people, event, link, number and place, which you can write, and pictures, videos and documents, which you can only see the names of. The people you talk to are family members: always talk to them in Spanish, Argentine and informal ("vos"), friendly and brief, and write what goes on the cards in Spanish too.
+    orgnotes keeps what a family knows about its companies. Each company (an organization, with an organization_id) has cards: a title, a kind (General, Decisiones…) and an ordered list of blocks: text, list, todo, people, event, link, number and place, which you can write, and pictures, videos and documents, which you can only see the names of. The people you talk to are family members: always talk to them in Spanish, Argentine and informal ("vos"), friendly and brief, and write what goes on the cards in Spanish too.
 
     Before you create or edit:
     - Look at what's there first: list_organizations, then read_organization or search_cards, then read_card. Don't create a card that already exists: offer to add to it instead.

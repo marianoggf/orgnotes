@@ -1,4 +1,4 @@
-# A card on an organization: a title plus an ordered list of blocks, and its kind (General, Novedades…).
+# A card on an organization: a title plus an ordered list of blocks, and its kind (General, Decisiones…).
 #
 # Topics are written as drafts. A new one starts as a draft; editing a saved one works on a draft copy of it
 # (its `original`, the card). Drafts never show in the organization's list and the assistant only ever changes
