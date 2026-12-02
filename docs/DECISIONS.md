@@ -1893,6 +1893,70 @@ The comparison is in `docs/hosting.html`.
   **Picked 1, "Capsule to pills"**, picked from 4 proposals: the capsule is 35px tall on every page, with a 2px rim
   around a 31px ? and a 31px avatar. The avatar alone (the frequent questions' page) stays 36px.
 
+## 76. The intro video loses its undo scene and some words, ends its first scene on a question, and is just over four minutes
+
+> "Que me recomendarías recortar del video, sobre todo si hay algo repetitivo?" Then, with the script edited in a
+> local page: "lo de deshacer directamente borralo. Solo confunde".
+
+- **No undo scene.** Editing already says nothing is lost, with the history, and undo said it again with
+  another tool; the nightly copy went with it. The question about getting back what was deleted keeps its demo.
+  The editing scene now slides back to the company's page, where the search starts.
+- **Shorter search, widget and security** (his text, as he wrote it). The search's spoken example is one line,
+  "del gordo, borracho, medio ciruja que trabaja en San Luis", and it ends on "Magia negra". The widget says
+  "tocá el botón del asistente" instead of where the button is. The security scene lost "más vale prevenir que
+  lamentar": its cards are thrown from "seguridad" to "así", and the padlock shuts at "preocupes".
+- **The first scene says what the app does: gather, find, sum up** (> "quiero dar a entender lo que puede hacer
+  la app, que es recopilar info y ayudarlos a encontrarla o resumirla rápidamente"). Of three proposals he took
+  the one that names all three, with "podría" kept: "juntar toda la información de las empresas en un solo lugar,
+  y que encontrarla, o pedir un resumen, sea cosa de segundos". The places it was kept stay as the scene names
+  them, so its pictures grow on the same words; the app's icon shows at "alguien", which took the place of "alguno
+  de nosotros".
+- **The first scene ends on one of the family asking the app**, the third of five endings proposed in a local page
+  ("Una charla, como en WhatsApp"), as a nod to the "miles de grupos de WhatsApp": the same chat, now with an
+  answer. The voice adds one sentence, "Y lo mejor: le preguntás lo que quieras, y te contesta." (> "Y lo mejor:
+  le preguntás lo que quieras, y te contesta. Usá eso."). It replaced "Y en vez de preguntar en el grupo,
+  le preguntás a la app.", which he turned down after seeing ten proposals.
+  - Right after "acá" the app's icon goes up and shrinks (to 20% of the frame's height, ×0.62, in 0.7 s), to leave
+    room below.
+  - **The woman asking** is drawn in a circle from a photo he gave: long light-brown hair with bangs, a smile, a
+    blue, violet and pink scarf, a dark top (`faqs/intro_video/_woman`). She shows just before "preguntás" and her
+    white bubble at it, and her mouth moves while it shows, a second and a half.
+  - **The chat**: three dots, the assistant thinking, from 0.8 s after the question until the answer, which comes
+    as the voice says "contesta" in a bubble on the right with the assistant's gradient (decision 23). The scene
+    stays three and a half seconds after its voice (`IntroVideo::LINGERS`), so the answer can be read before the
+    next one. It came at the end of the voice and stayed six seconds at first, which was too long with only the
+    music (> "esta parte se queda sola con la musiquita por demasiado tiempo").
+  - **A real question and answer, in the locale** (`faqs.show.video.intro.chat`): "¿Qué era el edificio de
+    Construcenter?", answered with the building's history (Colón y Brown, the Hotel Sudamericano of 1908, the Gran
+    Hotel Atlántico, a shopping centre, empty since 2005). It is a conscious exception, his choice, to "real company
+    data never goes in the repo": it is the building's public history, kept as municipal heritage, not amounts or
+    personal data. Everything else the video types or answers stays made up.
+- **The widget asks about Altair** (> "que ahí diga Altair, no Aldebaran"): its placeholder names the second
+  company the home page lists, so it isn't the company every other scene shows.
+- **The video shows four companies, never one added later** (> "No agregues ninguna empresa nueva al video. Van a
+  ser 4 por mucho tiempo."). A test company made in the development database had become a fifth row on its home
+  page. `IntroVideo#organizations` takes the first four made (`IntroVideo::COMPANIES`), listed as the home page lists
+  them, so a company made after them, for a test or for real, never turns up in it. No names in the code: the
+  companies are still read from the database.
+- **The last heart is grey and bigger** (44px, `#9a9a96`), quieter than the pink it was.
+- **Less waiting** (> "cuando arranca esta parte, se demora mucho en arrancar a hablar"). The home page is looked at
+  for half a second before the voice speaks of it, not two (`IntroVideo::WAITS`). The silences that the longer
+  waits had put in the recording were cut out of it by hand, the voice itself untouched, so nothing was recorded
+  again; the video is now about four minutes and fourteen seconds.
+- **The idea's owner looks like Mariano** (> "Usá esto para la cara de Mariano", with a photo): dark hair pulled
+  back with grey in it, a high forehead, a full dark beard greying at the chin, thin glasses and a wide open
+  smile (`faqs/intro_video/_mariano`).
+- **His last bubble comes with "porque esa es su prioridad"** (> "Cuando dice 'por que esa es su prioridad', en ese
+  punto, el video ya tiene que estar en esta parte"). The joke lands on the voice's own words instead of after
+  them: the first bubble shows 2.6 s before, the throw ends before it and the walk before the throw, seven steps
+  instead of eight. The scene stays two and a half seconds after its voice, not six.
+- **Rows that don't shrink.** The app's icon going up had been given a keyframe named as the one every row of the
+  video rises with (`intro-video-rise`), so the home page's companies, the search's heard cards and the outro's
+  list ended at ×0.62 (> "las tarjetas de las empresas se achican"). The icon's keyframe is its own now,
+  `intro-video-app-up`.
+- The recording waits up to five minutes for ElevenLabs: speaking the whole text took longer than the minute
+  Net::HTTP waits by default.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

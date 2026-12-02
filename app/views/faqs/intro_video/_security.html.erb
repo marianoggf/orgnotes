@@ -1,16 +1,16 @@
-<%# How safe all this is. A padlock first, open while the voice says what may worry, which shuts at "preocuparte"
+<%# How safe all this is. A padlock first, open while the voice says what may worry, which shuts at "preocupes"
     and stays behind, faint, when the pile starts. Then the security measures of the question about who sees it,
-    each a small card, thrown one over the other while the voice says how many there are, from "medidas" to
-    "lamentar". Where each lands and how it
+    each a small card, thrown one over the other while the voice says how much there is, from "seguridad" to
+    "así". Where each lands and how it
     leans comes from its place in the list, so the pile is the same every time. Then, as the voice says where to
     read more, the pile dims and the list of questions of this page shows over it, by their short names as its
     sidebar has it, and grows towards its end, where that question is: the pointer goes on it and presses it. Nothing opens; the
     scene ends there. %>
 <% measures = t("faqs.show.questions.privacy.measures") %>
-<% from, to = scene.at("medidas"), scene.at("lamentar") %>
+<% from, to = scene.at("seguridad"), scene.at("así") %>
 <% shows, zooms, hovers, presses = scene.at("info"), scene.at("buscá"), scene.at("seguridad#2"), scene.at("frecuentes") %>
 <div class="intro-video-pile">
-  <div class="intro-video-lock" style="--at: <%= from %>s; --shuts: <%= scene.at("preocuparte") %>s">
+  <div class="intro-video-lock" style="--at: <%= from %>s; --shuts: <%= scene.at("preocupes") %>s">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11V8a4 4 0 0 1 8 0v3"/><rect x="5" y="11" width="14" height="9" rx="2"/></svg>
   </div>
   <ul class="intro-video-move intro-video-dim" style="--at: <%= shows %>s">

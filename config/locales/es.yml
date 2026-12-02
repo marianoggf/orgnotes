@@ -384,11 +384,10 @@ es:
           intro:
             title: La idea de la app
             says: >-
-              ¡Hola, familia! La propuesta de esta app es ayudarnos a organizar y tener en un mismo lugar toda la
-              información de las empresas, que muchas veces cuesta encontrar o conciliar cuando está repartida por
-              distintos lugares. Lo que antes estaba en un papel, en un documento de Word, en un PDF, en alguno de los
-              miles de grupos de WhatsApp, en un mail o, directamente, en la cabeza de alguno de nosotros, ahora podría
-              estar acá.
+              ¡Hola, familia! La propuesta de esta app es juntar toda la información de las empresas en un solo lugar,
+              y que encontrarla, o pedir un resumen, sea cosa de segundos. Lo que antes estaba en un papel, en un Word,
+              en un PDF, en alguno de los miles de grupos de WhatsApp, en un mail o en la cabeza de alguien, ahora
+              podría estar acá. Y lo mejor: le preguntás lo que quieras, y te contesta.
           home:
             title: La página principal
             says: La página principal contiene una lista con todas las empresas.
@@ -412,11 +411,6 @@ es:
             says: >-
               Además, cada tarjeta se puede editar. Y es seguro, porque siempre va a estar el historial de la tarjeta
               por si querés ver información que estaba antes pero que se haya editado, nada se pierde.
-          recover:
-            title: Deshacer
-            says: >-
-              Pero, ¿qué pasa si alguien se manda cualquiera y borra algo sin querer? Deshacer lo trae de vuelta.
-              Además, todas las noches se hace una copia de seguridad de todo.
           search:
             title: El buscador
             says: >-
@@ -426,24 +420,21 @@ es:
               a alguien, tipo: "Che, buscame tarjetas relacionadas con reclamos a catastro", y te trae las tarjetas
               que están relacionadas a lo que le pediste. Además, también podés usar el micrófono y así hasta te
               ahorrás de tipear. Por ejemplo, podés apretar el botón del micrófono a la derecha del buscador y decirle
-              algo como: "buscame información del gordo borracho medio villero que trabaja... o dice que trabaja,
-              porque el gordo tiene menos ganas de trabajar que nadie, tiene más ganas de jubilarse que nadie... en el
-              campo de San Luis", y te va a encontrar las tarjetas relacionadas. Magia negra. No le busques
-              explicación.
+              algo como: "buscame información del gordo, borracho, medio ciruja que trabaja en San Luis", y te va a
+              encontrar las tarjetas relacionadas. Magia negra.
           widget:
             title: Preguntale al asistente
             says: >-
               Y qué pasa si no querés buscar una tarjeta en particular, sino preguntarle algo específico de la empresa
-              en cuestión y tener una respuesta. Muy fácil: tocá el botón redondo de abajo a la derecha: el asistente
-              se sabe todas las tarjetas de memoria. Preguntale algo como: qué medidas de seguridad se han
-              implementado hasta ahora en el predio de la Juan José Paso, y, si esta información está en una o más
-              tarjetas, el asistente te va a dar un resumen de la situación.
+              en cuestión y tener una respuesta. Muy fácil: tocá el botón del asistente y preguntale lo que quieras,
+              como por ejemplo: qué medidas de seguridad se han implementado hasta ahora en el predio de la Juan José
+              Paso, y, si esta información está en una o más tarjetas, el asistente te va a dar un resumen de la
+              situación.
           security:
             title: Seguridad
             says: >-
-              Quizá te preocupa que toda esta información esté en la nube. No tenés que preocuparte: esta app tiene
-              una cantidad de medidas de seguridad contra todo tipo de amenazas que algunos dirían que es excesiva.
-              Pero, como dice el dicho, más vale prevenir que lamentar. Y si querés más info, buscá la sección de
+              Quizá te preocupa que toda esta información esté en la nube. No te preocupes, se le puso seguridad por
+              todos lados, mucho más de lo necesario para una app así. Y si querés más info, buscá la sección de
               seguridad en las preguntas frecuentes.
           outro:
             title: Preguntas frecuentes
@@ -477,6 +468,14 @@ es:
             mail: Mail
             binders: Biblioratos
             head: La cabeza de alguno
+          # What one of the family asks the app at the end of the scene, and its answer. Unlike the rest of the
+          # video it is true, of one of the family's buildings: its public history, kept as municipal heritage, not
+          # amounts or personal data (decision 76).
+          chat:
+            question: ¿Qué era el edificio de Construcenter?
+            answer: >-
+              El de Colón y Brown, en Bahía Blanca, abrió en 1908 como Hotel Sudamericano. Después fue el Gran Hotel
+              Atlántico y un centro de compras, y está vacío desde 2005.
         # What the search's and the widget's demos type and answer in the video, where the voice says what is asked:
         # the same demos as their questions', with other words. All of it made up.
         search:

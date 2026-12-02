@@ -11,19 +11,21 @@ for recording the voice again.
    → Under "Acá te contamos cómo se usa todo esto" and the paragraph "Las empresas de la familia…", and over the
    grey note "¿No está lo que buscás?…", the video stands on its welcome: "¡Bienvenido!" alone,
    over a round play button, with no pointer on it. The bar says "0:00" and how long the video is, a little
-   under five minutes.
+   over four minutes.
 2. Press play, with the sound on.
    → The voice starts with "Hola, familia". Nothing is written under the picture: the video has no subtitles.
-   TODO: try listening to it — would add what the voice has to sound like (Cozzetti, from Argentina, at an even
-   volume) and the music under it (quiet, never over the voice, fading out at the end). It was run with the sound
-   off; the words were checked against a transcription, and the music's level against the voice's by measuring.
 3. Let it run through the first three scenes, watching the pointer.
    → The picture follows the voice, without hurry. At "la propuesta" the welcome gives way to eight small pictures
    around the frame, each with its name: papers, Word, Excel, a PDF, WhatsApp, a mail, binders and a head. The one
    the voice names grows and shrinks back as it is named. A square with mountains and a condor, with no name under
-   it, shows in the middle before "ahora", and at "ahora podría estar acá" every picture goes into it. No arrow yet.
-   → The picture fades to the home page's companies, with their logos, which stay for two seconds before the voice
-   says "La página principal…". An arrow moves over the picture as a mouse would: when that sentence ends it goes
+   it, shows in the middle before "ahora", and at "ahora podría estar acá" every picture goes into it. Right after
+   "acá" it goes up and gets smaller. Just before "preguntás" a drawn woman in a circle shows on the left (long
+   light-brown hair with bangs, a blue, violet and pink scarf), and at "preguntás" a white bubble beside her asks
+   "¿Qué era el edificio de Construcenter?", her mouth moving for a moment. Three dots show on the right, and as
+   the voice says "contesta" they give way to the answer in a blue-violet bubble, "El de Colón y Brown, en Bahía
+   Blanca…", which stays some five seconds before the next scene. No arrow yet.
+   → The picture fades to the home page's companies, with their logos, each row as wide as the frame, and the voice
+   says "La página principal…" right after them. An arrow moves over the picture as a mouse would: when that sentence ends it goes
    to the first company, which turns grey under it, and presses it, with a ring around its tip. The companies
    slide away to the left while the company's cards come in from the right, as the app does when a company is
    opened, and the arrow stays where it was.
@@ -42,9 +44,7 @@ for recording the voice again.
    de cada mes, en efectivo.", and "Guardada 16:31" shows. At "historial" the form slides back to the card, which
    reads the new text, the clock is pressed, and "Historial" opens over the card: three versions, the second
    picked, and beside them the card with its text as it was, which lights up at "antes".
-   → "Deshacer" slides in from the right, as a card's form does: a text is taken away with its × at "borra" and
-   comes back when Deshacer is pressed, as the voice says it.
-   → The search's list of cards comes in from the left while the form slides away to the right, as going back does
+   → The search's list of cards comes in from the left while the card slides away to the right, as going back does
    in the app. At "con el tiempo" cards start to show at the end of the list, faster and faster until they can't
    be read, and the page scrolls down after them, sharp, the search's box going out at the top; before "por
    suerte" it scrolls back up in a blink, to the box. Then the search types "Che, buscame tarjetas relacionadas
@@ -56,10 +56,10 @@ for recording the voice again.
    place: "Mauricio González" and "Rubio borracho queda detenido". The other scenes fade in. The page under the
    video doesn't move.
    → In the scene after it the round button is in the corner of that same list of cards. It is pressed at "tocá
-   el botón redondo", the question about the property is typed as the voice asks it, and the answer comes at
+   el botón del asistente", and its box says "Preguntame sobre" and the second company the home page lists. The question about the property is typed as the voice asks it, and the answer comes at
    "un resumen", whole, with the question still showing over it.
-   → "Seguridad" starts with an open padlock in a blue circle, in the middle. It shuts at "preocuparte", a ring
-   going out from it, and goes faint at "medidas de seguridad". From there to "lamentar" small white cards, each a
+   → "Seguridad" starts with an open padlock in a blue circle, in the middle. It shuts at "preocupes", a ring
+   going out from it, and goes faint at "seguridad". From there to "así" small white cards, each a
    security measure with its check, fall one over the other, leaning this way and that, until there is a pile of them. At
    "más info" the pile dims and the page's list of questions shows over it, small; at "buscá" it grows from its
    foot, so its last ones fill the picture, by their short names as the sidebar has them. "Privacidad y seguridad"
@@ -69,7 +69,6 @@ for recording the voice again.
    the assistant's panel, the Contanos modal, or the drawn man after them.
    → Where a scene doesn't slide to the next, it fades out and the next fades in, in a little over a second: the
    picture never jumps from one to the other.
-   TODO: try it with the sound on — would add that the voice is silent while those fades last, a breath.
 5. Click the bar near its middle.
    → The voice goes on from there, and the scene and the sentence are the ones of that moment.
 6. Press pause.
@@ -83,20 +82,17 @@ for recording the voice again.
    cards, which go dim; "Un botón de editar en cada tarjeta" is typed and sent, and it says "¡Gracias! Le llegó a
    Mariano."
    → At "recibir" the page gives way to a living room with a drawn man standing whole in its middle, before a
-   sofa: dark hair, a short beard, glasses, and "Mariano" on a small tag on his chest. The arrow goes to a corner
+   sofa: dark hair pulled back with grey in it, a full dark beard greying at the chin, thin glasses, a wide smile,
+   and "Mariano" on a small tag on his chest. The arrow goes to a corner
    and is gone. A sheet of paper flies to his hands, and his eyes go along it while the voice says "leer con
    detenimiento". At "interés" he looks up, and while the voice goes on, "Porque tu opinión es muy valiosa…", he
    walks: his legs swing and the room goes by to the left, a lamp, two frames, a plant and shelves of books, while
-   he stays in the middle, until a bin is beside him. The sheet flies into it and his arms come down as the voice
-   ends on "su prioridad".
-   → A bubble comes out beside his head, "¡Ésta que lo voy a hacer!"; it goes, and another says "Estos hippies se
-   creen que soy su empleado", which stays until the picture fades.
-   TODO: try it with the sound on — would add that nothing of a voice is heard between "su prioridad" and "Y ahí
-   estamos", and that the music is heard through those seconds, louder than under the voice. Both were measured,
-   not heard.
+   he stays in the middle, until a bin is beside him. The sheet flies into it and his arms come down.
+   → A bubble comes out beside his head, "¡Ésta que lo voy a hacer!"; it goes, and as the voice says "porque esa
+   es su prioridad" another says "Estos hippies se creen que soy su empleado", which stays until the picture fades.
    → The picture fades to the same man in the same room, whole, with no bubble: his mouth opens and shuts while
    the voice says "Y ahí estamos…", and the picture closes in on him until his face fills it at "Chau".
-   → It fades to a sign as the welcome's, "¡Gracias por bancarse el video!", "Los quiero." under it and a heart under that, which
+   → It fades to a sign as the welcome's, "¡Gracias por bancarse el video!", "Los quiero." under it and a big grey heart under that, which
    stays six and a half seconds, and there the video ends. The play button turns into a round arrow that starts it
    again.
 9. On a phone, or with the window about 400px wide, play it.
