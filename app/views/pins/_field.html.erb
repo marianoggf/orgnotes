@@ -1,0 +1,7 @@
+<%# Four boxes over a real field (the pin controller): each number typed puts a dot in the next one. %>
+<label class="pin-field">
+  <%= password_field_tag name, nil, id: nil, inputmode: "numeric", pattern: "[0-9]{4}", maxlength: 4, autocomplete: "off",
+        required: true, autofocus: autofocus, "aria-label": label,
+        data: { pin_target: "input", action: "input->pin#type focus->pin#draw blur->pin#draw #{action}".strip } %>
+  <span class="pin-boxes" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+</label>

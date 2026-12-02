@@ -1,0 +1,19 @@
+<% content_for :title, t(".title") %>
+
+<%# On every sign-in with Google and after 20 minutes without use (decision 77). %>
+<section class="card sign-in pin">
+  <span class="sign-in-lock"><%= icon(:lock) %></span>
+  <h1><%= t(".title") %></h1>
+  <p class="sign-in-sub"><%= t(".sub", name: Current.user.name) %></p>
+  <% if Current.session.pin_failures.positive? %>
+    <p class="note alert"><%= t(".wrong", count: Current.session.pin_tries_left) %></p>
+  <% end %>
+
+  <%= form_with url: unlock_path, class: "pin-step", data: { controller: "pin", turbo: false } do %>
+    <%= render "pins/field", name: "pin", label: t(".title"), autofocus: true, action: "" %>
+    <button class="btn primary pin-go" type="submit" disabled><%= t(".enter") %></button>
+  <% end %>
+
+  <p class="pin-forgot"><%= t(".forgot") %></p>
+  <%= button_to t("me.sign_out"), session_path, method: :delete, class: "btn pin-out", form: { data: { turbo: false } } %>
+</section>

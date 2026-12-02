@@ -98,13 +98,15 @@ module ActiveSupport
 end
 
 class ActionDispatch::IntegrationTest
-  # Signs in through the Google callback, the only way in. A fixture user's email is let in for it, so a test can be
-  # someone else than the one allowed email.
-  def sign_in_as(user)
+  # Signs in through the Google callback, the only way in, and then types the PIN (every fixture user's is 7391), so
+  # the session is open and the response is the redirect back. A fixture user's email is let in for it, so a test can
+  # be someone else than the one allowed email. With pin: false it stops at Google, with the session locked.
+  def sign_in_as(user, pin: "7391")
     allowed = Rails.configuration.x.allowed_emails
     Rails.configuration.x.allowed_emails = allowed | [ user.email ]
     OmniAuth.config.mock_auth[:google_oauth2] = google_auth(email: user.email, name: user.name)
     get omniauth_callback_path(:google_oauth2)
+    post unlock_path, params: { pin: pin } if pin
   ensure
     Rails.configuration.x.allowed_emails = allowed
   end

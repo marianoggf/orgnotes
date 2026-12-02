@@ -43,4 +43,44 @@ class UserTest < ActiveSupport::TestCase
     assert_not Topic.exists?(idea.id)
     assert_nil topics(:shed).reload.creator
   end
+
+  test "the PIN is four numbers, typed twice the same, and only its hash is kept" do
+    user = users(:ana)
+
+    assert user.update(pin: "4821", pin_confirmation: "4821")
+    assert user.authenticate_pin("4821")
+    assert_not user.authenticate_pin("1234")
+    assert_not_includes user.reload.attributes.values.compact.map(&:to_s), "4821"
+
+    assert_not user.update(pin: "4821", pin_confirmation: "4822")
+    assert user.errors.include?(:pin_confirmation)
+    [ "123", "12345", "12a4", "" ].each do |pin|
+      assert_not user.update(pin: pin, pin_confirmation: pin), "#{pin.inspect} isn't a PIN"
+    end
+  end
+
+  test "a PIN guessed in the first tries is refused: the same number four times, or four in a row up or down" do
+    %w[ 0000 7777 1234 0123 6789 9876 3210 ].each do |pin|
+      assert_not users(:ana).update(pin: pin, pin_confirmation: pin), "#{pin} is too easy"
+      assert users(:ana).errors.of_kind?(:pin, :exclusion)
+    end
+    %w[ 1235 1357 2580 7391 ].each do |pin|
+      assert users(:ana).update(pin: pin, pin_confirmation: pin), "#{pin} is fine"
+    end
+  end
+
+  test "someone without a PIN is still a user, as on their first sign-in" do
+    users(:ana).update_columns(pin_digest: nil)
+
+    assert users(:ana).reload.valid?
+  end
+
+  test "forgetting the PIN ends their sessions, so the next one chooses another" do
+    users(:mariano).sessions.create!
+
+    users(:mariano).forget_pin
+
+    assert_not users(:mariano).reload.pin_digest?
+    assert_empty users(:mariano).sessions
+  end
 end

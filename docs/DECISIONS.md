@@ -1592,6 +1592,8 @@ y dispararle al cóndor. Este tiene que caer y un toaster tiene que decirle que 
 
 ## 70. The session closes itself after 20 minutes without use, with a warning a minute before
 
+Changed by 77: the 20 minutes now lock the session and ask for the PIN, with no warning before.
+
 > "Agregar timer de deslogueo cada 20m"
 
 Until now a session never expired: only *Cerrar sesión* ended it.
@@ -1964,6 +1966,43 @@ The comparison is in `docs/hosting.html`.
   `intro-video-app-up`.
 - The recording waits up to five minutes for ElevenLabs: speaking the whole text took longer than the minute
   Net::HTTP waits by default.
+
+## 77. A PIN after Google, asked on every sign-in and after 20 minutes without use, which lock the app
+
+MAR-64. > "Para implementar esto. Con lo de los 20m y todo."
+
+Closing the session after 20 minutes (70) didn't protect a computer left open: with `prompt: "select_account"` Google
+lets you back in with one click. Google won't let an outside app ask for its password again either: `prompt` only
+takes `none`, `consent` and `select_account`, and `omniauth-google-oauth2` doesn't pass `max_age`. What it does give
+(`auth_time`, `amr`, Cross-Account Protection) tells about the sign-in but doesn't force one. So the app asks for a
+PIN of its own.
+
+- **The flow, picked from 10 proposals** (`~/general/orgnotes-pin-alternatives`): Google as before; the first time,
+  "Hola, Mariano" (the flow said "Bienvenido", which is masculine: > "Ok, usá eso"), three points on what the PIN is for and four boxes; then "Repetí tu PIN" and Entrar; then
+  the app, with a green toast, "Listo, tu PIN quedó guardado". Every later sign-in, and every lock, is "Poné tu PIN".
+- **Asked on every sign-in with Google**, not only to unlock: otherwise signing out and in again would skip it. A new
+  session starts locked (`Session#unlocked_at` is empty) and only the PIN's pages and Cerrar sesión reach it.
+- **20 minutes without use lock the session instead of ending it.** The rule for use is 70's. When they're up, the
+  page opens itself again and lands on the PIN, so what was on screen doesn't stay there; after it, you're back on
+  the page. Nothing typed is lost, as before. Sessions open when this shipped had no `unlocked_at`, so they asked for
+  it on their next request (> "Piden PIN").
+- **No warning a minute before any more** (> "aviso se va"): locking loses nothing, so there's nothing to warn about.
+  "¿Seguís por acá?" and the `PATCH /session` behind Seguir conectado are gone.
+- **Four numbers** (> "4 números"), kept only as a hash with `has_secure_password` (> "Sí, sumar bcrypt": the one gem
+  this added). Never chosen again while there is one, so whoever finds a computer open can't pick their own.
+- **Not one that's guessed in the first tries**: the same number four times, or four in a row up or down (`1234`,
+  `9876`). Nothing on screen says so beforehand; only choosing one of them says it's too easy and asks for another
+  (> "que no se indique en ningún lado de la UI. Solo si el usuario elige una de esas fáciles, que muestre un
+  mensaje"). It's said on the first step, at Seguir, not after typing it again (> "Que esa validación se haga en
+  el primer form"): the page gets the list from `User::EASY_PINS`, and the server still refuses one. The FAQ's security measures do say it (> "Agregá esto a la parte de seguridad de faq"). The five tries stay the session's: getting more takes a Google sign-in each time, and whoever is at
+  an open computer has the Google account open too.
+- **Five wrong in a row end the session**, so the 10,000 combinations can't be tried there. The count is the
+  session's; the right PIN clears it.
+- **A forgotten PIN is erased by Mariano, from the console** (> "La consola"): `user.forget_pin`, which ends their
+  sessions too; the next sign-in with Google chooses another. Not with Google alone, which whoever finds the computer
+  open could do too.
+- Live updates (Action Cable) refuse a locked session, as they refused an expired one. The Claude connector (58)
+  doesn't change. The PIN is filtered from the logs.
 
 ## Standing rules that came out of all this
 
