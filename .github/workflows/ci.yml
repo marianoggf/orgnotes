@@ -103,3 +103,38 @@ jobs:
           # RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
           # REDIS_URL: redis://localhost:6379/0
         run: bin/rails db:test:prepare test
+
+  # Every push to main that passes the checks above goes to production (decision 74).
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [ scan_ruby, scan_js, lint, test ]
+    # The server is arm64, so the image is built on an arm64 runner, without emulation.
+    runs-on: ubuntu-24.04-arm
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Set up SSH to the server
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          echo "163.176.103.150 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOgDrxgEURg8giPWs346c3EM/tEIKg6b7o07Z7YIZYuA" >> ~/.ssh/known_hosts
+
+      - name: Deploy
+        env:
+          RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
+        run: |
+          echo "$RAILS_MASTER_KEY" > config/master.key
+          bin/kamal deploy

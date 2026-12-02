@@ -1841,6 +1841,23 @@ The comparison is in `docs/hosting.html`.
 - **Still to do:** a copy of the backups off the server ([MAR-34](https://linear.app/marianoggf/issue/MAR-34)):
   today they live on the same VM.
 
+## 74. Every merge to main deploys itself to production once CI passes
+
+> "Armá el deploy automático al mergear a main"
+
+- **Where it runs:** a `deploy` job at the end of `.github/workflows/ci.yml`, only on pushes to main, after the
+  scans, lint and tests pass. A red main never ships. One deploy at a time (`concurrency: deploy`), and a queued one
+  waits instead of cancelling the running one.
+- **How:** the same `bin/kamal deploy` as by hand, on GitHub's `ubuntu-24.04-arm` runner, so the arm64 image is
+  built natively. Kamal keeps the registry on the server and reaches it through SSH, as it does from a laptop.
+- **What it costs:** nothing. The repository is public, so GitHub Actions minutes are free, arm64 runners included.
+- **Secrets:** two repository secrets. `RAILS_MASTER_KEY` is written to `config/master.key` on the runner, so
+  `.kamal/secrets` stays as it is. `SSH_PRIVATE_KEY` is a key made only for this, in the server's `authorized_keys`
+  for `ubuntu`, so it can be revoked without touching anyone's own key. The server's host key is pinned in the
+  workflow, never accepted blindly. Secrets never reach pull requests from forks, and the job never runs on a pull
+  request.
+- Deploying by hand with `bin/kamal deploy` still works, for a fix that can't wait for a merge.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like
