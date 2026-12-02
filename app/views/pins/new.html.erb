@@ -1,0 +1,27 @@
+<% content_for :title, t(".title") %>
+
+<%# The first time, after Google (decision 76): what the PIN is for, then the PIN, then the PIN again. %>
+<%= form_with url: pin_path, scope: :user, class: "card sign-in pin", data: { controller: "pin", turbo: false } do %>
+  <div class="pin-step" data-pin-target="step">
+    <h1><%= t(".welcome", name: Current.user.name.split.first) %></h1>
+    <p class="sign-in-sub"><%= t(".sub") %></p>
+    <% if @failed %>
+      <p class="note alert"><%= t(Current.user.errors.include?(:pin_confirmation) ? ".mismatch" : ".invalid") %></p>
+    <% end %>
+    <ul class="pin-why">
+      <% t(".why").each_with_index do |why, index| %>
+        <li><b><%= index + 1 %></b><%= why %></li>
+      <% end %>
+    </ul>
+    <%= render "pins/field", name: "user[pin]", label: t(".title"), autofocus: true, action: "keydown.enter->pin#next" %>
+    <button class="btn primary pin-go" type="button" disabled data-action="pin#next"><%= t(".next") %></button>
+  </div>
+
+  <div class="pin-step" data-pin-target="step" hidden>
+    <span class="sign-in-lock"><%= icon(:lock) %></span>
+    <h1><%= t(".repeat") %></h1>
+    <p class="sign-in-sub"><%= t(".repeat_sub") %></p>
+    <%= render "pins/field", name: "user[pin_confirmation]", label: t(".repeat"), autofocus: false, action: "" %>
+    <button class="btn primary pin-go" type="submit" disabled><%= t(".enter") %></button>
+  </div>
+<% end %>

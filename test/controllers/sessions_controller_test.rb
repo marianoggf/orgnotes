@@ -33,15 +33,37 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[action='/auth/google_oauth2'][method=post] button.btn-google", text: I18n.t("sessions.new.google")
   end
 
-  test "signing in starts a session" do
+  test "signing in starts a session, locked until the PIN" do
     assert_difference "Session.count" do
-      sign_in_as users(:mariano)
+      sign_in_as users(:mariano), pin: false
     end
 
-    assert_redirected_to root_url
+    assert_redirected_to new_unlock_url
     assert cookies[:session_id].present?
+    get root_url
+    assert_redirected_to new_unlock_url
+
+    post unlock_url, params: { pin: "1234" }
+    assert_redirected_to root_url
     follow_redirect!
     assert_response :success
+  end
+
+  test "the first time, signing in asks to choose the PIN" do
+    users(:mariano).update_columns(pin_digest: nil)
+
+    sign_in_as users(:mariano), pin: false
+
+    assert_redirected_to new_pin_url
+  end
+
+  test "signing out works with the session locked too" do
+    sign_in_as users(:mariano), pin: false
+
+    assert_difference "Session.count", -1 do
+      delete session_url
+    end
+    assert_redirected_to new_session_url
   end
 
   test "an email that isn't allowed stays out" do
@@ -80,16 +102,42 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_url
   end
 
-  test "twenty minutes without use end the session, and the sign-in page says why" do
+  test "the sign-in page sends a locked session to its PIN" do
+    sign_in_as users(:mariano), pin: false
+
+    get new_session_url
+
+    assert_redirected_to root_url
+    follow_redirect!
+    assert_redirected_to new_unlock_url
+  end
+
+  test "twenty minutes without use lock the session, and the PIN takes you back to the page" do
+    sign_in_as users(:mariano)
+    organization = organizations(:aldea)
+
+    travel Session::TIMEOUT + 1.second do
+      assert_no_difference "Session.count" do
+        get organization_url(organization)
+      end
+      assert_redirected_to new_unlock_url
+
+      post unlock_url, params: { pin: "1234" }
+      assert_redirected_to organization_url(organization)
+    end
+  end
+
+  test "a save in the background while locked isn't the page to come back to" do
     sign_in_as users(:mariano)
 
     travel Session::TIMEOUT + 1.second do
-      assert_difference "Session.count", -1 do
-        get root_url
-      end
-      assert_redirected_to new_session_url
-      follow_redirect!
-      assert_select "p.note.alert", text: I18n.t("sessions.expired")
+      get organization_url(organizations(:aldea))
+      patch organization_url(organizations(:aldea)), params: { organization: { name: "Otra" } }
+      assert_redirected_to new_unlock_url
+      assert_equal "Aldea S.A.", organizations(:aldea).reload.name
+
+      post unlock_url, params: { pin: "1234" }
+      assert_redirected_to organization_url(organizations(:aldea))
     end
   end
 
@@ -125,33 +173,29 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 0, response.parsed_body["seconds_left"]
   end
 
-  test "Seguir conectado keeps the session" do
-    freeze_time
-    sign_in_as users(:mariano)
+  test "how long is left is nothing while it waits for the PIN" do
+    sign_in_as users(:mariano), pin: false
 
-    travel 19.minutes
-    patch session_url
-    assert_response :no_content
-    travel 19.minutes
-    get root_url
+    get session_url
 
-    assert_response :success
+    assert_equal 0, response.parsed_body["seconds_left"]
   end
 
-  test "every page carries the warning, with the time left" do
+  test "every page watches the time left, with no warning" do
     freeze_time
     sign_in_as users(:mariano)
     follow_redirect!
 
-    assert_select "[data-controller='modal session'][data-session-url-value='#{session_path}'][data-session-seconds-left-value='#{Session::TIMEOUT.to_i}']" do
-      assert_select "dialog#session-modal .modal-title", text: I18n.t("sessions.timeout.title")
-      assert_select ".modal-foot button[autofocus]", text: I18n.t("sessions.timeout.stay")
-    end
+    assert_select "[data-controller='session'][data-session-url-value='#{session_path}'][data-session-seconds-left-value='#{Session::TIMEOUT.to_i}']"
+    assert_select "#session-modal", count: 0
   end
 
-  test "the sign-in page has no warning" do
+  test "the sign-in page and the PIN do not watch it" do
     get new_session_url
+    assert_select "[data-controller~='session']", count: 0
 
+    sign_in_as users(:mariano), pin: false
+    follow_redirect!
     assert_select "[data-controller~='session']", count: 0
   end
 

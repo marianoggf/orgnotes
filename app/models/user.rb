@@ -9,10 +9,14 @@ class User < ApplicationRecord
   before_destroy { created_topics.where(published: false).destroy_all }
   has_many :created_topics, class_name: "Topic", foreign_key: :creator_id, inverse_of: :creator, dependent: :nullify
   has_one_attached :avatar
+  # Four numbers, chosen the first time they come in and asked for after Google and after 20 minutes without use
+  # (decision 76). Only its hash is kept.
+  has_secure_password :pin, validations: false
 
   normalizes :email, with: ->(email) { email.strip.downcase }
 
   validates :email, presence: true, uniqueness: true
+  validates :pin, format: { with: /\A\d{4}\z/ }, confirmation: true, allow_nil: true
 
   def self.allowed?(email)
     Rails.configuration.x.allowed_emails.include?(email.to_s.strip.downcase)
@@ -27,6 +31,15 @@ class User < ApplicationRecord
 
     find_or_initialize_by(email: email).tap do |user|
       user.update!(name: auth.info.name.presence || user.name.presence || email.split("@").first)
+    end
+  end
+
+  # A forgotten PIN is erased by Mariano, from the console: `User.find_by(email: "…").forget_pin`. Their sessions end
+  # with it, so a new one is only chosen after signing in with Google again.
+  def forget_pin
+    transaction do
+      update!(pin_digest: nil)
+      sessions.destroy_all
     end
   end
 end

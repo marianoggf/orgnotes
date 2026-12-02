@@ -16,8 +16,8 @@ screens.
   No `app/services`, no extra layers.
 - Controllers are REST resources and stay thin. A custom verb becomes a resource or an `update`.
 - Nothing is added before the feature that needs it, and no abstraction with a single use.
-- As few gems as possible: what Rails ships, plus `pg`, `anthropic`, `omniauth-google-oauth2` and
-  `omniauth-rails_csrf_protection`. Ask before adding another.
+- As few gems as possible: what Rails ships, plus `pg`, `anthropic`, `bcrypt` (the PIN),
+  `omniauth-google-oauth2` and `omniauth-rails_csrf_protection`. Ask before adding another.
 - Everything in the code is in English: names, comments, commits, the project's name. Only what the user sees is
   Spanish, and it lives in `config/locales/es.yml`, never hard-coded in views.
 - Hotwire (Turbo + Stimulus) with importmap. No Node, no build step.

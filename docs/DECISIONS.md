@@ -1584,6 +1584,8 @@ y dispararle al cóndor. Este tiene que caer y un toaster tiene que decirle que 
 
 ## 70. The session closes itself after 20 minutes without use, with a warning a minute before
 
+Changed by 76: the 20 minutes now lock the session and ask for the PIN, with no warning before.
+
 > "Agregar timer de deslogueo cada 20m"
 
 Until now a session never expired: only *Cerrar sesión* ended it.
@@ -1892,6 +1894,37 @@ The comparison is in `docs/hosting.html`.
 
   **Picked 1, "Capsule to pills"**, picked from 4 proposals: the capsule is 35px tall on every page, with a 2px rim
   around a 31px ? and a 31px avatar. The avatar alone (the frequent questions' page) stays 36px.
+
+## 76. A PIN after Google, asked on every sign-in and after 20 minutes without use, which lock the app
+
+MAR-64. > "Para implementar esto. Con lo de los 20m y todo."
+
+Closing the session after 20 minutes (70) didn't protect a computer left open: with `prompt: "select_account"` Google
+lets you back in with one click. Google won't let an outside app ask for its password again either: `prompt` only
+takes `none`, `consent` and `select_account`, and `omniauth-google-oauth2` doesn't pass `max_age`. What it does give
+(`auth_time`, `amr`, Cross-Account Protection) tells about the sign-in but doesn't force one. So the app asks for a
+PIN of its own.
+
+- **The flow, picked from 10 proposals** (`~/general/orgnotes-pin-alternatives`): Google as before; the first time,
+  "Bienvenido, Mariano", three points on what the PIN is for and four boxes; then "Repetí tu PIN" and Entrar; then
+  the app, with a green toast, "Listo, tu PIN quedó guardado". Every later sign-in, and every lock, is "Poné tu PIN".
+- **Asked on every sign-in with Google**, not only to unlock: otherwise signing out and in again would skip it. A new
+  session starts locked (`Session#unlocked_at` is empty) and only the PIN's pages and Cerrar sesión reach it.
+- **20 minutes without use lock the session instead of ending it.** The rule for use is 70's. When they're up, the
+  page opens itself again and lands on the PIN, so what was on screen doesn't stay there; after it, you're back on
+  the page. Nothing typed is lost, as before. Sessions open when this shipped had no `unlocked_at`, so they asked for
+  it on their next request (> "Piden PIN").
+- **No warning a minute before any more** (> "aviso se va"): locking loses nothing, so there's nothing to warn about.
+  "¿Seguís por acá?" and the `PATCH /session` behind Seguir conectado are gone.
+- **Four numbers** (> "4 números"), kept only as a hash with `has_secure_password` (> "Sí, sumar bcrypt": the one gem
+  this added). Never chosen again while there is one, so whoever finds a computer open can't pick their own.
+- **Five wrong in a row end the session**, so the 10,000 combinations can't be tried there. The count is the
+  session's; the right PIN clears it.
+- **A forgotten PIN is erased by Mariano, from the console** (> "La consola"): `user.forget_pin`, which ends their
+  sessions too; the next sign-in with Google chooses another. Not with Google alone, which whoever finds the computer
+  open could do too.
+- Live updates (Action Cable) refuse a locked session, as they refused an expired one. The Claude connector (58)
+  doesn't change. The PIN is filtered from the logs.
 
 ## Standing rules that came out of all this
 

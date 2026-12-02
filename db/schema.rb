@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_220000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -188,6 +188,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "last_active_at", default: -> { "CURRENT_TIMESTAMP" }, null: false
+    t.datetime "unlocked_at"
+    t.integer "pin_failures", default: 0, null: false
     t.index ["user_id"], name: "index_sessions_on_user_id"
   end
 
@@ -229,6 +231,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
     t.datetime "updated_at", null: false
     t.datetime "welcome_closed_at"
     t.string "theme", default: "classic", null: false
+    t.string "pin_digest"
     t.index ["email"], name: "index_users_on_email", unique: true
   end
 

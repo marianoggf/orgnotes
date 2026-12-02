@@ -84,11 +84,36 @@ es:
       developer: Entrar como %{email} (desarrollo)
     create:
       not_allowed: Esa cuenta no tiene acceso.
-    expired: Tu sesión se cerró después de 20 minutos sin uso. Volvé a entrar para seguir.
-    timeout:
-      title: ¿Seguís por acá?
-      text: Hace casi 20 minutos que no usás la app. Por seguridad, la sesión se cierra en un minuto.
-      stay: Seguir conectado
+
+  # The PIN, after Google (decision 76).
+  pins:
+    new:
+      title: Elegí un PIN
+      welcome: Bienvenido, %{name}
+      sub: Antes de empezar, elegí un PIN.
+      why:
+        - Lo vas a poner cada vez que entres, además de Google.
+        - Si dejás la app 20 minutos sin usar, se bloquea y te lo pide.
+        - Si te lo olvidás, Mariano lo borra y elegís otro.
+      next: Seguir
+      repeat: Repetí tu PIN
+      repeat_sub: Para estar seguros de que lo escribiste bien.
+      enter: Entrar
+      mismatch: No coincidían. Elegí tu PIN de nuevo.
+      invalid: El PIN son cuatro números.
+    create:
+      saved: Listo, tu PIN quedó guardado
+  unlocks:
+    new:
+      title: Poné tu PIN
+      sub: Para entrar como %{name}.
+      enter: Entrar
+      wrong:
+        one: Ese no es tu PIN. Te queda un intento.
+        other: Ese no es tu PIN. Te quedan %{count} intentos.
+      forgot: ¿Te lo olvidaste? Mariano lo borra y elegís otro.
+    create:
+      too_many: Pusiste mal el PIN 5 veces, así que la sesión se cerró. Volvé a entrar con Google.
 
   # What Claude's apps show for the connector's tools.
   mcp:
@@ -848,8 +873,8 @@ es:
           # After the measures (faqs/answers/_privacy): feedback_html, the footer's animation, feedback_thumbs_html,
           # the thumbs' animation, and feedback_end_html.
           simple_html: >-
-            <p>Dicho simple: para entrar hay que hacerlo con una cuenta de Google que esté en la lista de la familia;
-            cualquier otra, aunque tenga el enlace, se queda en la puerta con un “Esa cuenta no tiene acceso”. No hay
+            <p>Dicho simple: para entrar hay que hacerlo con una cuenta de Google que esté en la lista de la familia, y
+            después poner tu PIN; cualquier otra cuenta, aunque tenga el enlace, se queda en la puerta con un “Esa cuenta no tiene acceso”. No hay
             registro, ni invitaciones, ni forma de pedir permiso desde afuera.</p>
             <ul class="faq-points">
             <li><i>%{spark}</i>Lo que le pedís al asistente o al buscador viaja a Claude, la IA de Anthropic, junto con
@@ -872,8 +897,8 @@ es:
             down: Esperaba que agregara el teléfono
           # The security measures, each checked against the code: shown as a list with checks (faqs/answers/_privacy).
           measures:
-            - title: Autenticación federada con Google (OAuth 2.0), sin contraseñas.
-              text: La app no almacena credenciales. Google verifica la identidad y solo se acepta un email verificado.
+            - title: Autenticación en dos pasos, con Google (OAuth 2.0) y un PIN propio.
+              text: Google verifica la identidad y solo se acepta un email verificado. Después se pide un PIN de cuatro números, que se guarda solo como hash (bcrypt), y con 5 intentos mal la sesión se cierra.
             - title: Principio de mínimo privilegio en los scopes de OAuth.
               text: Solo se piden nombre y email (scopes profile y email). Nada de tu correo, tus archivos ni tus contactos.
             - title: Control de acceso por allowlist.
@@ -887,7 +912,7 @@ es:
             - title: Cookie de sesión firmada con HMAC, HttpOnly y SameSite.
               text: No se puede falsificar ni leer desde JavaScript.
             - title: Sesiones auditadas y revocables del lado del servidor.
-              text: Cada una queda registrada con su user agent y su IP, se cierra sola tras 20 minutos sin uso (con un aviso un minuto antes) y Cerrar sesión la invalida en el servidor.
+              text: Cada una queda registrada con su user agent y su IP, se bloquea sola tras 20 minutos sin uso, sin perder nada de lo escrito, y pide el PIN para seguir. Cerrar sesión la invalida en el servidor.
             - title: Protección contra CSRF.
               text: Cada formulario lleva un token que otro sitio no puede obtener, y el login y el logout también van por POST, así nadie puede actuar en tu nombre desde otra página.
             - title: Defensas contra inyección (XSS, SQL injection, mass assignment).
