@@ -2172,7 +2172,9 @@ html:has(.modal[open]) { overflow: hidden; }
 }
 .intro-video-welcome b { font-size: 30px; line-height: 1.15; letter-spacing: -.02em; color: var(--text); }
 .intro-video-welcome span { max-width: 32ch; font-size: 16px; color: var(--muted); }
-.intro-video-thanks svg { width: 44px; height: 44px; margin-top: 8px; fill: #9a9a96; }
+.intro-video-thanks { gap: 8px; padding-top: 28px; }
+.intro-video-thanks svg { width: 120px; height: 120px; margin-bottom: 6px; fill: #9a9a96; }
+.intro-video-thanks p { max-width: 40ch; margin: 8px 0 0; font-size: 15px; line-height: 1.45; color: var(--muted); text-wrap: pretty; }
 /* The last scene's sign, as the welcome's: the picture before it leaves at --leaves and the sign shows at --at. */
 .intro-video-opening > .intro-video-ending { animation: intro-video-leave .6s ease var(--leaves) both; }
 .intro-video-thanks { animation: intro-video-scene .6s ease var(--at) both; }
