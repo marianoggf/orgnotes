@@ -1957,6 +1957,16 @@ The comparison is in `docs/hosting.html`.
 - The recording waits up to five minutes for ElevenLabs: speaking the whole text took longer than the minute
   Net::HTTP waits by default.
 
+## 77. The video's last sign says how new the app is, under a bigger heart
+
+> "Pero fuera de joda, tengan en cuenta que la app es muy nueva y le faltan un montón de cosas. No dejen de decirme
+> lo que les gusta o no, o lo que quieren que agregue o saque." Picked from 10 proposals on an options page.
+
+- **The heart comes first and is 120px**, over "¡Gracias por bancarse el video!" and "Los quiero.", instead of 44px
+  under them.
+- **His words close the sign**, in the muted grey of "Los quiero.", 15px, at most 40 characters a line. They are
+  only on the sign, so the voice was not recorded again.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

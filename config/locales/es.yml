@@ -560,6 +560,9 @@ es:
           thanks:
             title: ¡Gracias por bancarse el video!
             text: Los quiero.
+            note: >-
+              Pero fuera de joda, tengan en cuenta que la app es muy nueva y le faltan un montón de cosas. No dejen
+              de decirme lo que les gusta o no, o lo que quieren que agregue o saque.
         # The idea the scene sends, the name on the chest of the one who gets it, and what he says once he has
         # thrown it away, one thing and then the other.
         feedback:
