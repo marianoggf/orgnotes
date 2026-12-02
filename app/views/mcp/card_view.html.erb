@@ -237,18 +237,27 @@
     }
   }
 
-  // The host sizes the frame to the card.
-  new ResizeObserver(() => notify("ui/notifications/size-changed", {
-    width: document.documentElement.scrollWidth, height: document.documentElement.scrollHeight
-  })).observe(document.documentElement)
+  // The host sizes the frame to the card: its height, measured as the content's own, so it doesn't feed on the frame's.
+  let lastHeight = 0
+  const sendHeight = () => requestAnimationFrame(() => {
+    const html = document.documentElement
+    html.style.height = "fit-content"
+    const height = Math.ceil(html.getBoundingClientRect().height)
+    html.style.height = ""
+    if (height !== lastHeight) notify("ui/notifications/size-changed", { height: lastHeight = height })
+  })
 
   request("ui/initialize", {
     protocolVersion: "2026-01-26",
     appCapabilities: { availableDisplayModes: [ "inline" ] },
-    clientInfo: { name: "affari-ferrari-card", version: "1" }
+    appInfo: { name: "affari-ferrari-card", version: "1" }
   }).then((result) => {
     adopt(result?.hostContext)
     notify("ui/notifications/initialized", {})
+    sendHeight()
+    const observer = new ResizeObserver(sendHeight)
+    observer.observe(document.documentElement)
+    observer.observe(document.body)
   })
 })()
 </script>
