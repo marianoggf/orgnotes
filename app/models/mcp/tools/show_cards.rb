@@ -44,7 +44,7 @@ class MCP::Tools::ShowCards < MCP::Tool
         "¿Lo sumo a #{found.size == 1 ? "esta tarjeta" : "una de estas"} o hago una tarjeta nueva? También podés abrir " \
         "#{found.size == 1 ? "la tarjeta" : "una"} ahí arriba y cambiarla vos.\n\nIf they haven't said yet what they want to " \
         "add, end it with: \"Y contame qué querés agregar.\"\n\nWrite nothing until they answer.",
-      structuredContent: { list_html: html, cards: found.map { |topic, reason| { card_id: topic.id, title: topic.title, reason: reason } } } }
+      structuredContent: { list_html: html, url: organization_url(found) || "#{@base_url}/", cards: found.map { |topic, reason| { card_id: topic.id, title: topic.title, reason: reason } } } }
   end
 
   private

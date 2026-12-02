@@ -2015,7 +2015,13 @@ The comparison is in `docs/hosting.html`.
   o hago una tarjeta nueva?") and writes nothing until the user answers. A row opens that card's form right there
   (`open_card`, visible to the view alone, since Claude reads cards with `read_card` and shows nothing), with "←
   Volver" back to the list. "+ Agregar tarjeta" can't create the card itself, since what goes in it is in the chat, so
-  it sends the user's message asking Claude for one (`ui/message`).
+  it sends the user's message asking Claude for one (`ui/message`). Claude shows the list even before the user has said
+  what to add ("quiero agregar algo sobre el edificio"), and then also asks what.
+- **The card and the list in the chat end with the app's footer** (> "Para todos los casos, agregá que salga [¿Una
+  idea o algo que anda mal? Contanos]. Y que al hacer click vaya a la app y que se abra con el modal"). "Contanos"
+  opens the page in the app of what's shown (the card, or the company of the list) with `#feedback-modal`, and the
+  modal controller opens the dialog whose id is the anchor, then drops the anchor so a reload doesn't open it again.
+  The view can't send the feedback itself: the form lives in the app, which knows who's writing and where from.
 - **The family installs it as a plugin**, like Canva's: one install brings the connector and the command
   `/affari-ferrari`, a skill that tells Claude to use it. > "Puede también aparecer cómo un skill tipo:
   /affari-ferrari". An MCP prompt was tried first, but Claude Desktop doesn't list a connector's prompts under "/"; it

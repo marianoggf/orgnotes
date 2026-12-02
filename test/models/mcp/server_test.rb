@@ -170,6 +170,8 @@ class MCP::ServerTest < ActiveSupport::TestCase
     assert_equal "text/html;profile=mcp-app", contents[:mimeType]
     assert_match "<html lang=\"es\">", contents[:text]
     assert_match "Abrir en la app", contents[:text]
+    assert_match %(<footer class="site-foot" id="foot" hidden>\n  ¿Una idea o algo que anda mal?\n  <a class="site-foot-link" href="">Contanos</a>), contents[:text]
+    assert_match "#feedback-modal", contents[:text]
     assert_equal(-32002, @server.reply_to("jsonrpc" => "2.0", "id" => 4, "method" => "resources/read", "params" => { "uri" => "ui://otra" })[:error][:code])
 
     tools = @server.reply_to("jsonrpc" => "2.0", "id" => 5, "method" => "tools/list")[:result][:tools].index_by { |tool| tool[:name] }
@@ -186,6 +188,7 @@ class MCP::ServerTest < ActiveSupport::TestCase
     list = shown.dig(:structuredContent, :list_html)
 
     assert_equal [ "El galpón", "Una idea suelta" ], shown.dig(:structuredContent, :cards).pluck(:title)
+    assert_equal "http://orgnotes.test/organizations/#{organizations(:bosque).to_param}", shown.dig(:structuredContent, :url)
     assert_match %(<li class="entry">), list
     assert_match "Ya tiene los datos del galpón", list
     assert_match %(href="/topics/#{topics(:idea).id}"), list
@@ -197,7 +200,9 @@ class MCP::ServerTest < ActiveSupport::TestCase
     assert_match "If they haven't said yet what they want to add, end it with: \"Y contame qué querés agregar.\"", text
     assert_match "Write nothing until they answer.", text
 
-    assert_no_match "← ", call("show_cards", cards: [ { card_id: topics(:shed).id, reason: "Galpón" }, { card_id: topics(:about).id, reason: "Campo" } ]).dig(:structuredContent, :list_html)
+    from_two = call("show_cards", cards: [ { card_id: topics(:shed).id, reason: "Galpón" }, { card_id: topics(:about).id, reason: "Campo" } ])
+    assert_no_match "← ", from_two.dig(:structuredContent, :list_html)
+    assert_equal "http://orgnotes.test/", from_two.dig(:structuredContent, :url)
     assert_match "Someone else's unpublished cards", error("show_cards", cards: [ { card_id: topics(:others_idea).id, reason: "Suya" } ])
     assert_match "at least one card", error("show_cards", cards: [])
   end

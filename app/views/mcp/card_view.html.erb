@@ -9,7 +9,9 @@
     the chat goes on from the card as it is.
     From show_cards it shows instead the cards related to what the user wants to note down, as the company's list in
     the app does (mcp/_cards): a row opens its card here as its form (open_card), with a way back to the list, and
-    "+ Agregar tarjeta" asks Claude for a new one in the chat. %>
+    "+ Agregar tarjeta" asks Claude for a new one in the chat.
+    Below both, the app's footer: its "Contanos" opens the page in the app, with its modal to send an idea or a problem
+    already open. %>
 <% words = t("mcp.card_view").merge(saved_auto: t("topics.history.saved_auto"), saved_button: t("topics.history.saved_button"), kind_label: t("topics.kind.label", kind: "%{kind}")) %>
 <html lang="es">
 <head>
@@ -25,6 +27,7 @@
   .view .view-note.error { color: #b3261e; }
   .view .view-note:empty { display: none; }
   .view .builder { padding: 22px 26px; }
+  .site-foot { margin-bottom: 20px; }
   .history form[aria-busy="true"] .card-save .t-ico { display: none; }
   /* The chat is narrower than the app: the note takes its own room instead of floating over the way back. */
   .view .saved-note { position: static; }
@@ -36,15 +39,20 @@
   <p class="view-note" id="note"><%= t("mcp.card_view.waiting") %></p>
   <div id="app"></div>
 </main>
+<footer class="site-foot" id="foot" hidden>
+  <%= t("feedbacks.footer.question") %>
+  <a class="site-foot-link" href=""><%= t("feedbacks.footer.link") %></a>
+</footer>
 <script type="application/json" id="words"><%= raw json_escape(words.to_json) %></script>
 <script>
 (() => {
   const words = JSON.parse(document.getElementById("words").textContent)
   const app = document.getElementById("app")
   const note = document.getElementById("note")
+  const foot = document.getElementById("foot")
   const $ = (selector, root = app) => root.querySelector(selector)
   const $$ = (selector, root = app) => [ ...root.querySelectorAll(selector) ]
-  let card = null, kind = null, edited = false, saving = null, nextId = 1, added = 0, list = null
+  let card = null, kind = null, edited = false, saving = null, nextId = 1, added = 0, list = null, listUrl = null
   const pending = new Map()
 
   // JSON-RPC with the host, over postMessage.
@@ -83,12 +91,14 @@
   const show = (result) => {
     if (result?.structuredContent?.list_html) {
       list = result.structuredContent.list_html
+      listUrl = result.structuredContent.url
       showList()
     } else if (result?.structuredContent?.card_id) {
       card = result.structuredContent
       kind = card.kind
       app.innerHTML = card.html
       say("")
+      footTo(card.url)
     } else if (!card && !list) {
       say(result?.content?.[0]?.text || "", true)
     }
@@ -99,7 +109,20 @@
     card = null
     app.innerHTML = list
     say("")
+    footTo(listUrl)
   }
+
+  // "Contanos" opens the page in the app that's shown here, with the footer's modal open (its id as the anchor).
+  const footTo = (url) => {
+    foot.querySelector("a").href = `${url}#feedback-modal`
+    foot.hidden = false
+  }
+  foot.addEventListener("click", (event) => {
+    const link = event.target.closest("a")
+    if (!link) return
+    event.preventDefault()
+    open(link.href)
+  })
 
   const openCard = async (id) => {
     try {
@@ -112,6 +135,7 @@
       back.textContent = words.back
       back.dataset.toList = ""
       say("")
+      footTo(card.url)
       tellClaude(`The user opened "${card.title}" (card ${card.card_id}) from the list, to change it in its view in the chat.`)
     } catch (failure) {
       report(failure.message)
@@ -457,7 +481,7 @@
   request("ui/initialize", {
     protocolVersion: "2026-01-26",
     appCapabilities: { availableDisplayModes: [ "inline" ] },
-    appInfo: { name: "affari-ferrari-card", version: "4" }
+    appInfo: { name: "affari-ferrari-card", version: "5" }
   }).then(() => {
     notify("ui/notifications/initialized", {})
     sendHeight()
