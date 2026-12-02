@@ -7,6 +7,7 @@ class IntroVideoTest < ActiveSupport::TestCase
       spoken: @folder.join("spoken/voice.mp3"))
     @video.define_singleton_method(:mix) { @mixed = true }
     @video.define_singleton_method(:pause) { |cuts| @paused = cuts }
+    @video.define_singleton_method(:quiet) { |from, to| ((from + to) / 2).round(3) }
   end
 
   teardown { @folder.rmtree }
@@ -114,9 +115,10 @@ class IntroVideoTest < ActiveSupport::TestCase
       [ index, { lasts: fade + stays + IntroVideo::WAITS.fetch(scenes[index].key, 0), starts: stays + fade / 2 } ]
     end
     cuts = @video.instance_variable_get(:@paused)
-    assert_equal silences.select { |_, silence| silence[:lasts] > 0 }.map { |index, silence| [ (spoken[index] - 0.1).round(3), silence[:lasts].round(3) ] }, cuts,
-      "the voice is cut halfway through the pauses between those scenes"
-    assert_operator cuts.size, :<, scenes.size - 1, "none where a scene slides to the next"
+    last = [ 1.95, IntroVideo::LINGERS.fetch(scenes.last.key) ]
+    assert_equal silences.select { |_, silence| silence[:lasts] > 0 }.map { |index, silence| [ (spoken[index] - 0.1).round(3), silence[:lasts].round(3) ] } + [ last ], cuts,
+      "the voice is cut where it is quiet between those scenes, and at its end for the last one to stay"
+    assert_operator cuts.size, :<, scenes.size, "none where a scene slides to the next"
     later = 0
     scenes.each_with_index do |scene, index|
       silence = silences.fetch(index, { lasts: 0, starts: 0 })
@@ -129,6 +131,18 @@ class IntroVideoTest < ActiveSupport::TestCase
     feedback = scenes.index_by(&:key)["feedback"]
     assert_in_delta IntroVideo::LINGERS["feedback"] + 0.1 + IntroVideo::BREATH / 2, feedback.length - feedback.at("$"), 0.002, "the idea's scene stays after its voice"
     assert_nil closing.enters
+  end
+
+  test "a pause goes where the voice is quiet, not halfway between two words' times" do
+    skip "needs ffmpeg" unless system("ffmpeg", "-version", out: File::NULL, err: File::NULL)
+    spoken = @folder.join("tone.mp3")
+    # A second of a tone, 0.4 of silence, and a tone again: the words' times say the pause is at 1.5.
+    system("ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "sine=frequency=300:duration=3", "-af", "volume=enable='between(t,1,1.4)':volume=0",
+      "-c:a", "libmp3lame", "-b:a", "128k", spoken.to_s, exception: true)
+
+    cut = IntroVideo.new(spoken: spoken).send(:quiet, 1.45, 1.55)
+
+    assert_in_delta 1.2, cut, 0.06
   end
 
   test "a scene says when the voice is speaking in it, a stretch for each run of words" do

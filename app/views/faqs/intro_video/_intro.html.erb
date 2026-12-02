@@ -2,7 +2,7 @@
     idea" the welcome gives way to where all this was kept before, each a small picture around the frame: the one
     the voice names grows and shrinks back as it is named. The app's icon shows in the middle before "ahora", and
     as the voice says where it all will be, every picture goes into it. The pictures of other products are drawn
-    here, plain, to be told apart: none is the product's own logo. %>
+    here, plain, to be told apart: none is the product's own logo. The app's icon has no name under it: it has none yet. %>
 <% things = {
      paper: [ 12, 20, "papel", '<rect x="13" y="8" width="22" height="32" rx="3" fill="#fff" stroke="#c9c9c2" stroke-width="1.5"/><path d="M18 17h12M18 23h12M18 29h8" stroke="#b5b5ad" stroke-width="2" stroke-linecap="round"/>' ],
      word: [ 37, 9, "word", '<rect x="6" y="6" width="36" height="36" rx="8" fill="#2b579a"/><path d="M14 16l4 16 6-13 6 13 4-16" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>' ],
@@ -15,8 +15,7 @@
    } %>
 <div class="intro-video-opening">
   <div class="intro-video-welcome" style="--at: <%= scene.at("idea-0.5") %>s">
-    <b><%= t("faqs.show.video.intro.welcome.title") %></b>
-    <span><%= t("faqs.show.video.intro.welcome.text") %></span>
+    <b><%= t("faqs.show.video.intro.welcome") %></b>
   </div>
   <% things.each_with_index do |(key, (x, y, word, picture)), index| %>
     <span class="intro-video-thing" style="--x: <%= x %>%; --y: <%= y %>%; --at: <%= scene.at("idea+#{(0.1 + index * 0.08).round(2)}") %>s; --named: <%= word ? scene.at(word) : -1 %>s; --gathers: <%= scene.at("ahora+#{(index * 0.05).round(2)}") %>s">
@@ -39,6 +38,5 @@
         <path d="M22 30c6-5 12-5 18 0 1.5-.8 3-.8 4.5 0 6-5 12-5 18 0-6-1.5-11-.5-15 3h-10.5c-4-3.5-9-4.5-15-3z" fill="#2b2b33"/>
       </g>
     </svg>
-    <small><%= t("app.name") %></small>
   </span>
 </div>

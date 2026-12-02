@@ -9,9 +9,9 @@ for recording the voice again.
 
 1. Open "Preguntas frecuentes" from the avatar menu.
    → Under "Acá te contamos cómo se usa todo esto" and the paragraph "Las empresas de la familia…", and over the
-   grey note "¿No está lo que buscás?…", the video stands on its welcome: "¡Bienvenidos a Empresas!" and a line
-   under it, over a round play button, with no pointer on it. The bar says "0:00" and how long the video is, about
-   four and a half minutes.
+   grey note "¿No está lo que buscás?…", the video stands on its welcome: "¡Bienvenido!" alone,
+   over a round play button, with no pointer on it. The bar says "0:00" and how long the video is, a little
+   under five minutes.
 2. Press play, with the sound on.
    → The voice starts with "Hola, familia". Nothing is written under the picture: the video has no subtitles.
    TODO: try listening to it — would add what the voice has to sound like (Cozzetti, from Argentina, at an even
@@ -20,7 +20,7 @@ for recording the voice again.
 3. Let it run through the first three scenes, watching the pointer.
    → The picture follows the voice, without hurry. At "la idea" the welcome gives way to eight small pictures
    around the frame, each with its name: papers, Word, Excel, a PDF, WhatsApp, a mail, binders and a head. The one
-   the voice names grows and shrinks back as it is named. A square with mountains and a condor, "Empresas" under
+   the voice names grows and shrinks back as it is named. A square with mountains and a condor, with no name under
    it, shows in the middle before "ahora", and at "ahora va a estar acá" every picture goes into it. No arrow yet.
    → The picture fades to the home page's companies, with their logos, which stay for two seconds before the voice
    says "La página principal…". An arrow moves over the picture as a mouse would: when that sentence ends it goes
@@ -81,16 +81,20 @@ for recording the voice again.
    → At "recibir" the page gives way to a living room with a drawn man standing whole in its middle, before a
    sofa: dark hair, a short beard, glasses, and "Mariano" on a small tag on his chest. The arrow goes to a corner
    and is gone. A sheet of paper flies to his hands, and his eyes go along it while the voice says "leer con
-   detenimiento". After "interés" he looks up and walks: his legs swing and the room goes by to the left, a lamp,
-   two frames, a plant and shelves of books, while he stays in the middle, until a bin is beside him. The sheet
-   flies into it and his arms come down.
+   detenimiento". At "interés" he looks up, and while the voice goes on, "Porque tu opinión es muy valiosa…", he
+   walks: his legs swing and the room goes by to the left, a lamp, two frames, a plant and shelves of books, while
+   he stays in the middle, until a bin is beside him. The sheet flies into it and his arms come down as the voice
+   ends on "su prioridad".
    → A bubble comes out beside his head, "¡Ésta que lo voy a hacer!"; it goes, and another says "Estos hippies se
    creen que soy su empleado", which stays until the picture fades.
-   TODO: try it with the sound on — would add that the music is heard, louder than under the voice, through the
-   ten seconds without a voice. Its level there was measured, not heard.
+   TODO: try it with the sound on — would add that nothing of a voice is heard between "su prioridad" and "Y ahí
+   estamos", and that the music is heard through those seconds, louder than under the voice. Both were measured,
+   not heard.
    → The picture fades to the same man in the same room, whole, with no bubble: his mouth opens and shuts while
-   the voice says "Y ahí estamos…", and the picture closes in on him until his face fills it at "Chau". The play
-   button turns into a round arrow that starts it again.
+   the voice says "Y ahí estamos…", and the picture closes in on him until his face fills it at "Chau".
+   → It fades to a sign as the welcome's, "¡Gracias por bancarse el video!" and "Los quiero." under it, which
+   stays six and a half seconds, and there the video ends. The play button turns into a round arrow that starts it
+   again.
 9. On a phone, or with the window about 400px wide, play it.
    → The video takes the width of the card, nothing runs off the side, and the text is as big as the page's. The
    arrow is still on what it presses, and the assistant's panel fits in the picture. "Publicar" has no "?" beside
@@ -99,7 +103,7 @@ for recording the voice again.
    → No arrow, and the scenes change without sliding: one never shows over another. Before it is played it stands
    on its welcome; played, the first scene is the app's icon alone. The scene about editing stands on the history,
    open, the search's page doesn't scroll and nothing is said into its box, and no man shows after the idea is sent.
-   The last scene is the man whole, still, his mouth shut.
+   The last scene is the man whole, still, his mouth shut, and no sign after him.
 11. Open "¿Qué es una tarjeta?" and watch its animation.
    → Its list has four steps, the last one "Cuando esté lista, tocá Publicar…". After "+ Agregar tarjeta" is
    pressed, the list of cards slides away to the left and the card's form comes in from the right, inside the grey

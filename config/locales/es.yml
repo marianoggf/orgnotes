@@ -447,18 +447,18 @@ es:
             says: >-
               Y hablando de romper las pelotas: si algo anda mal, o se te ocurre una idea para mejorar la app, no te
               la guardes. Al pie de cada página dice Contanos: tocalo, escribí lo que quieras, con tus palabras, y
-              mandalo. Mariano lo va a recibir y lo va a leer con detenimiento y mucho interés.
+              mandalo. Mariano lo va a recibir y lo va a leer con detenimiento y mucho interés. Porque tu opinión es
+              muy valiosa para él. Se va a poner de cabeza a laburar para que la app funcione como a vos te gustaría,
+              porque esa es su prioridad.
           closing:
             title: Eso es todo
             says: >-
               Y ahí estamos, acá termina. Ahora andá y ponete a probar la app, agregá tarjetas y usala, que estuve
               laburando como un choto en esto. No me hagas haber perdido el tiempo y la guita. Chau.
         # The first scene: the welcome the video stands on before it is played, and where things were kept
-        # before, each under its picture.
+        # before, each under its picture. The app has no name yet, so neither the welcome nor its icon says one.
         intro:
-          welcome:
-            title: ¡Bienvenidos a Empresas!
-            text: Un recorrido corto por la app y por todo lo que podés hacer con ella.
+          welcome: ¡Bienvenido!
           things:
             paper: Papeles
             word: Word
@@ -547,6 +547,11 @@ es:
             - Hoy 16:24
             - Ayer 10:02
         # What the last scene asks for, at the end of a company's page.
+        # The sign the video ends on.
+        closing:
+          thanks:
+            title: ¡Gracias por bancarse el video!
+            text: Los quiero.
         # The idea the scene sends, the name on the chest of the one who gets it, and what he says once he has
         # thrown it away, one thing and then the other.
         feedback:

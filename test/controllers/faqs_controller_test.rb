@@ -215,13 +215,14 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     companies = Organization.alphabetically
     intro = IntroVideo.new.scenes.first
     assert_select ".intro-video-scene" do |scenes|
-      assert_select scenes[0], ".intro-video-opening > .intro-video-welcome b", words.dig(:welcome, :title), "the welcome the video stands on"
+      assert_select scenes[0], ".intro-video-opening > .intro-video-welcome", "¡Bienvenido!", "the welcome the video stands on, and nothing else in it"
       assert_equal words[:things].values, css_select(scenes[0], ".intro-video-thing small").map(&:text), "where things were kept, each under its picture"
       assert_select scenes[0], ".intro-video-thing[style*='--x: '][style*='--gathers: '] svg", words[:things].size
       %w[ papel word pdf whatsapp mail cabeza ].each do |named|
         assert_select scenes[0], ".intro-video-thing[style*='--named: #{intro.at(named)}s']", 1, "one grows as the voice says #{named}"
       end
-      assert_select scenes[0], ".intro-video-app[style*='--here: #{intro.at("acá")}s'] svg + small", "Empresas", "the app's icon, where they all go"
+      assert_select scenes[0], ".intro-video-app[style*='--here: #{intro.at("acá")}s'] svg", 1, "the app's icon, where they all go"
+      assert_select scenes[0], ".intro-video-app small", false, "with no name under it: the app has none yet"
       assert_equal companies.map(&:name), css_select(scenes[1], ".intro-video-home .row-name").map(&:text), "the home page's companies, as it lists them"
       assert_select scenes[1], ".intro-video-home .row .pill", companies.first.industry
       assert_select scenes[1], "li.intro-video-move[style^='--at: ']", companies.size
@@ -239,6 +240,12 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       assert_select scenes[11], ".intro-video-zoom text", "Mariano", "his name on his chest"
       assert_select scenes[11], ".intro-video-zoom .intro-video-mouth[style^='--at: ']", closing.phrases.size, "his mouth moves while the voice speaks"
       assert_select scenes[11], ".intro-video-home, .intro-video-sheet, .intro-video-bubble", false
+      thanks = I18n.t("faqs.show.video.closing.thanks")
+      assert_select scenes[11], ".intro-video-opening > .intro-video-ending[style*='--leaves: '] + .intro-video-welcome.intro-video-thanks b", thanks[:title], "and then on his thanks"
+      assert_select scenes[11], ".intro-video-thanks span", thanks[:text]
+      shows = scenes[11].at_css(".intro-video-thanks")["style"][/[\d.]+/].to_f
+      assert_operator shows, :>, closing.at("$"), "once the voice is done"
+      assert_in_delta 6.5, closing.length - shows, 0.15, "for six and a half seconds, and there the video ends"
     end
     assert_select ".faq-panel[data-id=cards] .faq-demo-add", 1, "the question about cards still shows its demo"
     assert_select ".faq-panel[data-id=privacy] .faq-demo-contanos", 1, "and the one about who sees all this, sending an idea"
@@ -373,7 +380,12 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       assert_select scenes[10], ".intro-video-reader .intro-video-mouth", false, "he doesn't speak here"
       bubbles = css_select(scenes[10], ".intro-video-reader .intro-video-bubble")
       assert_equal words.dig(:feedback, :answers), bubbles.map(&:text), "what he says, one thing and then the other"
+      feedback = IntroVideo.new.scenes[10]
       throws = scenes[10].at_css(".intro-video-reader")["style"][/--throws: ([\d.]+)s/, 1].to_f
+      walks = scenes[10].at_css(".intro-video-reader")["style"][/--walks: ([\d.]+)s/, 1].to_f
+      assert_operator walks, :>, feedback.at("interés$"), "he walks while the voice says how much he cares"
+      assert_operator throws, :>, walks + 2.5
+      assert_in_delta feedback.at("$"), throws + 0.9, 0.01, "and the sheet is in the bin as the voice ends"
       assert_operator bubbles.first["style"][/[\d.]+/].to_f, :>, throws + 0.8, "once the sheet is in the bin"
       assert_operator bubbles.last["style"][/[\d.]+/].to_f, :>=, bubbles.first["style"][/[\d.]+/].to_f + 2.5, "the second when the first is gone"
       assert_operator bubbles.last["style"][/[\d.]+/].to_f + 2, :<, IntroVideo.new.scenes[10].length, "and it stays to be read before the scene ends"

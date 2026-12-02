@@ -1685,16 +1685,32 @@ a made-up subject, with two voices, before building it.
   beard and glasses, whole from the start, in the middle of a living room, his name on a tag on his chest
   (> "La persona tiene que tener un tag en el pecho, sutil, que diga 'Mariano'"). As the voice says he will read
   it with much interest, the idea gets to him as a sheet of paper and his eyes go along its lines. He walks to
-  the right, staying in the middle and the same size while the room goes by under him (> "que se mueva el living
+  the right while the voice says how much he cares (> "Durante esa narración Mariano tiene que empezar a
+  caminar y al terminar esa oración el papel ya tiene que estar en la basura"), staying in the middle and the
+  same size while the room goes by under him (> "que se mueva el living
   room, como si la cámara estuviera siguiendo a la persona"), until there is a bin, and throws the sheet in. Then
   he says "¡Ésta que lo voy a hacer!" in a bubble that comes out of him, and when it is gone, "Estos hippies se
-  creen que soy su empleado". The scene stays ten seconds after its voice for that (`IntroVideo::LINGERS`).
+  creen que soy su empleado". The scene stays six seconds after its voice for the two (`IntroVideo::LINGERS`).
+- **Then a sign with his thanks, and there it ends** (> "un cartel similar … pero que diga: ¡Gracias por bancarse el
+  video! Los quiero. Y que dure 6.5 segundos y ahí termine el video"): the picture of him gives way to it once
+  the voice is done, as the welcome's sign, and the last scene stays after its voice for it, silence put at the
+  end of the voice as between scenes.
+- **A silence goes where the voice is quiet, not halfway between two words' times** (> "el audio, nuevamente,
+  se rompe en esta parte del video"). The times ElevenLabs gives run late: halfway between the last word of a
+  scene and the first of the next was inside the next word, so its first 150 ms played before the silence and
+  were missing after it. The recording now looks at the audio around the pause and cuts in the middle of its
+  longest quiet stretch (`IntroVideo#quiet`), and the next scene starts from there.
+- **The music's joins fall under the voice.** The track has a quiet end and start, and where it was played
+  again fell on the last sign: each copy is now cut at 128 seconds, before its end, so the joins are at about
+  2:05 and 4:10, both while the voice speaks in this take.
 - **The music comes up when the voice is silent** (> "justo en esa parte se corta el audio (hasta la música de
   fondo)"). It hadn't cut: it played at the one low volume it has under the voice, which in ten seconds of
   silence sounds like nothing. It now plays at 20% of its volume alone and is ducked to about a tenth of that
   under the voice, coming back up over a second of silence.
 - **It opens on a welcome, and that is what shows before it is played** (> "lo que se vea apenas cargás la página,
-  sea un mensaje de bienvenida"): "¡Bienvenidos a Empresas!" and a line under it, the first scene's first second.
+  sea un mensaje de bienvenida"): "¡Bienvenido!" and nothing else, the first scene's first second. It named the
+  app, and so did the app's icon after it, until he said the app has no name yet (> "Poné solo ¡Bienvenido!
+  Todavía no tengo decidido el nombre de la app").
   The video stood on the end of its first scene until then; the controller now stands on its start, and the first
   scene doesn't fade in.
 - **Then where all this was kept, around the frame** (> "el logo de WhatsApp, el logo de Gmail, el logo de Word,
@@ -1744,7 +1760,7 @@ a made-up subject, with two voices, before building it.
   and names the task to run.
 - **It lasts what it has to** (> "ignorá cualquier límite de tiempo del video que te haya dicho. Ya no me importa
   eso. Que dure lo que tenga que durar"). It was 90 seconds (> "No más de 90 segundos"), then four minutes, with a
-  test and a task that refused more; both are gone. It runs 4:29 now. The music is the same track, played over
+  test and a task that refused more; both are gone. It runs 4:46 now. The music is the same track, played over
   and over with a crossfade for five minutes, and the mix starts it over if the video ever lasts longer.
 - **Rioplatense, with a couple of insults**, as the welcome's sun talks (56): > "Un par de insultos son muy
   bienvenidos." What it says now is the owner's own rewrite of the first script, recorded as he wrote it but for the slips of

@@ -2075,6 +2075,9 @@ html:has(.modal[open]) { overflow: hidden; }
 }
 .intro-video-welcome b { font-size: 30px; line-height: 1.15; letter-spacing: -.02em; color: var(--text); }
 .intro-video-welcome span { max-width: 32ch; font-size: 16px; color: var(--muted); }
+/* The last scene's sign, as the welcome's: the picture before it leaves at --leaves and the sign shows at --at. */
+.intro-video-opening > .intro-video-ending { animation: intro-video-leave .6s ease var(--leaves) both; }
+.intro-video-thanks { animation: intro-video-scene .6s ease var(--at) both; }
 @keyframes intro-video-leave { to { opacity: 0; scale: .96; visibility: hidden; } }
 .intro-video-thing {
   position: absolute; left: var(--x); top: var(--y); display: grid; justify-items: center; gap: 6px; width: 96px; margin: -42px 0 0 -48px;
@@ -2364,7 +2367,7 @@ html:has(.modal[open]) { overflow: hidden; }
   .intro-video-welcome, .intro-video-thing, .intro-video-app { animation: none; }
   .intro-video-thing, .intro-video:not([data-state="idle"]) .intro-video-welcome, .intro-video[data-state="idle"] .intro-video-app { display: none; }
   .intro-video-heard, .intro-video-reader { display: none; }
-  .intro-video-zoom, .intro-video-mouth { animation: none; }
+  .intro-video-zoom, .intro-video-mouth, .intro-video-opening > .intro-video-ending { animation: none; }
   /* Nothing slides, so a scene that leaves doesn't stay in the picture. */
   .intro-video-stage { --slide: 0s; }
   .intro-video-cursor { display: none; }

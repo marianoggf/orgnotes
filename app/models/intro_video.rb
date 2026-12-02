@@ -29,10 +29,10 @@ class IntroVideo
   # stylesheet), one after the other.
   BREATH = 1.2
   # The seconds a scene is in the picture before its voice starts, and the seconds it stays after its voice ends:
-  # silence put in the voice too. The home page is looked at before it is spoken of, and the idea that was sent
-  # gets where it was going after the voice says who reads it.
+  # silence put in the voice too. The home page is looked at before it is spoken of, the one who got the idea
+  # says what he thinks of it once the voice is done, and the video ends on its thanks.
   WAITS = { "home" => 2 }
-  LINGERS = { "feedback" => 10 }
+  LINGERS = { "feedback" => 6, "closing" => 7.9 }
   # How deep in the app the page a scene shows is, where the scene starts and where it ends, as the app's pages say
   # it (data-depth, decision 32): the list of companies 0, a company 1, a card 2, the form of a card that is there 3.
   # A scene with none shows no page.
@@ -134,7 +134,7 @@ class IntroVideo
       "[0:a]loudnorm=I=-16:TP=-1.5:LRA=11,aresample=44100,aformat=sample_rates=44100:channel_layouts=stereo,asplit[voice][key]",
       "[1:a]aformat=sample_rates=44100:channel_layouts=stereo,atrim=0:#{length},volume=#{MUSIC_VOLUME}," \
         "afade=t=in:d=2.5,afade=t=out:st=#{(length - 4).round(3)}:d=4[music]",
-      "[music][key]sidechaincompress=threshold=0.02:ratio=6:attack=30:release=1200[under]",
+      "[music][key]sidechaincompress=threshold=0.02:ratio=6:attack=80:release=800[under]",
       "[voice][under]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[audio]"
     ].join(";")
 
@@ -177,24 +177,47 @@ class IntroVideo
     end
 
     # The silences between scenes. Where one fades into the next the voice stops for BREATH seconds, a breath, and
-    # the scene that fades in starts halfway through them. The scene before may stay after its voice (LINGERS) and
-    # the next may wait before its own (WAITS). Every word after a silence is said that much later.
+    # the scene that fades in starts halfway through them. The scene before may stay after its voice (LINGERS), the
+    # last one too, and the next may wait before its own (WAITS). Every word after a silence is said that much
+    # later. A silence goes where the voice is quiet between the two scenes (#quiet), and the next scene starts
+    # from there: the times ElevenLabs gives run late, and halfway between two of them can be inside a word.
     def breathe(scenes)
       silences = scenes.each_cons(2).to_h do |before, after|
         fade = slide(before[:key], after[:key]) ? 0 : BREATH
         stays = LINGERS.fetch(before[:key], 0)
-        [ after[:key], { at: after[:start], lasts: (stays + fade + WAITS.fetch(after[:key], 0)).round(3), starts: stays + fade / 2 } ]
+        [ after[:key], { between: [ before[:words].last[2], after[:words].first[1] ], lasts: (stays + fade + WAITS.fetch(after[:key], 0)).round(3),
+          starts: stays + fade / 2 } ]
       end.select { |_, silence| silence[:lasts] > 0 }
-      return if silences.empty?
+      tail = LINGERS.fetch(scenes.last[:key], 0)
+      return if silences.empty? && tail.zero?
 
-      pause(silences.values.map { |silence| silence.values_at(:at, :lasts) })
+      silences.each_value { |silence| silence[:at] = quiet(*silence[:between]) }
+      cuts = silences.values.map { |silence| silence.values_at(:at, :lasts) }
+      cuts << [ (@spoken.size.to_f / BYTES_A_SECOND - 0.05).round(3), tail ] if tail > 0
+      pause(cuts)
       later = 0
       scenes.each do |scene|
         silence = silences[scene[:key]]
-        scene[:start] = (scene[:start] + later + (silence ? silence[:starts] : 0)).round(3)
+        scene[:start] = ((silence ? silence[:at] + silence[:starts] : scene[:start]) + later).round(3)
         later += silence[:lasts] if silence
         scene[:words].each { |word| word[1], word[2] = (word[1] + later).round(3), (word[2] + later).round(3) }
       end
+    end
+
+    # The second of the voice in the middle of its longest quiet stretch around the pause between two words, the
+    # first said to end at from and the next to start at to: where silence can go without cutting either. Quiet is
+    # within 12 dB of the quietest fiftieth of a second there.
+    def quiet(from, to)
+      first, rate, window = [ from - 0.6, 0 ].max, 8000, 160
+      heard = IO.popen([ "ffmpeg", "-loglevel", "error", "-ss", first.to_s, "-t", (to + 0.3 - first).to_s, "-i", @spoken.to_s, "-ac", "1",
+        "-ar", rate.to_s, "-f", "s16le", "-" ], &:read).unpack("s<*")
+      raise "ffmpeg couldn't read #{@spoken} to find where to pause it" if heard.empty?
+
+      loud = heard.each_slice(window).map { |samples| Math.sqrt(samples.sum { |sample| sample * sample }.fdiv(samples.size)) }
+      floor = [ loud.min * 4, 30 ].max
+      stretch = loud.each_index.chunk_while { |one, other| (loud[one] <= floor) == (loud[other] <= floor) }
+        .select { |windows| loud[windows.first] <= floor }.max_by(&:size)
+      (first + (stretch.first + stretch.last + 1) / 2.0 * window / rate).round(3)
     end
 
     # Puts silence in the voice: each of cuts is [ the second of the voice it goes at, how many seconds of it ].
