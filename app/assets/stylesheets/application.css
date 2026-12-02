@@ -794,6 +794,7 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
    link, which covers the row, so the pill can be pointed at; still inside it, so a click opens the card. */
 .kind-pill, .kind-button, .kind-option { position: relative; }
 .entry-link .kind-pill { z-index: 2; }
+.entry-link .kind-pill:hover { z-index: 4; }
 .kind-tip {
   position: absolute; z-index: 70; top: calc(100% + 9px); left: 50%; transform: translateX(-50%); width: max-content;
   max-width: 250px; padding: 8px 11px; border-radius: 10px; background: var(--text); color: var(--surface);
