@@ -22,7 +22,7 @@ servers:
 #
 proxy:
   ssl: true
-  host: orgnotes.163-176-103-150.sslip.io
+  host: affariferrari.family
 
 # Where you keep your container images.
 registry:
