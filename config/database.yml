@@ -90,6 +90,7 @@ production:
     database: orgnotes_production
     username: orgnotes
     password: <%= ENV["ORGNOTES_DATABASE_PASSWORD"] %>
+    host: <%= ENV["DB_HOST"] %>
   cache:
     <<: *primary_production
     database: orgnotes_production_cache

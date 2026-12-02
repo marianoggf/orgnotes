@@ -1823,7 +1823,31 @@ a made-up subject, with two voices, before building it.
   employee's leaving Personal de empresa, a police report and a power of attorney Legales, a service and a lawyer's
   fees Proveedores.
 
-## 73. A ? beside the avatar opens the frequent question each page is most about
+## 73. Production runs on an Oracle Cloud Always Free VM in São Paulo, at affariferrari.family
+
+> "Hace todo vos. El paso que te sea imposible de seguir, avisame y lo completo."
+
+The comparison is in `docs/hosting.html`.
+
+- **Where:** an Oracle Cloud Ampere A1 VM (2 OCPU, 12 GB of RAM, 100 GB of disk), Ubuntu 24.04, in São Paulo, the
+  account's home region. Always Free, so it costs nothing; four users never need more. Getting one took a few hours
+  of retries ("Out of host capacity"). The account is on Pay As You Go, which keeps Oracle from reclaiming an idle
+  free VM, with a budget alert by mail at US$ 1 a month, actual and forecast, so anything that starts costing money
+  shows up at once.
+- **How it's deployed:** Kamal, as Rails ships it, with the registry on the server (`localhost:5555`) and an arm64
+  image. Postgres 17 runs as a Kamal accessory on the same VM, reachable only from the server itself, with its data
+  in `~/orgnotes-db/data` on the host. Its password lives in the credentials (`database.password`). Backups have a
+  volume of their own (`orgnotes_backups`), apart from the uploaded files.
+- **Address:** `affariferrari.family`, registered at Cloudflare. Its DNS is Cloudflare's with the proxy off:
+  kamal-proxy gets the Let's Encrypt certificate itself, so there's no second TLS hop to configure. Rails answers
+  only for that host (`config.hosts`), except `/up`. The Google sign-in client and the Claude connector (`/mcp`)
+  use that address.
+- **Data:** production started from the seed folder (`bin/rails db:seed` with `ORGNOTES_SEED_DIR`), not from the
+  development database, which only adds test data.
+- **Still to do:** a copy of the backups off the server ([MAR-34](https://linear.app/marianoggf/issue/MAR-34)):
+  today they live on the same VM.
+
+## 74. A ? beside the avatar opens the frequent question each page is most about
 
 > "/html-alternatives para tener un signo de pregunta para ir al FAQ." Then, on option 7: "esta me gusta. Que esté en
 > todas las páginas. Pero que en cada página redirecciones a una de las preguntas que más asociadas esté la página."
