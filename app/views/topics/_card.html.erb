@@ -1,0 +1,19 @@
+<%# The card as its page shows it, and as its view in Claude's chat does (decision 77): the same HTML in both. Each
+    part says its block, so the chat's view can let its texts and lists be fixed in place. %>
+<section class="card section <%= "card-new" if fresh %>">
+  <%# Its kind, as in the list: its icon in its colour on the left, and its name in a pill after the title, which
+      says on hover what goes in it (decision 72). %>
+  <div class="show-head">
+    <span class="entry-tile" style="--kind: <%= topic.kind.color %>"><%= icon(topic.kind.icon) %></span>
+    <div class="show-head-main">
+      <div class="show-title">
+        <h2><%= topic.title.presence || t("untitled") %></h2>
+        <span class="kind-pill kind-tag" style="--kind: <%= topic.kind.color %>" tabindex="0"><%= topic.kind.name %><%= kind_tip(topic.kind) %></span>
+      </div>
+      <p class="updated show-updated"><%= t("topics.show.updated", ago: ago(topic.updated_at)) %><% unless topic.published? %> · <span class="unpublished"><%= t("topics.unpublished") %></span><% end %></p>
+    </div>
+  </div>
+  <% topic.blocks.each do |block| %>
+    <div class="card-part" data-block-id="<%= block.id %>"><%= render "blocks/#{block.type_key}", block: block %></div>
+  <% end %>
+</section>

@@ -21,6 +21,11 @@ class MCP::CardView
     ApplicationController.render(template: "mcp/card_view", layout: false)
   end
 
+  # The app's own stylesheet, inline: the sandbox loads nothing from outside, and the card looks as on its page.
+  def self.stylesheet
+    Rails.application.assets.load_path.find("application.css").content.dup.force_encoding(Encoding::UTF_8)
+  end
+
   # What a tool's definition says to be shown with it, and who may call it: the model, the page, or both.
   def self.tool_meta(visibility = %w[ model app ])
     { ui: { resourceUri: URI, visibility: visibility } }

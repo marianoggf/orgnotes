@@ -1,7 +1,8 @@
 # "Publicar", pressed on the card's view in the chat (MCP::CardView): everyone sees the card from then on, as the
 # button on its page does. Only the user publishes (decision 58), never Claude: hosts keep the tool from Claude (its
-# visibility is the view's alone), and hosts that don't know about views would still need the key, which comes only in
-# the _meta of create_card's and edit_card's answers, where Claude doesn't look.
+# visibility is the view's alone), and it takes a key that comes only in create_card's and edit_card's
+# structuredContent, which is meant for the view, not for Claude's context. (Claude Desktop didn't hand the view the
+# answer's _meta, where the key was first.)
 class MCP::Tools::PublishCard < MCP::Tool
   def definition
     {

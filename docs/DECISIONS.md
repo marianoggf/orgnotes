@@ -1918,18 +1918,25 @@ The comparison is in `docs/hosting.html`.
   token the connector already has. Hosts that don't show views (Claude Code) get the tools' text, as before.
 - **No assistant in it**: it's the user fixing what Claude wrote, and Claude is right there in the chat for anything
   bigger.
-- **What can be changed there**: the title, text blocks and list items (an item added, one emptied to drop it, a
-  text emptied to remove the block). The other blocks are shown as plain lines, to ask Claude about or change in the
-  app. "Guardar" is one `edit_card`, so one version in the card's history. "Abrir en la app" opens its page.
+- **It looks like the card's page, because it is its HTML**: the card's section is one partial (`topics/_card`),
+  used by the page and rendered into `create_card`'s and `edit_card`'s answers, and the view carries the app's own
+  stylesheet inline (the host's sandbox loads nothing from outside). The app is light, so the card is light in
+  Claude's dark mode too, as Canva's view keeps Canva's look.
+- **What can be changed there**, in place on the card: the title, text blocks and list items (one added with
+  "+ Agregar" or Enter, one emptied to drop it, a text emptied to remove the block). The rest shows as on the page;
+  pictures and videos, behind the app's sign-in, show their names. "Guardar" appears once something changed, and is
+  one `edit_card`, so one version in the card's history. "Abrir en la app" opens its page.
 - **Only the user publishes** (decision 58 stands): `publish_card` is visible to the view alone (`visibility: app`), so
-  claude.ai never offers it to Claude, and it takes a key (the card's `signed_id` for `:publish`) that comes only in
-  `_meta` of `create_card`'s and `edit_card`'s answers, which hosts keep from Claude, so a host that ignores
-  visibility still can't let Claude publish. The key is given only for the user's own unpublished card.
+  claude.ai and Claude Desktop never offer it to Claude, and it takes a key (the card's `signed_id` for `:publish`)
+  that comes only in the answers' `structuredContent`, which is meant for the view and not for Claude's context.
+  It was in `_meta` first, but Claude Desktop doesn't hand that to the view. The key is given only for the user's own
+  unpublished card.
 - **Claude is told what the user did** in the view (`ui/update-model-context`), so the chat goes on from the card as
   it is.
-- **The page is one ERB template, all inline** (`app/views/mcp/card_view.html.erb`): the host loads it in a sandbox
-  that allows no outside files. It talks JSON-RPC over postMessage by hand, no SDK, so no Node. It takes the host's
-  colours and fonts (its CSS variables), with the app's look as the fallback, so it follows Claude's dark mode too.
+- **The page is one ERB template** (`app/views/mcp/card_view.html.erb`) that talks JSON-RPC over postMessage by hand,
+  no SDK, so no Node. Its greeting is `ui/initialize` with `appInfo`, and it reports its height only after
+  `ui/notifications/initialized`: with `clientInfo`, as an early example in the spec had it, Claude Desktop showed
+  nothing. What fails in it goes to the host's log (`notifications/message`).
 - **Tried locally** with a page that plays the host (the real endpoint, a token, the view in a sandboxed iframe);
   claude.ai itself can only reach it once it's deployed. For Claude itself, Claude Desktop reaches the app on this
   machine through `mcp-remote` (a `claude_desktop_config.json` entry).

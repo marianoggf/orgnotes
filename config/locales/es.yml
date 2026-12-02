@@ -102,8 +102,7 @@ es:
       publish_card: Publicar una tarjeta
     card_view:
       title: La tarjeta
-      unpublished: Borrador, solo lo ves vos
-      published: Publicada
+      published: Publicada, ya la ven todos
       save: Guardar
       saving: Guardando…
       saved: Guardado
@@ -111,7 +110,6 @@ es:
       publishing: Publicando…
       open: Abrir en la app
       add_item: Agregar
-      files: Archivos
       waiting: Esperando la tarjeta…
       failed: No se pudo. Probá de nuevo.
 

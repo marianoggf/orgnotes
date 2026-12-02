@@ -181,11 +181,15 @@ class MCP::ServerTest < ActiveSupport::TestCase
 
   test "create_card and edit_card give the view the card, and the key to publish it only while it's the user's to publish" do
     created = call("create_card", organization_id: "aldea", title: "Seguro", blocks: [ { type: "text", text: "Vence en marzo." } ])
-    assert_equal "Seguro", created.dig(:structuredContent, :title)
-    assert_equal Topic.last, Topic.find_signed(created.dig(:_meta, :publish_key), purpose: :publish)
-    assert_no_match created.dig(:_meta, :publish_key), created.dig(:content, 0, :text)
+    view = created[:structuredContent]
+    assert_equal "Seguro", view[:title]
+    assert_equal Topic.last, Topic.find_signed(view[:publish_key], purpose: :publish)
+    assert_no_match view[:publish_key], created.dig(:content, 0, :text)
+    assert_match %(<p class="notes">Vence en marzo.</p>), view[:html]
+    assert_match %(data-block-id="#{Topic.last.blocks.sole.id}"), view[:html]
+    assert_match "Borrador", view[:html]
 
-    assert_nil call("edit_card", card_id: topics(:shed).id, title: "El galpón grande")[:_meta]
+    assert_nil call("edit_card", card_id: topics(:shed).id, title: "El galpón grande").dig(:structuredContent, :publish_key)
   end
 
   test "publish_card publishes the user's own card with the key the view got, and nothing without it" do
@@ -204,6 +208,7 @@ class MCP::ServerTest < ActiveSupport::TestCase
     assert topics(:idea).reload.published?
     assert_match "everyone sees it now", published.dig(:content, 0, :text)
     assert published.dig(:structuredContent, :published)
-    assert_nil published[:_meta]
+    assert_nil published.dig(:structuredContent, :publish_key)
+    assert_no_match "Borrador", published.dig(:structuredContent, :html)
   end
 end
