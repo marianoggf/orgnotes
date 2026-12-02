@@ -52,8 +52,6 @@ class MCP::Server
     when "tools/call" then call(id, params)
     when "resources/list" then result(id, resources: [ MCP::CardView.resource ])
     when "resources/read" then read(id, params)
-    when "prompts/list" then result(id, prompts: [ prompt ])
-    when "prompts/get" then prompt_for(id, params)
     else error(id, -32601, "Method not found: #{message["method"]}")
     end
   end
@@ -62,7 +60,7 @@ class MCP::Server
     def start(params)
       {
         protocolVersion: PROTOCOL_VERSIONS.include?(params["protocolVersion"]) ? params["protocolVersion"] : PROTOCOL_VERSIONS.first,
-        capabilities: { tools: { listChanged: false }, resources: {}, prompts: { listChanged: false }, extensions: { MCP::CardView::EXTENSION => {} } },
+        capabilities: { tools: { listChanged: false }, resources: {}, extensions: { MCP::CardView::EXTENSION => {} } },
         serverInfo: { name: name, title: title, version: version },
         instructions: local? ? LOCAL + INSTRUCTIONS : INSTRUCTIONS
       }
@@ -88,22 +86,7 @@ class MCP::Server
       result(id, content: [ { type: "text", text: failure.message } ], isError: true)
     end
 
-    # The connector as a command in Claude's chat, /affari-ferrari (/affari-ferrari-local on a developer's machine):
-    # what follows it is the request, sent as the user's message, naming the connector so Claude uses this one.
-    def prompt
-      { name: name, title: title, description: I18n.t("mcp.prompt.description", app: title),
-        arguments: [ { name: "pedido", description: I18n.t("mcp.prompt.request"), required: false } ] }
-    end
-
-    def prompt_for(id, params)
-      return error(id, -32602, "Unknown prompt: #{params["name"]}") unless params["name"] == name
-
-      app = I18n.t(local? ? "mcp.prompt.local" : "mcp.prompt.app")
-      request = params.dig("arguments", "pedido").to_s.strip
-      text = request.present? ? I18n.t("mcp.prompt.with_request", app: app, request: request) : I18n.t("mcp.prompt.without_request", app: app)
-      result(id, description: prompt[:description], messages: [ { role: "user", content: { type: "text", text: text } } ])
-    end
-
+    # "affari-ferrari", or "affari-ferrari-local" on a developer's machine.
     def name
       local? ? "affari-ferrari-local" : "affari-ferrari"
     end

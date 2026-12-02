@@ -1,0 +1,29 @@
+# The Claude plugin is edited here, in claude_plugin/, and published from main to the public repo
+# marianoggf/affari-ferrari, the marketplace the family adds in Claude (decision 77). Only that folder goes there: no
+# company data ever lives in it.
+name: Claude plugin
+
+on:
+  push:
+    branches: [ main ]
+    paths: [ "claude_plugin/**" ]
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Push claude_plugin/ to marianoggf/affari-ferrari
+        env:
+          DEPLOY_KEY: ${{ secrets.CLAUDE_PLUGIN_DEPLOY_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "$DEPLOY_KEY" > ~/.ssh/plugin_key
+          chmod 600 ~/.ssh/plugin_key
+          ssh-keyscan github.com >> ~/.ssh/known_hosts
+          git subtree split --prefix claude_plugin -b plugin
+          GIT_SSH_COMMAND="ssh -i ~/.ssh/plugin_key" git push git@github.com:marianoggf/affari-ferrari.git plugin:main

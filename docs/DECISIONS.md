@@ -1942,9 +1942,15 @@ The comparison is in `docs/hosting.html`.
   for what isn't on the card or isn't obvious. > "Qué el output sea corto, al menos que hay algo que decir que no
   esté en la tarjeta o que sea obvio." Said in the connector's instructions, Claude Desktop kept answering at length,
   so `create_card`'s and `edit_card`'s answers say it too, with the line already written.
-- **The connector is a command too**: `/affari-ferrari` (`/affari-ferrari-local` on a developer's machine), an MCP
-  prompt whose text is the request ("En Affari Ferrari: …"), so the message names the connector without typing it.
-  > "Puede también aparecer cómo un skill tipo: /affari-ferrari ( y /affari-ferrari-local pora local)?"
+- **The family installs it as a plugin**, like Canva's: one install brings the connector and the command
+  `/affari-ferrari`, a skill that tells Claude to use it. > "Puede también aparecer cómo un skill tipo:
+  /affari-ferrari". An MCP prompt was tried first, but Claude Desktop doesn't list a connector's prompts under "/"; it
+  lists skills. Canva's plugin comes from Anthropic's directory; ours, private to the family, comes from a marketplace,
+  the public repo `marianoggf/affari-ferrari` (> "Me interesa 2 […] quiero seguir pudiendo cambiar el comportamiento
+  desde este repo de Rails"). It's edited here, in `claude_plugin/`, and a workflow copies that folder there on every
+  push to main. Only the skill and the connector's address live in it, never company data: how Claude reads, writes
+  and answers stays in the app's instructions and tools, changed with each deploy. Anyone can install it, and gets as
+  far as the Google sign-in. On a developer's machine, `/affari-ferrari-local` is a skill uploaded by hand.
 - **The page is one ERB template** (`app/views/mcp/card_view.html.erb`) that talks JSON-RPC over postMessage by hand,
   no SDK, so no Node. Its greeting is `ui/initialize` with `appInfo`, and it reports its height only after
   `ui/notifications/initialized`: with `clientInfo`, as an early example in the spec had it, Claude Desktop showed
