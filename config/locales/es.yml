@@ -384,11 +384,10 @@ es:
           intro:
             title: La idea de la app
             says: >-
-              ¡Hola, familia! La propuesta de esta app es ayudarnos a organizar y tener en un mismo lugar toda la
-              información de las empresas, que muchas veces cuesta encontrar o conciliar cuando está repartida por
-              distintos lugares. Lo que antes estaba en un papel, en un documento de Word, en un PDF, en alguno de los
-              miles de grupos de WhatsApp, en un mail o, directamente, en la cabeza de alguno de nosotros, ahora podría
-              estar acá.
+              ¡Hola, familia! La propuesta de esta app es juntar toda la información de las empresas en un solo lugar,
+              y que encontrarla, o pedir un resumen, sea cosa de segundos. Lo que antes estaba en un papel, en un Word,
+              en un PDF, en alguno de los miles de grupos de WhatsApp, en un mail o en la cabeza de alguien, ahora
+              podría estar acá.
           home:
             title: La página principal
             says: La página principal contiene una lista con todas las empresas.
