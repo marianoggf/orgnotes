@@ -75,8 +75,17 @@ class IntroVideo
       "mandalo+0.5" => 47, "mandalo+1.1" => 59, "$" => 75 }
   }
 
+  # How many companies the video shows: the family's four, and four they will stay for a long time (decision 76).
+  COMPANIES = 4
+
   def initialize(audio: AUDIO, timeline: TIMELINE, spoken: SPOKEN)
     @audio, @timeline, @spoken = audio, timeline, spoken
+  end
+
+  # The companies the video shows, as the home page lists them: the first four made, so one made later (a test
+  # company, or a new one) never turns up in it.
+  def organizations
+    Organization.where(id: Organization.order(:created_at, :id).limit(COMPANIES).select(:id)).alphabetically.with_attached_logo
   end
 
   # What each scene says and its title, by the scene's key, in the order they play.

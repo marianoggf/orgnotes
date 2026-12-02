@@ -210,6 +210,19 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the video's home page lists the family's four companies, never one made after them" do
+    [ "Delta SA", "Cuarzo SRL" ].each_with_index { |name, index| Organization.create!(name: name, created_at: (2 - index).days.ago) }
+    Organization.create!(name: "Alfa de Prueba", created_at: 1.day.from_now)
+    sign_in_as users(:mariano)
+
+    get faq_url
+
+    assert_select ".intro-video-scene" do |scenes|
+      assert_equal [ "Aldea S.A.", "Bosque SAS", "Cuarzo SRL", "Delta SA" ], css_select(scenes[1], ".intro-video-home .row-name").map(&:text)
+      assert_select scenes[6], ".faq-demo-widget .faq-demo-placeholder", "Preguntame sobre Bosque SAS"
+    end
+  end
+
   test "the video's scenes are the app's own demos, after its own first scene and around the list of questions" do
     sign_in_as users(:mariano)
 

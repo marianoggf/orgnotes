@@ -162,6 +162,13 @@ class IntroVideoTest < ActiveSupport::TestCase
     assert_not IntroVideo.new(timeline: timeline).recorded?
   end
 
+  test "it shows the first four companies made, as the home page lists them, and never one made later" do
+    older = [ "Delta SA", "Cuarzo SRL" ].each_with_index.map { |name, index| Organization.create!(name: name, created_at: (2 - index).days.ago) }
+    Organization.create!(name: "Alfa de Prueba", created_at: 1.day.from_now)
+
+    assert_equal [ *older, organizations(:aldea), organizations(:bosque) ].map(&:name).sort, @video.organizations.map(&:name)
+  end
+
   test "without a recording there is no video" do
     assert_not @video.recorded?
   end

@@ -1913,6 +1913,11 @@ The comparison is in `docs/hosting.html`.
   de nosotros".
 - **The widget asks about Altair** (> "que ahí diga Altair, no Aldebaran"): its placeholder names the second
   company the home page lists, so it isn't the company every other scene shows.
+- **The video shows four companies, never one added later** (> "No agregues ninguna empresa nueva al video. Van a
+  ser 4 por mucho tiempo."). A test company made in the development database had become a fifth row on its home
+  page. `IntroVideo#organizations` takes the first four made (`IntroVideo::COMPANIES`), listed as the home page lists
+  them, so a company made after them, for a test or for real, never turns up in it. No names in the code: the
+  companies are still read from the database.
 - **The last heart is grey and bigger** (44px, `#9a9a96`), quieter than the pink it was.
 - The recording waits up to five minutes for ElevenLabs: speaking the whole text took longer than the minute
   Net::HTTP waits by default.
