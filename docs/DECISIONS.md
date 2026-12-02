@@ -2004,7 +2004,7 @@ PIN of its own.
 - Live updates (Action Cable) refuse a locked session, as they refused an expired one. The Claude connector (58)
   doesn't change. The PIN is filtered from the logs.
 
-## 78. The privacy answer is only the measures; writing to Mariano gets its own question, last
+## 78. The privacy answer is only the measures; feedback gets its own question, last
 
 MAR-69. > "Borrá esto [the plain-words paragraph, what goes to Claude, Descargar todo] y lo del feedback, agregá un
 item nuevo al final del sidebar", starting with > "Pero fuera de joda, tengan en cuenta que la app es muy nueva y
@@ -2014,10 +2014,10 @@ le faltan un montón de cosas".
   plain-words paragraph (only the family's accounts get in), what goes to Claude and that Anthropic doesn't keep it,
   and Descargar todo are gone from the FAQ (decision 55 had them there). The measures still say the allowlist, the
   scopes and the rest.
-- **"Escribile a Mariano" is the last question** ("¿Cómo le hago llegar algo a Mariano?"; its texts picked from 10
+- **"Feedback" is the last question** ("¿Cómo le hago llegar algo a Mariano?"; its texts picked from 10
   proposals, > "Malisimo los textos" for the first ones): in Mariano's own voice, it says he made the app for the
   family and it just started, asks for anything (what they like, don't understand, want added or taken out), then
-  plays Contanos and the assistant's thumbs as the privacy answer did, and ends "Me llega solo a mí, y lo leo todo."
+  plays Contanos and the assistant's thumbs as the privacy answer did, and ends "Me llega solo a mí, y lo leo todo. O mandame un WhatsApp, pero si me lo mandás por la app mejor."
 - **The two-step sign-in measure is split in two**, its email part a measure of its own: "Cuatro cuentas, ninguna
   más." names the four Google accounts, without their @gmail.com, > "La app solo acepta 4 emails de Google". They are
   written in es.yml, and a test fails when they and `config.x.allowed_emails` differ.

@@ -43,7 +43,7 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       "assistant" => [ "El asistente escribe", "¿Puede el asistente escribir en una tarjeta por mí?" ],
       "claude" => [ "Anotar desde Claude", "¿Puedo anotar algo desde Claude, sin abrir la app?" ],
       "privacy" => [ "Privacidad y seguridad", "¿Quién puede ver todo esto? ¿Es seguro?" ],
-      "feedback" => [ "Escribile a Mariano", "¿Cómo le hago llegar algo a Mariano?" ]
+      "feedback" => [ "Feedback", "¿Cómo le hago llegar algo a Mariano?" ]
     }
     assert_equal [ "Bienvenida", *questions.values.map(&:first) ], css_select(".faq-side a.faq-link").map(&:text),
       "the sidebar names each question shortly, from the basics to the assistant, the data's safety and what to tell Mariano"
@@ -93,13 +93,14 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
 
     get faq_url
 
-    assert_select ".faq-side .faq-link:last-child", "Escribile a Mariano"
+    assert_select ".faq-side .faq-link:last-child", "Feedback"
     assert_select ".faq-panel[data-id='feedback']" do
       assert_select ".faq-lead", /recién arranca: le faltan un montón de cosas/
       assert_select ".faq-lead + p", /lo que quieren que agregue o que saque/
       assert_select ".faq-note", /Mándenlo desde Contanos, al pie de cada página/
       assert_select ".faq-demo-contanos + .faq-note", "o con los pulgares cuando les contesta el asistente."
       assert_select ".faq-demo-thumbs ~ .faq-note", "Me llega solo a mí, y lo leo todo."
+      assert_select ".faq-note:last-child", "O mandame un WhatsApp, pero si me lo mandás por la app mejor."
       assert_select ".faq-demo-contanos[aria-hidden='true']" do
         assert_select ".faq-demo-foot .site-foot-link", "Contanos"
         assert_select ".modal-title", "Enviar una idea o un problema"

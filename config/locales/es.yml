@@ -918,7 +918,7 @@ es:
               text: De la base de datos y de todos los archivos.
         feedback:
           question: ¿Cómo le hago llegar algo a Mariano?
-          label: Escribile a Mariano
+          label: Feedback
           answer_html: >-
             <p class="faq-lead">Esta app la armé para nosotros, y recién arranca: le faltan un montón de cosas.</p>
             <p>Me sirve todo: lo que les gusta, lo que no entienden, lo que quieren que agregue o que saque.</p>
@@ -930,6 +930,7 @@ es:
             <p class="faq-note">o con los pulgares cuando les contesta el asistente.</p>
           end_html: >-
             <p class="faq-note">Me llega solo a mí, y lo leo todo.</p>
+            <p class="faq-note">O mandame un WhatsApp, pero si me lo mandás por la app mejor.</p>
           demo:
             idea: Estaría bueno poder ordenar las tarjetas por fecha
             up: Me armó la lista en un segundo
