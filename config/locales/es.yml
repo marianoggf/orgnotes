@@ -914,21 +914,19 @@ es:
             - title: Backups automáticos cada noche.
               text: De la base de datos y de todos los archivos.
         feedback:
-          question: ¿Cómo le cuento a Mariano lo que me gusta o lo que falta?
-          label: Ideas y problemas
+          question: ¿Cómo le hago llegar algo a Mariano?
+          label: Escribile a Mariano
           answer_html: >-
-            <p class="faq-lead">Pero fuera de joda, tengan en cuenta que la app es muy nueva y le faltan un montón de
-            cosas.</p>
-            <p>No dejen de decirme lo que les gusta o no, o lo que quieren que agregue o saque.</p>
+            <p class="faq-lead">Esta app la armé para nosotros, y recién arranca: le faltan un montón de cosas.</p>
+            <p>Me sirve todo: lo que les gusta, lo que no entienden, lo que quieren que agregue o que saque.</p>
           # After the answer (faqs/answers/_feedback): contanos_html, the footer's animation, thumbs_html, the
           # thumbs' animation, and end_html.
           contanos_html: >-
-            <p class="faq-note">Lo que mandás desde <b>Contanos</b>, al pie de cada página,</p>
+            <p class="faq-note">Mándenlo desde <b>Contanos</b>, al pie de cada página,</p>
           thumbs_html: >-
-            <p class="faq-note">o con los pulgares del asistente,</p>
+            <p class="faq-note">o con los pulgares cuando les contesta el asistente.</p>
           end_html: >-
-            <p class="faq-note">Tené en cuenta que todo este feedback le llega únicamente al Mariano, y nadie más lo
-            puede ver.</p>
+            <p class="faq-note">Me llega solo a mí, y lo leo todo.</p>
           demo:
             idea: Estaría bueno poder ordenar las tarjetas por fecha
             up: Me armó la lista en un segundo

@@ -43,7 +43,7 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       "assistant" => [ "El asistente escribe", "¿Puede el asistente escribir en una tarjeta por mí?" ],
       "claude" => [ "Anotar desde Claude", "¿Puedo anotar algo desde Claude, sin abrir la app?" ],
       "privacy" => [ "Privacidad y seguridad", "¿Quién puede ver todo esto? ¿Es seguro?" ],
-      "feedback" => [ "Ideas y problemas", "¿Cómo le cuento a Mariano lo que me gusta o lo que falta?" ]
+      "feedback" => [ "Escribile a Mariano", "¿Cómo le hago llegar algo a Mariano?" ]
     }
     assert_equal [ "Bienvenida", *questions.values.map(&:first) ], css_select(".faq-side a.faq-link").map(&:text),
       "the sidebar names each question shortly, from the basics to the assistant, the data's safety and what to tell Mariano"
@@ -85,18 +85,18 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "ideas and problems, last in the list, says the app is new and plays sending an idea and the thumbs" do
+  test "writing to Mariano, last in the list, says the app just started and plays sending an idea and the thumbs" do
     sign_in_as users(:mariano)
 
     get faq_url
 
-    assert_select ".faq-side .faq-link:last-child", "Ideas y problemas"
+    assert_select ".faq-side .faq-link:last-child", "Escribile a Mariano"
     assert_select ".faq-panel[data-id='feedback']" do
-      assert_select ".faq-lead", /la app es muy nueva y le faltan un montón de cosas/
-      assert_select ".faq-lead + p", /lo que quieren que agregue o saque/
-      assert_select ".faq-note", /Contanos, al pie de cada página/
-      assert_select ".faq-demo-contanos + .faq-note", "o con los pulgares del asistente,"
-      assert_select ".faq-demo-thumbs ~ .faq-note", /todo este feedback le llega únicamente al Mariano/
+      assert_select ".faq-lead", /recién arranca: le faltan un montón de cosas/
+      assert_select ".faq-lead + p", /lo que quieren que agregue o que saque/
+      assert_select ".faq-note", /Mándenlo desde Contanos, al pie de cada página/
+      assert_select ".faq-demo-contanos + .faq-note", "o con los pulgares cuando les contesta el asistente."
+      assert_select ".faq-demo-thumbs ~ .faq-note", "Me llega solo a mí, y lo leo todo."
       assert_select ".faq-demo-contanos[aria-hidden='true']" do
         assert_select ".faq-demo-foot .site-foot-link", "Contanos"
         assert_select ".modal-title", "Enviar una idea o un problema"
@@ -289,7 +289,7 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       assert_in_delta 6.5, closing.length - shows, 0.15, "for six and a half seconds, and there the video ends"
     end
     assert_select ".faq-panel[data-id=cards] .faq-demo-add", 1, "the question about cards still shows its demo"
-    assert_select ".faq-panel[data-id=feedback] .faq-demo-contanos", 1, "and the one about ideas and problems, sending an idea"
+    assert_select ".faq-panel[data-id=feedback] .faq-demo-contanos", 1, "and the one about writing to Mariano, sending an idea"
   end
 
   test "adding a card ends on Publicar: the draft says so over the form, and the card's page says it is published" do
