@@ -17,7 +17,7 @@
     <% unless @topic.published? %>
       <%= button_to t(".publish"), topic_publication_path(@topic), class: "add-card publish" %>
     <% end %>
-    <%= render "shared/me" %>
+    <%= render "shared/me", faq: "cards" %>
   </div>
 
   <%# Just published: a toast says so, and goes on its own (decision 65). %>

@@ -1,7 +1,7 @@
 <%# The end: the owner again, whole, in his living room, and this time it is the narrator's voice that he speaks
     with, so the voice turns out to have been his all along. His mouth moves while the voice speaks, and the
     picture closes in on his face as he goes. When he is done the picture gives way to a sign as the welcome's,
-    with his thanks, which the video ends on (IntroVideo::LINGERS). Nothing to press: the pointer is gone since
+    with his thanks and a heart, which the video ends on (IntroVideo::LINGERS). Nothing to press: the pointer is gone since
     the scene before. %>
 <% leaves = scene.at("$+0.7") %>
 <div class="intro-video-opening">
@@ -16,5 +16,6 @@
   <div class="intro-video-welcome intro-video-thanks" style="--at: <%= (leaves + 0.6).round(3) %>s">
     <b><%= t("faqs.show.video.closing.thanks.title") %></b>
     <span><%= t("faqs.show.video.closing.thanks.text") %></span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.6C1.6 7.3 4 4 7.3 4c2 0 3.6 1.1 4.7 2.8C13.1 5.1 14.7 4 16.7 4 20 4 22.4 7.3 21.2 10.9c-1.7 5-9.2 9.6-9.2 9.6z"/></svg>
   </div>
 </div>

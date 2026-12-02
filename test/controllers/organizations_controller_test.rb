@@ -11,6 +11,15 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[type=search]", false
   end
 
+  test "the question comes with every option, for the browser to pick one" do
+    get root_url
+
+    questions = I18n.t("organizations.index.questions")
+    assert_select "h1[data-controller=pick]", questions.first do |h1|
+      assert_equal questions, JSON.parse(h1.first["data-pick-options-value"])
+    end
+  end
+
   test "the greeting and the sky follow the time of day" do
     travel_to Time.zone.parse("2026-11-27 18:00") do
       sign_in_as users(:mariano)
@@ -218,5 +227,14 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".ai-intro .ai-intro-av", "AL"
     assert_select ".ai-intro p", "Leo sus 3 tarjetas y busco en internet lo que falte."
+  end
+
+  test "beside the avatar, a ? opens the frequent questions on their welcome, and a company's on finding things" do
+    get root_url
+    assert_select ".me > a.me-faq[href='#{faq_path(anchor: "bienvenida")}'][aria-label='Preguntas frecuentes'] + .me-btn"
+    assert_select ".me-faq .me-faq-tip", "Preguntas frecuentes"
+
+    get organization_url(organizations(:aldea))
+    assert_select ".page-top .me > a.me-faq[href='#{faq_path(anchor: "search")}']"
   end
 end

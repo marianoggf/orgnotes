@@ -12,7 +12,7 @@
   <div class="page-top">
     <%= link_to "← #{title}", @topic, class: "back" %>
     <span class="proposal-badge"><%= icon(:spark) %><%= t(".badge") %></span>
-    <%= render "shared/me" %>
+    <%= render "shared/me", faq: "assistant" %>
   </div>
 
   <div class="proposal-cols" data-controller="instruction" data-action="keydown.esc@document->instruction#interrupt"

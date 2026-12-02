@@ -1,5 +1,5 @@
-<%# The frequent questions ("Lista simple", picked from 3 proposals, decision 55): a card listing them on the left, with
-    the welcome first, and one big card on the right showing the one picked. Every answer is in the page, hidden
+<%# The frequent questions ("Lista simple", picked from 3 proposals, decision 55): a card listing them on the left by short
+    names ("Short names", picked from 10 proposals), with the welcome first, and one big card on the right showing the one picked. Every answer is in the page, hidden
     until its question is clicked. An answer with more than text (the parts of a card, an animation) has a partial in
     faqs/answers, shown between its text and the rest of it (more_html). %>
 <% content_for :title, t(".title") %>
@@ -15,7 +15,7 @@
       <a class="faq-link on" href="#bienvenida" data-faq-target="link" data-faq-id-param="bienvenida" data-action="faq#show"><%= t(".welcome.label") %></a>
       <hr class="faq-divider">
       <% t(".questions").each_key do |key| %>
-        <a class="faq-link" href="#<%= key %>" data-faq-target="link" data-faq-id-param="<%= key %>" data-action="faq#show"><%= t(".questions.#{key}.question") %></a>
+        <a class="faq-link" href="#<%= key %>" data-faq-target="link" data-faq-id-param="<%= key %>" data-action="faq#show"><%= t(".questions.#{key}.label") %></a>
       <% end %>
     </nav>
 

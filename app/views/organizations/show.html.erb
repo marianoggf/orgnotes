@@ -6,7 +6,7 @@
   <div class="page-top">
     <%= link_to t(".back"), root_path, class: "back" %>
     <%= button_to t(".add_topic"), organization_topics_path(@organization), class: "add-card" %>
-    <%= render "shared/me" %>
+    <%= render "shared/me", faq: "search" %>
   </div>
 
   <section class="profile">

@@ -34,17 +34,20 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".faq-side a.faq-link.on[href='#bienvenida']", "Bienvenida"
     assert_select ".faq-panel.on[data-id='bienvenida'] .greeting"
     assert_select ".faq-side a.faq-link", 9
-    {
-      "cards" => "¿Qué es una tarjeta?",
-      "drafts" => "¿Quién ve una tarjeta mientras la escribo?",
-      "assistant" => "¿Puede el asistente escribir en una tarjeta por mí?",
-      "recover" => "Borré o cambié algo sin querer, ¿lo puedo recuperar?",
-      "search" => "¿Cómo encuentro algo dentro de una empresa?",
-      "widget" => "¿Le puedo preguntar algo al asistente sobre una empresa?",
-      "claude" => "¿Puedo anotar algo desde Claude, sin abrir la app?",
-      "privacy" => "¿Quién puede ver todo esto? ¿Es seguro?"
-    }.each do |key, question|
-      assert_select ".faq-side a.faq-link[href='##{key}']", question
+    questions = {
+      "cards" => [ "Tarjetas", "¿Qué es una tarjeta?" ],
+      "search" => [ "Buscar", "¿Cómo encuentro algo dentro de una empresa?" ],
+      "drafts" => [ "Borradores", "¿Quién ve una tarjeta mientras la escribo?" ],
+      "recover" => [ "Recuperar cambios", "Borré o cambié algo sin querer, ¿lo puedo recuperar?" ],
+      "widget" => [ "Preguntarle al asistente", "¿Le puedo preguntar algo al asistente sobre una empresa?" ],
+      "assistant" => [ "El asistente escribe", "¿Puede el asistente escribir en una tarjeta por mí?" ],
+      "claude" => [ "Anotar desde Claude", "¿Puedo anotar algo desde Claude, sin abrir la app?" ],
+      "privacy" => [ "Privacidad y seguridad", "¿Quién puede ver todo esto? ¿Es seguro?" ]
+    }
+    assert_equal [ "Bienvenida", *questions.values.map(&:first) ], css_select(".faq-side a.faq-link").map(&:text),
+      "the sidebar names each question shortly, from the basics to the assistant and the data's safety"
+    questions.each do |key, (label, question)|
+      assert_select ".faq-side a.faq-link[href='##{key}']", label
       assert_select ".faq-panel:not(.on)[data-id='#{key}'] h2", question
     end
     assert_select ".faq-panel[data-id='recover'] .faq-tip", /todas las noches se hace una copia de seguridad de todo, y las copias se guardan por meses/
@@ -160,7 +163,7 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
 
     get faq_url
 
-    assert_select ".faq-side a.faq-link[href='#claude']", "¿Puedo anotar algo desde Claude, sin abrir la app?"
+    assert_select ".faq-side a.faq-link[href='#claude']", "Anotar desde Claude"
     assert_select ".faq-panel[data-id='claude'] .faq-steps li", 3
     assert_select ".faq-panel[data-id='claude'] .faq-tip b", "Borrador"
   end
@@ -234,7 +237,8 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       assert_select scenes[6], ".faq-demo-search"
       assert_select scenes[7], ".faq-demo-widget"
       assert_select scenes[8], ".intro-video-pile"
-      assert_select scenes[9], ".intro-video-questions .faq-link", I18n.t("faqs.show.questions").size
+      assert_equal [ "Bienvenida", *I18n.t("faqs.show.questions").values.pluck(:label) ], css_select(scenes[9], ".intro-video-questions .faq-link").map(&:text),
+        "the questions as the sidebar lists them"
       assert_select scenes[10], ".faq-demo-contanos .site-foot-link", "Contanos"
       closing = IntroVideo.new.scenes.last
       assert_select scenes[11], ".intro-video-ending svg > .intro-video-zoom[style*='--for: #{closing.at("$")}s'] > .intro-video-room", 1, "it ends on the owner, in his living room"
@@ -244,6 +248,7 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       thanks = I18n.t("faqs.show.video.closing.thanks")
       assert_select scenes[11], ".intro-video-opening > .intro-video-ending[style*='--leaves: '] + .intro-video-welcome.intro-video-thanks b", thanks[:title], "and then on his thanks"
       assert_select scenes[11], ".intro-video-thanks span", thanks[:text]
+      assert_select scenes[11], ".intro-video-thanks span + svg", 1, "with a heart under it"
       shows = scenes[11].at_css(".intro-video-thanks")["style"][/[\d.]+/].to_f
       assert_operator shows, :>, closing.at("$"), "once the voice is done"
       assert_in_delta 6.5, closing.length - shows, 0.15, "for six and a half seconds, and there the video ends"
@@ -304,9 +309,9 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       assert_select scenes[8], ".intro-video-pile > .intro-video-lock[style*='--shuts: '] svg", 1, "a padlock before the pile"
       assert_equal privacy[:measures].pluck(:title), css_select(scenes[8], ".intro-video-pile li b").map(&:text)
       assert_select scenes[8], ".intro-video-pile li.intro-video-move[style*='--x: '][style*='--y: '][style*='--tilt: ']", privacy[:measures].size
-      assert_equal [ "Bienvenida", *I18n.t("faqs.show.questions").values.pluck(:question) ], css_select(scenes[8], ".intro-video-side .faq-link").map(&:text),
+      assert_equal [ "Bienvenida", *I18n.t("faqs.show.questions").values.pluck(:label) ], css_select(scenes[8], ".intro-video-side .faq-link").map(&:text),
         "over the pile, the questions as the sidebar lists them"
-      assert_select scenes[8], ".intro-video-side > .intro-video-press:last-child .faq-link.intro-video-hover[data-cursor]", privacy[:question], "the last one is pressed"
+      assert_select scenes[8], ".intro-video-side > .intro-video-press:last-child .faq-link.intro-video-hover[data-cursor]", privacy[:label], "the last one is pressed"
     end
   end
 
@@ -453,5 +458,13 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".intro-video", false
   ensure
     I18n.reload!
+  end
+
+  test "the frequent questions' own page has no ? beside the avatar" do
+    sign_in_as users(:mariano)
+
+    get faq_url
+
+    assert_select ".me-faq", false
   end
 end
