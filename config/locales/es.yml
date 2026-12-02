@@ -117,8 +117,7 @@ es:
 
   organizations:
     welcome:
-      ask_html: "Esto es nuevo para vos y sé que por ahí la tecnología no es lo tuyo. ¿Por qué no mirás %{link} primero?"
-      link: esta página
+      ask: "Esto es nuevo para vos y sé que por ahí la tecnología no es lo tuyo. ¿Por qué no mirás una intro primero?"
       "yes": Dale, vamos a verlo
       "no": No se me cantan las pelotas
       tease: "¿Sos medio cabeza de termo, ah?"
