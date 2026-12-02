@@ -237,7 +237,8 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       assert_select scenes[6], ".faq-demo-search"
       assert_select scenes[7], ".faq-demo-widget"
       assert_select scenes[8], ".intro-video-pile"
-      assert_select scenes[9], ".intro-video-questions .faq-link", I18n.t("faqs.show.questions").size
+      assert_equal [ "Bienvenida", *I18n.t("faqs.show.questions").values.pluck(:label) ], css_select(scenes[9], ".intro-video-questions .faq-link").map(&:text),
+        "the questions as the sidebar lists them"
       assert_select scenes[10], ".faq-demo-contanos .site-foot-link", "Contanos"
       closing = IntroVideo.new.scenes.last
       assert_select scenes[11], ".intro-video-ending svg > .intro-video-zoom[style*='--for: #{closing.at("$")}s'] > .intro-video-room", 1, "it ends on the owner, in his living room"
@@ -247,6 +248,7 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       thanks = I18n.t("faqs.show.video.closing.thanks")
       assert_select scenes[11], ".intro-video-opening > .intro-video-ending[style*='--leaves: '] + .intro-video-welcome.intro-video-thanks b", thanks[:title], "and then on his thanks"
       assert_select scenes[11], ".intro-video-thanks span", thanks[:text]
+      assert_select scenes[11], ".intro-video-thanks span + svg", 1, "with a heart under it"
       shows = scenes[11].at_css(".intro-video-thanks")["style"][/[\d.]+/].to_f
       assert_operator shows, :>, closing.at("$"), "once the voice is done"
       assert_in_delta 6.5, closing.length - shows, 0.15, "for six and a half seconds, and there the video ends"
