@@ -61,8 +61,11 @@ screens.
   Opening, merging or closing a pull request still needs an explicit ask.
 - Real company data never goes in the repo. It is loaded from a folder outside it (see `docs/PLAN.md`).
 - That folder, `~/Projects/personal/orgnotes-data`, is not under git. Its only copy elsewhere is a zip in the
-  `orgnotes-data` folder of the user's personal Google Drive (`orgnotes-data-2026-11-29.zip`). After changing the
-  folder, remind the user to upload a new zip there.
+  `orgnotes-data` folder of the user's personal Google Drive (`orgnotes-data-<date>.zip`, one per change). After
+  changing the folder, upload a new zip there yourself: zip the folder into `tmp/` of the checkout, open the
+  Drive folder in Chrome with the chrome-devtools MCP (the Google Drive connector is the work account, not the
+  personal one), check the account is the personal one, and use New → File upload. Wait until Drive says the
+  upload is complete, then delete the local zip.
 - Secrets (the Claude key, the Google OAuth client) live in Rails credentials, never in code or `.env`.
 
 ## Commands
