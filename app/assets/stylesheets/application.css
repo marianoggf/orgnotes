@@ -85,8 +85,9 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
 [data-part="night"] .cordillera-near { fill: #b3bfd6; }
 [data-part="night"] .greeting { color: #4f5b85; }
 /* Over the night sky behind every page (decision 66), the greeting is light like the moon. It follows the sky, not
-   its own hour: the sky turns to night with the sun. */
-body:has(.landscape[data-sky="night"]) .greeting { color: #eef1fb; text-shadow: 0 1px 8px rgba(25, 35, 80, .35); }
+   its own hour: the sky turns to night with the sun. The frequent questions' welcome keeps its greeting on the card's
+   pale header, not on that sky, so it stays dark there. */
+body:has(.landscape[data-sky="night"]) .greeting:not(.faq-sky *) { color: #eef1fb; text-shadow: 0 1px 8px rgba(25, 35, 80, .35); }
 /* The welcome (decision 56). The sun is a character: it starts as the usual one, seen from behind, turns round (its
    face slides in, sunglasses on), rises and grows, takes the glasses off, tilts its face and smiles slowly. Its
    bubbles come out under it. The steps are classes the welcome controller puts on the header; without it, only the
