@@ -45,7 +45,7 @@ destroy it after.
 6. Press Publicar.
    → The page comes back without "Publicar" and without "Borrador"; the card is everyone's now.
 
-TODO: try the card's view in claude.ai once this is deployed (decision 77): ask it to create a card, change its kind,
+TODO: try the card's view in claude.ai once this is deployed (decision 78): ask it to create a card, change its kind,
 title and a list item in the card shown in the chat, add a part from the +, wait for "Guardado automáticamente",
 then press Publicar — would add a step saying the card shows in the chat as its form in the app with "Borrador",
 each save leaves a version in its history, and Publicar takes "Borrador" away and Claude knows.

@@ -55,8 +55,7 @@ class IntroVideoTest < ActiveSupport::TestCase
     assert_equal [ nil, "in" ], scenes["home"].then { |scene| [ scene.enters, scene.leaves ] }, "from the companies to a company"
     assert_equal [ "in", nil ], scenes["cards"].then { |scene| [ scene.enters, scene.leaves ] }, "it ends on a card, as the next starts"
     assert_equal [ nil, nil ], scenes["assistant"].then { |scene| [ scene.enters, scene.leaves ] }, "a card's form, and then a card's page"
-    assert_equal [ nil, "in" ], scenes["edit"].then { |scene| [ scene.enters, scene.leaves ] }, "from a card to its form"
-    assert_equal [ "in", "out" ], scenes["recover"].then { |scene| [ scene.enters, scene.leaves ] }, "and from the form back to the company"
+    assert_equal [ nil, "out" ], scenes["edit"].then { |scene| [ scene.enters, scene.leaves ] }, "from a card back to the company"
     assert_equal [ "out", nil ], scenes["search"].then { |scene| [ scene.enters, scene.leaves ] }, "the widget after it is on the company too"
     assert_equal [ nil, nil ], scenes["widget"].then { |scene| [ scene.enters, scene.leaves ] }, "the questions after it are no page"
     assert_equal [ nil, nil ], scenes["outro"].then { |scene| [ scene.enters, scene.leaves ] }
@@ -127,8 +126,9 @@ class IntroVideoTest < ActiveSupport::TestCase
       assert_in_delta spoken[index] + later, scene.start + scene.at(IntroVideo::Scene.plain(scene.says.split.first)), 0.002, "#{scene.key} is said after #{later} seconds of silence"
     end
     home, closing = scenes.index_by(&:key).values_at("home", "closing")
-    assert_in_delta IntroVideo::BREATH / 2 + 2.1, home.at(IntroVideo::Scene.plain(home.says.split.first)), 0.002, "the home page is looked at for two seconds before it is spoken of"
-    feedback = scenes.index_by(&:key)["feedback"]
+    assert_in_delta IntroVideo::BREATH / 2 + IntroVideo::WAITS["home"] + 0.1, home.at(IntroVideo::Scene.plain(home.says.split.first)), 0.002, "the home page is looked at for a moment before it is spoken of"
+    intro, feedback = scenes.index_by(&:key).values_at("intro", "feedback")
+    assert_in_delta IntroVideo::LINGERS["intro"] + 0.1 + IntroVideo::BREATH / 2, intro.length - intro.at("$"), 0.002, "the first scene stays after its voice, for its answer to be read"
     assert_in_delta IntroVideo::LINGERS["feedback"] + 0.1 + IntroVideo::BREATH / 2, feedback.length - feedback.at("$"), 0.002, "the idea's scene stays after its voice"
     assert_nil closing.enters
   end
@@ -161,6 +161,13 @@ class IntroVideoTest < ActiveSupport::TestCase
     timeline.write(timeline.read.sub(@video.script.values.first[:says].to_json, "Otra cosa.".to_json))
 
     assert_not IntroVideo.new(timeline: timeline).recorded?
+  end
+
+  test "it shows the first four companies made, as the home page lists them, and never one made later" do
+    older = [ "Delta SA", "Cuarzo SRL" ].each_with_index.map { |name, index| Organization.create!(name: name, created_at: (2 - index).days.ago) }
+    Organization.create!(name: "Alfa de Prueba", created_at: 1.day.from_now)
+
+    assert_equal [ *older, organizations(:aldea), organizations(:bosque) ].map(&:name).sort, @video.organizations.map(&:name)
   end
 
   test "without a recording there is no video" do

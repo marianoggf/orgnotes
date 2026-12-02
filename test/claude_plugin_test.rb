@@ -1,6 +1,6 @@
 require "test_helper"
 
-# The Claude plugins in claude_plugin/, published to the public repo marianoggf/affari-ferrari (decision 77): its
+# The Claude plugins in claude_plugin/, published to the public repo marianoggf/affari-ferrari (decision 78): its
 # marketplace lists them; affari-ferrari points at the app's connector in production and its skill is
 # /affari-ferrari; affari-ferrari-local brings only /affari-ferrari-local, for the connector a developer adds by hand.
 class ClaudePluginTest < ActiveSupport::TestCase
