@@ -2,9 +2,9 @@ require "test_helper"
 
 class TopicTest < ActiveSupport::TestCase
   test "the assistant reads its kind" do
-    topics(:about).update!(kind: kinds(:news))
+    topics(:about).update!(kind: kinds(:staff))
 
-    assert_equal "Novedades", topics(:about).to_assistant[:kind]
+    assert_equal "Personal de empresa", topics(:about).to_assistant[:kind]
   end
 
   test "plain text has the title and every block" do
@@ -133,13 +133,13 @@ class TopicTest < ActiveSupport::TestCase
 
   test "going back to a version kept without a kind leaves the kind as it is" do
     draft = topics(:papers).edit_draft
-    draft.update!(title: "Uno", kind: kinds(:news))
+    draft.update!(title: "Uno", kind: kinds(:staff))
     draft.save_card
     topics(:papers).versions.update_all(kind_id: nil)
 
     draft.undo
 
-    assert_equal [ "Papeles", kinds(:news) ], [ draft.reload.title, draft.kind ]
+    assert_equal [ "Papeles", kinds(:staff) ], [ draft.reload.title, draft.kind ]
   end
 
   test "undoing brings back a picture removed since, and a new save drops what was undone" do

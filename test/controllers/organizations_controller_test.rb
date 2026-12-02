@@ -89,7 +89,7 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", "Aldea S.A."
     assert_select ".site.badge", "CUIT 30-11111111-1"
-    assert_equal [ "A qué se dedican", "Con quién hablar", "Papeles" ], css_select(".entry-link").map(&:text)
+    assert_equal [ "A qué se dedican", "Con quién hablar", "Papeles" ], css_select(".entry-name").map(&:text)
     assert_select ".entry-peek", "Engorde de ganado en un campo de Mendoza."
     assert_select ".entries form.search-form[action='#{organization_searches_path(organizations(:aldea))}'] .ai-field .ai-field-badge + textarea[rows='1'][name=query][placeholder='¿Qué tarjeta estás buscando?'][data-search-target=input]"
     assert_select ".entries .ai-field[data-controller=microphone] button.ai-field-mic[aria-pressed=false][aria-label=Hablar]"
@@ -103,8 +103,9 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     get organization_url(organizations(:aldea))
 
     assert_select ".entry .entry-title .kind-pill", count: 3
-    assert_select ".entry:nth-child(3) .entry-title .kind-pill[style='--kind: #b83280']", "Decisiones"
-    assert_select ".entry:nth-child(1) .kind-pill", "General"
+    assert_select ".entry:nth-child(3) .entry-title .entry-link .kind-pill[style='--kind: #b83280']", /\ADecisiones/
+    assert_select ".entry:nth-child(3) .kind-pill > .kind-tip[aria-hidden=true]", "Algo que hay que decidir o que ya se decidió."
+    assert_select ".entry:nth-child(1) .kind-pill", /\AGeneral/
     assert_select ".entry:nth-child(3) .entry-tile[style='--kind: #b83280'] svg path[d^='M12 4v16']"
   end
 
@@ -193,14 +194,14 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
   test "an unpublished card shows in the list only to its creator, marked as such" do
     get organization_url(organizations(:bosque))
 
-    assert_equal [ "El galpón", "Una idea suelta" ], css_select(".entry-link").map(&:text)
+    assert_equal [ "El galpón", "Una idea suelta" ], css_select(".entry-name").map(&:text)
     assert_select ".entry:nth-child(1) .unpublished", 0
-    assert_select ".entry:nth-child(2) .entry-title .kind-pill + .unpublished", "Borrador"
+    assert_select ".entry:nth-child(2) .entry-title .entry-link + .unpublished", "Borrador"
 
     sign_in_as users(:ana)
     get organization_url(organizations(:bosque))
 
-    assert_equal [ "El galpón", "La idea de Ana" ], css_select(".entry-link").map(&:text)
+    assert_equal [ "El galpón", "La idea de Ana" ], css_select(".entry-name").map(&:text)
   end
 
   test "the widget's empty conversation says it's the organization's assistant and how many cards it reads, the ones you see" do

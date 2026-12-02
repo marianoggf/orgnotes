@@ -6,7 +6,7 @@
       data: { cursor: local_assigns[:cursor] } do %>
   <span class="entry-tile" style="--kind: <%= color %>"><%= icon(icon_name) %></span>
   <span class="entry-main">
-    <span class="entry-title"><span class="entry-link"><%= card[:title] %></span><span class="kind-pill" style="--kind: <%= color %>"><%= card[:kind] %></span></span>
+    <span class="entry-title"><span class="entry-link"><span class="entry-name"><%= card[:title] %></span><span class="kind-pill" style="--kind: <%= color %>"><%= card[:kind] %></span></span></span>
     <span class="entry-peek"><%= peek %></span>
   </span>
   <span class="entry-when"><%= card[:when] %></span>

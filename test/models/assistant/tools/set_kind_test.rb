@@ -10,7 +10,7 @@ class Assistant::Tools::SetKindTest < ActiveSupport::TestCase
   end
 
   test "it offers the kinds, in order" do
-    assert_equal %w[ General Novedades Decisiones ], @tool.definition.dig(:input_schema, :properties, :kind, :enum)
+    assert_equal [ "General", "Personal de empresa", "Decisiones" ], @tool.definition.dig(:input_schema, :properties, :kind, :enum)
   end
 
   test "it sets the draft's kind and redraws the pill on the form" do

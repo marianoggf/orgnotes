@@ -1790,6 +1790,33 @@ a made-up subject, with two voices, before building it.
   `bin/rails intro_video:mix` mixes alone, so another track or volume costs no new recording. ffmpeg is needed
   only on the machine that records, never where the app runs.
 
+## 72. Eleven kinds, each saying on hover what goes in it, and the card's page shows its kind
+
+> "Novedades no me gusta, porque dejan de ser novedades con el tiempo." Then, from a list of ten proposals:
+> "Personal de empresa (no personal solo), para que sea claro", Contratos, Seguros, Legales, Proveedores, and
+> "Contactos, para separar de personal de la empresa". "Al hacer hover, aparezca una descripción de lo que significa
+> cada uno […] que no sea muy largo, sino claro."
+
+- **The kinds**, in this order: General, Decisiones, Trámites, Finanzas, Propiedades, Personal de empresa, Contratos,
+  Seguros, Legales, Proveedores, Contactos. Novedades goes, its cards to General. Left out from the proposals:
+  Impuestos and Bancos (they're Finanzas), Juicios (it's Legales), Incidentes (news again, like Novedades).
+- **A name can be 20 characters**, up from 15 (decision 47), for "Personal de empresa".
+- **Each kind has a description**, a column of `kinds` beside its name, both in `db/seeds.rb`, which brings the
+  kinds already there up to date. One line, saying what goes in it and, where two could be confused, which one
+  (Contactos sends the employees to Personal de empresa).
+- **It shows on hover** in a dark tooltip like "Publicar"'s (decision 65), under the kind's pill: in the list, on
+  the card's page and in the frequent questions' "what a card is", after a moment, so running the pointer down the
+  list doesn't flash one per row. On the form, on the pill while its menu is shut, and beside every kind in the
+  menu at once, so the description helps to pick, not just to read the one picked.
+- **In the list the pill is inside the row's link**, above the link's cover so it can be pointed at, so a click on
+  it still opens the card.
+- **The card's page shows its kind as the list does**: the kind's icon in its colour on a tile left of the title,
+  with "Actualizada" under the title, and its name after the title in the form's pill, without the arrow.
+- **The cards already there were sorted again** into the new kinds, in the seed folder (outside the repo) and in
+  the database, by what each one is about: the "Con quién hablar" cards became Contactos, a rent Contratos, an
+  employee's leaving Personal de empresa, a police report and a power of attorney Legales, a service and a lawyer's
+  fees Proveedores.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

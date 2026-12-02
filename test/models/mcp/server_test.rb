@@ -35,7 +35,7 @@ class MCP::ServerTest < ActiveSupport::TestCase
 
     assert_equal [ { "organization_id" => "aldea", "name" => "Aldea S.A.", "tagline" => "Un campo en Mendoza", "cards" => 3 },
       { "organization_id" => "bosque", "name" => "Bosque SAS", "tagline" => "Alquila un galpón", "cards" => 2 } ], result["organizations"]
-    assert_equal %w[ General Novedades Decisiones ], result["kinds"]
+    assert_equal [ "General", "Personal de empresa", "Decisiones" ], result["kinds"]
   end
 
   test "read_organization has its profile and the cards the user sees, their own unpublished ones too, with links and block ids" do
@@ -66,14 +66,14 @@ class MCP::ServerTest < ActiveSupport::TestCase
   end
 
   test "create_card makes an unpublished card of the user's, last, with its first version, and gives its link" do
-    answer = text("create_card", organization_id: "aldea", title: " Vacunación ", kind: "Novedades", blocks: [
+    answer = text("create_card", organization_id: "aldea", title: " Vacunación ", kind: "Personal de empresa", blocks: [
       { type: "text", text: "Se vacunó todo el rodeo." },
       { type: "todo", todos: [ { text: "Pedir el certificado", done: false } ] },
       { type: "event", rows: [ { first: "15 ene 2027", second: "Próxima vacunación" } ] }
     ])
 
     topic = Topic.order(:id).last
-    assert_equal [ "Vacunación", "Novedades", false, users(:mariano), 4 ], [ topic.title, topic.kind.name, topic.published?, topic.creator, topic.position ]
+    assert_equal [ "Vacunación", "Personal de empresa", false, users(:mariano), 4 ], [ topic.title, topic.kind.name, topic.published?, topic.creator, topic.position ]
     assert_equal %w[ text todo event ], topic.blocks.map(&:type_key)
     assert_equal [ "Vacunación" ], topic.versions.map(&:title)
     assert_match "It's unpublished: only Mariano Gonzalez sees it, until they press \"Publicar\" on its page. Its link: http://orgnotes.test/topics/#{topic.id}", answer
