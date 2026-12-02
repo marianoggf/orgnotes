@@ -2,9 +2,11 @@ import { Controller } from "@hotwired/stimulus"
 
 // The PIN's four boxes (decision 77): a real field lies over them, unseen, and each number typed puts a dot in the
 // next box. Only numbers go in. A step's button waits for its four. The first time there are two steps, the PIN and
-// the PIN again: Seguir, or Enter, goes from one to the other.
+// the PIN again: Seguir, or Enter, goes from one to the other, unless the PIN is one of the easy ones the server would
+// refuse: then the first step says so and empties.
 export default class extends Controller {
-  static targets = ["input", "step"]
+  static targets = ["input", "step", "alert"]
+  static values = { easy: Array, easyMessage: String }
 
   connect() {
     this.inputTargets.forEach((input) => this.render(input))
@@ -22,7 +24,14 @@ export default class extends Controller {
   next(event) {
     event.preventDefault()
     const [first, second] = this.stepTargets
-    if (!second || this.inputTargets[0].value.length < 4) return
+    const pin = this.inputTargets[0]
+    if (!second || pin.value.length < 4) return
+    if (this.easyValue.includes(pin.value)) {
+      this.alertTarget.textContent = this.easyMessageValue
+      this.alertTarget.hidden = false
+      pin.value = ""
+      return this.render(pin)
+    }
 
     first.hidden = true
     second.hidden = false

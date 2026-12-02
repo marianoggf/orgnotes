@@ -45,6 +45,8 @@ class PinsControllerTest < ActionDispatch::IntegrationTest
   test "an easy one says so only once chosen, and asks for another" do
     get new_pin_url
     assert_select ".pin", text: /#{I18n.t("pins.new.easy")}/, count: 0
+    assert_select ".pin-step:not([hidden]) .note.alert[hidden][data-pin-target=alert]", text: ""
+    assert_select "form[data-pin-easy-value='#{User::EASY_PINS.to_json}'][data-pin-easy-message-value='#{I18n.t("pins.new.easy")}']"
 
     post pin_url, params: { user: { pin: "1111", pin_confirmation: "1111" } }
 

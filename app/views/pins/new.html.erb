@@ -1,14 +1,16 @@
 <% content_for :title, t(".title") %>
 
-<%# The first time, after Google (decision 77): what the PIN is for, then the PIN, then the PIN again. %>
-<%= form_with url: pin_path, scope: :user, class: "card sign-in pin", data: { controller: "pin", turbo: false } do %>
+<%# The first time, after Google (decision 77): what the PIN is for, then the PIN, then the PIN again. An easy one is
+    caught on the first step, before it's typed again; the server refuses it too. %>
+<%= form_with url: pin_path, scope: :user, class: "card sign-in pin",
+      data: { controller: "pin", turbo: false, pin_easy_value: User::EASY_PINS, pin_easy_message_value: t(".easy") } do %>
   <div class="pin-step" data-pin-target="step">
     <h1><%= t(".welcome", name: Current.user.name.split.first) %></h1>
     <p class="sign-in-sub"><%= t(".sub") %></p>
-    <% if @failed %>
-      <% errors = Current.user.errors %>
-      <p class="note alert"><%= t(errors.include?(:pin_confirmation) ? ".mismatch" : errors.of_kind?(:pin, :exclusion) ? ".easy" : ".invalid") %></p>
-    <% end %>
+    <% errors = Current.user.errors %>
+    <p class="note alert" data-pin-target="alert" <%= "hidden" unless @failed %>>
+      <%= t(errors.include?(:pin_confirmation) ? ".mismatch" : errors.of_kind?(:pin, :exclusion) ? ".easy" : ".invalid") if @failed %>
+    </p>
     <ul class="pin-why">
       <% t(".why").each_with_index do |why, index| %>
         <li><b><%= index + 1 %></b><%= why %></li>
