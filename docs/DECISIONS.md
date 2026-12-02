@@ -1218,10 +1218,18 @@ The initials are part of how the circle looks, like its colour, so they're chang
   its face (not the circle) as if sizing you up and straightens back; asks; and a few seconds later a smile forms
   slowly. It starts and ends as the hour's own sun, in its place and colour (low and orange at dusk, pale at night),
   and is the day's sun while it's up; when it's over the usual sun or moon fades back in where it is.
+- **Its start can't look like a stuck app** (MAR-61: "No se nota al principio y parece que la app está rota"):
+  "Overlay", picked from 10 proposals (a quicker start, a dimmed page, a glow, typing dots, an early hello, an
+  unblocked page, a spotlight, rays, a hop, the greeting saying it), and itself a mix of three of them. From the
+  first moment until you answer, the page (the question, your menu, the list) fades and blurs, a soft shadow covers
+  everything but a light round the sun that follows it as it rises, and the sun pulses and sends out rings until
+  it's up. Answering (the × or "No") lifts it as the sun starts teasing; the timing is unchanged. With reduced motion
+  the page is dimmed under the light, with no pulse.
 - **What it says**, in the user's words: "Esto es nuevo para vos y sé que por ahí la tecnología no es lo tuyo.
-  ¿Por qué no mirás *esta página* primero?", the link going to the frequent questions (decision 55).
+  ¿Por qué no mirás una intro primero?", with no link: your "Dale, vamos a verlo" goes to the frequent questions
+  (decision 55), whose welcome is the intro video (decision 71).
 - **You answer from two bubbles of your own** under its question, each coming out of your circle as in the menu,
-  on the right as in a chat, their tips on the right: "Dale, vamos a verlo" does what the link does, "No se me
+  on the right as in a chat, their tips on the right: "Dale, vamos a verlo" goes to the frequent questions, "No se me
   cantan las pelotas" what the × does.
 - **Its × doesn't end it**: "¿Sos medio cabeza de termo, ah?", then the sun goes to your avatar, slowly reaches
   out and presses it, and as the menu opens moves beside it to point at *Preguntas frecuentes* with both hands:
@@ -1233,10 +1241,10 @@ The initials are part of how the circle looks, like its colour, so they're chang
 - **The bubbles float over the page**, which doesn't move or make room for them. **Until the sun is back in its
   place (or you've gone to the frequent questions), nothing but the bubbles can be clicked**, apart from
   *Preguntas frecuentes* once the sun has pointed at it for 3 seconds: it's only once.
-- **It's closed for good, per user, in the database** (`users.welcome_closed_at`), at the first × or at the link,
+- **It's closed for good, per user, in the database** (`users.welcome_closed_at`), at the first × or at "Dale",
   not in the browser, so it doesn't come back on another device. The rest plays out in that same visit and never
   again. A change to the frequent questions doesn't bring it back.
-- Closing it is `DELETE /welcome`: back home from the × without JavaScript, on to `/faq` from the link, and in the
+- Closing it is `DELETE /welcome`: back home from the × without JavaScript, on to `/faq` from "Dale", and in the
   background (JSON) when the sun still has things to say. Without JavaScript it's only the first bubble.
 - With reduced motion it's the end of the start at once: the sun up, facing you, no glasses, smiling, the bubble
   showing.
@@ -1583,6 +1591,8 @@ y dispararle al cóndor. Este tiene que caer y un toaster tiene que decirle que 
 - **A secret:** not in the FAQ, nor in `docs/qa/`.
 
 ## 70. The session closes itself after 20 minutes without use, with a warning a minute before
+
+Changed by 77: the 20 minutes now lock the session and ask for the PIN, with no warning before.
 
 > "Agregar timer de deslogueo cada 20m"
 
@@ -1957,7 +1967,44 @@ The comparison is in `docs/hosting.html`.
 - The recording waits up to five minutes for ElevenLabs: speaking the whole text took longer than the minute
   Net::HTTP waits by default.
 
-## 77. The video's last sign says how new the app is, under a bigger heart
+## 77. A PIN after Google, asked on every sign-in and after 20 minutes without use, which lock the app
+
+MAR-64. > "Para implementar esto. Con lo de los 20m y todo."
+
+Closing the session after 20 minutes (70) didn't protect a computer left open: with `prompt: "select_account"` Google
+lets you back in with one click. Google won't let an outside app ask for its password again either: `prompt` only
+takes `none`, `consent` and `select_account`, and `omniauth-google-oauth2` doesn't pass `max_age`. What it does give
+(`auth_time`, `amr`, Cross-Account Protection) tells about the sign-in but doesn't force one. So the app asks for a
+PIN of its own.
+
+- **The flow, picked from 10 proposals** (`~/general/orgnotes-pin-alternatives`): Google as before; the first time,
+  "Hola, Mariano" (the flow said "Bienvenido", which is masculine: > "Ok, usá eso"), three points on what the PIN is for and four boxes; then "Repetí tu PIN" and Entrar; then
+  the app, with a green toast, "Listo, tu PIN quedó guardado". Every later sign-in, and every lock, is "Poné tu PIN".
+- **Asked on every sign-in with Google**, not only to unlock: otherwise signing out and in again would skip it. A new
+  session starts locked (`Session#unlocked_at` is empty) and only the PIN's pages and Cerrar sesión reach it.
+- **20 minutes without use lock the session instead of ending it.** The rule for use is 70's. When they're up, the
+  page opens itself again and lands on the PIN, so what was on screen doesn't stay there; after it, you're back on
+  the page. Nothing typed is lost, as before. Sessions open when this shipped had no `unlocked_at`, so they asked for
+  it on their next request (> "Piden PIN").
+- **No warning a minute before any more** (> "aviso se va"): locking loses nothing, so there's nothing to warn about.
+  "¿Seguís por acá?" and the `PATCH /session` behind Seguir conectado are gone.
+- **Four numbers** (> "4 números"), kept only as a hash with `has_secure_password` (> "Sí, sumar bcrypt": the one gem
+  this added). Never chosen again while there is one, so whoever finds a computer open can't pick their own.
+- **Not one that's guessed in the first tries**: the same number four times, or four in a row up or down (`1234`,
+  `9876`). Nothing on screen says so beforehand; only choosing one of them says it's too easy and asks for another
+  (> "que no se indique en ningún lado de la UI. Solo si el usuario elige una de esas fáciles, que muestre un
+  mensaje"). It's said on the first step, at Seguir, not after typing it again (> "Que esa validación se haga en
+  el primer form"): the page gets the list from `User::EASY_PINS`, and the server still refuses one. The FAQ's security measures do say it (> "Agregá esto a la parte de seguridad de faq"). The five tries stay the session's: getting more takes a Google sign-in each time, and whoever is at
+  an open computer has the Google account open too.
+- **Five wrong in a row end the session**, so the 10,000 combinations can't be tried there. The count is the
+  session's; the right PIN clears it.
+- **A forgotten PIN is erased by Mariano, from the console** (> "La consola"): `user.forget_pin`, which ends their
+  sessions too; the next sign-in with Google chooses another. Not with Google alone, which whoever finds the computer
+  open could do too.
+- Live updates (Action Cable) refuse a locked session, as they refused an expired one. The Claude connector (58)
+  doesn't change. The PIN is filtered from the logs.
+
+## 78. The video's last sign says how new the app is, under a bigger heart
 
 > "Pero fuera de joda, tengan en cuenta que la app es muy nueva y le faltan un montón de cosas. No dejen de decirme
 > lo que les gusta o no, o lo que quieren que agregue o saque." Picked from 10 proposals on an options page.

@@ -1,54 +1,32 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Twenty minutes without use close the session on the server (decision 70). With a minute to go, the page asks the
-// server how much is left, since a save in the background may have used the session meanwhile, and warns when it's
-// the last minute. Closing the warning, by its button or any other way, is use. Once it's over, the page is opened
-// again: the server sends it to the sign-in, saying why, and back here after.
+// Twenty minutes without use lock the session on the server (decisions 70 and 77). When they should be up, the page
+// asks the server how much is left, since a save in the background or another tab may have used the session
+// meanwhile, and once it's locked the page opens itself again: the server sends it to the PIN, and back here after,
+// so what was on the screen doesn't stay there. A computer that slept checks as soon as the page is seen again.
 export default class extends Controller {
   static values = { url: String, secondsLeft: Number }
-  static WARNING = 60
 
   connect() {
-    this.dialog = this.element.querySelector("dialog")
-    this.closed = () => { if (this.quiet) this.quiet = false; else this.stay() }
-    this.dialog.addEventListener("close", this.closed)
     this.shown = () => { if (document.visibilityState === "visible") this.check() }
     document.addEventListener("visibilitychange", this.shown)
-    this.wait(this.secondsLeftValue - this.constructor.WARNING)
+    this.wait(this.secondsLeftValue)
   }
 
   disconnect() {
     clearTimeout(this.timer)
-    this.dialog.removeEventListener("close", this.closed)
     document.removeEventListener("visibilitychange", this.shown)
   }
 
   async check() {
     const left = await this.secondsLeft()
     if (left === null) return this.wait(30)
-    if (left === 0) return this.expire()
-    if (left > this.constructor.WARNING) {
-      this.wait(left - this.constructor.WARNING)
-      if (this.dialog.open) this.closeQuietly()
-    } else {
-      this.wait(left)
-      if (!this.dialog.open) this.dialog.showModal()
-    }
+    if (left === 0) return this.lock()
+    this.wait(left)
   }
 
-  async stay() {
-    if (this.leaving) return
-    try {
-      await fetch(this.urlValue, { method: "PATCH", headers: { "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content } })
-    } catch (error) {
-      console.error(error)
-    }
-    this.check()
-  }
-
-  expire() {
+  lock() {
     clearTimeout(this.timer)
-    this.leaving = true
     window.Turbo.visit(window.location.href, { action: "replace" })
   }
 
@@ -65,11 +43,5 @@ export default class extends Controller {
   wait(seconds) {
     clearTimeout(this.timer)
     this.timer = setTimeout(() => this.check(), Math.max(seconds, 0) * 1000)
-  }
-
-  // Closes the warning without it counting as use. The dialog says it closed a moment later, in its close event.
-  closeQuietly() {
-    this.quiet = true
-    this.dialog.close()
   }
 }

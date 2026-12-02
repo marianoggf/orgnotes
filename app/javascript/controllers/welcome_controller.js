@@ -2,7 +2,8 @@ import { Controller } from "@hotwired/stimulus"
 
 // The welcome on the home page (decision 56), played as steps: classes on the header that the stylesheet animates.
 // The sun starts as the usual one, seen from behind; it turns round (sunglasses on), rises and grows, takes the
-// glasses off, tilts its head looking at you, straightens up and asks, and a while later smiles.
+// glasses off, tilts its head looking at you, straightens up and asks, and a while later smiles. From the first moment
+// until you answer, the page is dimmed under a light on the sun, so it never looks stuck.
 // The ×: the welcome is saved as closed, the sun teases, goes to your avatar, presses it, and points at the frequent
 // questions in the menu. 3 seconds later the only things you can click are that menu item and the bubble's ×, which
 // sends the sun back the way it came; then the usual sun takes over. Until then a shield over the page, menu
@@ -21,6 +22,7 @@ export default class extends Controller {
     // A click on it never reaches the page: the menu would take it as a click outside and close.
     this.shield.addEventListener("click", (event) => event.stopPropagation())
     this.element.append(this.shield)
+    this.dim()
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
       this.add("is-turned", "is-up", "is-unglassed", "is-smiling")
       this.show("ask")
@@ -39,6 +41,7 @@ export default class extends Controller {
   }
 
   disconnect() {
+    this.undim()
     this.timers.forEach(clearTimeout)
     this.shield.remove()
     window.removeEventListener("keydown", this.holdEscape, true)
@@ -49,6 +52,7 @@ export default class extends Controller {
     event.preventDefault()
     const form = event.target
     fetch(form.action, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } })
+    this.undim()
     this.show("tease")
     this.play([
       [ 2200, () => { this.show("none"); this.add("is-away"); this.moveTo(this.avatar, 8) } ],
@@ -56,6 +60,25 @@ export default class extends Controller {
       [ 1200, () => { this.openMenu(); this.add("is-down"); this.moveTo(this.faqItem, -8) } ],
       [ 1400, () => this.pointAt() ]
     ])
+  }
+
+  // Until you answer, the page fades behind a shadow with a light on the sun, which follows it as it rises.
+  dim() {
+    const face = this.sunTarget.querySelector(".sun-buddy-face")
+    const follow = () => {
+      const box = face.getBoundingClientRect()
+      this.element.style.setProperty("--sun-x", `${box.left + box.width / 2}px`)
+      this.element.style.setProperty("--sun-y", `${box.top + box.height / 2}px`)
+      this.element.style.setProperty("--sun-r", `${box.width / 2}px`)
+      this.following = requestAnimationFrame(follow)
+    }
+    follow()
+    requestAnimationFrame(() => this.add("is-dimmed"))
+  }
+
+  undim() {
+    cancelAnimationFrame(this.following)
+    this.remove("is-dimmed")
   }
 
   get avatar() {
