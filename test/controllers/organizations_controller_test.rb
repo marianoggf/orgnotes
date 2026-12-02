@@ -11,6 +11,15 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[type=search]", false
   end
 
+  test "the question comes with every option, for the browser to pick one" do
+    get root_url
+
+    questions = I18n.t("organizations.index.questions")
+    assert_select "h1[data-controller=pick]", questions.first do |h1|
+      assert_equal questions, JSON.parse(h1.first["data-pick-options-value"])
+    end
+  end
+
   test "the greeting and the sky follow the time of day" do
     travel_to Time.zone.parse("2026-11-27 18:00") do
       sign_in_as users(:mariano)
