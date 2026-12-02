@@ -101,6 +101,7 @@ es:
       enter: Entrar
       mismatch: No coincidían. Elegí tu PIN de nuevo.
       invalid: El PIN son cuatro números.
+      easy: Ese PIN es muy fácil de adivinar. Elegí otro.
     create:
       saved: Listo, tu PIN quedó guardado
   unlocks:

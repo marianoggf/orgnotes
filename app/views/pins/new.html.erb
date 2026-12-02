@@ -6,7 +6,8 @@
     <h1><%= t(".welcome", name: Current.user.name.split.first) %></h1>
     <p class="sign-in-sub"><%= t(".sub") %></p>
     <% if @failed %>
-      <p class="note alert"><%= t(Current.user.errors.include?(:pin_confirmation) ? ".mismatch" : ".invalid") %></p>
+      <% errors = Current.user.errors %>
+      <p class="note alert"><%= t(errors.include?(:pin_confirmation) ? ".mismatch" : errors.of_kind?(:pin, :exclusion) ? ".easy" : ".invalid") %></p>
     <% end %>
     <ul class="pin-why">
       <% t(".why").each_with_index do |why, index| %>

@@ -74,7 +74,7 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "body[data-condor-shots]", false
 
-    sign_in_as User.create!(email: ApplicationHelper::CONDOR_HUNTER, name: "Mauricio", pin: "1234")
+    sign_in_as User.create!(email: ApplicationHelper::CONDOR_HUNTER, name: "Mauricio", pin: "7391")
     get root_url
 
     shots = JSON.parse(css_select("body").first["data-condor-shots"])

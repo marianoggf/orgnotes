@@ -7,7 +7,7 @@ class ApplicationCable::ConnectionTest < ActionCable::Connection::TestCase
   end
 
   test "an open session gets live updates" do
-    @session.unlock("1234")
+    @session.unlock("7391")
 
     connect
 
@@ -19,7 +19,7 @@ class ApplicationCable::ConnectionTest < ActionCable::Connection::TestCase
   end
 
   test "a session locked after twenty minutes without use gets none" do
-    @session.unlock("1234")
+    @session.unlock("7391")
 
     travel Session::TIMEOUT do
       assert_reject_connection { connect }

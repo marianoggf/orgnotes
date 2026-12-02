@@ -10,13 +10,17 @@ class User < ApplicationRecord
   has_many :created_topics, class_name: "Topic", foreign_key: :creator_id, inverse_of: :creator, dependent: :nullify
   has_one_attached :avatar
   # Four numbers, chosen the first time they come in and asked for after Google and after 20 minutes without use
-  # (decision 76). Only its hash is kept.
+  # (decision 76). Only its hash is kept. Not one that's guessed in the first tries: the same number four times, or
+  # four in a row up or down.
   has_secure_password :pin, validations: false
+  EASY_PINS = ("0".."9").map { |digit| digit * 4 } +
+    (0..6).flat_map { |start| [ (start..start + 3).to_a.join, (start..start + 3).to_a.reverse.join ] }
 
   normalizes :email, with: ->(email) { email.strip.downcase }
 
   validates :email, presence: true, uniqueness: true
   validates :pin, format: { with: /\A\d{4}\z/ }, confirmation: true, allow_nil: true
+  validates :pin, exclusion: { in: EASY_PINS }, allow_nil: true
 
   def self.allowed?(email)
     Rails.configuration.x.allowed_emails.include?(email.to_s.strip.downcase)

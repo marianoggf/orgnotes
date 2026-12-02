@@ -17,7 +17,7 @@ class UnlocksControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the right PIN opens the session" do
-    post unlock_url, params: { pin: "1234" }
+    post unlock_url, params: { pin: "7391" }
 
     assert_redirected_to root_url
     follow_redirect!
@@ -56,7 +56,7 @@ class UnlocksControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "an open session has nothing to unlock" do
-    post unlock_url, params: { pin: "1234" }
+    post unlock_url, params: { pin: "7391" }
 
     get new_unlock_url
 

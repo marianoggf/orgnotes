@@ -1,9 +1,9 @@
 mariano:
   email: marianoggf@gmail.com
   name: Mariano Gonzalez
-  pin_digest: <%= BCrypt::Password.create("1234", cost: BCrypt::Engine::MIN_COST) %>
+  pin_digest: <%= BCrypt::Password.create("7391", cost: BCrypt::Engine::MIN_COST) %>
 
 ana:
   email: ana@example.com
   name: Ana Gonzalez
-  pin_digest: <%= BCrypt::Password.create("1234", cost: BCrypt::Engine::MIN_COST) %>
+  pin_digest: <%= BCrypt::Password.create("7391", cost: BCrypt::Engine::MIN_COST) %>

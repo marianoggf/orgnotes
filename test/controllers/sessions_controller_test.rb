@@ -43,7 +43,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     get root_url
     assert_redirected_to new_unlock_url
 
-    post unlock_url, params: { pin: "1234" }
+    post unlock_url, params: { pin: "7391" }
     assert_redirected_to root_url
     follow_redirect!
     assert_response :success
@@ -122,7 +122,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
       end
       assert_redirected_to new_unlock_url
 
-      post unlock_url, params: { pin: "1234" }
+      post unlock_url, params: { pin: "7391" }
       assert_redirected_to organization_url(organization)
     end
   end
@@ -136,7 +136,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
       assert_redirected_to new_unlock_url
       assert_equal "Aldea S.A.", organizations(:aldea).reload.name
 
-      post unlock_url, params: { pin: "1234" }
+      post unlock_url, params: { pin: "7391" }
       assert_redirected_to organization_url(organizations(:aldea))
     end
   end

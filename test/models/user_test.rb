@@ -59,6 +59,16 @@ class UserTest < ActiveSupport::TestCase
     end
   end
 
+  test "a PIN guessed in the first tries is refused: the same number four times, or four in a row up or down" do
+    %w[ 0000 7777 1234 0123 6789 9876 3210 ].each do |pin|
+      assert_not users(:ana).update(pin: pin, pin_confirmation: pin), "#{pin} is too easy"
+      assert users(:ana).errors.of_kind?(:pin, :exclusion)
+    end
+    %w[ 1235 1357 2580 7391 ].each do |pin|
+      assert users(:ana).update(pin: pin, pin_confirmation: pin), "#{pin} is fine"
+    end
+  end
+
   test "someone without a PIN is still a user, as on their first sign-in" do
     users(:ana).update_columns(pin_digest: nil)
 

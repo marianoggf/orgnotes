@@ -42,6 +42,17 @@ class PinsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_pin_url
   end
 
+  test "an easy one says so only once chosen, and asks for another" do
+    get new_pin_url
+    assert_select ".pin", text: /#{I18n.t("pins.new.easy")}/, count: 0
+
+    post pin_url, params: { user: { pin: "1111", pin_confirmation: "1111" } }
+
+    assert_response :unprocessable_entity
+    assert_select ".note.alert", text: I18n.t("pins.new.easy")
+    assert_not users(:mariano).reload.pin_digest?
+  end
+
   test "it has to be four numbers" do
     post pin_url, params: { user: { pin: "48a1", pin_confirmation: "48a1" } }
 
@@ -50,14 +61,14 @@ class PinsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "once there is one, it can't be chosen again: it's asked for instead" do
-    users(:mariano).update!(pin: "1234", pin_confirmation: "1234")
+    users(:mariano).update!(pin: "7391", pin_confirmation: "7391")
 
     get new_pin_url
     assert_redirected_to new_unlock_url
 
     post pin_url, params: { user: { pin: "4821", pin_confirmation: "4821" } }
     assert_redirected_to new_unlock_url
-    assert users(:mariano).reload.authenticate_pin("1234")
+    assert users(:mariano).reload.authenticate_pin("7391")
   end
 
   test "it needs a session" do
