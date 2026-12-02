@@ -22,7 +22,7 @@ class OAuth::AuthorizationsControllerTest < ActionDispatch::IntegrationTest
     get new_oauth_authorization_url(@request_params)
 
     assert_response :success
-    assert_select ".connect h1", "Conectar Claude con orgnotes"
+    assert_select ".connect h1", "Conectar Claude con Affari Ferrari"
     assert_select ".connect .sign-in-sub", "Entraste como marianoggf@gmail.com"
     assert_select ".connect-can li", 3
     assert_select ".connect-actions form[action='#{oauth_authorization_path}'] input[name=_method][value=delete] + button.btn", "Cancelar"

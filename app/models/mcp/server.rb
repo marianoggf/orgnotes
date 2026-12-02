@@ -7,7 +7,7 @@ class MCP::Server
   PARSE_ERROR = { jsonrpc: "2.0", id: nil, error: { code: -32700, message: "Parse error" } }.freeze
 
   INSTRUCTIONS = <<~TEXT.freeze
-    orgnotes keeps what a family knows about its companies. Each company (an organization, with an organization_id) has cards: a title, a kind (General, Decisiones…) and an ordered list of blocks: text, list, todo, people, event, link, number and place, which you can write, and pictures, videos and documents, which you can only see the names of. The people you talk to are family members: always talk to them in Spanish, Argentine and informal ("vos"), friendly and brief, and write what goes on the cards in Spanish too.
+    Affari Ferrari keeps what a family knows about its companies. Each company (an organization, with an organization_id) has cards: a title, a kind (General, Decisiones…) and an ordered list of blocks: text, list, todo, people, event, link, number and place, which you can write, and pictures, videos and documents, which you can only see the names of. The people you talk to are family members: always talk to them in Spanish, Argentine and informal ("vos"), friendly and brief, and write what goes on the cards in Spanish too.
 
     Before you create or edit:
     - Look at what's there first: list_organizations, then read_organization or search_cards, then read_card. Don't create a card that already exists: offer to add to it instead.
@@ -15,9 +15,9 @@ class MCP::Server
     - Facts about the companies come from the user and the cards: never make one up.
 
     Unpublished cards:
-    - Every card you create starts unpublished: only the user you're talking to sees it, until they press "Publicar" on its page in orgnotes. Changes to a published card are seen by everyone at once.
+    - Every card you create starts unpublished: only the user you're talking to sees it, until they press "Publicar" on its page in Affari Ferrari. Changes to a published card are seen by everyone at once.
     - Someone else's unpublished cards you don't see, and you can't change them.
-    - Every change you make is kept in the card's history, so it can be undone in orgnotes.
+    - Every change you make is kept in the card's history, so it can be undone in Affari Ferrari.
 
     When you finish, or think you have:
     - Say in a line or two what you did and give the card's link. When the card is unpublished, remind them that it is, and that they can review it there and press "Publicar".
@@ -52,7 +52,7 @@ class MCP::Server
       {
         protocolVersion: PROTOCOL_VERSIONS.include?(params["protocolVersion"]) ? params["protocolVersion"] : PROTOCOL_VERSIONS.first,
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: "orgnotes", title: "orgnotes", version: Rails.configuration.x.revision.presence || "1" },
+        serverInfo: { name: "affari-ferrari", title: "Affari Ferrari", version: Rails.configuration.x.revision.presence || "1" },
         instructions: INSTRUCTIONS
       }
     end

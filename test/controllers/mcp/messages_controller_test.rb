@@ -38,7 +38,7 @@ class MCP::MessagesControllerTest < ActionDispatch::IntegrationTest
     result = response.parsed_body["result"]
     assert_equal "2025-06-18", result["protocolVersion"]
     assert_equal({ "tools" => { "listChanged" => false } }, result["capabilities"])
-    assert_equal "orgnotes", result.dig("serverInfo", "name")
+    assert_equal "Affari Ferrari", result.dig("serverInfo", "title")
     assert_match "always talk to them in Spanish", result["instructions"]
     assert_match "ask the user before you write", result["instructions"]
     assert_match "follow-up questions", result["instructions"]

@@ -5,7 +5,7 @@ class MCP::Tools::CreateCard < MCP::Tool
     {
       name: name, title: I18n.t("mcp.tools.#{name}"),
       description: "Create a card in one of the companies: a title, a kind and its blocks, in order, all in Spanish. It's created " \
-        "unpublished: only the user sees it until they press \"Publicar\" on its page in orgnotes. Before calling it, make sure " \
+        "unpublished: only the user sees it until they press \"Publicar\" on its page in Affari Ferrari. Before calling it, make sure " \
         "of the company and of what goes in (ask when it isn't clear), and that the card isn't already there (search_cards, " \
         "read_organization). Returns the card with its link: give the link to the user and remind them it's unpublished.",
       inputSchema: {

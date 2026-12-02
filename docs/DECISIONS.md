@@ -1893,6 +1893,18 @@ The comparison is in `docs/hosting.html`.
   **Picked 1, "Capsule to pills"**, picked from 4 proposals: the capsule is 35px tall on every page, with a 2px rim
   around a 31px ? and a 31px avatar. The avatar alone (the frequent questions' page) stays 36px.
 
+## 76. What the family sees is called Affari Ferrari; the code stays orgnotes
+
+> "En el código no importa, pero en la UI, inclusive lo relacionado con lo de MCP debería decir "Affari Ferrari"."
+
+- The consent page says "Conectar Claude con Affari Ferrari", and the frequent question about Claude names the
+  connector Affari Ferrari.
+- What the MCP server tells Claude about itself is Affari Ferrari too: `serverInfo`'s title, the protected
+  resource's `resource_name`, and the instructions and tool descriptions, so Claude never calls the app orgnotes when
+  it talks to the family. `serverInfo`'s machine name is `affari-ferrari`.
+- The installed app (the PWA manifest) and the CSV download (`affari-ferrari-<date>.csv`) take the name as well.
+- Class names, the repo, the database and the docs keep orgnotes.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

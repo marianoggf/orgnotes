@@ -12,11 +12,10 @@ destroy it after.
 1. Register a client and open its consent page:
    `curl -s -X POST localhost:3003/oauth/clients -H 'Content-Type: application/json' -d '{"redirect_uris":["http://localhost:54999/callback"],"token_endpoint_auth_method":"none"}'`,
    then open `localhost:3003/oauth/authorization/new?client_id=<client_id>&redirect_uri=http%3A%2F%2Flocalhost%3A54999%2Fcallback&response_type=code&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256&state=prueba`.
-   → Signed out, it goes to "Entrar" first and comes back to it after signing in.
-   TODO: try step 1 signed out — would change "Entrar" to "Ingresar", the sign-in page's title now.
+   → Signed out, it goes to "Ingresar" first and comes back to it after signing in.
    → One quiet centred card: Claude's sparkle in the AI's gradient, "···", the app's lock; "Conectar Claude con
-   orgnotes" on one line; "Entraste como <your email>"; three lines with a tick (see the companies and cards, create
-   unpublished cards, edit with each change in the history); Cancelar and Permitir, inline, on the right.
+   Affari Ferrari" on one line; "Entraste como <your email>"; three lines with a tick (see the companies and cards,
+   create unpublished cards, edit with each change in the history); Cancelar and Permitir, inline, on the right.
 2. Press Cancelar.
    → The browser goes to `localhost:54999/callback?error=access_denied&state=prueba` (nothing listens there, so
    Chrome says it can't connect: that's fine).

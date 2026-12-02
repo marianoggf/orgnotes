@@ -103,7 +103,7 @@ es:
   oauth:
     authorizations:
       new:
-        title: Conectar Claude con orgnotes
+        title: Conectar Claude con Affari Ferrari
         as: Entraste como %{email}
         can:
           - Ver las empresas y sus tarjetas, también las tuyas sin publicar
@@ -824,10 +824,10 @@ es:
           question: ¿Puedo anotar algo desde Claude, sin abrir la app?
           label: Anotar desde Claude
           answer_html: >-
-            <p class="faq-lead">¡Sí! Conectás orgnotes a tu Claude una sola vez y después le pedís, en cualquier charla,
+            <p class="faq-lead">¡Sí! Conectás Affari Ferrari a tu Claude una sola vez y después le pedís, en cualquier charla,
             que anote algo en una empresa.</p>
             <ol class="faq-steps">
-            <li>Agregás el conector orgnotes en tu Claude (Mariano te pasa la dirección).</li>
+            <li>Agregás el conector Affari Ferrari en tu Claude (Mariano te pasa la dirección).</li>
             <li>Claude te pide conectar: se abre el navegador, entrás con tu Gmail de siempre y tocás
             <span class="faq-btn">Permitir</span>.</li>
             <li>Listo: le decís, por ejemplo, “anotá que la habilitación del local vence el 15 de marzo”.</li>

@@ -2,7 +2,7 @@ class MCP::Tools::ListOrganizations < MCP::Tool
   def definition
     {
       name: name, title: I18n.t("mcp.tools.#{name}"),
-      description: "List the family's companies in orgnotes: each one's organization_id (what the other tools take), name, tagline " \
+      description: "List the family's companies in Affari Ferrari: each one's organization_id (what the other tools take), name, tagline " \
         "and how many cards the user sees in it; and the kinds a card can have. Start here when you don't know the companies yet.",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
       annotations: { readOnlyHint: true, openWorldHint: false }
