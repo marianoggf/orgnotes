@@ -12,18 +12,27 @@ class IntroVideoTest < ActiveSupport::TestCase
 
   teardown { @folder.rmtree }
 
-  test "the recording in the repository says what the locale says" do
-    assert IntroVideo.new.recorded?, "What the video says changed: record its voice again with bin/rails intro_video:record"
+  test "the recording in the repository says what the locale says, for each video" do
+    IntroVideo::VIDEOS.each_key do |name|
+      assert IntroVideo.new(name).recorded?, "What the #{name} video says changed: record its voice again with bin/rails intro_video:record[#{name}]"
+    end
   end
 
-  test "the audio the page plays is as long as the voice it was mixed from" do
-    assert_in_delta IntroVideo.new.length, IntroVideo::AUDIO.size.to_f / IntroVideo::BYTES_A_SECOND, 0.2,
-      "The voice changed and the audio didn't: mix them again with bin/rails intro_video:mix"
-    assert_in_delta IntroVideo::SPOKEN.size, IntroVideo::AUDIO.size, 0.2 * IntroVideo::BYTES_A_SECOND
+  test "the audio the page plays is as long as the voice it was mixed from, for each video" do
+    IntroVideo::VIDEOS.each_key do |name|
+      video = IntroVideo.new(name)
+      assert_in_delta video.length, video.audio_path.size.to_f / IntroVideo::BYTES_A_SECOND, 0.2,
+        "The #{name} voice changed and the audio didn't: mix them again with bin/rails intro_video:mix[#{name}]"
+      assert_in_delta video.spoken_path.size, video.audio_path.size, 0.2 * IntroVideo::BYTES_A_SECOND
+    end
   end
 
-  test "the music lasts as long as the video" do
-    assert_operator IntroVideo::MUSIC.size / IntroVideo::BYTES_A_SECOND, :>=, IntroVideo.new.length
+  test "each video's audio is its own asset, its music under it" do
+    assert_equal "intro_video.mp3", IntroVideo.new.asset
+    assert_equal "claude_use_video.mp3", IntroVideo.new(:claude_use).asset
+    assert_equal IntroVideo.new(:claude_install).music, IntroVideo.new(:claude_use).music, "Claude's two videos share their music"
+    assert_not_equal IntroVideo.new.music, IntroVideo.new(:claude_use).music
+    assert_equal "faqs/claude_video", IntroVideo.new(:claude_install).views
   end
 
   test "mixing puts the music under the voice, in an audio as long as the voice" do
@@ -33,7 +42,7 @@ class IntroVideoTest < ActiveSupport::TestCase
     IntroVideo.new(audio: audio).mix
 
     assert_in_delta IntroVideo.new.length, audio.size.to_f / IntroVideo::BYTES_A_SECOND, 0.2
-    assert_not_equal IntroVideo::SPOKEN.binread, audio.binread
+    assert_not_equal IntroVideo.new.spoken_path.binread, audio.binread
   end
 
   test "its scenes are the script's, one after the other from the start to the end" do

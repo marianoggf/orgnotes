@@ -109,3 +109,5 @@ for recording the voice again.
    pressed, the list of cards slides away to the left and the card's form comes in from the right, inside the grey
    box. At the end Publicar is pressed, the card's page shows with "← El Ombú" and "Publicada. Ahora la ven
    todos.", and it slides away to the right as the list of cards comes back.
+
+TODO: try the two videos of the question about Claude ("Cómo instalarlo", "Cómo usarlo") with the sound on, through to the end — would add their steps here: the voice in time with the pointer and the typing, the music under it, and only one playing at a time.

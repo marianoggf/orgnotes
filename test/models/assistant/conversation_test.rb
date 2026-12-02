@@ -502,6 +502,9 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
     assert_match "[[recover]] Borré o cambié algo sin querer, ¿lo puedo recuperar?", system
     assert_match "todas las noches se hace una copia de seguridad", system
     assert_match "Archivos protegidos por la misma sesión.", system
+    assert_match "[[claude]] ¿Puedo usar la app desde Claude?", system
+    assert_match "lo conectás con Affari Ferrari una sola vez", system
+    assert_no_match "<svg", system, "the names with Claude's mark are the page's, not the assistant's"
     assert_no_match "Aldea", system
     assert_no_match "%{", system
     bubble = streams.last.css(".ai-it").first

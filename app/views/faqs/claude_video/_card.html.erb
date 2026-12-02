@@ -1,0 +1,41 @@
+<%# The card in Claude's chat, as its view shows it (mcp/_builder, decision 78): its top row with when it was saved,
+    "Borrador" and Publicar, and the card. added: words typed at the end of its text, each with the second it shows
+    at (faqs/claude_video/_typed), and saved: the second "Guardado automáticamente" takes the row's place at.
+    publish: the second Publicar is pressed at, after which the button says everyone sees it, over the row: the view
+    is too narrow for both. %>
+<% words = t("faqs.show.claude_video.chat.card") %>
+<% color, icon_name = demo_kind(words[:kind]) %>
+<% publish = local_assigns[:publish] %>
+<div class="claude-app">
+  <div class="page-top">
+    <span class="back">← <%= organization %></span>
+    <div class="history claude-swap">
+      <% gone = local_assigns[:saved] || (publish && (publish + 0.3).round(3)) %>
+      <%= tag.span class: [ "saved-at", ("claude-out" if gone) ], style: ("--till: #{gone}s" if gone) do %>
+        <span class="claude-saved-at"><%= t("topics.history.saved_at", time: "16:24") %> · </span><span class="unpublished"><%= t("topics.unpublished") %></span>
+      <% end %>
+      <% if local_assigns[:saved] %>
+        <span class="claude-saved claude-in" style="--at: <%= saved %>s"><%= icon(:check) %><%= t("topics.history.saved_auto") %></span>
+      <% end %>
+    </div>
+    <div class="card-publication claude-swap">
+      <%= tag.span t("topics.publication.publish"), class: [ "add-card publish", ("intro-video-move intro-video-press claude-out" if publish) ],
+            style: ("--at: #{publish}s; --till: #{(publish + 0.3).round(3)}s" if publish), data: { cursor: publish } %>
+      <% if publish %>
+        <span class="claude-published claude-in" style="--at: <%= (publish + 0.3).round(3) %>s"><%= icon(:check) %><%= t("mcp.card_view.published") %></span>
+      <% end %>
+    </div>
+  </div>
+  <section class="card section">
+    <div class="show-head">
+      <span class="entry-tile" style="--kind: <%= color %>"><%= icon(icon_name) %></span>
+      <div class="show-head-main">
+        <div class="show-title"><h2><%= words[:title] %></h2><span class="kind-pill kind-tag" style="--kind: <%= color %>"><%= words[:kind] %></span></div>
+      </div>
+    </div>
+    <div class="card-part"><%= render "faqs/answers/anatomy/event", content: words[:events] %></div>
+    <div class="card-part">
+      <p class="notes"><%= words[:text] %><% if local_assigns[:added] %> <span class="claude-adding" data-cursor="<%= (added.first.last - 0.3).round(3) %>"><%= render "faqs/claude_video/typed", words: added %></span><% elsif local_assigns[:edited] %><%= words[:more] %><% end %></p>
+    </div>
+  </section>
+</div>

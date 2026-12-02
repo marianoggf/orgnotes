@@ -1,20 +1,23 @@
 # The introductory video on the welcome of the frequent questions (decision 71). It isn't a video file: its picture is
 # HTML and CSS, mostly the questions' own animated demos, played one scene after the other under a narrating voice,
-# so a change to the app changes the video with it.
+# so a change to the app changes the video with it. The same way, the question about Claude has two videos: how to
+# install Affari Ferrari in Claude, and how to use it there (decision 79). Each is one of VIDEOS, by its name.
 #
-# What the voice says is in the locale (faqs.show.video.scenes), a title and a "says" for each scene. The voice is
-# recorded once with ElevenLabs (elevenlabs.api_key in the credentials) by `bin/rails intro_video:record`, which
+# What the voice says is in the locale (VIDEOS' script), a title and a "says" for each scene. The voice is
+# recorded once with ElevenLabs (elevenlabs.api_key in the credentials) by `bin/rails intro_video:record[name]`, which
 # keeps the voice, when every word is said (the timeline), and the audio the page plays: the voice over quiet music,
 # mixed with ffmpeg. The scenes hang their moves on those words (IntroVideo::Scene#at), and a demo gets to each of
 # its steps at one of them (CUES), so a new recording needs no retiming. The page only shows the video while the recording says what the locale says.
 class IntroVideo
-  # What the page plays: the voice over the music.
-  AUDIO = Rails.root.join("app/assets/audio/intro_video.mp3")
-  TIMELINE = Rails.root.join("config/intro_video.json")
-  # What the audio is mixed from, out of the assets so neither is served alone: the voice as ElevenLabs spoke it, and
-  # a track from Pixabay, played over and over with a crossfade for five minutes, and started over if the video ever lasts longer.
-  SPOKEN = Rails.root.join("lib/intro_video/voice.mp3")
-  MUSIC = Rails.root.join("lib/intro_video/music.mp3")
+  # The videos, by name: where their scenes are in the locale, the music under their voice, and the folder of their
+  # scenes' views (a scene with no view there is the demo of the question with its key, in faqs/answers). The
+  # music is a track from Pixabay, played over and over for as long as the video: the welcome's is quiet, lift
+  # music; Claude's two share one with a pulse, electronic.
+  VIDEOS = {
+    "intro" => { script: "faqs.show.video.scenes", music: "lib/intro_video/music.mp3", views: "faqs/intro_video" },
+    "claude_install" => { script: "faqs.show.questions.claude.install.scenes", music: "lib/claude_video/music.mp3", views: "faqs/claude_video" },
+    "claude_use" => { script: "faqs.show.questions.claude.use.scenes", music: "lib/claude_video/music.mp3", views: "faqs/claude_video" }
+  }.freeze
   # How loud the music plays, of 1, while the voice is silent. Under the voice it gives way to about a tenth of
   # that (the ducking in #mix), and comes back up over a second or so of silence: at one low volume all along, a
   # long pause sounded as if the audio had cut out.
@@ -33,7 +36,7 @@ class IntroVideo
   # first scene is read, the one who got the idea says what he thinks of it once the voice is done, and the video
   # ends on its thanks.
   WAITS = { "home" => 0.5 }
-  LINGERS = { "intro" => 3.5, "feedback" => 2.5, "closing" => 7.9 }
+  LINGERS = { "intro" => 3.5, "feedback" => 2.5, "closing" => 7.9, "claude_ready" => 2.5, "claude_question" => 3 }
   # How deep in the app the page a scene shows is, where the scene starts and where it ends, as the app's pages say
   # it (data-depth, decision 32): the list of companies 0, a company 1, a card 2, the form of a card that is there 3.
   # A scene with none shows no page.
@@ -79,8 +82,38 @@ class IntroVideo
   # How many companies the video shows: the family's four, and four they will stay for a long time (decision 76).
   COMPANIES = 4
 
-  def initialize(audio: AUDIO, timeline: TIMELINE, spoken: SPOKEN)
-    @audio, @timeline, @spoken = audio, timeline, spoken
+  attr_reader :name
+
+  # What the page plays, the voice over the music, is the asset <name>_video.mp3. What it is mixed from stays out of
+  # the assets, so neither is served alone: the voice as ElevenLabs spoke it, and the music.
+  def initialize(name = "intro", audio: nil, timeline: nil, spoken: nil)
+    @name = name.to_s
+    @settings = VIDEOS.fetch(@name)
+    @audio = audio || Rails.root.join("app/assets/audio/#{asset}")
+    @timeline = timeline || Rails.root.join("config/#{@name}_video.json")
+    @spoken = spoken || Rails.root.join("lib/#{@name}_video/voice.mp3")
+  end
+
+  # The audio the page plays, as the assets name it.
+  def asset
+    "#{name}_video.mp3"
+  end
+
+  def music
+    Rails.root.join(@settings[:music])
+  end
+
+  # Where its scenes' own views are.
+  def views
+    @settings[:views]
+  end
+
+  def audio_path
+    @audio
+  end
+
+  def spoken_path
+    @spoken
   end
 
   # The companies the video shows, as the home page lists them: the first four made, so one made later (a test
@@ -91,7 +124,7 @@ class IntroVideo
 
   # What each scene says and its title, by the scene's key, in the order they play.
   def script
-    I18n.t("faqs.show.video.scenes")
+    I18n.t(@settings[:script])
   end
 
   # Whether the recording says what the locale says now: false after a sentence changed and before recording again.
@@ -134,7 +167,7 @@ class IntroVideo
 
   # Puts the music under the voice and keeps it as the audio the page plays, as long as the voice and in its format.
   # The voice is brought to -16 LUFS; the music fades in, gives way while the voice speaks and fades out with it.
-  # Run alone (`bin/rails intro_video:mix`) after changing the music or how loud it is: the voice isn't spoken again.
+  # Run alone (`bin/rails intro_video:mix[name]`) after changing the music or how loud it is: the voice isn't spoken again.
   def mix
     graph = [
       "[0:a]loudnorm=I=-16:TP=-1.5:LRA=11,aresample=44100,aformat=sample_rates=44100:channel_layouts=stereo,asplit[voice][key]",
@@ -145,10 +178,10 @@ class IntroVideo
     ].join(";")
 
     @audio.dirname.mkpath
-    mixed = system("ffmpeg", "-y", "-loglevel", "error", "-i", @spoken.to_s, "-stream_loop", "-1", "-i", MUSIC.to_s, "-filter_complex", graph,
+    mixed = system("ffmpeg", "-y", "-loglevel", "error", "-i", @spoken.to_s, "-stream_loop", "-1", "-i", music.to_s, "-filter_complex", graph,
       "-map", "[audio]", "-t", length.to_s, "-c:a", "libmp3lame", "-b:a", "128k", "-ar", "44100", @audio.to_s)
     raise "Mixing the voice and the music needs ffmpeg (brew install ffmpeg)" if mixed.nil?
-    raise "ffmpeg couldn't mix #{@spoken} and #{MUSIC}" unless mixed
+    raise "ffmpeg couldn't mix #{@spoken} and #{music}" unless mixed
   end
 
   private

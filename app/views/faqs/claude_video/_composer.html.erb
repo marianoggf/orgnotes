@@ -1,0 +1,25 @@
+<%# Claude's box to write in, at the bottom of a chat or in the middle of a new one. typed: what is written in it,
+    word by word as it is typed (faqs/claude_video/_typed), and sent: the second it is sent at, when the box is
+    empty again and the pointer presses the arrow. Without them, it shows what it asks. %>
+<% words = t("faqs.show.claude_video.chat") %>
+<% typed, sent = local_assigns[:typed], local_assigns[:sent] %>
+<div class="claude-composer">
+  <div class="claude-composer-text">
+    <%= tag.span words[:placeholder], class: [ "claude-placeholder", ("claude-out" if typed) ], style: ("--till: #{typed.first.last}s" if typed) %>
+    <% if typed %>
+      <%= tag.span class: [ "claude-typed", ("claude-out" if sent) ], style: ("--till: #{sent}s" if sent) do %>
+        <%= render "faqs/claude_video/typed", words: typed %>
+      <% end %>
+      <% if sent %>
+        <%= tag.span words[:placeholder], class: "claude-placeholder claude-in", style: "--at: #{sent}s" %>
+      <% end %>
+    <% end %>
+  </div>
+  <div class="claude-composer-foot">
+    <span class="claude-composer-plus"><%= icon(:plus) %></span>
+    <span class="claude-composer-model"><%= words[:model] %> <%= icon(:down) %></span>
+    <%= tag.span class: [ "claude-send", ("intro-video-move intro-video-press" if sent) ], style: ("--at: #{sent}s" if sent), data: { cursor: sent } do %>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+    <% end %>
+  </div>
+</div>

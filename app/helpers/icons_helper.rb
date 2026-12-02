@@ -54,6 +54,12 @@ module IconsHelper
   # The pencil and the close cross are drawn a little heavier.
   EDIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg>'
   CLOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>'
+  # Claude's mark, drawn here: its rays of uneven length in its own orange, wherever the app says where Claude is
+  # (the question about it, and Claude's screens in its videos, decision 79).
+  CLAUDE = '<svg class="claude-mark" viewBox="0 0 24 24" fill="none" stroke="#d97757" stroke-width="2.3" stroke-linecap="round" aria-hidden="true">' \
+    '<path d="M13.2 12.1L22.2 12.9"/><path d="M12.9 12.8L18.2 17.6"/><path d="M12.5 13.1L16.1 20.7"/><path d="M11.8 13.2L10.4 19.6"/>' \
+    '<path d="M11.3 13.0L6.0 20.5"/><path d="M10.9 12.4L3.6 14.7"/><path d="M10.8 11.9L2.6 11.2"/><path d="M11.1 11.2L6.1 6.6"/>' \
+    '<path d="M11.5 10.9L7.8 2.9"/><path d="M12.2 10.8L13.8 3.6"/><path d="M12.7 11.0L17.6 4.0"/><path d="M13.1 11.6L19.8 9.5"/></svg>'
 
   def icon(name)
     tag.svg(ICONS.fetch(name.to_sym).html_safe, class: "t-ico", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",
@@ -66,5 +72,9 @@ module IconsHelper
 
   def close_icon
     CLOSE.html_safe
+  end
+
+  def claude_mark
+    CLAUDE.html_safe
   end
 end

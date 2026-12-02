@@ -2048,6 +2048,37 @@ The comparison is in `docs/hosting.html`.
   (local)", and its instructions tell Claude to use it only when the message says "local" ("En Affari Ferrari local,
   anotá…"), since production's connector can be on in the same chat with the same name and tools.
 
+## 79. The question about Claude is two narrated videos, one to install it and one to use it
+
+> "Generá un video para esta sección [...] Para el video, usá lo más parecido que puedas las interfaces, sobre todo
+> de Claude. Para la voz del narrador y el tono, inspirate en el video de la intro. Usa la voz de Cozzetti". Then:
+> "Todo el texto actual se va."
+
+- **Its names don't say "anotar"**, since Claude does more than note things down (> "no quiero que diga "anotar",
+  porque ya hace mucho más que eso"). Of twenty proposals each he took "Usar desde Claude ✻" for the sidebar and
+  "¿Puedo usar la app desde ✻ Claude?" for the question. Claude's mark (`IconsHelper::CLAUDE`, its twelve orange
+  rays) goes after the name in the sidebar and before "Claude" in the question, through `label_html` and
+  `question_html`; the plain `label` and `question` stay for the intro video's list of questions and the assistant.
+- **The answer is a one-line lead and two videos**, "Cómo instalarlo" and "Cómo usarlo", each under its title.
+  Each is a video as the welcome's is (decision 71): HTML and CSS scenes, the audio as the clock, Cozzetti's voice in
+  the intro's tone, and the pointer on what is pressed. Only one plays at a time.
+- **Installing is claude.ai in the browser, in Spanish, light, through the plugin marketplace** (> "La idea es que
+  esto funcione lo más profesionalmente posible. Y vos asumí que [...] funciona, porque va a terminar funcionando"):
+  Personalizar, the plugins, Agregar marketplace with `marianoggf/affari-ferrari`, Conectar on the plugin, the app's
+  own sign-in, Google's accounts and the app's consent page (decision 78), then the plugin connected. The app's pages
+  are its own partials; Claude's are drawn to look like Claude's.
+- **Claude is told "Affari Ferrari", never the skill's name** (> "que no se muestre como skill (/affari-ferrari)
+  sino cómo Affari Ferrari. Que sea todo lo más natural y facil de entender posible.").
+- **Using it** shows a card made in the chat as its view in the app (decision 78), changed there and saved by
+  itself, then published; the related cards Claude lists when there are some; and a question answered from a card.
+  The chat's card keeps the app's top row; on a phone, with no room for it, the saved time goes and "Borrador" stays.
+- **The music is a pulsing electronic track** (> "Elegí algo más energico y con onda tecnológica", then > "Manejalo y
+  decidí vos"): "Technology Corporate" by The_Mountain on Pixabay (186320, under the Pixabay license), in
+  `lib/claude_video/music.mp3`, shared by both, under the voice as the intro's is.
+- **One engine, by name.** `IntroVideo.new(name)` reads `IntroVideo::VIDEOS` for its script in the locale, its music
+  and its scenes' folder; `bin/rails intro_video:record[name]` and `intro_video:mix[name]` take it (intro by default).
+  A video whose recording says something else than its script isn't shown, as the welcome's isn't.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

@@ -1,0 +1,23 @@
+<%# Claude's plugins: a new chat first, Personalizar pressed in the sidebar as the voice says it, and the page of
+    plugins. Agregar is pressed as the voice says it, its menu opens, and Agregar marketplace is pressed. %>
+<% customize, add, market = scene.at("personalizar"), scene.at("agregar"), scene.at("marketplace") %>
+<% words = t("faqs.show.claude_video.plugins") %>
+<%= render layout: "faqs/claude_video/window", locals: { customize: customize } do %>
+  <div class="claude-screen claude-home claude-out" style="--till: <%= (customize + 0.3).round(3) %>s">
+    <p class="claude-greeting"><%= claude_mark %><%= t("faqs.show.claude_video.ready.greeting") %></p>
+    <%= render "faqs/claude_video/composer" %>
+  </div>
+  <div class="claude-screen claude-in" style="--at: <%= (customize + 0.3).round(3) %>s">
+    <%= render "faqs/claude_video/plugins", add: add %>
+    <div class="claude-menu intro-video-move intro-video-pop" style="--at: <%= (add + 0.25).round(3) %>s">
+      <% words[:menu].each_with_index do |item, index| %>
+        <% if index == 2 || index == 4 %><hr><% end %>
+        <% if index == words[:menu].size - 1 %>
+          <span class="intro-video-move intro-video-hover" style="--at: <%= (market - 0.3).round(3) %>s" data-cursor="<%= (market - 0.3).round(3) %>~ <%= market %>"><%= item %></span>
+        <% else %>
+          <span><%= item %></span>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+<% end %>

@@ -1,0 +1,7 @@
+<%# The question about Claude, past its lead: a video of how to install Affari Ferrari in Claude, and one of how to
+    use it there (decision 79), each under its title, once its voice is recorded. %>
+<% @claude_videos.each do |part, video| %>
+  <% next unless video.recorded? %>
+  <h3 class="faq-video-title"><%= t("faqs.show.questions.claude.#{part}.title") %></h3>
+  <%= render "faqs/intro_video", video: video, label: t("faqs.show.questions.claude.#{part}.title") %>
+<% end %>

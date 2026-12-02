@@ -1,0 +1,47 @@
+<%# Signing in, in the browser Claude opens: the app's own sign-in page, its Google button pressed as the voice says one
+    goes in, Google's list of accounts with the one pressed as it says Google, and the app's page that asks to connect Claude, with
+    Permitir pressed as the voice says it. The pages are the app's own, from their partials' classes and words. %>
+<% words = t("faqs.show.claude_video.google") %>
+<% google, account, allow = scene.at("entrás"), scene.at("google+0.2"), scene.at("permitir$") %>
+<% host = YAML.load_file(Rails.root.join("config/deploy.yml")).dig("proxy", "host") %>
+<div class="claude-browser">
+  <div class="claude-browser-bar"><i></i><i></i><i></i><span class="claude-address"><%= icon(:lock) %><%= host %></span></div>
+  <div class="claude-browser-page">
+    <div class="claude-screen claude-out" style="--till: <%= (google + 0.35).round(3) %>s">
+      <section class="card sign-in">
+        <span class="sign-in-lock"><%= icon(:lock) %></span>
+        <h1><%= t("sessions.new.title") %></h1>
+        <span class="btn btn-google intro-video-move intro-video-press" style="--at: <%= google %>s" data-cursor="<%= google %>"><%= render "sessions/google_logo" %><%= t("sessions.new.google") %></span>
+      </section>
+    </div>
+    <div class="claude-screen claude-in claude-out" style="--at: <%= (google + 0.35).round(3) %>s; --till: <%= (account + 0.35).round(3) %>s">
+      <section class="claude-google">
+        <%= render "sessions/google_logo" %>
+        <b><%= words[:title] %></b>
+        <small><%= words[:for] %></small>
+        <span class="claude-google-account intro-video-move intro-video-hover" style="--at: <%= account %>s" data-cursor="<%= account %>">
+          <span class="claude-avatar">V</span><span><b><%= words[:name] %></b><small><%= words[:email] %></small></span>
+        </span>
+        <span class="claude-google-account"><span class="claude-google-other"><%= icon(:people) %></span><span><%= words[:other] %></span></span>
+      </section>
+    </div>
+    <div class="claude-screen claude-in" style="--at: <%= (account + 0.35).round(3) %>s">
+      <section class="card connect">
+        <div class="connect-pair" aria-hidden="true">
+          <span class="connect-claude"><%= icon(:spark) %></span><span class="connect-dots">···</span><span class="sign-in-lock"><%= icon(:lock) %></span>
+        </div>
+        <h1><%= t("oauth.authorizations.new.title") %></h1>
+        <p class="sign-in-sub"><%= t("oauth.authorizations.new.as", email: words[:email]) %></p>
+        <ul class="connect-can">
+          <% t("oauth.authorizations.new.can").each do |line| %>
+            <li><%= icon(:check) %><span><%= line %></span></li>
+          <% end %>
+        </ul>
+        <div class="connect-actions">
+          <span class="btn"><%= t("oauth.authorizations.new.cancel") %></span>
+          <span class="btn primary intro-video-move intro-video-press" style="--at: <%= allow %>s" data-cursor="<%= allow %>"><%= t("oauth.authorizations.new.allow") %></span>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
