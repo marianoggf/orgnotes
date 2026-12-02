@@ -16,8 +16,10 @@ PostgreSQL, Hotwire with importmap. `CLAUDE.md` has the conventions, `docs/PLAN.
 ## Production
 
 https://affariferrari.family, on an Oracle Cloud VM in São Paulo with Postgres 17 beside the app (decision 73).
-`bin/kamal deploy` builds the image on this machine and ships it; it needs Docker running and SSH access to the
-server as `ubuntu`. `bin/kamal console` opens a Rails console there, `bin/kamal logs` follows the logs.
+Every merge to main deploys itself once CI passes: the `deploy` job in `.github/workflows/ci.yml` runs
+`bin/kamal deploy` on an arm64 runner (decision 74). It needs two repository secrets, `RAILS_MASTER_KEY` and
+`SSH_PRIVATE_KEY` (a key of its own in the server's `authorized_keys` for `ubuntu`). `bin/kamal deploy` from this
+machine still works, with Docker running and SSH access to the server. `bin/kamal console` opens a Rails console there, `bin/kamal logs` follows the logs.
 
 ## Credentials
 
