@@ -1986,7 +1986,7 @@ PIN of its own.
   `9876`). Nothing on screen says so beforehand; only choosing one of them says it's too easy and asks for another
   (> "que no se indique en ningún lado de la UI. Solo si el usuario elige una de esas fáciles, que muestre un
   mensaje"). It's said on the first step, at Seguir, not after typing it again (> "Que esa validación se haga en
-  el primer form"): the page gets the list from `User::EASY_PINS`, and the server still refuses one. The five tries stay the session's: getting more takes a Google sign-in each time, and whoever is at
+  el primer form"): the page gets the list from `User::EASY_PINS`, and the server still refuses one. The FAQ's security measures do say it (> "Agregá esto a la parte de seguridad de faq"). The five tries stay the session's: getting more takes a Google sign-in each time, and whoever is at
   an open computer has the Google account open too.
 - **Five wrong in a row end the session**, so the 10,000 combinations can't be tried there. The count is the
   session's; the right PIN clears it.
