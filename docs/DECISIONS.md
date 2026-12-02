@@ -1839,6 +1839,12 @@ a made-up subject, with two voices, before building it.
   assistant's proposal the one on the assistant writing a card, settings the one on who can see all this.
 - The frequent questions' own page has no ?: it would open the page it is on. The avatar menu keeps "Preguntas
   frecuentes" too, and the welcome's bubble still points at it there.
+- **Its size** (`~/general/faq-capsule-size-alternatives`, 4 options plus "Now", on a company page): the capsule was
+  42px beside 35px pills. 1 the capsule down to the pills, 2 the pills up to the capsule, 3 both at 38px, 4 a
+  capsule with no rim. > "Que se respete el tamaño en todas las páginas"
+
+  **Picked 1, "Capsule to pills"**, picked from 4 proposals: the capsule is 35px tall on every page, with a 2px rim
+  around a 31px ? and a 31px avatar. The avatar alone (the frequent questions' page) stays 36px.
 
 ## Standing rules that came out of all this
 

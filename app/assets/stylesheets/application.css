@@ -317,16 +317,17 @@ body:has(.landscape[data-sky="night"]) .greeting { color: #eef1fb; text-shadow: 
   transition: box-shadow .15s;
 }
 .me-btn:hover > .me-av, .me-btn[aria-expanded="true"] > .me-av { box-shadow: 0 0 0 4px var(--hover); }
-/* The ? to the frequent questions, in one white capsule with the avatar ("Shared capsule", picked from 10 proposals). */
+/* The ? to the frequent questions, in one white capsule with the avatar ("Shared capsule", picked from 10 proposals),
+   35px tall like the pills beside it, on every page ("Capsule to pills", picked from 4 proposals). */
 .me:has(.me-faq) {
-  display: flex; align-items: center; gap: 2px; padding: 3px; background: var(--surface); border-radius: 999px;
+  display: flex; align-items: center; gap: 2px; padding: 2px; background: var(--surface); border-radius: 999px;
   box-shadow: 0 1px 3px rgba(30,30,20,.08);
 }
-.list-head .me:has(.me-faq) { top: -11px; right: -3px; }
-.me-faq { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; color: var(--accent); transition: background .15s; }
+.me:has(.me-faq) .me-btn > .me-av { width: 31px; height: 31px; font-size: 12px; }
+.me-faq { display: inline-grid; place-items: center; width: 31px; height: 31px; border-radius: 999px; color: var(--accent); transition: background .15s; }
 .me-faq:hover { background: var(--hover); }
 .me-faq:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 2px; }
-.me-faq .t-ico { width: 20px; height: 20px; }
+.me-faq .t-ico { width: 18px; height: 18px; }
 .me-av.has-image { background: var(--img) center / cover; color: transparent; }
 .me-av-lg { width: 40px; height: 40px; font-size: 14px; }
 /* Under the avatar, right edges lined up. */
