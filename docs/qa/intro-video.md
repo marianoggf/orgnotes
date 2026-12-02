@@ -14,9 +14,6 @@ for recording the voice again.
    under five minutes.
 2. Press play, with the sound on.
    → The voice starts with "Hola, familia". Nothing is written under the picture: the video has no subtitles.
-   TODO: try listening to it — would add what the voice has to sound like (Cozzetti, from Argentina, at an even
-   volume) and the music under it (quiet, never over the voice, fading out at the end). It was run with the sound
-   off; the words were checked against a transcription, and the music's level against the voice's by measuring.
 3. Let it run through the first three scenes, watching the pointer.
    → The picture follows the voice, without hurry. At "la propuesta" the welcome gives way to eight small pictures
    around the frame, each with its name: papers, Word, Excel, a PDF, WhatsApp, a mail, binders and a head. The one
@@ -69,7 +66,6 @@ for recording the voice again.
    the assistant's panel, the Contanos modal, or the drawn man after them.
    → Where a scene doesn't slide to the next, it fades out and the next fades in, in a little over a second: the
    picture never jumps from one to the other.
-   TODO: try it with the sound on — would add that the voice is silent while those fades last, a breath.
 5. Click the bar near its middle.
    → The voice goes on from there, and the scene and the sentence are the ones of that moment.
 6. Press pause.
@@ -91,9 +87,6 @@ for recording the voice again.
    ends on "su prioridad".
    → A bubble comes out beside his head, "¡Ésta que lo voy a hacer!"; it goes, and another says "Estos hippies se
    creen que soy su empleado", which stays until the picture fades.
-   TODO: try it with the sound on — would add that nothing of a voice is heard between "su prioridad" and "Y ahí
-   estamos", and that the music is heard through those seconds, louder than under the voice. Both were measured,
-   not heard.
    → The picture fades to the same man in the same room, whole, with no bubble: his mouth opens and shuts while
    the voice says "Y ahí estamos…", and the picture closes in on him until his face fills it at "Chau".
    → It fades to a sign as the welcome's, "¡Gracias por bancarse el video!", "Los quiero." under it and a heart under that, which
