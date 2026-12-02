@@ -1,6 +1,6 @@
 # The card as Claude shows it in the chat, an MCP App (decision 77): when create_card or edit_card answers, a host that
-# can (claude.ai, Claude's desktop app) asks for this page and shows the card there, and the user fixes its title, its
-# texts and its lists, and presses "Publicar". Hosts that can't show it get the tools' text, as before.
+# can (claude.ai, Claude's desktop app) asks for this page and shows the card there as its form in the app, where the
+# user changes it and presses "Publicar". Hosts that can't show it get the tools' text, as before.
 # A page in the host's sandbox: everything inline, and it talks to the host only through postMessage.
 class MCP::CardView
   URI = "ui://affari-ferrari/card".freeze

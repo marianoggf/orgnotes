@@ -185,11 +185,16 @@ class MCP::ServerTest < ActiveSupport::TestCase
     assert_equal "Seguro", view[:title]
     assert_equal Topic.last, Topic.find_signed(view[:publish_key], purpose: :publish)
     assert_no_match view[:publish_key], created.dig(:content, 0, :text)
-    assert_match %(<p class="notes">Vence en marzo.</p>), view[:html]
+    assert_match %(value="Seguro"), view[:html]
     assert_match %(data-block-id="#{Topic.last.blocks.sole.id}"), view[:html]
+    assert_match "Vence en marzo.</textarea>", view[:html]
     assert_match "Borrador", view[:html]
+    assert_match %(class="add-card publish"), view[:html]
+    assert_match %(href="http://orgnotes.test/topics/#{Topic.last.id}"), view[:html]
 
-    assert_nil call("edit_card", card_id: topics(:shed).id, title: "El galpón grande").dig(:structuredContent, :publish_key)
+    edited = call("edit_card", card_id: topics(:shed).id, title: "El galpón grande")
+    assert_nil edited.dig(:structuredContent, :publish_key)
+    assert_no_match %(class="add-card publish"), edited.dig(:structuredContent, :html)
   end
 
   test "publish_card publishes the user's own card with the key the view got, and nothing without it" do

@@ -103,13 +103,8 @@ es:
     card_view:
       title: La tarjeta
       published: Publicada, ya la ven todos
-      save: Guardar
-      saving: Guardando…
-      saved: Guardado
       publish: Publicar
-      publishing: Publicando…
       open: Abrir en la app
-      add_item: Agregar
       waiting: Esperando la tarjeta…
       failed: No se pudo. Probá de nuevo.
 
@@ -845,8 +840,8 @@ es:
             <span class="faq-btn">Permitir</span>.</li>
             <li>Listo: le decís, por ejemplo, “en Affari Ferrari, anotá que la habilitación del local vence el 15 de marzo”.
             Arrancá con “en Affari Ferrari”, así Claude sabe que es para la app.</li>
-            <li>La tarjeta aparece ahí mismo en la charla: corregís el título, los textos y las listas, y cuando está bien
-            tocás <span class="faq-btn">Publicar</span>. Hasta entonces solo la ves vos.</li>
+            <li>La tarjeta aparece ahí mismo en la charla, como en la app: la cambiás entera ahí, se guarda sola, y cuando
+            está bien tocás <span class="faq-btn">Publicar</span>. Hasta entonces solo la ves vos.</li>
             </ol>
           more_html: >-
             <p>Claude mira primero las tarjetas que ya hay, te pregunta si algo no está claro, arma la tarjeta o cambia

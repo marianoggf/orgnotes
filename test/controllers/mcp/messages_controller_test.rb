@@ -41,7 +41,8 @@ class MCP::MessagesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Affari Ferrari", result.dig("serverInfo", "title")
     assert_match "always talk to them in Spanish", result["instructions"]
     assert_match "ask the user before you write", result["instructions"]
-    assert_match "follow-up questions", result["instructions"]
+    assert_match "Answer in one line", result["instructions"]
+    assert_match "one short follow-up question", result["instructions"]
     assert_match "numbered list", result["instructions"]
     assert_match "Claude Opus 5.5 at high effort", result["instructions"]
     assert_match "\"Publicar\"", result["instructions"]

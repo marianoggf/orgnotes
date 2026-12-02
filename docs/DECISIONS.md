@@ -1905,7 +1905,7 @@ The comparison is in `docs/hosting.html`.
 - The installed app (the PWA manifest) and the CSV download (`affari-ferrari-<date>.csv`) take the name as well.
 - Class names, the repo, the database and the docs keep orgnotes.
 
-## 77. The card shows in Claude's chat, where its title, texts and lists are fixed and only its creator publishes
+## 77. The card shows in Claude's chat as its form in the app, where it's changed, and only its creator publishes
 
 > "Quiero que al hacer un pedido cómo el del html, se abra la app automáticamente … y aparezca la página de edit de
 > lo creado, pero distinta a la edit que tenemos ahora, sin el asistente." Then, picking from options: "Ver + editar
@@ -1918,14 +1918,17 @@ The comparison is in `docs/hosting.html`.
   token the connector already has. Hosts that don't show views (Claude Code) get the tools' text, as before.
 - **No assistant in it**: it's the user fixing what Claude wrote, and Claude is right there in the chat for anything
   bigger.
-- **It looks like the card's page, because it is its HTML**: the card's section is one partial (`topics/_card`),
-  used by the page and rendered into `create_card`'s and `edit_card`'s answers, and the view carries the app's own
-  stylesheet inline (the host's sandbox loads nothing from outside). The app is light, so the card is light in
-  Claude's dark mode too, as Canva's view keeps Canva's look.
-- **What can be changed there**, in place on the card: the title, text blocks and list items (one added with
-  "+ Agregar" or Enter, one emptied to drop it, a text emptied to remove the block). The rest shows as on the page;
-  pictures and videos, behind the app's sign-in, show their names. "Guardar" appears once something changed, and is
-  one `edit_card`, so one version in the card's history. "Abrir en la app" opens its page.
+- **It is the card's form, the app's own** (asked next: "que se parezca todavía más a la app. Que sea igual o lo más
+  parecido posible. Inclusive lo de editar cosas"): `create_card`'s and `edit_card`'s answers carry the form as the app
+  draws it (`mcp/_builder`, from the form's own partials: the kind's pill, the title, each part's editor with its grip,
+  its × and the + above it), and the view carries the app's stylesheet inline (the host's sandbox loads nothing from
+  outside). The app is light, so the card is light in Claude's dark mode too, as Canva's view keeps Canva's look.
+- **Everything the form does that the connector can do**: the kind, the title, every part's lines (Enter adds one,
+  Backspace in an empty one removes it), parts added from the +, removed with the ×, dragged by their grip or moved
+  with the arrows. Pictures, videos and documents can't be uploaded from there, and show their names, since they live
+  behind the app's sign-in. It saves itself like the form: every 10 seconds after a change, when hidden or closed,
+  and from the disk; each save is one `edit_card`, so one version in the card's history. There's no undo or redo:
+  that's in the app, and the card's menu opens it there. A part emptied is removed when it saves.
 - **Only the user publishes** (decision 58 stands): `publish_card` is visible to the view alone (`visibility: app`), so
   claude.ai and Claude Desktop never offer it to Claude, and it takes a key (the card's `signed_id` for `:publish`)
   that comes only in the answers' `structuredContent`, which is meant for the view and not for Claude's context.
@@ -1933,6 +1936,10 @@ The comparison is in `docs/hosting.html`.
   unpublished card.
 - **Claude is told what the user did** in the view (`ui/update-model-context`), so the chat goes on from the card as
   it is.
+- **Claude's answer is one line**, since the card is right above it: "Tarjeta [Colmenas y miel](link) sin publicar
+  creada en …", and one follow-up question ("¿Querés que cambie algo? También podés cambiarla ahí arriba."). More only
+  for what isn't on the card or isn't obvious. > "Qué el output sea corto, al menos que hay algo que decir que no
+  esté en la tarjeta o que sea obvio."
 - **The page is one ERB template** (`app/views/mcp/card_view.html.erb`) that talks JSON-RPC over postMessage by hand,
   no SDK, so no Node. Its greeting is `ui/initialize` with `appInfo`, and it reports its height only after
   `ui/notifications/initialized`: with `clientInfo`, as an early example in the spec had it, Claude Desktop showed

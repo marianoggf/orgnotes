@@ -1,0 +1,18 @@
+<%# One part of the card in Claude's chat, as blocks/_editor draws it in the app, without its autosave: the chat's
+    view saves the whole card at once. A new part (one not saved yet) has no block id. %>
+<% type = t("blocks.types.#{block.type_key}") %>
+<%= form_with model: block, scope: :block, url: "#", class: "part", authenticity_token: false,
+  data: { block_id: block.id, type: block.type_key, shape: block.shape } do |form| %>
+  <%= render "blocks/insert", label: t("blocks.editor.insert") %>
+  <button type="button" class="part-grip" aria-label="<%= t("blocks.editor.move", type: type) %>"><%= icon(:grip) %></button>
+  <% if block.shape == :files %>
+    <div class="pics docs">
+      <% block.files_with_labels.each do |blob, label| %>
+        <span class="doc-row"><span class="doc-tile"><%= blob.filename.extension.upcase.presence || icon(:document) %></span><%= label.presence || blob.filename %></span>
+      <% end %>
+    </div>
+  <% else %>
+    <%= render "blocks/editors/#{block.shape}", block: block, form: form %>
+  <% end %>
+  <button type="button" class="part-remove" aria-label="<%= t("blocks.editor.remove", type: type) %>"><%= icon(:remove) %></button>
+<% end %>

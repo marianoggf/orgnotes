@@ -18,11 +18,12 @@ class MCP::Server
     - Every card you create starts unpublished: only the user you're talking to sees it, until they press "Publicar" on its page in Affari Ferrari. Changes to a published card are seen by everyone at once.
     - Someone else's unpublished cards you don't see, and you can't change them.
     - Every change you make is kept in the card's history, so it can be undone in Affari Ferrari.
-    - Where the chat can show it, the card you create or edit appears in the chat itself: the user can fix its title, its texts and its lists there, and press "Publicar". Only the user can publish: you can't, so don't offer to.
+    - Where the chat can show it, the card you create or edit appears in the chat itself, right above your answer, as its form in the app: the user can change all of it there, and press "Publicar". Only the user can publish: you can't, so don't offer to.
 
     When you finish, or think you have:
-    - Say in a line or two what you did and give the card's link. When the card is unpublished, remind them that it is, and that they can review it (in the chat, where it shows, or at its link) and press "Publicar".
-    - Always end with one to three short follow-up questions, in case they want changes (for example "¿Querés que agregue las fechas de vencimiento?").
+    - Answer in one line, with the card's title as a link to it, whether it's unpublished, and the company: "Tarjeta [Colmenas y miel](link) sin publicar creada en Estancia La Paz." or "Tarjeta [Colmenas y miel](link) actualizada." Don't describe or list what's on the card: the user sees it.
+    - Say more only when there's something that isn't on the card or isn't obvious: something you left out and why, a doubt, a conflict with another card.
+    - End with one short follow-up question, like "¿Querés que cambie algo? También podés cambiarla ahí arriba."
 
     Once the user says it's done:
     - Offer to suggest improvements to the card, and recommend doing that step with a strong model (for example Claude Opus 5.5 at high effort or above), since it means reading and comparing many cards.

@@ -1,0 +1,47 @@
+<%# The card in Claude's chat as its form in the app shows it (decision 77), from the same partials: the top row with
+    when it was saved, the disk and "Publicar", then its kind, its title and its parts, each with its grip, its × and
+    the + above it. The view (mcp/card_view) makes it work there, saving through the connector's tools. Pictures,
+    videos and documents live behind the app's sign-in: their names stand in for them. %>
+<div class="page-top">
+  <a class="back" href="<%= organization_url %>">← <%= topic.organization.name %></a>
+  <div class="history">
+    <span class="saved-at"><%= topic.updated_at.today? ? t("topics.history.saved_at", time: l(topic.updated_at, format: "%H:%M")) : t("topics.history.saved_on", date: l(topic.updated_at.to_date, format: "%-d/%-m")) %><% unless topic.published? %> · <span class="unpublished"><%= t("topics.unpublished") %></span><% end %></span>
+    <form class="button_to"><button class="card-more card-save" type="submit" title="<%= t("topics.history.save") %>" aria-label="<%= t("topics.history.save") %>"><%= icon(:save) %></button></form>
+  </div>
+  <div class="card-publication">
+    <% if publish %>
+      <span class="publish-split">
+        <button class="add-card publish" type="button"><%= t("topics.publication.publish") %></button>
+        <span class="publish-help" tabindex="0" role="button" aria-label="<%= t("topics.publication.help") %>" aria-describedby="publish_tip">
+          <%= icon(:faq) %><span class="publish-tip" id="publish_tip" role="tooltip"><%= t("topics.publication.tip") %></span>
+        </span>
+      </span>
+    <% end %>
+  </div>
+  <div class="card-menu">
+    <button class="card-more card-more-menu" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="<%= t("topics.edit.more") %>"
+      title="<%= t("topics.edit.more") %>"><%= icon(:more) %></button>
+    <div class="me-menu" role="menu" hidden>
+      <a class="me-item" role="menuitem" href="<%= card_url %>"><%= icon(:view) %><%= t("mcp.card_view.open") %></a>
+    </div>
+  </div>
+</div>
+<section class="card section builder">
+  <%= render "topics/kind", topic: topic %>
+  <%= render "topics/title", topic: topic %>
+  <div class="parts" id="blocks">
+    <% topic.blocks.each do |block| %>
+      <%= render "mcp/part", block: block %>
+    <% end %>
+  </div>
+  <%= render "blocks/insert", label: t("topics.edit.add_part"), last: true %>
+  <div class="insert-menu" hidden>
+    <% Assistant::Tools::WRITABLE.each do |type| %>
+      <button type="button" class="type-pick" data-type="<%= type %>"><span class="type-tile"><%= icon(type) %></span><%= t("blocks.types.#{type}") %></button>
+    <% end %>
+  </div>
+  <% Assistant::Tools::WRITABLE.each do |type| %>
+    <template data-part="<%= type %>"><%= render "mcp/part", block: Block.class_for(type).new %></template>
+  <% end %>
+  <template data-saved-note><span class="saved-note" role="status"><%= icon(:check) %></span></template>
+</section>

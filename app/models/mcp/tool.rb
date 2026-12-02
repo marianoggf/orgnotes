@@ -80,11 +80,14 @@ class MCP::Tool
     end
 
     # A card's answer that its view shows (MCP::CardView): the text Claude reads, and in structuredContent, which hosts
-    # give the view and keep from Claude, the card, its page's HTML and, when the user may publish it, the key that
-    # lets the view do it (PublishCard).
+    # give the view and keep from Claude, the card, its form's HTML as the app draws it and, when the user may publish
+    # it, the key that lets the view do it (PublishCard).
     def with_view(text, topic)
       key = topic.signed_id(purpose: :publish) if !topic.published? && topic.creator_id == @user.id
-      html = ApplicationController.render(partial: "topics/card", locals: { topic: topic, fresh: false })
+      html = ApplicationController.render(partial: "mcp/builder", locals: {
+        topic: topic, publish: key.present?, card_url: card_url(topic),
+        organization_url: @base_url + Rails.application.routes.url_helpers.organization_path(topic.organization)
+      })
       { text: text, structuredContent: card_json(topic).merge(html: html, publish_key: key).compact }
     end
 

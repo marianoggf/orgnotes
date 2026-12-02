@@ -1,9 +1,13 @@
 <!DOCTYPE html>
 <%# The card's view in Claude's chat (MCP::CardView, decision 77). The host loads it in a sandbox: everything is inline,
     the app's own stylesheet included, and it talks to the host with JSON-RPC over postMessage. It shows the card as
-    its page does, from the HTML in create_card's or edit_card's answer (topics/_card); its title, texts and list items
-    can be fixed in place and saved (edit_card, one version in the card's history), and its creator can press Publicar
-    (publish_card). Claude is told what changed, so the chat goes on from the card as it is. %>
+    its form in the app does, from the HTML in create_card's or edit_card's answer (mcp/_builder), and works like it:
+    the kind, the title and every part are changed in place, parts are added from the +, removed with the × and
+    dragged by their grip, Enter adds a line and Backspace in an empty one removes it. Like the app, it saves by
+    itself every 10 seconds after a change, when it's hidden or closed, and from the disk: each save is one edit_card,
+    one version in the card's history. Its creator can press Publicar (publish_card). Claude is told what changed, so
+    the chat goes on from the card as it is. %>
+<% words = t("mcp.card_view").merge(saved_auto: t("topics.history.saved_auto"), saved_button: t("topics.history.saved_button"), kind_label: t("topics.kind.label", kind: "%{kind}")) %>
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -13,36 +17,31 @@
 <style>
   html { background: var(--bg); }
   .view { padding: 16px 16px 20px; }
-  .view .page-top { justify-content: flex-end; margin-bottom: 14px; }
-  .view .view-note { margin-right: auto; color: var(--muted); font-size: 13.5px; }
-  .view .view-note.error { color: #b42318; }
-  .view .section { padding: 22px 26px; }
-  .view [contenteditable] { outline: none; border-radius: 8px; margin: -2px -6px; padding: 2px 6px; transition: background .15s, box-shadow .15s; }
-  .view [contenteditable]:hover { background: var(--hover); }
-  .view [contenteditable]:focus { background: var(--surface); box-shadow: 0 0 0 2px var(--h-bg); }
-  .view .card-list li[contenteditable] { margin-left: 0; }
-  .view .add-item { font: inherit; font-size: 13px; color: var(--muted); background: none; border: 0; padding: 4px 0 0; cursor: pointer; }
-  .view .add-item:hover { color: var(--text); }
-  .view .add-card:disabled { opacity: .55; cursor: default; }
+  .view .page-top { margin-bottom: 14px; }
+  .view .view-note { margin: 0 0 12px; color: var(--muted); font-size: 13.5px; }
+  .view .view-note.error { color: #b3261e; }
+  .view .view-note:empty { display: none; }
+  .view .builder { padding: 22px 26px; }
+  .history form[aria-busy="true"] .card-save .t-ico { display: none; }
+  /* The chat is narrower than the app: the note takes its own room instead of floating over the way back. */
+  .view .saved-note { position: static; }
   [hidden] { display: none !important; }
 </style>
 </head>
 <body>
-<main class="company show view">
-  <div class="page-top">
-    <span class="view-note" id="note"><%= t("mcp.card_view.waiting") %></span>
-    <button class="add-card" id="open" type="button" hidden><%= t("mcp.card_view.open") %></button>
-    <button class="add-card" id="save" type="button" hidden><%= t("mcp.card_view.save") %></button>
-    <button class="add-card publish" id="publish" type="button" hidden><%= t("mcp.card_view.publish") %></button>
-  </div>
-  <div id="card"></div>
+<main class="company view">
+  <p class="view-note" id="note"><%= t("mcp.card_view.waiting") %></p>
+  <div id="app"></div>
 </main>
-<script type="application/json" id="words"><%= raw json_escape(t("mcp.card_view").to_json) %></script>
+<script type="application/json" id="words"><%= raw json_escape(words.to_json) %></script>
 <script>
 (() => {
   const words = JSON.parse(document.getElementById("words").textContent)
-  const $ = (id) => document.getElementById(id)
-  let card = null, nextId = 1
+  const app = document.getElementById("app")
+  const note = document.getElementById("note")
+  const $ = (selector, root = app) => root.querySelector(selector)
+  const $$ = (selector, root = app) => [ ...root.querySelectorAll(selector) ]
+  let card = null, kind = null, edited = false, saving = null, nextId = 1, added = 0
   const pending = new Map()
 
   // JSON-RPC with the host, over postMessage.
@@ -58,7 +57,7 @@
   window.addEventListener("error", (event) => report(event.message))
   window.addEventListener("unhandledrejection", (event) => report(event.reason?.message || event.reason))
 
-  window.addEventListener("message", ({ source, data }) => {
+  window.addEventListener("message", async ({ source, data }) => {
     if (source !== window.parent || !data || data.jsonrpc !== "2.0") return
     if (!data.method && pending.has(data.id)) {
       const { resolve, reject } = pending.get(data.id)
@@ -67,174 +66,359 @@
     } else if (data.method === "ui/notifications/tool-result") {
       show(data.params)
     } else if (data.method === "ui/resource-teardown" && data.id !== undefined) {
+      await save()
       window.parent.postMessage({ jsonrpc: "2.0", id: data.id, result: {} }, "*")
     }
   })
 
   const say = (text, error = false) => {
-    $("note").textContent = text
-    $("note").className = error ? "view-note error" : "view-note"
+    note.textContent = text
+    note.className = error ? "view-note error" : "view-note"
   }
 
-  // A tool's answer: the card, its page's HTML and, when it's the user's to publish, the key, in structuredContent.
+  // A tool's answer: the card, its form's HTML and, when it's the user's to publish, the key, in structuredContent.
   const show = (result) => {
     if (result?.structuredContent?.card_id) {
       card = result.structuredContent
-      render()
+      kind = card.kind
+      app.innerHTML = card.html
+      say("")
     } else if (!card) {
       say(result?.content?.[0]?.text || "", true)
     }
   }
 
-  const render = () => {
-    $("card").innerHTML = card.html
-    say("")
-    $("open").hidden = false
-    $("save").hidden = true
-    $("publish").hidden = !card.publish_key
-    editable($("card").querySelector(".show-title h2"), "title")
-    card.blocks.forEach((block) => {
-      const part = $("card").querySelector(`[data-block-id="${block.block_id}"]`)
-      if (!part) return
-      if (block.type === "text") editable(part.querySelector(".notes"), "text")
-      if (block.type === "list") list(part)
-      if (block.type === "picture" || block.type === "video") files(part, block)
-    })
+  // ——— Reading the form: each part's content as the connector writes it, or null when it's empty.
+  const fields = (line) => $$("input:not([type=hidden]):not([type=checkbox])", line).map((input) => input.value.trim())
+  const lines = (part) => $$(":scope > .lines > .line", part)
+
+  const read = (part) => {
+    switch (part.dataset.shape) {
+      case "text": {
+        const text = $("textarea", part).value.trim()
+        return text ? { text } : null
+      }
+      case "items": {
+        const items = lines(part).map((line) => fields(line)[0]).filter(Boolean)
+        return items.length ? { items } : null
+      }
+      case "todos": {
+        const todos = lines(part).map((line) => ({ text: fields(line)[0], done: $("input[type=checkbox]", line).checked })).filter((todo) => todo.text)
+        return todos.length ? { todos } : null
+      }
+      case "rows": {
+        const rows = lines(part).map((line) => { const [ first = "", second = "" ] = fields(line); return { first, second } }).filter((row) => row.first || row.second)
+        return rows.length ? { rows } : null
+      }
+      default: return { files: true }
+    }
   }
 
-  const editable = (node, kind) => {
-    if (!node) return
-    node.contentEditable = "plaintext-only"
-    node.spellcheck = true
-    node.addEventListener("input", changed)
-    node.addEventListener("keydown", (event) => {
-      if (event.key !== "Enter" || event.shiftKey) return
-      if (kind === "title") { event.preventDefault(); node.blur() }
-      if (kind === "item") { event.preventDefault(); item(node.parentElement, node).focus() }
-    })
+  const same = (content, block) => {
+    const { type, block_id, files, ...was } = block
+    const tidy = (value) => JSON.stringify(value, (key, field) => typeof field === "string" ? field.trim() : field)
+    return tidy(content) === tidy(content.todos ? { todos: was.todos.map(({ text, done }) => ({ text, done })) }
+      : content.rows ? { rows: was.rows.map(({ first, second }) => ({ first, second })) } : was)
   }
 
-  // A list's items, each fixed in place, and one more with "+ Agregar" (or Enter at the end of one).
-  const item = (ul, after) => {
-    const li = document.createElement("li")
-    after ? after.after(li) : ul.append(li)
-    editable(li, "item")
-    return li
-  }
-
-  const list = (part) => {
-    const ul = part.querySelector(".card-list")
-    ul.querySelectorAll("li").forEach((li) => editable(li, "item"))
-    const add = Object.assign(document.createElement("button"), { type: "button", className: "add-item", textContent: `+ ${words.add_item}` })
-    add.addEventListener("click", () => { item(ul).focus(); changed() })
-    part.append(add)
-  }
-
-  // Pictures and videos live behind the app's sign-in, which this sandbox can't reach: their names stand in for them.
-  const files = (part, block) => {
-    const ul = Object.assign(document.createElement("ul"), { className: "card-list" })
-    block.files.forEach((name) => ul.append(Object.assign(document.createElement("li"), { textContent: name })))
-    part.replaceChildren(ul)
-  }
-
-  const text = (node) => node.innerText.replace(/\n$/, "")
-
+  // What changed since the last save, as edit_card's arguments: the title, the kind, and the parts removed,
+  // rewritten, moved (all the kept ones, in their new order) and added (each before the kept part that follows it).
   const changes = () => {
+    const parts = $$("#blocks > .part").map((part) => ({ part, id: Number(part.dataset.blockId) || null, content: read(part) }))
+    const saved = new Map(card.blocks.map((block) => [ block.block_id, block ]))
+    const kept = parts.filter((entry) => entry.id && saved.has(entry.id) && entry.content)
+    const keptIds = new Set(kept.map((entry) => entry.id))
     const list = []
-    card.blocks.forEach((block) => {
-      const part = $("card").querySelector(`[data-block-id="${block.block_id}"]`)
-      if (block.type === "text") {
-        const value = text(part.querySelector(".notes")).trim()
-        if (value !== block.text) list.push(value ? { action: "replace", block_id: block.block_id, text: value } : { action: "remove", block_id: block.block_id })
-      }
-      if (block.type === "list") {
-        const items = [ ...part.querySelectorAll(".card-list li") ].map((li) => text(li).trim()).filter(Boolean)
-        if (JSON.stringify(items) !== JSON.stringify(block.items)) {
-          list.push(items.length ? { action: "replace", block_id: block.block_id, items } : { action: "remove", block_id: block.block_id })
-        }
-      }
+    card.blocks.forEach((block) => { if (!keptIds.has(block.block_id)) list.push({ action: "remove", block_id: block.block_id }) })
+    kept.forEach(({ part, id, content }) => {
+      if (part.dataset.shape !== "files" && !same(content, saved.get(id))) list.push({ action: "replace", block_id: id, ...content })
     })
-    return list
+    if (kept.map((entry) => entry.id).join() !== card.blocks.map((block) => block.block_id).filter((id) => keptIds.has(id)).join()) {
+      kept.forEach(({ id }) => list.push({ action: "move", block_id: id }))
+    }
+    parts.forEach((entry, index) => {
+      if (!entry.content || kept.includes(entry)) return
+      const next = parts.slice(index + 1).find((other) => kept.includes(other))
+      list.push({ action: "add", type: entry.part.dataset.type, ...entry.content, ...(next ? { before: next.id } : {}) })
+    })
+    const args = { card_id: card.card_id, changes: list }
+    const title = $(".card-name").value.trim()
+    if (title && title !== card.title) args.title = title
+    if (kind !== card.kind) args.kind = kind
+    return { args, parts: parts.filter((entry) => entry.content), empty: parts.filter((entry) => !entry.content) }
   }
 
-  const newTitle = () => {
-    const value = text($("card").querySelector(".show-title h2")).trim()
-    return value && value !== card.title ? value : null
+  // ——— Saving, as the app's form does: every 10 seconds after a change, when hidden or closed, and from the disk.
+  // Each save is one edit_card: one version in the card's history.
+  const save = (button = false) => {
+    if (saving) return saving.then(() => edited && save(button))
+    if (!card || !edited) return Promise.resolve()
+    const { args, parts, empty } = changes()
+    edited = false
+    if (!args.changes.length && !args.title && !args.kind) return Promise.resolve()
+    const form = $(".history form")
+    form.setAttribute("aria-busy", "true")
+    saving = request("tools/call", { name: "edit_card", arguments: args }).then((result) => {
+      if (result.isError) throw new Error(result.content?.[0]?.text)
+      const now = result.structuredContent
+      parts.forEach((entry, index) => { if (now.blocks[index]) entry.part.dataset.blockId = now.blocks[index].block_id })
+      empty.forEach((entry) => delete entry.part.dataset.blockId)
+      card = { ...now, publish_key: card.publish_key && now.publish_key }
+      savedAt(now.html)
+      savedNote(button ? words.saved_button : words.saved_auto)
+      say("")
+      const { html, publish_key, ...seen } = card
+      tellClaude(`The user changed the card in its view in the chat. It is now: ${JSON.stringify(seen)}`)
+    }).catch((failure) => {
+      edited = true
+      report(failure.message)
+      say(words.failed, true)
+    }).finally(() => {
+      form.removeAttribute("aria-busy")
+      saving = null
+    })
+    return saving
   }
 
-  function changed() {
-    $("save").hidden = !(newTitle() || changes().length)
-    $("save").disabled = false
-    say("")
+  // "Guardada 16:24 · Borrador", as the server now says it.
+  const savedAt = (html) => {
+    const fresh = document.createElement("template")
+    fresh.innerHTML = html
+    $(".saved-at").replaceWith($(".saved-at", fresh.content))
   }
+
+  const savedNote = (text) => {
+    $(".history .saved-note")?.remove()
+    const span = $("[data-saved-note]").content.firstElementChild.cloneNode(true)
+    span.append(text)
+    span.addEventListener("animationend", () => span.remove())
+    $(".history").prepend(span)
+  }
+
+  setInterval(() => save(), 10_000)
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") save() })
+  app.addEventListener("input", () => { edited = true })
+  app.addEventListener("change", () => { edited = true })
+  const changed = () => { edited = true }
 
   // Tells Claude what the user did here, for the rest of the chat.
   const tellClaude = (text) => request("ui/update-model-context", { content: [ { type: "text", text } ] }).catch(() => {})
 
-  const call = async (name, args, busy, button) => {
+  const open = (url) => request("ui/open-link", { url }).catch(() => {})
+
+  // ——— The form's buttons and menus.
+  app.addEventListener("submit", (event) => {
+    event.preventDefault()
+    if (event.target.closest(".history")) { edited = true; save(true) }
+  })
+
+  const menus = () => $$(".me-menu, .insert-menu")
+  const closeMenus = (except) => {
+    menus().forEach((menu) => { if (menu !== except) menu.hidden = true })
+    $$("[aria-expanded=true]").forEach((button) => { if (button.nextElementSibling !== except) button.setAttribute("aria-expanded", "false") })
+    $$(".part-insert.open").forEach((insert) => insert.classList.remove("open"))
+  }
+  const toggle = (button, menu) => {
+    const opening = menu.hidden
+    closeMenus(menu)
+    menu.hidden = !opening
+    button.setAttribute("aria-expanded", String(opening))
+    return opening
+  }
+
+  let insertAt = null
+  app.addEventListener("click", async (event) => {
+    const target = event.target
+    const link = target.closest("a[href]")
+    if (link) { event.preventDefault(); closeMenus(); return open(link.href) }
+
+    if (target.closest(".card-more-menu")) return toggle(target.closest("button"), $(".card-menu .me-menu"))
+    if (target.closest(".kind-button")) return toggle(target.closest("button"), $(".kind-menu"))
+    const option = target.closest(".kind-option")
+    if (option) { event.preventDefault(); closeMenus(); return pickKind(option) }
+
+    const plus = target.closest(".part-insert-btn")
+    if (plus) {
+      const menu = $(".insert-menu")
+      if (!toggle(plus, menu)) return
+      insertAt = plus.closest(".part")
+      plus.parentElement.classList.add("open")
+      menu.style.top = `${plus.getBoundingClientRect().bottom - $(".builder").getBoundingClientRect().top + 6}px`
+      return sendHeight()
+    }
+    const pick = target.closest(".type-pick")
+    if (pick) { closeMenus(); return addPart(pick.dataset.type, insertAt) }
+
+    const remove = target.closest(".part-remove")
+    if (remove) { remove.closest(".part").remove(); return changed() }
+
+    const publish = target.closest(".add-card.publish")
+    if (publish) return publishCard(publish)
+
+    if (!target.closest(".me-menu, .insert-menu")) closeMenus()
+  })
+
+  document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeMenus() })
+
+  // The kind: the pill takes the one picked, its colour and what it says on hover.
+  const pickKind = (option) => {
+    const pill = $(".kind-button")
+    const name = [ ...option.childNodes ].find((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim()).textContent.trim()
+    pill.style.setProperty("--kind", option.style.getPropertyValue("--kind"))
+    pill.firstChild.textContent = name
+    pill.setAttribute("aria-label", words.kind_label.replace("%{kind}", name))
+    pill.querySelector(".kind-tip")?.replaceWith(option.querySelector(".kind-tip").cloneNode(true))
+    $$(".kind-option").forEach((other) => other.setAttribute("aria-checked", String(other === option)))
+    kind = name
+    changed()
+  }
+
+  // A new part of the type picked, before the part whose + was clicked, or at the end.
+  const addPart = (type, before) => {
+    const part = $(`template[data-part="${type}"]`).content.firstElementChild.cloneNode(true)
+    $("#blocks").insertBefore(part, before)
+    ;($("textarea", part) || firstField(part.querySelector(".line")))?.focus()
+    changed()
+  }
+
+  // ——— Lines: Enter adds the next one, Backspace in an empty one removes it, a person's initials follow their name.
+  const firstField = (line) => line?.querySelector("input:not([type=checkbox]):not([type=hidden])")
+
+  app.addEventListener("keydown", (event) => {
+    if (event.target.matches(".card-name") && event.key === "Enter") { event.preventDefault(); return event.target.blur() }
+    const line = event.target.closest(".line")
+    if (!line || event.target.type === "checkbox") return
+    const part = line.closest(".part")
+    if (event.key === "Enter") {
+      event.preventDefault()
+      const template = $(":scope > template", part)
+      line.insertAdjacentHTML("afterend", template.innerHTML.replaceAll("INDEX", `new${added++}`))
+      firstField(line.nextElementSibling).focus()
+      changed()
+    }
+    const first = firstField(line)
+    if (event.key === "Backspace" && event.target === first && !first.value && lines(part).length > 1) {
+      event.preventDefault()
+      const next = line.previousElementSibling || line.nextElementSibling
+      line.remove()
+      firstField(next).focus()
+      changed()
+    }
+  })
+
+  app.addEventListener("input", (event) => {
+    const avatar = event.target.closest(".line")?.querySelector(".line-av")
+    if (avatar && event.target === avatar.nextElementSibling) {
+      avatar.textContent = event.target.value.replace(/&/g, "").split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0]).join("").toUpperCase()
+    }
+  })
+
+  // ——— Parts drag into a new order by their grip, and ↑ ↓ on a grip move its part.
+  const slide = (change) => {
+    const before = new Map($$("#blocks > .part").map((part) => [ part, part.getBoundingClientRect().top ]))
+    change()
+    for (const [ part, top ] of before) {
+      if (part.classList.contains("dragging")) continue
+      part.style.transition = "none"
+      part.style.transform = ""
+      const dy = top - part.getBoundingClientRect().top
+      if (dy) { part.style.transform = `translateY(${dy}px)`; part.getBoundingClientRect() }
+      part.style.transition = ""
+      part.style.transform = ""
+    }
+  }
+
+  app.addEventListener("pointerdown", (event) => {
+    const grip = event.target.closest(".part-grip")
+    if (!grip || event.button) return
+    event.preventDefault()
+    const part = grip.closest(".part"), list = part.parentElement
+    const start = [ ...list.children ].indexOf(part)
+    const grab = event.clientY - part.getBoundingClientRect().top
+    let shift = 0
+    part.classList.add("dragging")
+    document.documentElement.classList.add("dragging-part")
+    const move = (moved) => {
+      const next = [ ...list.children ].find((other) => {
+        if (other === part) return false
+        const box = other.getBoundingClientRect()
+        return moved.clientY < box.top + box.height / 2
+      }) || null
+      if (next !== part.nextElementSibling) slide(() => list.insertBefore(part, next))
+      const natural = part.getBoundingClientRect().top - shift
+      shift = moved.clientY - grab - natural
+      part.style.transform = `translateY(${shift}px)`
+    }
+    const end = () => {
+      removeEventListener("pointermove", move)
+      removeEventListener("pointerup", end)
+      removeEventListener("pointercancel", end)
+      part.classList.remove("dragging")
+      document.documentElement.classList.remove("dragging-part")
+      part.style.transform = ""
+      if ([ ...list.children ].indexOf(part) !== start) changed()
+    }
+    addEventListener("pointermove", move)
+    addEventListener("pointerup", end)
+    addEventListener("pointercancel", end)
+  })
+
+  app.addEventListener("keydown", (event) => {
+    const grip = event.target.closest(".part-grip")
+    if (!grip || (event.key !== "ArrowUp" && event.key !== "ArrowDown")) return
+    event.preventDefault()
+    const part = grip.closest(".part")
+    const other = event.key === "ArrowUp" ? part.previousElementSibling : part.nextElementSibling
+    if (!other) return
+    slide(() => part.parentElement.insertBefore(part, event.key === "ArrowUp" ? other : other.nextElementSibling))
+    grip.focus()
+    changed()
+  })
+
+  // ——— Publicar: what's still unsaved goes in first, then everyone sees the card.
+  const publishCard = async (button) => {
     button.disabled = true
-    say(busy)
+    edited = true
+    await save()
     try {
-      const result = await request("tools/call", { name, arguments: args })
+      const result = await request("tools/call", { name: "publish_card", arguments: { publish_key: card.publish_key } })
       if (result.isError) throw new Error(result.content?.[0]?.text)
-      show(result)
-      button.disabled = false
-      return true
+      card = { ...result.structuredContent, publish_key: null }
+      $(".card-publication").replaceChildren()
+      savedAt(card.html)
+      savedNote(words.published)
+      say("")
+      tellClaude(`The user pressed "Publicar" in the card's view: everyone sees "${card.title}" now.`)
     } catch (failure) {
       button.disabled = false
       report(failure.message)
       say(words.failed, true)
-      return false
     }
   }
 
-  $("save").addEventListener("click", async () => {
-    const args = { card_id: card.card_id, changes: changes() }
-    if (newTitle()) args.title = newTitle()
-    if (await call("edit_card", args, words.saving, $("save"))) {
-      say(words.saved)
-      const { html, publish_key, ...seen } = card
-      tellClaude(`The user changed the card in its view in the chat. It is now: ${JSON.stringify(seen)}`)
-    }
-  })
-
-  $("publish").addEventListener("click", async () => {
-    if (await call("publish_card", { publish_key: card.publish_key }, words.publishing, $("publish"))) {
-      say(words.published)
-      tellClaude(`The user pressed "Publicar" in the card's view: everyone sees "${card.title}" now.`)
-    }
-  })
-
-  $("open").addEventListener("click", () => request("ui/open-link", { url: card.url }).catch(() => {}))
-
-  // A document's link points into the app: it opens there, in the browser.
-  $("card").addEventListener("click", (event) => {
-    const link = event.target.closest("a[href]")
-    if (!link) return
-    event.preventDefault()
-    request("ui/open-link", { url: new URL(link.getAttribute("href"), card.url).href }).catch(() => {})
-  })
-
-  // The host sizes the frame to the card: its height, measured as the content's own, so it doesn't feed on the frame's.
+  // The host sizes the frame to the card: its height, measured as the content's own so it doesn't feed on the
+  // frame's, and down to the bottom of an open menu.
   let lastHeight = 0
   const sendHeight = () => requestAnimationFrame(() => {
     const html = document.documentElement
     html.style.height = "fit-content"
-    const height = Math.ceil(html.getBoundingClientRect().height)
+    let height = Math.ceil(html.getBoundingClientRect().height)
     html.style.height = ""
+    menus().filter((menu) => !menu.hidden).forEach((menu) => { height = Math.max(height, Math.ceil(menu.getBoundingClientRect().bottom + 16)) })
     if (height !== lastHeight) notify("ui/notifications/size-changed", { height: lastHeight = height })
   })
 
   request("ui/initialize", {
     protocolVersion: "2026-01-26",
     appCapabilities: { availableDisplayModes: [ "inline" ] },
-    appInfo: { name: "affari-ferrari-card", version: "2" }
+    appInfo: { name: "affari-ferrari-card", version: "3" }
   }).then(() => {
     notify("ui/notifications/initialized", {})
     sendHeight()
     const observer = new ResizeObserver(sendHeight)
     observer.observe(document.documentElement)
     observer.observe(document.body)
+    new MutationObserver(sendHeight).observe(app, { subtree: true, childList: true, attributes: true, attributeFilter: [ "hidden" ] })
   })
 })()
 </script>
