@@ -71,6 +71,11 @@
   })
   const notify = (method, params) => window.parent.postMessage({ jsonrpc: "2.0", method, params }, "*")
 
+  // What goes wrong in here ends up in the host's log, where a developer can see it.
+  const report = (data) => notify("notifications/message", { level: "error", logger: "affari-ferrari-card", data: String(data) })
+  window.addEventListener("error", (event) => report(event.message))
+  window.addEventListener("unhandledrejection", (event) => report(event.reason?.message || event.reason))
+
   window.addEventListener("message", ({ source, data }) => {
     if (source !== window.parent || !data || data.jsonrpc !== "2.0") return
     if (!data.method && pending.has(data.id)) {
