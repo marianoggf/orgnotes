@@ -1950,7 +1950,13 @@ The comparison is in `docs/hosting.html`.
   desde este repo de Rails"). It's edited here, in `claude_plugin/`, and a workflow copies that folder there on every
   push to main. Only the skill and the connector's address live in it, never company data: how Claude reads, writes
   and answers stays in the app's instructions and tools, changed with each deploy. Anyone can install it, and gets as
-  far as the Google sign-in. On a developer's machine, `/affari-ferrari-local` is a skill uploaded by hand.
+  far as the Google sign-in. The developer installs a second plugin from the same marketplace, `affari-ferrari-local`,
+  the same way: it brings only the skill `/affari-ferrari-local`, which uses the local connector (`affari-ferrari-local`,
+  added to Claude Desktop's config, since only a connector running on the machine reaches its `localhost`), while
+  `/affari-ferrari` always uses production. > "Si escribo "Affari Ferrari" solo o "/affari-ferrari", entonces es
+  prod, Si escribo "Affari Ferrari loca[l]" solo o "/affari-ferrari-local", entonces es local". Asking on every chat
+  which one to use, or exposing the local app through a tunnel so one plugin could hold both, were set aside (> "No, es
+  un overkill"). The family sees the local plugin in the marketplace, but without the local connector it does nothing.
 - **The page is one ERB template** (`app/views/mcp/card_view.html.erb`) that talks JSON-RPC over postMessage by hand,
   no SDK, so no Node. Its greeting is `ui/initialize` with `appInfo`, and it reports its height only after
   `ui/notifications/initialized`: with `clientInfo`, as an early example in the spec had it, Claude Desktop showed
