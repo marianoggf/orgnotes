@@ -4,7 +4,9 @@
     ("Shared capsule", decision 73). The frequent questions' own page has none. %>
 <div class="me" data-controller="menu modal" data-action="keydown.esc@document->menu#close click@document->menu#closeOutside">
   <% if (faq = local_assigns[:faq]) %>
-    <%= link_to icon(:faq), faq_path(anchor: faq), class: "me-faq", title: t("me.faq"), aria: { label: t("me.faq") } %>
+    <%= link_to faq_path(anchor: faq), class: "me-faq", aria: { label: t("me.faq") } do %>
+      <%= icon(:faq) %><span class="me-faq-tip" aria-hidden="true"><%= t("me.faq") %></span>
+    <% end %>
   <% end %>
   <button class="me-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="<%= Current.user.name %>"
     data-menu-target="button" data-action="menu#toggle">

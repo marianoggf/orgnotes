@@ -328,6 +328,17 @@ body:has(.landscape[data-sky="night"]) .greeting { color: #eef1fb; text-shadow: 
 .me-faq:hover { background: var(--hover); }
 .me-faq:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 2px; }
 .me-faq .t-ico { width: 18px; height: 18px; }
+/* Its name in the app's dark tooltip, under it, after a moment on it. Its right edge lines up with the capsule's,
+   so it stays inside the page at the top right corner; the arrow points at the ?. */
+.me-faq { position: relative; }
+.me-faq-tip {
+  position: absolute; z-index: 70; top: calc(100% + 10px); right: -35px; width: max-content; padding: 7px 11px;
+  border-radius: 10px; background: var(--text); color: var(--surface); font-size: 13px; line-height: 1.4;
+  box-shadow: var(--shadow); pointer-events: none; visibility: hidden; opacity: 0; transition: opacity .12s, visibility .12s;
+}
+.me-faq-tip::after { content: ""; position: absolute; right: 44px; bottom: 100%; border: 6px solid transparent;
+  border-bottom-color: var(--text); }
+.me-faq:is(:hover, :focus-visible) > .me-faq-tip { visibility: visible; opacity: 1; transition-delay: .35s; }
 .me-av.has-image { background: var(--img) center / cover; color: transparent; }
 .me-av-lg { width: 40px; height: 40px; font-size: 14px; }
 /* Under the avatar, right edges lined up. */
