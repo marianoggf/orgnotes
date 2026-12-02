@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<%# The card's view in Claude's chat (MCP::CardView, decision 77). The host loads it in a sandbox: everything is inline,
+    and it talks to the host with JSON-RPC over postMessage. It shows the card from create_card's or edit_card's answer;
+    its title, texts and lists can be fixed and saved (edit_card, one version in the card's history), and its creator
+    can press Publicar (publish_card). Claude is told what changed, so the chat goes on from the card as it is. %>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= t("mcp.card_view.title") %></title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: var(--color-background-primary, #ffffff);
+    --soft: var(--color-background-secondary, #f6f6f4);
+    --ink: var(--color-text-primary, #1f1f1d);
+    --quiet: var(--color-text-secondary, #6b6b66);
+    --line: var(--color-border-tertiary, #e6e5e0);
+    --focus: var(--color-ring-primary, #2f5aa8);
+    --accent: #2f5aa8;
+    --accent-soft: #e2ebfa;
+    --danger: var(--color-text-danger, #b42318);
+    --radius: var(--border-radius-md, 8px);
+    --font: var(--font-sans, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 var(--font); }
+  main { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .top { display: flex; align-items: center; gap: 8px; color: var(--quiet); font-size: 12.5px; }
+  .pill { border-radius: 999px; padding: 1px 8px; background: var(--soft); }
+  .pill.published { background: var(--accent-soft); color: var(--accent); }
+  textarea, input { width: 100%; font: inherit; color: inherit; background: transparent; border: 1px solid transparent;
+    border-radius: var(--radius); padding: 4px 6px; margin: 0 -6px; resize: none; }
+  textarea:hover, input:hover { border-color: var(--line); }
+  textarea:focus, input:focus { outline: none; border-color: var(--focus); }
+  .title { font-size: 18px; font-weight: 600; line-height: 1.3; overflow: hidden; }
+  .block { display: flex; flex-direction: column; gap: 2px; }
+  .label { color: var(--quiet); font-size: 12px; }
+  ul { margin: 0; padding-left: 18px; }
+  ul.todos { list-style: none; padding-left: 0; }
+  .add { align-self: flex-start; }
+  .readonly li, .readonly p { margin: 2px 0; }
+  .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; padding-top: 4px; }
+  .note { margin-right: auto; color: var(--quiet); font-size: 12.5px; }
+  .note.error { color: var(--danger); }
+  button { font: inherit; font-size: 13px; border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+    border-radius: var(--radius); padding: 5px 12px; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.link { border: 0; padding: 2px 0; color: var(--quiet); background: none; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main id="card">
+  <p class="note" id="waiting"><%= t("mcp.card_view.waiting") %></p>
+</main>
+<script type="application/json" id="words"><%= raw json_escape(t("mcp.card_view").merge(types: t("blocks.types")).to_json) %></script>
+<script>
+(() => {
+  const words = JSON.parse(document.getElementById("words").textContent)
+  const root = document.getElementById("card")
+  let card = null, publishKey = null, nextId = 1
+  const pending = new Map()
+
+  // JSON-RPC with the host, over postMessage.
+  const request = (method, params) => new Promise((resolve, reject) => {
+    const id = nextId++
+    pending.set(id, { resolve, reject })
+    window.parent.postMessage({ jsonrpc: "2.0", id, method, params }, "*")
+  })
+  const notify = (method, params) => window.parent.postMessage({ jsonrpc: "2.0", method, params }, "*")
+
+  window.addEventListener("message", ({ source, data }) => {
+    if (source !== window.parent || !data || data.jsonrpc !== "2.0") return
+    if (!data.method && pending.has(data.id)) {
+      const { resolve, reject } = pending.get(data.id)
+      pending.delete(data.id)
+      data.error ? reject(new Error(data.error.message)) : resolve(data.result)
+    } else if (data.method === "ui/notifications/tool-result") {
+      show(data.params)
+    } else if (data.method === "ui/notifications/host-context-changed") {
+      adopt(data.params)
+    } else if (data.method === "ui/resource-teardown" && data.id !== undefined) {
+      window.parent.postMessage({ jsonrpc: "2.0", id: data.id, result: {} }, "*")
+    }
+  })
+
+  // The host's colours and fonts, where it gives them.
+  const adopt = (context = {}) => {
+    if (context.theme) document.documentElement.style.colorScheme = context.theme
+    Object.entries(context.styles?.variables || {}).forEach(([name, value]) => value && document.documentElement.style.setProperty(name, value))
+    if (context.styles?.css?.fonts) document.head.insertAdjacentHTML("beforeend", `<style>${context.styles.css.fonts}</style>`)
+  }
+
+  // A tool's answer: the card in structuredContent, and the key to publish it in _meta when it's the user's to publish.
+  const show = (result) => {
+    if (result?.structuredContent?.card_id) {
+      card = result.structuredContent
+      publishKey = result._meta?.publish_key || null
+      render()
+    } else if (!card) {
+      root.replaceChildren(element("p", { className: "note error", textContent: result?.content?.[0]?.text || "" }))
+    }
+  }
+
+  const element = (tag, properties = {}, children = []) => {
+    const node = Object.assign(document.createElement(tag), properties)
+    node.append(...children)
+    return node
+  }
+
+  const grow = (area) => { area.style.height = "auto"; area.style.height = `${area.scrollHeight}px` }
+
+  const field = (value, className, onInput) => {
+    const area = element("textarea", { value, className, rows: 1 })
+    area.addEventListener("input", () => { grow(area); onInput(area.value); dirty() })
+    requestAnimationFrame(() => grow(area))
+    return area
+  }
+
+  // Draft values for what can be edited: the title, and each text's and list's content, by block_id.
+  let draft = {}
+
+  const render = () => {
+    draft = { title: card.title, blocks: {} }
+    const top = element("div", { className: "top" }, [
+      element("span", { textContent: card.organization }),
+      element("span", { textContent: "·" }),
+      element("span", { textContent: card.kind }),
+      element("span", { className: card.published ? "pill published" : "pill", textContent: card.published ? words.published : words.unpublished })
+    ])
+    const blocks = card.blocks.map(block)
+    const note = element("span", { className: "note", id: "note" })
+    const open = element("button", { className: "link", textContent: words.open })
+    open.addEventListener("click", () => request("ui/open-link", { url: card.url }).catch(() => {}))
+    const save = element("button", { id: "save", textContent: words.save, disabled: true })
+    save.addEventListener("click", saveCard)
+    const publish = element("button", { id: "publish", className: "primary", textContent: words.publish, hidden: !publishKey })
+    publish.addEventListener("click", publishCard)
+    root.replaceChildren(top, field(card.title, "title", (value) => { draft.title = value }), ...blocks,
+      element("div", { className: "actions" }, [ note, open, save, publish ]))
+  }
+
+  const block = (block) => {
+    const label = element("span", { className: "label", textContent: words.types[block.type] || block.type })
+    if (block.type === "text") {
+      draft.blocks[block.block_id] = block.text
+      return element("div", { className: "block" }, [ field(block.text, "", (value) => { draft.blocks[block.block_id] = value }) ])
+    }
+    if (block.type === "list") {
+      const items = draft.blocks[block.block_id] = [ ...block.items ]
+      const list = element("ul")
+      const item = (index) => {
+        const input = element("input", { value: items[index] })
+        input.addEventListener("input", () => { items[index] = input.value; dirty() })
+        list.append(element("li", {}, [ input ]))
+        return input
+      }
+      items.forEach((_, index) => item(index))
+      const add = element("button", { className: "link add", textContent: `+ ${words.add_item}` })
+      add.addEventListener("click", () => { items.push(""); item(items.length - 1).focus(); dirty() })
+      return element("div", { className: "block" }, [ label, list, add ])
+    }
+    return element("div", { className: "block readonly" }, [ label, ...lines(block) ])
+  }
+
+  // What can't be edited here, as plain lines.
+  const lines = (block) => {
+    const rows = block.todos?.map((todo) => `${todo.done ? "☑" : "☐"} ${todo.text}`) ||
+      block.rows?.map((row) => [ row.first, row.second ].filter(Boolean).join(" — ")) ||
+      block.items || block.files || []
+    return [ element("ul", { className: block.todos ? "todos" : "" }, rows.map((text) => element("li", { textContent: text }))) ]
+  }
+
+  const changes = () => {
+    const list = []
+    card.blocks.forEach((block) => {
+      const value = draft.blocks[block.block_id]
+      if (block.type === "text" && value !== block.text) {
+        list.push(value.trim() ? { action: "replace", block_id: block.block_id, text: value } : { action: "remove", block_id: block.block_id })
+      }
+      if (block.type === "list") {
+        const items = value.map((item) => item.trim()).filter(Boolean)
+        if (JSON.stringify(items) !== JSON.stringify(block.items)) {
+          list.push(items.length ? { action: "replace", block_id: block.block_id, items } : { action: "remove", block_id: block.block_id })
+        }
+      }
+    })
+    return list
+  }
+
+  const titleChanged = () => draft.title.trim() && draft.title.trim() !== card.title
+
+  const dirty = () => {
+    document.getElementById("save").disabled = !(titleChanged() || changes().length)
+    say("")
+  }
+
+  const say = (text, error = false) => {
+    const note = document.getElementById("note")
+    note.textContent = text
+    note.className = error ? "note error" : "note"
+  }
+
+  // Tells Claude what the user did here, for the rest of the chat.
+  const tellClaude = (text) => request("ui/update-model-context", { content: [ { type: "text", text } ] }).catch(() => {})
+
+  const call = async (name, args, busy, button) => {
+    button.disabled = true
+    say(busy)
+    try {
+      const result = await request("tools/call", { name, arguments: args })
+      if (result.isError) throw new Error(result.content?.[0]?.text)
+      show(result)
+      return true
+    } catch (failure) {
+      button.disabled = false
+      console.error(failure)
+      say(words.failed, true)
+      return false
+    }
+  }
+
+  async function saveCard() {
+    const args = { card_id: card.card_id, changes: changes() }
+    if (titleChanged()) args.title = draft.title.trim()
+    if (await call("edit_card", args, words.saving, this)) {
+      say(words.saved)
+      tellClaude(`The user changed the card in its view in the chat. It is now: ${JSON.stringify(card)}`)
+    }
+  }
+
+  async function publishCard() {
+    if (await call("publish_card", { publish_key: publishKey }, words.publishing, this)) {
+      tellClaude(`The user pressed "Publicar" in the card's view: everyone sees "${card.title}" now.`)
+    }
+  }
+
+  // The host sizes the frame to the card.
+  new ResizeObserver(() => notify("ui/notifications/size-changed", {
+    width: document.documentElement.scrollWidth, height: document.documentElement.scrollHeight
+  })).observe(document.documentElement)
+
+  request("ui/initialize", {
+    protocolVersion: "2026-01-26",
+    appCapabilities: { availableDisplayModes: [ "inline" ] },
+    clientInfo: { name: "affari-ferrari-card", version: "1" }
+  }).then((result) => {
+    adopt(result?.hostContext)
+    notify("ui/notifications/initialized", {})
+  })
+})()
+</script>
+</body>
+</html>

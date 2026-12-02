@@ -25,7 +25,7 @@ class MCP::ServerTest < ActiveSupport::TestCase
 
   test "an initialize asking for a version it doesn't know gets the newest, and an unknown method or tool is an error" do
     assert_equal "2025-11-25", @server.reply_to("jsonrpc" => "2.0", "id" => 1, "method" => "initialize", "params" => { "protocolVersion" => "1999-01-01" })[:result][:protocolVersion]
-    assert_equal(-32601, @server.reply_to("jsonrpc" => "2.0", "id" => 1, "method" => "resources/list")[:error][:code])
+    assert_equal(-32601, @server.reply_to("jsonrpc" => "2.0", "id" => 1, "method" => "prompts/list")[:error][:code])
     assert_equal(-32602, @server.reply_to("jsonrpc" => "2.0", "id" => 1, "method" => "tools/call", "params" => { "name" => "delete_everything" })[:error][:code])
     assert_equal(-32600, @server.reply_to("nope")[:error][:code])
   end
@@ -146,5 +146,51 @@ class MCP::ServerTest < ActiveSupport::TestCase
 
     assert_match "Someone else's unpublished cards can't be seen or changed", error("edit_card", card_id: topics(:others_idea).id, title: "Mía")
     assert_equal "La idea de Ana", topics(:others_idea).reload.title
+  end
+
+  test "the card's view is a resource, said at initialize, and create_card and edit_card show it, publish_card only to it" do
+    start = @server.reply_to("jsonrpc" => "2.0", "id" => 1, "method" => "initialize", "params" => {})[:result]
+    assert_equal({ "io.modelcontextprotocol/ui" => {} }, start.dig(:capabilities, :extensions))
+    assert_equal [ "ui://affari-ferrari/card" ], @server.reply_to("jsonrpc" => "2.0", "id" => 2, "method" => "resources/list")[:result][:resources].pluck(:uri)
+
+    contents = @server.reply_to("jsonrpc" => "2.0", "id" => 3, "method" => "resources/read", "params" => { "uri" => "ui://affari-ferrari/card" })[:result][:contents].sole
+    assert_equal "text/html;profile=mcp-app", contents[:mimeType]
+    assert_match "<html lang=\"es\">", contents[:text]
+    assert_match "Abrir en la app", contents[:text]
+    assert_equal(-32002, @server.reply_to("jsonrpc" => "2.0", "id" => 4, "method" => "resources/read", "params" => { "uri" => "ui://otra" })[:error][:code])
+
+    tools = @server.reply_to("jsonrpc" => "2.0", "id" => 5, "method" => "tools/list")[:result][:tools].index_by { |tool| tool[:name] }
+    assert_equal %w[ model app ], tools["create_card"].dig(:_meta, :ui, :visibility)
+    assert_equal "ui://affari-ferrari/card", tools["edit_card"].dig(:_meta, :ui, :resourceUri)
+    assert_equal %w[ app ], tools["publish_card"].dig(:_meta, :ui, :visibility)
+    assert_nil tools["read_card"][:_meta]
+  end
+
+  test "create_card and edit_card give the view the card, and the key to publish it only while it's the user's to publish" do
+    created = call("create_card", organization_id: "aldea", title: "Seguro", blocks: [ { type: "text", text: "Vence en marzo." } ])
+    assert_equal "Seguro", created.dig(:structuredContent, :title)
+    assert_equal Topic.last, Topic.find_signed(created.dig(:_meta, :publish_key), purpose: :publish)
+    assert_no_match created.dig(:_meta, :publish_key), created.dig(:content, 0, :text)
+
+    assert_nil call("edit_card", card_id: topics(:shed).id, title: "El galpón grande")[:_meta]
+  end
+
+  test "publish_card publishes the user's own card with the key the view got, and nothing without it" do
+    key = topics(:idea).signed_id(purpose: :publish)
+
+    assert_match "only the card's view can publish it", error("publish_card", publish_key: "inventada").downcase
+    assert_match "only the card's view can publish it", error("publish_card", publish_key: topics(:idea).signed_id).downcase
+    assert_match "only the card's view can publish it", error("publish_card", publish_key: topics(:others_idea).signed_id(purpose: :publish)).downcase
+    ana = MCP::Server.new(user: users(:ana), base_url: "http://orgnotes.test")
+    assert ana.reply_to("jsonrpc" => "2.0", "id" => 1, "method" => "tools/call",
+      "params" => { "name" => "publish_card", "arguments" => { "publish_key" => key } })[:result][:isError]
+    assert_not topics(:idea).reload.published?
+    assert_not topics(:others_idea).reload.published?
+
+    published = call("publish_card", publish_key: key)
+    assert topics(:idea).reload.published?
+    assert_match "everyone sees it now", published.dig(:content, 0, :text)
+    assert published.dig(:structuredContent, :published)
+    assert_nil published[:_meta]
   end
 end

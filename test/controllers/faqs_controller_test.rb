@@ -164,7 +164,8 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     get faq_url
 
     assert_select ".faq-side a.faq-link[href='#claude']", "Anotar desde Claude"
-    assert_select ".faq-panel[data-id='claude'] .faq-steps li", 3
+    assert_select ".faq-panel[data-id='claude'] .faq-steps li", 4
+    assert_select ".faq-panel[data-id='claude'] .faq-steps li", /aparece ahí mismo en la charla/
     assert_select ".faq-panel[data-id='claude'] .faq-tip b", "Borrador"
   end
 

@@ -1905,6 +1905,34 @@ The comparison is in `docs/hosting.html`.
 - The installed app (the PWA manifest) and the CSV download (`affari-ferrari-<date>.csv`) take the name as well.
 - Class names, the repo, the database and the docs keep orgnotes.
 
+## 77. The card shows in Claude's chat, where its title, texts and lists are fixed and only its creator publishes
+
+> "Quiero que al hacer un pedido cómo el del html, se abra la app automáticamente … y aparezca la página de edit de
+> lo creado, pero distinta a la edit que tenemos ahora, sin el asistente." Then, picking from options: "Ver + editar
+> textos + Publicar", and Publicar "solo la persona".
+
+- **An MCP App, not a tab**: a connector can't open the user's browser, but an MCP App (the `io.modelcontextprotocol/ui`
+  extension) can show a page inside the chat. `create_card` and `edit_card` name the card's view
+  (`ui://affari-ferrari/card`, `MCP::CardView`), and claude.ai and Claude's desktop app show the card there right
+  after Claude writes it. No sign-in of its own: the view calls the connector's tools through the host, with the
+  token the connector already has. Hosts that don't show views (Claude Code) get the tools' text, as before.
+- **No assistant in it**: it's the user fixing what Claude wrote, and Claude is right there in the chat for anything
+  bigger.
+- **What can be changed there**: the title, text blocks and list items (an item added, one emptied to drop it, a
+  text emptied to remove the block). The other blocks are shown as plain lines, to ask Claude about or change in the
+  app. "Guardar" is one `edit_card`, so one version in the card's history. "Abrir en la app" opens its page.
+- **Only the user publishes** (decision 58 stands): `publish_card` is visible to the view alone (`visibility: app`), so
+  claude.ai never offers it to Claude, and it takes a key (the card's `signed_id` for `:publish`) that comes only in
+  `_meta` of `create_card`'s and `edit_card`'s answers, which hosts keep from Claude, so a host that ignores
+  visibility still can't let Claude publish. The key is given only for the user's own unpublished card.
+- **Claude is told what the user did** in the view (`ui/update-model-context`), so the chat goes on from the card as
+  it is.
+- **The page is one ERB template, all inline** (`app/views/mcp/card_view.html.erb`): the host loads it in a sandbox
+  that allows no outside files. It talks JSON-RPC over postMessage by hand, no SDK, so no Node. It takes the host's
+  colours and fonts (its CSS variables), with the app's look as the fallback, so it follows Claude's dark mode too.
+- **Tried locally** with a page that plays the host (the real endpoint, a token, the view in a sandboxed iframe);
+  claude.ai itself can only reach it once it's deployed.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

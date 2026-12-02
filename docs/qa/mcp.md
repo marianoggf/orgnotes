@@ -45,4 +45,9 @@ destroy it after.
 6. Press Publicar.
    → The page comes back without "Publicar" and without "Borrador"; the card is everyone's now.
 
+TODO: try the card's view in claude.ai once this is deployed (decision 77): ask it to create a card, fix the title and
+a list item in the card shown in the chat, press Guardar, then Publicar — would add a step saying the card shows in
+the chat with "Borrador, solo lo ves vos", Guardar leaves a version in its history, and Publicar turns the pill to
+"Publicada" and Claude knows.
+
 After: `bin/rails runner 'Organization.find_by!(slug: "estancia-de-prueba-mcp").destroy'`.

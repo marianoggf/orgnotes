@@ -17,7 +17,8 @@ class MCP::Tools::CreateCard < MCP::Tool
           blocks: { type: "array", items: block_schema, description: "The card's blocks, in order. One good block is better than several small ones." }
         }
       },
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false }
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+      _meta: MCP::CardView.tool_meta
     }
   end
 
@@ -33,6 +34,6 @@ class MCP::Tools::CreateCard < MCP::Tool
         created.keep_version
       end
     end
-    "Created \"#{topic.title}\" in #{organization.name}. #{standing(topic)}\n#{card_json(topic).to_json}"
+    with_view("Created \"#{topic.title}\" in #{organization.name}. #{standing(topic)}\n#{card_json(topic).to_json}", topic)
   end
 end

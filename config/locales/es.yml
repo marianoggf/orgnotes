@@ -99,6 +99,21 @@ es:
       read_card: Leer una tarjeta
       create_card: Crear una tarjeta
       edit_card: Editar una tarjeta
+      publish_card: Publicar una tarjeta
+    card_view:
+      title: La tarjeta
+      unpublished: Borrador, solo lo ves vos
+      published: Publicada
+      save: Guardar
+      saving: Guardando…
+      saved: Guardado
+      publish: Publicar
+      publishing: Publicando…
+      open: Abrir en la app
+      add_item: Agregar
+      files: Archivos
+      waiting: Esperando la tarjeta…
+      failed: No se pudo. Probá de nuevo.
 
   oauth:
     authorizations:
@@ -832,13 +847,15 @@ es:
             <span class="faq-btn">Permitir</span>.</li>
             <li>Listo: le decís, por ejemplo, “en Affari Ferrari, anotá que la habilitación del local vence el 15 de marzo”.
             Arrancá con “en Affari Ferrari”, así Claude sabe que es para la app.</li>
+            <li>La tarjeta aparece ahí mismo en la charla: corregís el título, los textos y las listas, y cuando está bien
+            tocás <span class="faq-btn">Publicar</span>. Hasta entonces solo la ves vos.</li>
             </ol>
           more_html: >-
             <p>Claude mira primero las tarjetas que ya hay, te pregunta si algo no está claro, arma la tarjeta o cambia
             una que exista, y te pasa el link. Al final te hace un par de preguntas por si querés ajustar algo, y si le
             decís que sí, te sugiere mejoras revisando las otras tarjetas de la empresa.</p>
-            <p class="faq-tip">%{info}Lo que Claude crea queda como <b>Borrador</b>: solo lo ves vos hasta que entrás a la
-            tarjeta y tocás <span class="faq-btn">Publicar</span>. Y cada cambio que hace queda en el
+            <p class="faq-tip">%{info}Lo que Claude crea queda como <b>Borrador</b>: solo lo ves vos hasta que tocás
+            <span class="faq-btn">Publicar</span>, en la charla o en la tarjeta. Claude no puede publicar. Y cada cambio que hace queda en el
             <span class="faq-btn faq-btn-round">%{history}</span> Historial, así que se deshace como cualquier otro.</p>
         privacy:
           question: ¿Quién puede ver todo esto? ¿Es seguro?

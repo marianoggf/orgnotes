@@ -18,9 +18,10 @@ class MCP::Server
     - Every card you create starts unpublished: only the user you're talking to sees it, until they press "Publicar" on its page in Affari Ferrari. Changes to a published card are seen by everyone at once.
     - Someone else's unpublished cards you don't see, and you can't change them.
     - Every change you make is kept in the card's history, so it can be undone in Affari Ferrari.
+    - Where the chat can show it, the card you create or edit appears in the chat itself: the user can fix its title, its texts and its lists there, and press "Publicar". Only the user can publish: you can't, so don't offer to.
 
     When you finish, or think you have:
-    - Say in a line or two what you did and give the card's link. When the card is unpublished, remind them that it is, and that they can review it there and press "Publicar".
+    - Say in a line or two what you did and give the card's link. When the card is unpublished, remind them that it is, and that they can review it (in the chat, where it shows, or at its link) and press "Publicar".
     - Always end with one to three short follow-up questions, in case they want changes (for example "¿Querés que agregue las fechas de vencimiento?").
 
     Once the user says it's done:
@@ -43,6 +44,8 @@ class MCP::Server
     when "ping" then result(id, {})
     when "tools/list" then result(id, tools: @tools.values.map(&:definition))
     when "tools/call" then call(id, params)
+    when "resources/list" then result(id, resources: [ MCP::CardView.resource ])
+    when "resources/read" then read(id, params)
     else error(id, -32601, "Method not found: #{message["method"]}")
     end
   end
@@ -51,19 +54,28 @@ class MCP::Server
     def start(params)
       {
         protocolVersion: PROTOCOL_VERSIONS.include?(params["protocolVersion"]) ? params["protocolVersion"] : PROTOCOL_VERSIONS.first,
-        capabilities: { tools: { listChanged: false } },
+        capabilities: { tools: { listChanged: false }, resources: {}, extensions: { MCP::CardView::EXTENSION => {} } },
         serverInfo: { name: "affari-ferrari", title: "Affari Ferrari", version: Rails.configuration.x.revision.presence || "1" },
         instructions: INSTRUCTIONS
       }
     end
 
-    # A tool's answer, or what went wrong as a result Claude can read and fix (isError), not as a protocol error.
+    # A tool's answer, or what went wrong as a result Claude can read and fix (isError), not as a protocol error. A tool
+    # answers with its text, or with a hash of the text and what the card's view takes (MCP::Tool#with_view).
     def call(id, params)
       tool = @tools[params["name"]] or return error(id, -32602, "Unknown tool: #{params["name"]}")
-      text = tool.call(params["arguments"].is_a?(Hash) ? params["arguments"] : {})
-      result(id, content: [ { type: "text", text: text } ], isError: false)
+      answer = tool.call(params["arguments"].is_a?(Hash) ? params["arguments"] : {})
+      answer = { text: answer } unless answer.is_a?(Hash)
+      result(id, content: [ { type: "text", text: answer[:text] } ], **answer.except(:text), isError: false)
     rescue MCP::Tools::Error => failure
       result(id, content: [ { type: "text", text: failure.message } ], isError: true)
+    end
+
+    # The one resource there is: the card's view.
+    def read(id, params)
+      return error(id, -32002, "Resource not found: #{params["uri"]}") unless params["uri"] == MCP::CardView::URI
+
+      result(id, contents: MCP::CardView.contents)
     end
 
     def result(id, result)

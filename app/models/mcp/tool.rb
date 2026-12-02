@@ -79,6 +79,13 @@ class MCP::Tool
       }
     end
 
+    # A card's answer that its view shows (MCP::CardView): the text Claude reads, the card for the view, and, when the
+    # user may publish it, the key that lets the view do it, in _meta, which hosts keep from Claude (PublishCard).
+    def with_view(text, topic)
+      key = topic.signed_id(purpose: :publish) if !topic.published? && topic.creator_id == @user.id
+      { text: text, structuredContent: card_json(topic), **(key ? { _meta: { publish_key: key } } : {}) }
+    end
+
     # What to tell the user about where a card stands, after creating or changing it.
     def standing(topic)
       if topic.published?

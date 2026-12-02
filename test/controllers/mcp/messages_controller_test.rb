@@ -37,7 +37,7 @@ class MCP::MessagesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     result = response.parsed_body["result"]
     assert_equal "2025-06-18", result["protocolVersion"]
-    assert_equal({ "tools" => { "listChanged" => false } }, result["capabilities"])
+    assert_equal({ "tools" => { "listChanged" => false }, "resources" => {}, "extensions" => { "io.modelcontextprotocol/ui" => {} } }, result["capabilities"])
     assert_equal "Affari Ferrari", result.dig("serverInfo", "title")
     assert_match "always talk to them in Spanish", result["instructions"]
     assert_match "ask the user before you write", result["instructions"]
@@ -45,15 +45,16 @@ class MCP::MessagesControllerTest < ActionDispatch::IntegrationTest
     assert_match "numbered list", result["instructions"]
     assert_match "Claude Opus 5.5 at high effort", result["instructions"]
     assert_match "\"Publicar\"", result["instructions"]
+    assert_match "Only the user can publish", result["instructions"]
   end
 
-  test "a notification gets no answer, and tools/list lists the six tools" do
+  test "a notification gets no answer, and tools/list lists the seven tools" do
     rpc({ jsonrpc: "2.0", method: "notifications/initialized" })
     assert_response :accepted
     assert_empty response.body
 
     rpc({ jsonrpc: "2.0", id: 2, method: "tools/list" })
-    assert_equal %w[ list_organizations read_organization search_cards read_card create_card edit_card ],
+    assert_equal %w[ list_organizations read_organization search_cards read_card create_card edit_card publish_card ],
       response.parsed_body.dig("result", "tools").pluck("name")
     assert_equal "Crear una tarjeta", response.parsed_body.dig("result", "tools", 4, "title")
   end
