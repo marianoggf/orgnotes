@@ -130,7 +130,7 @@ es:
         day: "¡Buen día!"
         evening: "¡Buenas tardes!"
         night: "¡Buenas noches!"
-      question: ¿Qué empresa vamos a ver?
+      question: Entrá a una empresa
     show:
       back: ← Todas las empresas
       add_topic: + Agregar tarjeta
