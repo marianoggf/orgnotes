@@ -1176,6 +1176,11 @@ The initials are part of how the circle looks, like its colour, so they're chang
 - **A card on the left lists every question, with "Bienvenida" first and a hairline under it; a big card on the
   right shows the one picked** ("Lista simple", picked from 3 proposals, after two rounds of 10: accordions,
   tabs, a search box, bubbles, an index on the side or on top). The list has no themes: one plain run of questions.
+- **The list names each question shortly** ("Tarjetas", "Buscar", "Recuperar cambios"…; "Short names", picked from
+  10 proposals) > "No me convence las preguntas. Lo siento muy ruidoso": eight questions of one or two lines each
+  made a wall of text. The full question stays as its answer's title. They go from what's used first to what's
+  most advanced: cards, search, drafts, undo, asking the assistant, the assistant writing for you (which asks for
+  more trust), Claude, and privacy last.
 - **Every answer is already in the page, hidden**; a click shows it in place of the one showing, without a request.
   The address keeps it (`/faq#search`), so a link can open one question.
 - **The page opens on the welcome**, under the home page's sky at the same hour, with its greeting (decision 27).

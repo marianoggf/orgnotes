@@ -64,6 +64,8 @@ for recording the voice again.
    "más info" the pile dims and the page's list of questions shows over it, small; at "buscá" it grows from its
    foot, so its last questions fill the picture. "¿Quién puede ver todo esto? ¿Es seguro?" turns grey under the
    arrow at "seguridad" and is pressed at "frecuentes", giving a little, with a ring. Nothing opens.
+   TODO: try "Seguridad" now that the list shows short names — would change "¿Quién puede ver todo esto? ¿Es
+   seguro?" above to "Privacidad y seguridad".
    → Where a scene doesn't slide to the next, it fades out and the next fades in, in a little over a second: the
    picture never jumps from one to the other.
    TODO: try it with the sound on — would add that the voice is silent while those fades last, a breath.
