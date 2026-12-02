@@ -1893,7 +1893,7 @@ The comparison is in `docs/hosting.html`.
   **Picked 1, "Capsule to pills"**, picked from 4 proposals: the capsule is 35px tall on every page, with a 2px rim
   around a 31px ? and a 31px avatar. The avatar alone (the frequent questions' page) stays 36px.
 
-## 76. The intro video loses its undo scene and some words, and is four minutes and ten seconds
+## 76. The intro video loses its undo scene and some words, ends its first scene on a question, and is just under four minutes and twenty seconds
 
 > "Que me recomendarías recortar del video, sobre todo si hay algo repetitivo?" Then, with the script edited in a
 > local page: "lo de deshacer directamente borralo. Solo confunde".
@@ -1911,6 +1911,22 @@ The comparison is in `docs/hosting.html`.
   y que encontrarla, o pedir un resumen, sea cosa de segundos". The places it was kept stay as the scene names
   them, so its pictures grow on the same words; the app's icon shows at "alguien", which took the place of "alguno
   de nosotros".
+- **The first scene ends on one of the family asking the app**, the third of five endings proposed in a local page
+  ("Una charla, como en WhatsApp"), as a nod to the "miles de grupos de WhatsApp": the same chat, now with an
+  answer. The voice adds one sentence, "Y en vez de preguntar en el grupo, le preguntás a la app."
+  - Right after "acá" the app's icon goes up and shrinks (to 20% of the frame's height, ×0.62, in 0.7 s), to leave
+    room below.
+  - **The woman asking** is drawn in a circle from a photo he gave: long light-brown hair with bangs, a smile, a
+    blue, violet and pink scarf, a dark top (`faqs/intro_video/_woman`). She shows just before "preguntar" and her
+    white bubble at it, and her mouth moves while it shows, a second and a half.
+  - **The chat**: three dots, the assistant thinking, from 0.8 s after the question until the answer, which comes
+    0.3 s after the voice ends in a bubble on the right with the assistant's gradient (decision 23). The scene stays
+    six seconds after its voice (`IntroVideo::LINGERS`), so the answer can be read before the next one.
+  - **A real question and answer, in the locale** (`faqs.show.video.intro.chat`): "¿Qué era el edificio de
+    Construcenter?", answered with the building's history (Colón y Brown, the Hotel Sudamericano of 1908, the Gran
+    Hotel Atlántico, a shopping centre, empty since 2005). It is a conscious exception, his choice, to "real company
+    data never goes in the repo": it is the building's public history, kept as municipal heritage, not amounts or
+    personal data. Everything else the video types or answers stays made up.
 - **The widget asks about Altair** (> "que ahí diga Altair, no Aldebaran"): its placeholder names the second
   company the home page lists, so it isn't the company every other scene shows.
 - **The video shows four companies, never one added later** (> "No agregues ninguna empresa nueva al video. Van a

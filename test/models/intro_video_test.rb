@@ -127,7 +127,8 @@ class IntroVideoTest < ActiveSupport::TestCase
     end
     home, closing = scenes.index_by(&:key).values_at("home", "closing")
     assert_in_delta IntroVideo::BREATH / 2 + 2.1, home.at(IntroVideo::Scene.plain(home.says.split.first)), 0.002, "the home page is looked at for two seconds before it is spoken of"
-    feedback = scenes.index_by(&:key)["feedback"]
+    intro, feedback = scenes.index_by(&:key).values_at("intro", "feedback")
+    assert_in_delta IntroVideo::LINGERS["intro"] + 0.1 + IntroVideo::BREATH / 2, intro.length - intro.at("$"), 0.002, "the first scene stays after its voice, for its answer to be read"
     assert_in_delta IntroVideo::LINGERS["feedback"] + 0.1 + IntroVideo::BREATH / 2, feedback.length - feedback.at("$"), 0.002, "the idea's scene stays after its voice"
     assert_nil closing.enters
   end

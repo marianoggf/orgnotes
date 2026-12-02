@@ -387,7 +387,7 @@ es:
               ¡Hola, familia! La propuesta de esta app es juntar toda la información de las empresas en un solo lugar,
               y que encontrarla, o pedir un resumen, sea cosa de segundos. Lo que antes estaba en un papel, en un Word,
               en un PDF, en alguno de los miles de grupos de WhatsApp, en un mail o en la cabeza de alguien, ahora
-              podría estar acá.
+              podría estar acá. Y en vez de preguntar en el grupo, le preguntás a la app.
           home:
             title: La página principal
             says: La página principal contiene una lista con todas las empresas.
@@ -468,6 +468,14 @@ es:
             mail: Mail
             binders: Biblioratos
             head: La cabeza de alguno
+          # What one of the family asks the app at the end of the scene, and its answer. Unlike the rest of the
+          # video it is true, of one of the family's buildings: its public history, kept as municipal heritage, not
+          # amounts or personal data (decision 76).
+          chat:
+            question: ¿Qué era el edificio de Construcenter?
+            answer: >-
+              El de Colón y Brown, en Bahía Blanca, abrió en 1908 como Hotel Sudamericano. Después fue el Gran Hotel
+              Atlántico y un centro de compras, y está vacío desde 2005.
         # What the search's and the widget's demos type and answer in the video, where the voice says what is asked:
         # the same demos as their questions', with other words. All of it made up.
         search:

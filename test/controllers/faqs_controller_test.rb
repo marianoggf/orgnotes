@@ -240,6 +240,16 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       end
       assert_select scenes[0], ".intro-video-app[style*='--here: #{intro.at("acá")}s'] svg", 1, "the app's icon, where they all go"
       assert_select scenes[0], ".intro-video-app small", false, "with no name under it: the app has none yet"
+      assert_select scenes[0], ".intro-video-app[style*='--rises: #{intro.at("acá$+0.3")}s']", 1, "it goes up once the voice says acá"
+      asks, answers = intro.at("preguntar"), intro.at("$+0.3")
+      assert_select scenes[0], ".intro-video-chat" do
+        assert_select ".intro-video-asker[style='--at: #{(asks - 0.3).round(3)}s'] svg.intro-video-woman", 1, "one of the family shows just before the voice says preguntar"
+        assert_select ".intro-video-woman .intro-video-chatter[style='--at: #{asks}s; --for: 1.6s']", 1, "and her mouth moves while her question shows"
+        assert_select ".intro-video-question[style='--at: #{asks}s']", words[:chat][:question], "her question, at preguntar"
+        assert_select ".intro-video-thinking[style='--at: #{(asks + 0.8).round(3)}s; --for: #{(answers - asks - 0.8).round(3)}s'] i", 3, "the dots, until the answer"
+        assert_select ".intro-video-answer[style='--at: #{answers}s']", words[:chat][:answer], "the answer, once the voice is done"
+      end
+      assert_operator intro.length - answers, :>, 5.5, "which stays to be read before the next scene"
       assert_equal companies.map(&:name), css_select(scenes[1], ".intro-video-home .row-name").map(&:text), "the home page's companies, as it lists them"
       assert_select scenes[1], ".intro-video-home .row .pill", companies.first.industry
       assert_select scenes[1], "li.intro-video-move[style^='--at: ']", companies.size
