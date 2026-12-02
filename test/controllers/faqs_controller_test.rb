@@ -270,7 +270,8 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       thanks = I18n.t("faqs.show.video.closing.thanks")
       assert_select scenes[10], ".intro-video-opening > .intro-video-ending[style*='--leaves: '] + .intro-video-welcome.intro-video-thanks b", thanks[:title], "and then on his thanks"
       assert_select scenes[10], ".intro-video-thanks span", thanks[:text]
-      assert_select scenes[10], ".intro-video-thanks span + svg", 1, "with a heart under it"
+      assert_select scenes[10], ".intro-video-thanks > svg:first-child + b", 1, "with a heart over it"
+      assert_select scenes[10], ".intro-video-thanks span + p", thanks[:note], "and a word on how new the app is under it"
       shows = scenes[10].at_css(".intro-video-thanks")["style"][/[\d.]+/].to_f
       assert_operator shows, :>, closing.at("$"), "once the voice is done"
       assert_in_delta 6.5, closing.length - shows, 0.15, "for six and a half seconds, and there the video ends"
