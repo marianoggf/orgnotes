@@ -7,7 +7,7 @@ Before: `bin/dev` running, signed out, and a user with no PIN yet (in `bin/rails
 `User.find_by(email: "…").forget_pin`). Use a made-up PIN in development, and erase it again at the end.
 
 1. Sign in (Google, or the development button).
-   → "Bienvenido, <first name>", "Antes de empezar, elegí un PIN.", three numbered points, four empty boxes with
+   → "Hola, <first name>", "Antes de empezar, elegí un PIN.", three numbered points, four empty boxes with
    the first one outlined, and Seguir greyed out.
 2. Type a letter, then four numbers.
    → The letter doesn't go in. Each number puts a dot in the next box; with four, Seguir turns blue.

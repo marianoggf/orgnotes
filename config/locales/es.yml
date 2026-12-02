@@ -89,7 +89,7 @@ es:
   pins:
     new:
       title: Elegí un PIN
-      welcome: Bienvenido, %{name}
+      welcome: Hola, %{name}
       sub: Antes de empezar, elegí un PIN.
       why:
         - Lo vas a poner cada vez que entres, además de Google.

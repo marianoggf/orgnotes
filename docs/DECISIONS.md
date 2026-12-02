@@ -1906,7 +1906,7 @@ takes `none`, `consent` and `select_account`, and `omniauth-google-oauth2` doesn
 PIN of its own.
 
 - **The flow, picked from 10 proposals** (`~/general/orgnotes-pin-alternatives`): Google as before; the first time,
-  "Bienvenido, Mariano", three points on what the PIN is for and four boxes; then "Repetí tu PIN" and Entrar; then
+  "Hola, Mariano" (the flow said "Bienvenido", which is masculine: > "Ok, usá eso"), three points on what the PIN is for and four boxes; then "Repetí tu PIN" and Entrar; then
   the app, with a green toast, "Listo, tu PIN quedó guardado". Every later sign-in, and every lock, is "Poné tu PIN".
 - **Asked on every sign-in with Google**, not only to unlock: otherwise signing out and in again would skip it. A new
   session starts locked (`Session#unlocked_at` is empty) and only the PIN's pages and Cerrar sesión reach it.
