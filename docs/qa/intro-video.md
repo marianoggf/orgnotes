@@ -62,8 +62,11 @@ for recording the voice again.
    going out from it, and goes faint at "medidas de seguridad". From there to "lamentar" small white cards, each a
    security measure with its check, fall one over the other, leaning this way and that, until there is a pile of them. At
    "más info" the pile dims and the page's list of questions shows over it, small; at "buscá" it grows from its
-   foot, so its last questions fill the picture. "¿Quién puede ver todo esto? ¿Es seguro?" turns grey under the
-   arrow at "seguridad" and is pressed at "frecuentes", giving a little, with a ring. Nothing opens.
+   foot, so its last ones fill the picture, by their short names as the sidebar has them. "Privacidad y seguridad"
+   turns grey under the arrow at "seguridad" and is pressed at "frecuentes", giving a little, with a ring. Nothing
+   opens.
+   → In every scene that shows a company's cards, the pill of each card's kind stays in its row: none shows over
+   the assistant's panel, the Contanos modal, or the drawn man after them.
    → Where a scene doesn't slide to the next, it fades out and the next fades in, in a little over a second: the
    picture never jumps from one to the other.
    TODO: try it with the sound on — would add that the voice is silent while those fades last, a breath.
@@ -74,7 +77,8 @@ for recording the voice again.
 7. Press play, and while it talks click "¿Qué es una tarjeta?" on the list.
    → The voice stops. Back on "Bienvenida", the video is paused at the second it was left at.
 8. Jump near the end and let it finish.
-   → After the list of questions comes the first company's page: its logo and name over four cards, and under
+   → After the list of questions, as the sidebar has it (Bienvenida, then the short names, with the arrow on
+   "Tarjetas"), comes the first company's page: its logo and name over four cards, and under
    them "¿Una idea o algo que anda mal? Contanos". Contanos is pressed at "tocalo" and its modal opens over the
    cards, which go dim; "Un botón de editar en cada tarjeta" is typed and sent, and it says "¡Gracias! Le llegó a
    Mariano."
@@ -92,7 +96,7 @@ for recording the voice again.
    not heard.
    → The picture fades to the same man in the same room, whole, with no bubble: his mouth opens and shuts while
    the voice says "Y ahí estamos…", and the picture closes in on him until his face fills it at "Chau".
-   → It fades to a sign as the welcome's, "¡Gracias por bancarse el video!" and "Los quiero." under it, which
+   → It fades to a sign as the welcome's, "¡Gracias por bancarse el video!", "Los quiero." under it and a heart under that, which
    stays six and a half seconds, and there the video ends. The play button turns into a round arrow that starts it
    again.
 9. On a phone, or with the window about 400px wide, play it.

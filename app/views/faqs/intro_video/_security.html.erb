@@ -3,8 +3,8 @@
     each a small card, thrown one over the other while the voice says how many there are, from "medidas" to
     "lamentar". Where each lands and how it
     leans comes from its place in the list, so the pile is the same every time. Then, as the voice says where to
-    read more, the pile dims and the list of questions of this page shows over it, as its sidebar has it, and
-    grows towards its end, where that question is: the pointer goes on it and presses it. Nothing opens; the
+    read more, the pile dims and the list of questions of this page shows over it, by their short names as its
+    sidebar has it, and grows towards its end, where that question is: the pointer goes on it and presses it. Nothing opens; the
     scene ends there. %>
 <% measures = t("faqs.show.questions.privacy.measures") %>
 <% from, to = scene.at("medidas"), scene.at("lamentar") %>
@@ -28,11 +28,11 @@
     <% t("faqs.show.questions").each do |key, question| %>
       <% if key == :privacy %>
         <span class="intro-video-move intro-video-press" style="--at: <%= presses %>s">
-          <%= tag.span question[:question], class: "faq-link intro-video-move intro-video-hover", style: "--at: #{hovers}s",
+          <%= tag.span question[:label], class: "faq-link intro-video-move intro-video-hover", style: "--at: #{hovers}s",
                 data: { cursor: "#{hovers}~ #{presses}" } %>
         </span>
       <% else %>
-        <span class="faq-link"><%= question[:question] %></span>
+        <span class="faq-link"><%= question[:label] %></span>
       <% end %>
     <% end %>
   </div>

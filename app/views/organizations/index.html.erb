@@ -3,13 +3,13 @@
 <% welcome = !Current.user.welcome_closed_at? %>
 <div class="list-head" data-part="<%= part %>"
   <%= tag.attributes(data: { controller: "welcome", welcome_faq_value: faq_path }) if welcome %>>
-  <%= render "shared/me" %>
+  <%= render "shared/me", faq: "bienvenida" %>
   <div class="scene">
     <%= render "organizations/cordillera", part: part, welcome: welcome %>
     <p class="greeting"><%= t(".greeting.#{part}") %></p>
   </div>
   <%= render "organizations/welcome" if welcome %>
-  <h1><%= t(".question") %></h1>
+  <%= tag.h1 t(".questions").first, data: { controller: "pick", pick_options_value: t(".questions") } %>
 </div>
 
 <div class="panel">

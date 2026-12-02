@@ -405,7 +405,8 @@ to the prototype and to the sections above.
 - **The sign-in page** is one quiet centred card (option 9, "Private", picked from a page of alternatives): a small
   lock in a soft accent circle, "Entrar", and a muted "Solo para la familia" under it, then the full-width dark
   rounded "Entrar con Google" button with the Google "G". It says who the app is for rather than greeting, since
-  nobody is known yet. The tab keeps "Entrar · Empresas". Until the Google client is in the credentials it says so
+  nobody is known yet. The tab keeps "Entrar · Empresas". Since MAR-62 it says "Ingresar" (the tab too), and
+  "Solo para la familia" is gone: the lock says it is private on its own. Until the Google client is in the credentials it says so
   in one muted line instead of showing the button.
 - **Signing in locally** uses OmniAuth's own developer strategy, registered in development only: the sign-in page
   shows a second button, "Entrar como marianoggf@gmail.com (desarrollo)", which goes through the same callback and
@@ -510,6 +511,11 @@ before it:
   > "But more suble"
 - **Round 5** (10, calmer): **picked 2, "Fainter"**: the same sheen at half the strength, every 6 seconds. It stops
   for people who ask their system for reduced motion.
+- **Round 6** (10, `~/general/ai-field-alternatives`): > "siento que la estética del textfield para ai está medio
+  cargado". **Picked 1, "Plain white", with the tint of 8, "Smaller badge"**: the badge stays, the sheen goes, the
+  tint is half as strong and fades out by the middle, and the microphone (and the × that takes its place while the
+  assistant works) is a plain grey icon that turns violet on hover. Listening still turns the microphone into the
+  gradient, so the colour shows up when something is happening.
 
 The placeholder is "¿Qué tarjeta estás buscando?" (it was "¿Qué estás buscando?" until the microphone came in). The send arrow the options had is left out until AI search exists
 (decision 17 describes it): today the box only narrows the list as you type, and an arrow with nothing to send
@@ -557,7 +563,7 @@ Six rounds of options on a new Aldebaran card (`explorations/card-ask-*-alternat
   apenas el usuario edite el contenido": it also leaves as soon as the card is edited by hand.
 
 How it works:
-- **One component** (`shared/_ai_field`): the badge, the tint and the sheen of decision 23. The search on an
+- **One component** (`shared/_ai_field`): the badge and the tint of decision 23. The search on an
   organization's page and this field both render it, so a change to its look shows in both.
 - **Its own conversation.** The field talks to the draft's second conversation (`instructions`), apart from the
   widget's, so its answers don't open the widget and its messages don't show there. The widget stays as it was.
@@ -1170,6 +1176,11 @@ The initials are part of how the circle looks, like its colour, so they're chang
 - **A card on the left lists every question, with "Bienvenida" first and a hairline under it; a big card on the
   right shows the one picked** ("Lista simple", picked from 3 proposals, after two rounds of 10: accordions,
   tabs, a search box, bubbles, an index on the side or on top). The list has no themes: one plain run of questions.
+- **The list names each question shortly** ("Tarjetas", "Buscar", "Recuperar cambios"…; "Short names", picked from
+  10 proposals) > "No me convence las preguntas. Lo siento muy ruidoso": eight questions of one or two lines each
+  made a wall of text. The full question stays as its answer's title. They go from what's used first to what's
+  most advanced: cards, search, drafts, undo, asking the assistant, the assistant writing for you (which asks for
+  more trust), Claude, and privacy last.
 - **Every answer is already in the page, hidden**; a click shows it in place of the one showing, without a request.
   The address keeps it (`/faq#search`), so a link can open one question.
 - **The page opens on the welcome**, under the home page's sky at the same hour, with its greeting (decision 27).
@@ -1857,6 +1868,30 @@ The comparison is in `docs/hosting.html`.
   workflow, never accepted blindly. Secrets never reach pull requests from forks, and the job never runs on a pull
   request.
 - Deploying by hand with `bin/kamal deploy` still works, for a fix that can't wait for a merge.
+
+## 75. A ? beside the avatar opens the frequent question each page is most about
+
+> "/html-alternatives para tener un signo de pregunta para ir al FAQ." Then, on option 7: "esta me gusta. Que esté en
+> todas las páginas. Pero que en cada página redirecciones a una de las preguntas que más asociadas esté la página."
+
+- **Round** (`~/general/faq-button-alternatives`, 10 options plus "Now", on the home page): 1 the app's ? icon, ghost,
+  2 a ? disc twin of the avatar, 3 a white disc with a hairline, 4 a smaller faint ?, 5 an "Ayuda" pill, 6 the word
+  "Ayuda" alone, 7 the ? and the avatar in one white capsule, 8 a tiny ? badge on the avatar, 9 a ? in the greeting's
+  handwriting, 10 a ? in a dashed ring.
+
+  **Picked 7, "Shared capsule"**, picked from 10 proposals: the app's ? icon in the accent blue and the avatar side
+  by side inside one white capsule with a soft shadow, on every page that has the avatar.
+- Each page opens the question it is most about: home the welcome (with the video), a company the one on finding
+  things in it, a card the one on what a card is, the card form the one on who sees a card while it's written, the
+  assistant's proposal the one on the assistant writing a card, settings the one on who can see all this.
+- The frequent questions' own page has no ?: it would open the page it is on. The avatar menu keeps "Preguntas
+  frecuentes" too, and the welcome's bubble still points at it there.
+- **Its size** (`~/general/faq-capsule-size-alternatives`, 4 options plus "Now", on a company page): the capsule was
+  42px beside 35px pills. 1 the capsule down to the pills, 2 the pills up to the capsule, 3 both at 38px, 4 a
+  capsule with no rim. > "Que se respete el tamaño en todas las páginas"
+
+  **Picked 1, "Capsule to pills"**, picked from 4 proposals: the capsule is 35px tall on every page, with a 2px rim
+  around a 31px ? and a 31px avatar. The avatar alone (the frequent questions' page) stays 36px.
 
 ## Standing rules that came out of all this
 

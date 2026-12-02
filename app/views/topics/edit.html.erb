@@ -22,7 +22,7 @@
         </button>
       </div>
     </div>
-    <%= render "shared/me" %>
+    <%= render "shared/me", faq: "drafts" %>
   </div>
 
   <div class="builder-col" data-controller="instruction" data-action="input->instruction#edited change->instruction#edited keydown.esc@document->instruction#interrupt"

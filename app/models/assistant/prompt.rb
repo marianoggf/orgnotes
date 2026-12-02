@@ -96,7 +96,7 @@ class Assistant::Prompt
 
     def faq_questions
       I18n.t("faqs.show.questions").map do |key, question|
-        answer = texts(question.except(:question, :demo)).join(" ").gsub(/%\{\w+\}/, "")
+        answer = texts(question.except(:question, :label, :demo)).join(" ").gsub(/%\{\w+\}/, "")
         "[[#{key}]] #{question[:question]}\n#{ActionController::Base.helpers.strip_tags(answer).squish}"
       end.join("\n\n")
     end

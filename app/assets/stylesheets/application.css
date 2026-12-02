@@ -56,6 +56,8 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
 /* 14px in from the right, so the mountains' slope ends before the list's round corner instead of showing past it. */
 .list-head .scene { right: 14px; }
 .list-head h1 { position: relative; z-index: 1; font-size: 30px; letter-spacing: -.02em; }
+/* The question is one of several, picked in the browser on each visit: hidden until picked, so the first never flashes. */
+.list-head h1[data-controller~=pick]:not(.picked) { visibility: hidden; }
 
 /* ---------- the home page's sky: "The sky greets you", picked from 3 proposals (decision 27) ----------
    The Andes on the right of the header, and the greeting in a handwritten italic next to the sun. Day: a pale sun
@@ -315,6 +317,28 @@ body:has(.landscape[data-sky="night"]) .greeting { color: #eef1fb; text-shadow: 
   transition: box-shadow .15s;
 }
 .me-btn:hover > .me-av, .me-btn[aria-expanded="true"] > .me-av { box-shadow: 0 0 0 4px var(--hover); }
+/* The ? to the frequent questions, in one white capsule with the avatar ("Shared capsule", picked from 10 proposals),
+   35px tall like the pills beside it, on every page ("Capsule to pills", picked from 4 proposals). */
+.me:has(.me-faq) {
+  display: flex; align-items: center; gap: 2px; padding: 2px; background: var(--surface); border-radius: 999px;
+  box-shadow: 0 1px 3px rgba(30,30,20,.08);
+}
+.me:has(.me-faq) .me-btn > .me-av { width: 31px; height: 31px; font-size: 12px; }
+.me-faq { display: inline-grid; place-items: center; width: 31px; height: 31px; border-radius: 999px; color: var(--accent); transition: background .15s; }
+.me-faq:hover { background: var(--hover); }
+.me-faq:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 2px; }
+.me-faq .t-ico { width: 18px; height: 18px; }
+/* Its name in the app's dark tooltip, under it, after a moment on it. Its right edge lines up with the capsule's,
+   so it stays inside the page at the top right corner; the arrow points at the ?. */
+.me-faq { position: relative; }
+.me-faq-tip {
+  position: absolute; z-index: 70; top: calc(100% + 10px); right: -35px; width: max-content; padding: 7px 11px;
+  border-radius: 10px; background: var(--text); color: var(--surface); font-size: 13px; line-height: 1.4;
+  box-shadow: var(--shadow); pointer-events: none; visibility: hidden; opacity: 0; transition: opacity .12s, visibility .12s;
+}
+.me-faq-tip::after { content: ""; position: absolute; right: 44px; bottom: 100%; border: 6px solid transparent;
+  border-bottom-color: var(--text); }
+.me-faq:is(:hover, :focus-visible) > .me-faq-tip { visibility: visible; opacity: 1; transition-delay: .35s; }
 .me-av.has-image { background: var(--img) center / cover; color: transparent; }
 .me-av-lg { width: 40px; height: 40px; font-size: 14px; }
 /* Under the avatar, right edges lined up. */
@@ -613,21 +637,15 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 }
 @keyframes card-new { from { box-shadow: var(--shadow), 0 0 0 3px var(--h-bg); } }
 
-/* ---------- the AI's text field (shared/_ai_field): "Fainter shimmer", picked from 5 rounds of proposals ----------
-   The gradient sparkle badge, a pale blue-to-lilac tint fading out from it, and a faint sheen crossing it every
-   6 seconds. The organization's search and the card form's instructions both use it. */
+/* ---------- the AI's text field (shared/_ai_field): "Plain white" with "Smaller badge"'s tint, picked from 10 proposals
+   (decision 23, round 6). The gradient sparkle badge and a faint blue-to-lilac tint fading out from it by the middle,
+   still: nothing crosses it. The organization's search and the card form's instructions both use it. */
 .ai-field {
   position: relative; overflow: hidden; isolation: isolate; display: flex; align-items: flex-start; gap: 6px;
   padding: 6px; border: 1px solid #e1e1da; border-radius: 24px; box-shadow: 0 1px 2px rgba(0,0,0,.03);
-  background: linear-gradient(90deg, #edf1fc 0%, #f5f0fe 28%, var(--surface) 60%); transition: border-color .15s, box-shadow .3s;
+  background: linear-gradient(90deg, #f4f6fd 0%, #f9f7fe 25%, var(--surface) 50%); transition: border-color .15s, box-shadow .3s;
 }
 .ai-field:focus-within { border-color: var(--ai-violet); }
-.ai-field::before {
-  content: ""; position: absolute; inset: 0 auto 0 0; z-index: -1; width: 45%; pointer-events: none;
-  background: linear-gradient(100deg, transparent 0%, rgba(176,153,239,.11) 45%, rgba(99,135,217,.07) 60%, transparent 100%);
-  transform: translateX(-110%); animation: ai-field-sheen 6s ease-in-out infinite;
-}
-@keyframes ai-field-sheen { 0% { transform: translateX(-110%); } 40%, 100% { transform: translateX(240%); } }
 .ai-field-badge {
   flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; background: var(--ai-mix);
 }
@@ -640,9 +658,8 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
   white-space: pre-wrap; overflow-wrap: anywhere;
 }
 .ai-field textarea::placeholder { color: var(--faint); opacity: 1; }
-/* While the assistant works on it, the sheen speeds up, the badge breathes and its sparkle turns into a spinner. */
+/* While the assistant works on it, the field gets a lilac ring, the badge breathes and its sparkle turns into a spinner. */
 .ai-field.working { border-color: #d6cff6; box-shadow: 0 0 0 4px rgba(176,153,239,.12); }
-.ai-field.working::before { animation-duration: 1.8s; }
 .ai-field.working .ai-field-badge { animation: ai-field-breathe 1.2s ease-in-out infinite; }
 /* What was sent stays in it, muted, until the answer comes. */
 .ai-field.working textarea { color: var(--muted); }
@@ -652,28 +669,28 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 }
 .ai-field.working .ai-field-badge .t-ico { display: none; }
 .ai-field.working .ai-field-spin { display: block; }
-/* Its × while it works, in the microphone's place: the same round button, to stop it. */
+/* Its × while it works, in the microphone's place: the same plain round button, to stop it. */
 .ai-field-stop {
   all: unset; box-sizing: border-box; flex: none; cursor: pointer; display: none; place-items: center;
-  width: 36px; height: 36px; border-radius: 999px; background: #f3f0fe; color: var(--ai-violet); transition: background .15s;
+  width: 36px; height: 36px; border-radius: 999px; color: var(--muted); transition: background .15s, color .15s;
 }
 .ai-field.working .ai-field-stop { display: grid; }
 .ai-field.working .ai-field-mic { display: none; }
-.ai-field-stop:hover { background: #e6e1fb; }
+.ai-field-stop:hover { background: var(--hover); color: var(--ai-violet); }
 .ai-field-stop:focus-visible { outline: 3px solid #e6e1fb; outline-offset: 1px; }
 .ai-field-stop .t-ico { width: 18px; height: 18px; stroke-width: 2.2; }
 @keyframes ai-field-breathe { 50% { box-shadow: 0 0 0 6px rgba(176,153,239,.22); } }
-@media (prefers-reduced-motion: reduce) { .ai-field::before, .ai-field-badge, .ai-field-spin { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .ai-field-badge, .ai-field-spin { animation: none !important; } }
 /* The microphone at its end ("Words arrive in colour", picked from 10 proposals, decision 28): a click turns it into a
-   stop with a small wave beside it, and what's heard is written in the field as it's said, each word arriving in
+   stop with a small wave beside it (a plain grey icon until then, the gradient while it listens), and what's heard is written in the field as it's said, each word arriving in
    the AI's gradient and settling into plain text. */
 .ai-field-mic {
   all: unset; box-sizing: border-box; flex: none; cursor: pointer; display: grid; place-items: center;
-  width: 36px; height: 36px; border-radius: 999px; background: #f3f0fe; color: var(--ai-violet);
+  width: 36px; height: 36px; border-radius: 999px; color: var(--faint);
   transition: background .15s, color .15s, opacity .15s;
 }
 .ai-field-mic[hidden] { display: none; }
-.ai-field-mic:hover { background: #e6e1fb; }
+.ai-field-mic:hover { background: var(--hover); color: var(--ai-violet); }
 .ai-field-mic:focus-visible { outline: 3px solid #e6e1fb; outline-offset: 1px; }
 .ai-field-mic .t-ico { width: 18px; height: 18px; }
 .ai-field-mic .t-ico:last-child { display: none; }
@@ -791,10 +808,12 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .kind-option[aria-checked="true"] { color: var(--kind); font-weight: 600; background: color-mix(in srgb, var(--kind) 13%, white); }
 /* What goes in a kind (decision 72): a dark tooltip under its pill, after a moment on it, so running the pointer down
    the list doesn't flash one per row; in the form's menu, beside each kind, at once, to help pick. Above the row's
-   link, which covers the row, so the pill can be pointed at; still inside it, so a click opens the card. */
+   link, which covers the row, so the pill can be pointed at; still inside it, so a click opens the card. Only a pill
+   with a tooltip: the frequent questions' copies have none, and lifted they would show through the panels and
+   modals their demos open over the list. */
 .kind-pill, .kind-button, .kind-option { position: relative; }
-.entry-link .kind-pill { z-index: 2; }
-.entry-link .kind-pill:hover { z-index: 4; }
+.entry-link .kind-pill:has(.kind-tip) { z-index: 2; }
+.entry-link .kind-pill:has(.kind-tip):hover { z-index: 4; }
 .kind-tip {
   position: absolute; z-index: 70; top: calc(100% + 9px); left: 50%; transform: translateX(-50%); width: max-content;
   max-width: 250px; padding: 8px 11px; border-radius: 10px; background: var(--text); color: var(--surface);
@@ -1040,7 +1059,7 @@ body:has(.proposal-page) .wrap { max-width: 1240px; }
    A chat widget, like Intercom's: a round button in the bottom-right corner opens a panel with the conversation
    (what you said on the right, its answers on the left) and, at its foot, a microphone, a place to type and a send
    button. You say what to add or change, it fills in the form, and you save. It wears the AI's colours, like the
-   topics' search box, without its sheen (decision 23). */
+   topics' search box (decision 23). */
 .builder-col { min-width: 0; }
 /* Instructions for the assistant under the card, and the bar under them: the step it's on while it works, or what
    went wrong, until the card is edited. Its answer isn't shown (decision 38). */
@@ -1354,13 +1373,14 @@ html:has(.modal[open]) { overflow: hidden; }
 }
 
 /* ---------- signing in ----------
-   One quiet centred card: a lock, "Entrar", who it's for, and Google's button (dark and rounded, with its "G"). */
+   One quiet centred card: a lock, "Ingresar", and Google's button (dark and rounded, with its "G"). */
 .sign-in { max-width: 420px; margin: 14vh auto 0; padding: 36px 32px; text-align: center; }
 .sign-in-lock {
   display: grid; place-items: center; width: 44px; height: 44px; margin: 0 auto 16px; border-radius: 999px;
   background: var(--accent-soft); color: var(--accent);
 }
 .sign-in-lock .t-ico { width: 20px; height: 20px; }
+.sign-in h1 { margin-bottom: 26px; }
 .sign-in-sub { margin: 6px 0 26px; color: var(--muted); }
 .sign-in .note { margin: 0 0 18px; color: var(--muted); }
 .sign-in .note.alert { color: #b3261e; }
@@ -1412,6 +1432,9 @@ html:has(.modal[open]) { overflow: hidden; }
   animation: none; mix-blend-mode: normal; animation-duration: var(--slide); animation-timing-function: var(--slide-ease);
   animation-fill-mode: forwards;
 }
+/* A change of page that doesn't slide (settings) shows only the new page: the leaving one, still in the transition's
+   picture for a frame, showed through under it. */
+:root:not([data-slide])::view-transition-old(page), :root:not([data-slide])::view-transition-old(page-foot) { display: none; }
 [data-slide=in]::view-transition-old(page), [data-slide=in]::view-transition-old(page-foot) { animation-name: slide-out-left; }
 [data-slide=in]::view-transition-new(page), [data-slide=in]::view-transition-new(page-foot) {
   animation-name: slide-in-from-right;
@@ -1485,7 +1508,7 @@ html:has(.modal[open]) { overflow: hidden; }
 }
 .faq-field {
   display: inline-flex; align-items: center; gap: 7px; vertical-align: 0; white-space: nowrap; padding: 1px 12px 1px 2px;
-  border-radius: 999px; border: 1px solid #e1e1da; background: linear-gradient(90deg, #edf1fc 0%, #f5f0fe 35%, var(--surface) 75%);
+  border-radius: 999px; border: 1px solid #e1e1da; background: linear-gradient(90deg, #f4f6fd 0%, #f9f7fe 30%, var(--surface) 62%);
   font-size: 13.5px; line-height: 1.6; color: var(--muted);
 }
 .faq-field i { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 999px; background: var(--ai-mix); }
@@ -2011,7 +2034,7 @@ html:has(.modal[open]) { overflow: hidden; }
 @keyframes faq-thumbs-ask { 0%, 9% { clip-path: inset(0 100% 0 0); } 20%, 49.99% { clip-path: inset(0); } 50%, 100% { clip-path: inset(0 100% 0 0); } }
 @keyframes faq-thumbs-send { 0%, 23%, 27%, 100% { transform: none; } 25% { transform: scale(.94); } }
 @media (prefers-reduced-motion: reduce) {
-  .faq-demo *, .faq-demo .ai-field::before { animation: none !important; }
+  .faq-demo * { animation: none !important; }
   .faq-demo .instruction-bar { display: none; }
 }
 /* The welcome opens under the home page's sky, at the same hour. */
@@ -2105,6 +2128,7 @@ html:has(.modal[open]) { overflow: hidden; }
 }
 .intro-video-welcome b { font-size: 30px; line-height: 1.15; letter-spacing: -.02em; color: var(--text); }
 .intro-video-welcome span { max-width: 32ch; font-size: 16px; color: var(--muted); }
+.intro-video-thanks svg { width: 28px; height: 28px; margin-top: 6px; fill: #e0607e; }
 /* The last scene's sign, as the welcome's: the picture before it leaves at --leaves and the sign shows at --at. */
 .intro-video-opening > .intro-video-ending { animation: intro-video-leave .6s ease var(--leaves) both; }
 .intro-video-thanks { animation: intro-video-scene .6s ease var(--at) both; }
@@ -2132,7 +2156,7 @@ html:has(.modal[open]) { overflow: hidden; }
 .intro-video-under > .faq-demo { align-self: end; }
 /* Room for the question and the whole answer, which are longer than the ones of the question about the widget. */
 .intro-video-under .ai-thread { height: 270px; }
-.intro-video-questions { display: flex; flex-direction: column; gap: 1px; max-width: 440px; padding: 12px; border-radius: 20px; }
+.intro-video-questions { display: flex; flex-direction: column; gap: 1px; max-width: 310px; padding: 12px; border-radius: 20px; }
 /* A page that scrolls in a window (faqs/intro_video/_search): the window is as tall as the stage has room for, and
    the page inside it goes down to its end, stays there while it grows, and at --back comes up again in a blink.
    A card that grows into a list (.intro-video-grow) opens from nothing. */
@@ -2173,7 +2197,7 @@ html:has(.modal[open]) { overflow: hidden; }
 @keyframes intro-video-hush { to { flex: 0 0 0px; padding-inline: 0; opacity: 0; } }
 @keyframes intro-video-live { to { flex: 1 1 0px; padding: 0 6px; } }
 @keyframes intro-video-wave-on { 0%, 100% { width: 0; margin-right: 0; opacity: 0; } 1%, 99% { width: 27px; margin-right: 4px; opacity: 1; } }
-@keyframes intro-video-mic-on { 0%, 100% { background: #f3f0fe; color: var(--ai-violet); } 1%, 99% { background: var(--ai-mix); color: #fff; } }
+@keyframes intro-video-mic-on { 0%, 100% { background: transparent; color: var(--faint); } 1%, 99% { background: var(--ai-mix); color: #fff; } }
 @keyframes intro-video-on { 0%, 100% { opacity: 0; } 1%, 99% { opacity: 1; } }
 @keyframes intro-video-off { 0%, 100% { opacity: 1; } 1%, 99% { opacity: 0; } }
 @keyframes intro-video-gone { to { opacity: 0; visibility: hidden; } }
