@@ -4,7 +4,7 @@
   [ "General", "#6b6b66", "info", "Lo básico de la empresa: a qué se dedica, cómo está armada y quién la dirige. Y lo que no encaja en otro tipo." ],
   [ "Decisiones", "#b83280", "decision", "Algo que hay que decidir o que ya se decidió, con las opciones y el porqué." ],
   [ "Trámites", "#2c7a7b", "stamp", "Gestiones ante organismos públicos (municipio, catastro, registros, ARCA): qué se pidió y en qué quedó." ],
-  [ "Finanzas", "#2f855a", "money", "La plata: cuentas, bancos, préstamos, deudas, impuestos y balances." ],
+  [ "Finanzas", "#2f855a", "money", "Lo económico de la empresa: cuentas, bancos, préstamos, deudas, impuestos y balances." ],
   [ "Propiedades", "#9c5b2e", "house", "Inmuebles y campos: qué son, dónde están, en qué estado y qué arreglos llevan." ],
   [ "Personal de empresa", "#c05621", "badge", "Quienes trabajan en la empresa: empleados, sueldos, cargas sociales, altas y bajas." ],
   [ "Contratos", "#6b46c1", "contract", "Acuerdos firmados con otros, como alquileres o ventas: qué dicen, cuánto y hasta cuándo." ],
