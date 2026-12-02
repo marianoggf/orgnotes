@@ -91,22 +91,19 @@ class MCP::Tool
       { text: text, structuredContent: card_json(topic).merge(html: html, publish_key: key).compact }
     end
 
-    # How to answer the user once a card is written (decision 77). In the tool's own answer, which Claude follows more
-    # closely than the connector's instructions, read once at the start.
+    # The user's whole answer once a card is written, word for word (decision 77): the card shows right above it. In
+    # the tool's own answer, which Claude follows more closely than the connector's instructions, read once at the start.
     def reply(topic, done)
       line = "Tarjeta [#{topic.title}](#{card_url(topic)})#{" sin publicar" unless topic.published?} #{done}"
-      "Answer the user in one line, like: \"#{line.end_with?(".") ? line : "#{line}."}\" " \
-        "Then ask one short follow-up question, like \"¿Querés que cambie algo? También podés cambiarla ahí arriba.\" " \
-        "Don't describe or list what's on the card: it shows right above your answer. Say more only for what isn't on " \
-        "the card or isn't obvious."
+      "Your whole answer to the user, word for word:\n\n#{line.end_with?(".") ? line : "#{line}."}\n\n" \
+        "¿Querés que cambie algo? También podés cambiarla ahí arriba.\n\n" \
+        "Don't add \"Listo\" or anything like it, don't say again that it's unpublished or remind them to press " \
+        "\"Publicar\" (the button is on the card, right above your answer), and don't describe what's on the card. " \
+        "Before the question, add one short sentence only for what isn't on the card or isn't obvious, like a date you worked out."
     end
 
-    # What to tell the user about where a card stands, after creating or changing it.
+    # Where a card stands, after creating or changing it.
     def standing(topic)
-      if topic.published?
-        "It's published: everyone sees it. Its link: #{card_url(topic)}"
-      else
-        "It's unpublished: only #{@user.name} sees it, until they press \"Publicar\" on its page. Its link: #{card_url(topic)}"
-      end
+      topic.published? ? "It's published: everyone sees it." : "It's unpublished: only #{@user.name} sees it."
     end
 end

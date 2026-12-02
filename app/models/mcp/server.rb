@@ -15,7 +15,7 @@ class MCP::Server
     - Facts about the companies come from the user and the cards: never make one up.
 
     Unpublished cards:
-    - Every card you create starts unpublished: only the user you're talking to sees it, until they press "Publicar" on its page in Affari Ferrari. Changes to a published card are seen by everyone at once.
+    - Every card you create starts unpublished: only the user you're talking to sees it, until they press "Publicar", on the card in the chat or on its page in Affari Ferrari. Changes to a published card are seen by everyone at once.
     - Someone else's unpublished cards you don't see, and you can't change them.
     - Every change you make is kept in the card's history, so it can be undone in Affari Ferrari.
     - Where the chat can show it, the card you create or edit appears in the chat itself, right above your answer, as its form in the app: the user can change all of it there, and press "Publicar". Only the user can publish: you can't, so don't offer to.

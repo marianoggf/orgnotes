@@ -105,7 +105,7 @@ class MCP::ServerTest < ActiveSupport::TestCase
     assert_equal [ "Vacunación", "Personal de empresa", false, users(:mariano), 4 ], [ topic.title, topic.kind.name, topic.published?, topic.creator, topic.position ]
     assert_equal %w[ text todo event ], topic.blocks.map(&:type_key)
     assert_equal [ "Vacunación" ], topic.versions.map(&:title)
-    assert_match "It's unpublished: only Mariano Gonzalez sees it, until they press \"Publicar\" on its page. Its link: http://orgnotes.test/topics/#{topic.id}", answer
+    assert_match "It's unpublished: only Mariano Gonzalez sees it.", answer
     assert_not Topic.visible_to(users(:ana)).include?(topic)
   end
 
@@ -207,7 +207,7 @@ class MCP::ServerTest < ActiveSupport::TestCase
     assert_match "Borrador", view[:html]
     assert_match %(class="add-card publish"), view[:html]
     assert_match %(href="http://orgnotes.test/topics/#{Topic.last.id}"), view[:html]
-    assert_match "Answer the user in one line, like: \"Tarjeta [Seguro](http://orgnotes.test/topics/#{Topic.last.id}) sin publicar creada en Aldea S.A.\"", created.dig(:content, 0, :text)
+    assert_match "word for word:\n\nTarjeta [Seguro](http://orgnotes.test/topics/#{Topic.last.id}) sin publicar creada en Aldea S.A.\n\n¿Querés que cambie algo? También podés cambiarla ahí arriba.", created.dig(:content, 0, :text)
 
     edited = call("edit_card", card_id: topics(:shed).id, title: "El galpón grande")
     assert_nil edited.dig(:structuredContent, :publish_key)
