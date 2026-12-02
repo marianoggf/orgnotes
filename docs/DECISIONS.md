@@ -2004,6 +2004,22 @@ PIN of its own.
 - Live updates (Action Cable) refuse a locked session, as they refused an expired one. The Claude connector (58)
   doesn't change. The PIN is filtered from the logs.
 
+## 78. The privacy answer is only the measures; ideas and problems get their own question, last
+
+MAR-69. > "Borrá esto [the plain-words paragraph, what goes to Claude, Descargar todo] y lo del feedback, agregá un
+item nuevo al final del sidebar", starting with > "Pero fuera de joda, tengan en cuenta que la app es muy nueva y
+le faltan un montón de cosas".
+
+- **"¿Quién puede ver todo esto? ¿Es seguro?" is its lead and its list of measures**, nothing after them: the
+  plain-words paragraph (only the family's accounts get in), what goes to Claude and that Anthropic doesn't keep it,
+  and Descargar todo are gone from the FAQ (decision 55 had them there). The measures still say the allowlist, the
+  scopes and the rest.
+- **"Ideas y problemas" is the last question** ("¿Cómo le cuento a Mariano lo que me gusta o lo que falta?"): it
+  opens saying the app is very new and asks for what people like, don't like, or want added or taken out, then
+  plays Contanos and the assistant's thumbs as the privacy answer did, and says only Mariano reads it.
+- The intro video's security scene shows the sidebar with the new question, so the privacy one it presses is next to
+  last. Its voice doesn't change.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

@@ -33,7 +33,7 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".faq-side a.faq-link.on[href='#bienvenida']", "Bienvenida"
     assert_select ".faq-panel.on[data-id='bienvenida'] .greeting"
-    assert_select ".faq-side a.faq-link", 9
+    assert_select ".faq-side a.faq-link", 10
     questions = {
       "cards" => [ "Tarjetas", "¿Qué es una tarjeta?" ],
       "search" => [ "Buscar", "¿Cómo encuentro algo dentro de una empresa?" ],
@@ -42,10 +42,11 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       "widget" => [ "Preguntarle al asistente", "¿Le puedo preguntar algo al asistente sobre una empresa?" ],
       "assistant" => [ "El asistente escribe", "¿Puede el asistente escribir en una tarjeta por mí?" ],
       "claude" => [ "Anotar desde Claude", "¿Puedo anotar algo desde Claude, sin abrir la app?" ],
-      "privacy" => [ "Privacidad y seguridad", "¿Quién puede ver todo esto? ¿Es seguro?" ]
+      "privacy" => [ "Privacidad y seguridad", "¿Quién puede ver todo esto? ¿Es seguro?" ],
+      "feedback" => [ "Ideas y problemas", "¿Cómo le cuento a Mariano lo que me gusta o lo que falta?" ]
     }
     assert_equal [ "Bienvenida", *questions.values.map(&:first) ], css_select(".faq-side a.faq-link").map(&:text),
-      "the sidebar names each question shortly, from the basics to the assistant and the data's safety"
+      "the sidebar names each question shortly, from the basics to the assistant, the data's safety and what to tell Mariano"
     questions.each do |key, (label, question)|
       assert_select ".faq-side a.faq-link[href='##{key}']", label
       assert_select ".faq-panel:not(.on)[data-id='#{key}'] h2", question
@@ -71,15 +72,29 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".faq-answer", text: /%\{/, count: 0
   end
 
-  test "who can see it all lists the security measures, each with a check, says what leaves the app and plays sending an idea and the thumbs" do
+  test "who can see it all lists the security measures, each with a check" do
     sign_in_as users(:mariano)
 
     get faq_url
 
     assert_select ".faq-panel[data-id='privacy']" do
-      assert_select ".faq-checks + p", /solo a #{Rails.configuration.x.allowed_emails.size} cuentas de Google/
-      assert_select ".faq-checks ~ .faq-points li", /no lo usa para entrenar su IA y lo elimina/
-      assert_select ".faq-checks ~ .faq-note", /Contanos, al pie de cada página/
+      assert_select ".faq-checks li", I18n.t("faqs.show.questions.privacy.measures").size
+      assert_select ".faq-checks li .faq-check svg", I18n.t("faqs.show.questions.privacy.measures").size
+      assert_select ".faq-checks li b", "Archivos protegidos por la misma sesión."
+      assert_select ".faq-demo-contanos, .faq-demo-thumbs", false
+    end
+  end
+
+  test "ideas and problems, last in the list, says the app is new and plays sending an idea and the thumbs" do
+    sign_in_as users(:mariano)
+
+    get faq_url
+
+    assert_select ".faq-side .faq-link:last-child", "Ideas y problemas"
+    assert_select ".faq-panel[data-id='feedback']" do
+      assert_select ".faq-lead", /la app es muy nueva y le faltan un montón de cosas/
+      assert_select ".faq-lead + p", /lo que quieren que agregue o saque/
+      assert_select ".faq-note", /Contanos, al pie de cada página/
       assert_select ".faq-demo-contanos + .faq-note", "o con los pulgares del asistente,"
       assert_select ".faq-demo-thumbs ~ .faq-note", /todo este feedback le llega únicamente al Mariano/
       assert_select ".faq-demo-contanos[aria-hidden='true']" do
@@ -95,9 +110,6 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
         assert_select ".faq-demo-card-down .faq-demo-placeholder", "¿Qué esperabas que hiciera?"
         assert_select ".faq-demo-q", /Gracias, lo voy a tener en cuenta/
       end
-      assert_select ".faq-checks li", I18n.t("faqs.show.questions.privacy.measures").size
-      assert_select ".faq-checks li .faq-check svg", I18n.t("faqs.show.questions.privacy.measures").size
-      assert_select ".faq-checks li b", "Archivos protegidos por la misma sesión."
     end
   end
 
@@ -277,7 +289,7 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       assert_in_delta 6.5, closing.length - shows, 0.15, "for six and a half seconds, and there the video ends"
     end
     assert_select ".faq-panel[data-id=cards] .faq-demo-add", 1, "the question about cards still shows its demo"
-    assert_select ".faq-panel[data-id=privacy] .faq-demo-contanos", 1, "and the one about who sees all this, sending an idea"
+    assert_select ".faq-panel[data-id=feedback] .faq-demo-contanos", 1, "and the one about ideas and problems, sending an idea"
   end
 
   test "adding a card ends on Publicar: the draft says so over the form, and the card's page says it is published" do
@@ -334,7 +346,7 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       assert_select scenes[7], ".intro-video-pile li.intro-video-move[style*='--x: '][style*='--y: '][style*='--tilt: ']", privacy[:measures].size
       assert_equal [ "Bienvenida", *I18n.t("faqs.show.questions").values.pluck(:label) ], css_select(scenes[7], ".intro-video-side .faq-link").map(&:text),
         "over the pile, the questions as the sidebar lists them"
-      assert_select scenes[7], ".intro-video-side > .intro-video-press:last-child .faq-link.intro-video-hover[data-cursor]", privacy[:label], "the last one is pressed"
+      assert_select scenes[7], ".intro-video-side > .intro-video-press:nth-last-child(2) .faq-link.intro-video-hover[data-cursor]", privacy[:label], "the one before last is pressed"
     end
   end
 
@@ -419,9 +431,9 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       assert_equal "--at: #{feedback.at("porque#2")}s", bubbles.last["style"], "which is as the voice says porque esa es su prioridad"
       assert_operator bubbles.last["style"][/[\d.]+/].to_f + 2, :<, IntroVideo.new.scenes[9].length, "and it stays to be read before the scene ends"
     end
-    assert_select ".faq-panel[data-id=privacy] .intro-video-reader", false
-    assert_select ".faq-panel[data-id=privacy] .faq-demo-over", false
-    assert_select ".faq-panel[data-id=privacy] .faq-demo-box .faq-demo-ask", I18n.t("faqs.show.questions.privacy.demo.idea")
+    assert_select ".faq-panel[data-id=feedback] .intro-video-reader", false
+    assert_select ".faq-panel[data-id=feedback] .faq-demo-over", false
+    assert_select ".faq-panel[data-id=feedback] .faq-demo-box .faq-demo-ask", I18n.t("faqs.show.questions.feedback.demo.idea")
   end
 
   test "in the video the search and the widget ask what the voice asks, and in their answers what they asked" do
