@@ -1,0 +1,7 @@
+{
+  "name": "affari-ferrari",
+  "version": "1.0.0",
+  "description": "Anotá en Affari Ferrari hablándole a Claude, con /affari-ferrari: la tarjeta aparece en la charla, la cambiás ahí y la publicás.",
+  "author": { "name": "Affari Ferrari" },
+  "homepage": "https://affariferrari.family"
+}

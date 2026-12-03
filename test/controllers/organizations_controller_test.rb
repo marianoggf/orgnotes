@@ -11,6 +11,16 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[type=search]", false
   end
 
+  test "the app's name is over the question on the list, and on no company's page" do
+    get root_url
+    assert_select "title", "Affari Ferrari"
+    assert_select ".list-head .app-title + h1", count: 1
+    assert_select ".app-title", "Affari Ferrari"
+
+    get organization_url(organizations(:aldea))
+    assert_select ".app-title", false
+  end
+
   test "the question comes with every option, for the browser to pick one" do
     get root_url
 

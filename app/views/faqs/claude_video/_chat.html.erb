@@ -1,0 +1,6 @@
+<%# A chat with Claude: what's said comes in the block, the newest at the bottom, pushing the rest up as a chat
+    scrolls, and the box to write in under it. composer: what the box is given (faqs/claude_video/_composer). %>
+<div class="claude-screen claude-chat <%= local_assigns[:class] %>" style="<%= local_assigns[:style] %>">
+  <div class="claude-thread"><%= yield %></div>
+  <%= render "faqs/claude_video/composer", **local_assigns.fetch(:composer, {}) %>
+</div>

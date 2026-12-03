@@ -1,21 +1,21 @@
-<%# The introductory video (IntroVideo, decision 71): scenes of HTML and CSS stacked on a stage, one showing at a time,
+<%# A narrated video (IntroVideo, decisions 71 and 83): the welcome's, or one of the question about Claude's. Scenes of HTML and CSS stacked on a stage, one showing at a time,
     the voice's audio, and a bar to play, pause and jump. Every animation on the stage stands still until the
-    intro-video controller puts it at the audio's second. A scene is the partial of its key in faqs/intro_video, or
-    else the demo of the question with that key (faqs/answers). A demo gets to each of its steps when the voice
+    intro-video controller puts it at the audio's second. A scene is the partial of its key in the video's views
+    (faqs/intro_video, faqs/claude_video), or else the demo of the question with that key (faqs/answers). A demo gets to each of its steps when the voice
     gets to it (IntroVideo::Scene#cues). Between two pages of the app the scenes slide as its pages do
     (IntroVideo::Scene#enters).
     The pointer goes to whatever a scene marks with data-cursor: the seconds into the scene, or how far into its
     demo ("9%"), at which the pointer presses it, or is just on it when a "~" follows. %>
-<figure class="intro-video" data-controller="intro-video" data-state="idle" aria-label="<%= t("faqs.show.video.label") %>"
+<figure class="intro-video" data-controller="intro-video" data-state="idle" aria-label="<%= label %>"
         data-intro-video-length-value="<%= video.length %>"
-        data-intro-video-audio-value="<%= audio_path("intro_video.mp3") %>">
+        data-intro-video-audio-value="<%= audio_path(video.asset) %>">
   <div class="intro-video-stage" data-intro-video-target="stage" data-action="click->intro-video#toggle" aria-hidden="true">
     <% video.scenes.each do |scene| %>
       <section class="intro-video-scene" data-intro-video-target="scene" data-start="<%= scene.start %>" style="--length: <%= scene.length %>s"
                <%= tag.attributes(data: { enters: scene.enters, leaves: scene.leaves, cues: scene.cues&.to_json }) %>>
         <h3 class="intro-video-title"><%= scene.title %></h3>
-        <% if lookup_context.exists?(scene.key, [ "faqs/intro_video" ], true) %>
-          <%= render "faqs/intro_video/#{scene.key}", scene: scene %>
+        <% if lookup_context.exists?(scene.key, [ video.views ], true) %>
+          <%= render "#{video.views}/#{scene.key}", scene: scene %>
         <% else %>
           <%= render "faqs/answers/#{scene.key}" %>
         <% end %>

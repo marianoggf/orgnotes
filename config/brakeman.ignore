@@ -68,6 +68,28 @@
         601
       ],
       "note": "The address is the redirect_uri the client registered: OAuth::Authorization#problem refuses any other before this runs (decision 54)."
+    },
+    {
+      "warning_type": "Cross-Site Scripting",
+      "warning_code": 2,
+      "fingerprint": "98f9ea833750851dea926d01d321626751a8d172863683649719fe8d1e3210f9",
+      "check_name": "CrossSiteScripting",
+      "message": "Unescaped model attribute",
+      "file": "app/views/mcp/card_view.html.erb",
+      "line": 12,
+      "link": "https://brakemanscanner.org/docs/warning_types/cross_site_scripting",
+      "code": "MCP::CardView.stylesheet",
+      "render_path": null,
+      "location": {
+        "type": "template",
+        "template": "mcp/card_view"
+      },
+      "user_input": null,
+      "confidence": "Medium",
+      "cwe_id": [
+        79
+      ],
+      "note": "The app's own stylesheet (app/assets/stylesheets/application.css), inlined into the card's view for Claude's sandbox: no user input."
     }
   ],
   "brakeman_version": "8.1.1"

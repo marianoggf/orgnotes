@@ -11,6 +11,6 @@ module FaqsHelper
   end
 
   def faq_t(key, **options)
-    t(key, **options, edit: edit_icon, **ICONS.index_with { |name| icon(name) })
+    t(key, **options, edit: edit_icon, claude: claude_mark, **ICONS.index_with { |name| icon(name) })
   end
 end

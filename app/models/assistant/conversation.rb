@@ -388,14 +388,14 @@ class Assistant::Conversation < ApplicationRecord
         locals: { state: state, text: text })
     end
 
-    # What the instruction changed goes into the card as one version, unless the form was closed meanwhile. The
+    # What the instruction changed goes into the card as one version, in the user's name, unless the form was closed meanwhile. The
     # history and "Guardar y ver completo" are redrawn, since a new card's first save makes its card. A proposal isn't saved:
     # it's drawn again, unless it was accepted or discarded meanwhile.
     def save_card
       draft = Topic.where(draft: true).find_by(id: topic_id) or return
       return show_proposal if draft.proposal?
 
-      draft.save_card
+      Current.set(user: user) { draft.save_card }
       broadcast(:replace, target: "card_history", partial: "topics/history", locals: { topic: draft })
       broadcast(:replace, target: "card_view", partial: "topics/view", locals: { topic: draft })
     end

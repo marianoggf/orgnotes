@@ -51,7 +51,10 @@ screens.
   credentials, and ffmpeg to put the music under the voice), committing the new `lib/intro_video/voice.mp3`,
   `app/assets/audio/intro_video.mp3` and `config/intro_video.json`. A change to the music or its volume
   (`lib/intro_video/music.mp3`, `IntroVideo::MUSIC_VOLUME`) needs only `bin/rails intro_video:mix`. The tests fail
-  while the recording and the locale differ, or when a scene hangs a move on a word it no longer says. When
+  while the recording and the locale differ, or when a scene hangs a move on a word it no longer says. The question
+  about Claude has two videos built the same way (decision 83), `claude_install` and `claude_use`: their voice is
+  `faqs.show.questions.claude.{install,use}.scenes`, recorded with `bin/rails intro_video:record[claude_install]`
+  (or `[claude_use]`) and mixed with `intro_video:mix[name]`, and their scenes are in `app/views/faqs/claude_video`. When
   `/merge-and-close` runs, before merging, read `faqs.show.video.scenes` against the diff as the FAQ is read.
 - The CSV download of a company (decision 62) follows the database. A change to organizations, topics, kinds or
   blocks (a new block type, a new or renamed key in a block's `content`) updates the CSV's columns or how that block
@@ -61,8 +64,11 @@ screens.
   Opening, merging or closing a pull request still needs an explicit ask.
 - Real company data never goes in the repo. It is loaded from a folder outside it (see `docs/PLAN.md`).
 - That folder, `~/Projects/personal/orgnotes-data`, is not under git. Its only copy elsewhere is a zip in the
-  `orgnotes-data` folder of the user's personal Google Drive (`orgnotes-data-2026-11-29.zip`). After changing the
-  folder, remind the user to upload a new zip there.
+  `orgnotes-data` folder of the user's personal Google Drive (`orgnotes-data-<date>.zip`, one per change). After
+  changing the folder, upload a new zip there yourself: zip the folder into `tmp/` of the checkout, open the
+  Drive folder in Chrome with the chrome-devtools MCP (the Google Drive connector is the work account, not the
+  personal one), check the account is the personal one, and use New → File upload. Wait until Drive says the
+  upload is complete, then delete the local zip.
 - Secrets (the Claude key, the Google OAuth client) live in Rails credentials, never in code or `.env`.
 
 ## Commands

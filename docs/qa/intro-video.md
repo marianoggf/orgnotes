@@ -24,6 +24,8 @@ for recording the voice again.
    "¿Qué era el edificio de Construcenter?", her mouth moving for a moment. Three dots show on the right, and as
    the voice says "contesta" they give way to the answer in a blue-violet bubble, "El de Colón y Brown, en Bahía
    Blanca…", which stays some five seconds before the next scene. No arrow yet.
+   TODO: try the first scene in Chrome — would change "with no name under it" above: "Affari Ferrari" now shows
+   under the square, small and grey, and goes up with it.
    → The picture fades to the home page's companies, with their logos, each row as wide as the frame, and the voice
    says "La página principal…" right after them. An arrow moves over the picture as a mouse would: when that sentence ends it goes
    to the first company, which turns grey under it, and presses it, with a ring around its tip. The companies
@@ -115,3 +117,5 @@ for recording the voice again.
    pressed, the list of cards slides away to the left and the card's form comes in from the right, inside the grey
    box. At the end Publicar is pressed, the card's page shows with "← El Ombú" and "Publicada. Ahora la ven
    todos.", and it slides away to the right as the list of cards comes back.
+
+TODO: try the two videos of the question about Claude ("Cómo instalarlo", "Cómo usarlo") with the sound on, through to the end — would add their steps here: the voice in time with the pointer and the typing, the music under it, and only one playing at a time.

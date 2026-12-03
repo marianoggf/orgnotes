@@ -1,0 +1,17 @@
+{
+  "name": "affari-ferrari",
+  "owner": { "name": "Affari Ferrari" },
+  "metadata": { "description": "Affari Ferrari en Claude." },
+  "plugins": [
+    {
+      "name": "affari-ferrari",
+      "source": "./plugins/affari-ferrari",
+      "description": "Anotá en Affari Ferrari hablándole a Claude, con /affari-ferrari: la tarjeta aparece en la charla, la cambiás ahí y la publicás."
+    },
+    {
+      "name": "affari-ferrari-local",
+      "source": "./plugins/affari-ferrari-local",
+      "description": "Solo para quien desarrolla la app: /affari-ferrari-local usa la copia de Affari Ferrari en su compu."
+    }
+  ]
+}

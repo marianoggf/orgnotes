@@ -1,0 +1,37 @@
+<%# The plugin's page: Terminar configuración pressed as the voice says it, and the window that shows where Claude
+    will connect, the app's own address. The pointer goes over it as the voice says so, and presses Continuar. %>
+<% words = t("faqs.show.claude_video.connect") %>
+<% finish, shows, goes = scene.at("configuración"), scene.at("conectar"), scene.at("continuar") %>
+<% host = YAML.load_file(Rails.root.join("config/deploy.yml")).dig("proxy", "host") %>
+<%= render layout: "faqs/claude_video/window" do %>
+  <div class="claude-screen">
+    <p class="claude-back">← <%= words[:back] %></p>
+    <div class="claude-plugin-head">
+      <%= render "faqs/app_icon", class: "claude-plugin-icon" %>
+      <span><b><%= t("faqs.show.claude_video.marketplace.plugin") %></b><span class="claude-new"><%= words[:new] %></span><small><%= words[:from] %></small></span>
+      <span class="claude-btn dark intro-video-move intro-video-press" style="--at: <%= finish %>s" data-cursor="<%= finish %>"><%= words[:finish] %></span>
+    </div>
+    <p class="claude-tabs claude-plugin-tabs"><% words[:tabs].each_with_index do |tab, index| %><span class="<%= "on" if index.zero? %>"><%= tab %></span><% end %></p>
+    <p class="claude-plugin-about"><%= words[:about] %></p>
+    <p class="claude-section"><%= words[:connectors] %></p>
+    <p class="claude-chip"><%= icon(:settings) %><%= words[:name] %></p>
+    <p class="claude-section"><%= words[:skills] %></p>
+    <p class="claude-chip"><%= icon(:document) %><%= words[:name] %></p>
+    <div class="claude-veil claude-in" style="--at: <%= (finish + 0.35).round(3) %>s">
+      <div class="claude-modal">
+        <h4><%= words[:title] %></h4>
+        <p class="claude-hint"><%= words[:intro] %></p>
+        <p class="claude-field-label"><%= words[:name_label] %></p>
+        <p class="claude-value"><%= words[:name] %></p>
+        <p class="claude-field-label"><%= words[:url_label] %></p>
+        <p class="claude-value intro-video-move intro-video-hover" style="--at: <%= shows %>s" data-cursor="<%= shows %>~">https://<%= host %>/mcp</p>
+        <p class="claude-hint claude-mono"><%= words[:connects] % { host: host } %></p>
+        <p class="claude-hint"><%= words[:warning] %></p>
+        <div class="claude-modal-actions">
+          <span class="claude-btn"><%= words[:cancel] %></span>
+          <span class="claude-btn dark intro-video-move intro-video-press" style="--at: <%= goes %>s" data-cursor="<%= goes %>"><%= words[:continue] %></span>
+        </div>
+      </div>
+    </div>
+  </div>
+<% end %>

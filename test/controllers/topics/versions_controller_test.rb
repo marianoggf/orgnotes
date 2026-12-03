@@ -14,6 +14,7 @@ class Topics::VersionsControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-stream[action=replace][target=card_history] template .saved-note[role=status]", "Guardado automáticamente"
     assert_select "turbo-stream[action=replace][target=card_view] template", text: /Guardar y ver completo/
     assert_select "turbo-stream[action=replace][target=card_publication] template button", 0, "a published card has no Publicar"
+    assert_equal users(:mariano), topics(:papers).versions.last.user, "the save is the signed-in user's"
   end
 
   test "from the floppy disk the note says just \"Guardado\"" do

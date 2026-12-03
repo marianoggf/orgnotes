@@ -58,6 +58,13 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
 .list-head h1 { position: relative; z-index: 1; font-size: 30px; letter-spacing: -.02em; }
 /* The question is one of several, picked in the browser on each visit: hidden until picked, so the first never flashes. */
 .list-head h1[data-controller~=pick]:not(.picked) { visibility: hidden; }
+/* The app's name over the question, and over the frequent questions' title: "Eyebrow", picked from 10 proposals
+   (decision 84). Small, grey and spaced, so the question stays the page's title. No other page has it. */
+.app-title {
+  position: relative; z-index: 1; margin: 0 0 6px;
+  font-size: 12px; font-weight: 600; line-height: 1.4; letter-spacing: .16em; text-transform: uppercase; color: var(--muted);
+}
+.list-head .app-title { margin-bottom: -14px; }
 
 /* ---------- the home page's sky: "The sky greets you", picked from 3 proposals (decision 27) ----------
    The Andes on the right of the header, and the greeting in a handwritten italic next to the sun. Day: a pale sun
@@ -106,8 +113,8 @@ body:has(.landscape[data-sky="night"]) .greeting:not(.faq-sky *) { color: #eef1f
     transparent 0, transparent 55%, rgba(38, 32, 24, .32) 100%);
 }
 .is-dimmed .welcome-shield::before { opacity: 1; }
-[data-controller~="welcome"] :is(h1, .me), [data-controller~="welcome"] + .panel { transition: opacity .8s, filter .8s; }
-.is-dimmed :is(h1, .me), .is-dimmed + .panel { opacity: .35; filter: blur(1.5px) saturate(.6); }
+[data-controller~="welcome"] :is(h1, .app-title, .me), [data-controller~="welcome"] + .panel { transition: opacity .8s, filter .8s; }
+.is-dimmed :is(h1, .app-title, .me), .is-dimmed + .panel { opacity: .35; filter: blur(1.5px) saturate(.6); }
 .sun-buddy-ring {
   fill: none; stroke: #f6a94e; stroke-width: 10; opacity: 0; transform-box: fill-box; transform-origin: center;
 }
@@ -879,7 +886,7 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .show-title h2 { font-size: 26px; font-weight: 600; letter-spacing: -.01em; margin: 0; }
 .kind-tag { font-size: 13px; outline: none; cursor: default; }
 .kind-tag:focus-visible { outline: 3px solid color-mix(in srgb, var(--kind) 25%, white); }
-.show .section p.show-updated { margin: 2px 0 0; }
+.show .section p.show-updated, .show .section p.show-authors { margin: 2px 0 0; }
 .show .card-part + .card-part { margin-top: 24px; }
 /* A card's "Editar", with its pencil, just before you. */
 .show-edit { display: inline-flex; align-items: center; gap: 6px; }
@@ -901,9 +908,15 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .version-row:hover { background: var(--hover); }
 .version-row[aria-pressed="true"] { background: var(--h-tint); }
 .version-row:focus-visible { outline: 3px solid var(--h-bg); outline-offset: -3px; }
-.version-when { font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.version-when { font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .version-title { grid-column: 1 / -1; font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .version-now { grid-row: 1; grid-column: 2; font-size: 12px; color: var(--h-fg); }
+/* Who saved it, after its time (decision 80); "Actual" moves down to the end of the title's line. */
+.version-row:has(.version-by) { grid-template-columns: auto 1fr auto; }
+.version-row:has(.version-by) .version-title { grid-column: 1 / 3; grid-row: 2; }
+.version-row:has(.version-by) .version-now { grid-column: 3; grid-row: 2; }
+.version-by { grid-row: 1; grid-column: 2 / -1; font-size: 14px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.version-by::before { content: "· "; color: var(--faint); }
 .version-panes { overflow: auto; min-width: 0; }
 .version-pane { padding: 22px 26px; box-shadow: none; background: #fafaf7; }
 .version-pane > h3 { margin: 0 0 16px; font-size: 20px; font-weight: 600; letter-spacing: -.01em; }
@@ -1123,7 +1136,7 @@ body:has(.proposal-page) .wrap { max-width: 1240px; }
 .instruction-bar.leaving { opacity: 0; transform: translateY(-4px); transition: opacity .4s, transform .4s; }
 @keyframes instruction-in { from { opacity: 0; transform: translateY(-4px); } }
 /* Files for the assistant in the card form's field ("Se abre + miniaturas, con blur", picked from 10 proposals,
-   decision 80). A clip beside the microphone picks them. Files dragged anywhere on the page blur it and open the
+   decision 85). A clip beside the microphone picks them. Files dragged anywhere on the page blur it and open the
    field into a drop zone, sharp over the blur; once dropped, each waits over the text as a square thumbnail with its
    name under it, and its × on hover. The page is a view transition's (.wrap), which shuts z-indexes inside it: the
    veil and the field are both in it. */
@@ -1807,7 +1820,7 @@ html:has(.modal[open]) { overflow: hidden; }
 @keyframes faq-ask {
   0%, 4.5% { clip-path: inset(0 100% 0 0); } 10%, 43% { clip-path: inset(0); } 43.01%, 100% { clip-path: inset(0 100% 0 0); }
 }
-/* The PDF (decision 80): it shows over the card (10) and is carried to the field (10.6 to 16.5) while the page
+/* The PDF (decision 85): it shows over the card (10) and is carried to the field (10.6 to 16.5) while the page
    blurs and the field opens into its drop zone; dropped (17.5), it waits over the text as a thumbnail until the
    assistant is done with it (43). It stays, unseen, where it was dropped, for the video's pointer. */
 .faq-demo-assistant { position: relative; isolation: isolate; }
@@ -2317,8 +2330,8 @@ html:has(.modal[open]) { overflow: hidden; }
 @keyframes intro-video-named { 0%, 100% { scale: 1; } 50% { scale: var(--grows, 1.6); z-index: 1; } }
 @keyframes intro-video-gather { to { left: 50%; top: 46%; scale: .2; opacity: 0; } }
 .intro-video-app {
-  position: absolute; left: 50%; top: 46%; display: grid; justify-items: center; gap: 10px; width: 120px; margin: -64px 0 0 -60px;
-  font-size: 15px; font-weight: 600; color: var(--text);
+  position: absolute; left: 50%; top: 46%; display: grid; justify-items: center; gap: 10px; width: 160px; margin: -64px 0 0 -80px;
+  font-size: 13px; font-weight: 500; letter-spacing: .01em; color: var(--muted); white-space: nowrap;
   animation: intro-video-app .9s ease var(--at) both, intro-video-here .6s ease-out var(--here) both,
     intro-video-app-up .7s cubic-bezier(.33, 1, .68, 1) var(--rises) forwards;
 }
@@ -2640,4 +2653,190 @@ html:has(.modal[open]) { overflow: hidden; }
   .intro-video-chat > .intro-video-thinking { right: 5%; top: 58%; }
   .intro-video-bubble { left: 59%; top: 3%; bottom: auto; max-width: 40%; padding: 5px 8px; font-size: 11px; transform-origin: 0 50%; }
   .intro-video-pile li { left: calc(var(--x) * (100% - 210px)); width: 210px; }
+}
+/* Claude's mark, where the app says where Claude is: beside a question's name, and in Claude's screens. */
+.claude-mark { display: inline-block; width: 1.05em; height: 1.05em; vertical-align: -.15em; flex: none; }
+.faq-link .claude-mark { margin-left: 4px; }
+.faq-panel h2 .claude-mark { margin-right: 2px; }
+.faq-video-title { margin: 28px 0 0; font-size: 18px; color: var(--text); letter-spacing: -.01em; }
+.faq-video-title + .intro-video { margin-top: 12px; }
+/* The marketplace's address under the video that writes it, copied with a press. */
+.faq-copy { display: grid; gap: 6px; margin-top: 16px; }
+.faq-copy small { color: var(--muted); font-size: 13.5px; }
+.faq-copy-field { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--text); font: inherit; text-align: left; cursor: pointer; transition: border-color .15s; }
+.faq-copy-field:hover { border-color: var(--faint); }
+.faq-copy-field code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 15px; }
+.faq-copy-field :is(.faq-copy-do, .faq-copy-done) { display: inline-flex; align-items: center; gap: 6px; flex: none; color: var(--muted); font-size: 14px; }
+.faq-copy-field .t-ico { width: 16px; height: 16px; }
+.faq-copy-field .faq-copy-done, .faq-copy-field.copied .faq-copy-do { display: none; }
+.faq-copy-field.copied .faq-copy-done { display: inline-flex; color: #2f7a3a; }
+/* The question about Claude's two videos (faqs/claude_video, decision 83): Claude as it looks in a browser, light, in
+   a frame of the stage's width. A page of it (.claude-screen) comes in at --at (.claude-in) and goes at --till
+   (.claude-out); one stacked over the other, so the pointer finds what each page marks. */
+.claude-ui {
+  --c-bg: #faf9f5; --c-side: #f3f1ea; --c-line: #e5e2d8; --c-text: #1f1e1b; --c-muted: #75736b; --c-faint: #a19e94; --c-dark: #1f1e1b;
+  position: relative; display: grid; grid-template-columns: 172px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); height: 420px; border: 1px solid var(--c-line);
+  border-radius: 14px; overflow: hidden; background: var(--c-bg); color: var(--c-text); font-size: 13px; line-height: 1.4; text-align: left;
+}
+.claude-side { display: flex; flex-direction: column; gap: 1px; min-width: 0; padding: 12px 10px; background: var(--c-side); border-right: 1px solid var(--c-line); }
+.claude-brand { display: flex; align-items: center; gap: 7px; padding: 2px 6px 12px; font-family: ui-serif, Georgia, serif; font-size: 18px; }
+.claude-side-item { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; }
+.claude-side-item .t-ico { width: 15px; height: 15px; color: var(--c-muted); }
+.claude-side-label { margin: 14px 8px 4px; font-size: 11px; color: var(--c-muted); }
+.claude-side-recent { padding: 5px 8px; overflow: hidden; font-size: 12px; color: var(--c-muted); white-space: nowrap; text-overflow: ellipsis; }
+.claude-side-user { display: flex; align-items: center; gap: 8px; margin-top: auto; padding: 6px; font-size: 12px; }
+.claude-side-user b, .claude-side-user small { display: block; }
+.claude-side-user small { color: var(--c-muted); font-size: 11px; }
+.claude-avatar { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; background: #3d3929; color: #fff; font-size: 11.5px; font-weight: 600; }
+.claude-main { position: relative; display: grid; min-width: 0; }
+.claude-main > .claude-screen, .claude-browser-page > .claude-screen { grid-area: 1 / 1; position: relative; min-width: 0; padding: 22px 30px; overflow: hidden; }
+.claude-in { animation: claude-video-in .3s ease var(--at) both; }
+.claude-out { animation: intro-video-gone .25s ease var(--till) forwards; }
+.claude-in.claude-out { animation: claude-video-in .3s ease var(--at) both, intro-video-gone .25s ease var(--till) forwards; }
+@keyframes claude-video-in { from { opacity: 0; } }
+/* Something said in the chat: it grows in at --at, pushing what's above it up, as a chat scrolls. */
+.claude-grow { overflow: hidden; animation: claude-video-grow .4s cubic-bezier(.2, .8, .2, 1) var(--at) both; }
+@keyframes claude-video-grow { from { max-height: 0; margin-block: 0; opacity: 0; } to { max-height: 640px; } }
+.claude-home { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 22px; }
+.claude-greeting { display: flex; align-items: center; gap: 10px; margin: 0; font-family: ui-serif, Georgia, serif; font-size: 30px; letter-spacing: -.01em; }
+.claude-composer { width: min(100%, 560px); padding: 12px 14px 10px; border: 1px solid var(--c-line); border-radius: 18px; background: #fff; box-shadow: 0 3px 12px rgba(31, 30, 27, .06); }
+.claude-composer-text { display: grid; min-height: 40px; font-size: 14px; }
+.claude-composer-text > * { grid-area: 1 / 1; }
+.claude-placeholder { color: var(--c-faint); }
+.claude-composer-foot { display: flex; align-items: center; gap: 10px; color: var(--c-muted); font-size: 12px; }
+.claude-composer-foot .t-ico { width: 14px; height: 14px; }
+.claude-composer-plus { display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--c-line); border-radius: 9px; }
+.claude-composer-model { display: flex; align-items: center; gap: 3px; margin-left: auto; }
+.claude-send { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: #d97757; color: #fff; }
+.claude-send svg { width: 16px; height: 16px; }
+.claude-chat { display: flex; flex-direction: column; gap: 10px; padding-bottom: 14px !important; }
+.claude-thread { display: flex; flex-direction: column; justify-content: flex-end; flex: 1; min-height: 0; overflow: hidden; }
+.claude-thread > * { flex: none; }
+.claude-chat .claude-composer { align-self: center; }
+.claude-msg-user { align-self: flex-end; max-width: 72%; margin: 6px 0; padding: 9px 13px; border-radius: 14px; background: #f0ede4; }
+.claude-msg { max-width: 92%; margin: 6px 0; line-height: 1.55; }
+.claude-used { display: flex; align-items: center; gap: 7px; margin: 6px 0; color: var(--c-muted); font-size: 12.5px; }
+.claude-thinking { display: inline-flex; gap: 3px; }
+.claude-thinking i { width: 4px; height: 4px; border-radius: 50%; background: var(--c-faint); }
+/* The app inside the chat, as Claude shows its view: the app's own look, smaller. */
+.claude-app { margin: 6px 0; padding: 14px 16px; border: 1px solid var(--c-line); border-radius: 14px; background: var(--bg); zoom: .74; }
+.claude-app .page-top { gap: 10px; margin-bottom: 12px; }
+.claude-app .card.section { padding: 18px 22px; }
+.claude-app .site-foot { margin: 14px 0 0; }
+.claude-swap { display: inline-grid; }
+.claude-swap > * { grid-area: 1 / 1; justify-self: end; }
+.claude-published { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; color: var(--muted); font-size: 14px; white-space: nowrap; }
+.claude-published .t-ico { width: 16px; height: 16px; color: #2f7a3a; }
+.claude-app .page-top .back { flex: none; }
+.claude-app .history { flex: 1; justify-content: end; color: var(--muted); font-size: 13px; white-space: nowrap; }
+.claude-app .card-publication { position: relative; }
+.claude-app .claude-published { position: absolute; right: 0; top: 50%; translate: 0 -50%; }
+.claude-saved { display: inline-flex; align-items: center; gap: 5px; color: #2f7a3a; white-space: nowrap; }
+.claude-saved .t-ico { width: 14px; height: 14px; }
+.claude-at-card .unpublished { border-radius: 6px; animation: claude-video-glow 1.4s ease var(--draft) both; }
+@keyframes claude-video-glow { 30%, 70% { background: #fdeccf; box-shadow: 0 0 0 4px #fdeccf; } }
+/* Claude's pages to set it up: its plugins, a window over them, a plugin's page. */
+.claude-page-title { margin: 0 0 14px; font-family: ui-serif, Georgia, serif; font-size: 25px; font-weight: 400; }
+.claude-toolbar { display: flex; align-items: center; gap: 8px; margin-bottom: 18px; }
+.claude-toolbar > * { flex: none; }
+.claude-toolbar > .claude-search { flex: 1 1 auto; min-width: 0; }
+.claude-search { display: flex; align-items: center; gap: 6px; padding: 7px 10px; border: 1px solid var(--c-line); border-radius: 9px; background: #fff; color: var(--c-faint); }
+.claude-search .t-ico { width: 14px; height: 14px; }
+.claude-tabs { display: flex; gap: 2px; margin: 0; color: var(--c-muted); }
+.claude-tabs span { padding: 5px 9px; border-radius: 8px; }
+.claude-tabs .on { background: #fff; border: 1px solid var(--c-line); color: var(--c-text); }
+.claude-btn { display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border: 1px solid var(--c-line); border-radius: 9px; background: #fff; font-weight: 500; white-space: nowrap; }
+.claude-btn .t-ico { width: 13px; height: 13px; }
+.claude-btn.dark { background: var(--c-dark); border-color: var(--c-dark); color: #fff; }
+.claude-section { margin: 0 0 4px; color: var(--c-muted); }
+.claude-row { display: flex; align-items: center; gap: 11px; padding: 9px 4px; border-bottom: 1px solid var(--c-line); border-radius: 8px; }
+.claude-row b, .claude-row small { display: block; }
+.claude-row b { font-weight: 500; }
+.claude-row small { color: var(--c-muted); font-size: 12px; }
+.claude-row-icon { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 8px; color: #fff; font-size: 14px; font-weight: 700; }
+svg.claude-row-icon { padding: 0; border-radius: 8px; box-shadow: 0 1px 3px rgba(31, 30, 27, .18); }
+.claude-badge { margin-left: auto; padding: 2px 9px; border-radius: 99px; background: #e4f1e1; color: #2f6b2a; font-size: 11.5px; font-weight: 500; }
+.claude-menu { position: absolute; top: 96px; right: 30px; z-index: 2; display: flex; flex-direction: column; min-width: 220px; padding: 5px; border: 1px solid var(--c-line); border-radius: 12px; background: #fff; box-shadow: 0 12px 30px rgba(31, 30, 27, .14); transform-origin: 100% 0; }
+.claude-menu span { padding: 7px 10px; border-radius: 8px; }
+.claude-menu hr { margin: 4px 0; border: 0; border-top: 1px solid var(--c-line); }
+.claude-veil { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; background: rgba(31, 30, 27, .3); }
+.claude-modal { width: min(420px, 92%); padding: 16px 18px; border-radius: 14px; background: #fff; box-shadow: 0 20px 44px rgba(31, 30, 27, .22); }
+.claude-modal h4 { margin: 0 0 10px; font-size: 15px; font-weight: 600; }
+.claude-modal p { margin: 0; }
+.claude-note { display: flex; gap: 8px; margin-bottom: 10px !important; padding: 9px 10px; border: 1px solid var(--c-line); border-radius: 9px; color: var(--c-muted); font-size: 12px; }
+.claude-note .t-ico { flex: none; width: 15px; height: 15px; }
+.claude-field-label { margin: 10px 0 4px !important; font-size: 12.5px; font-weight: 500; }
+.claude-input { min-height: 34px; padding: 7px 10px; border: 1px solid #b9c7e6; border-radius: 9px; background: var(--c-bg); box-shadow: 0 0 0 3px #e6edfa; }
+.claude-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+.claude-letter { margin: 0 !important; }
+.claude-hint { margin-top: 5px !important; color: var(--c-muted); font-size: 11.5px; }
+.claude-value { padding: 2px 0; border-radius: 6px; }
+.claude-toggle-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; }
+.claude-toggle-row b, .claude-toggle-row small { display: block; }
+.claude-toggle-row b { font-weight: 500; font-size: 12.5px; }
+.claude-toggle-row small { color: var(--c-muted); font-size: 11.5px; }
+.claude-toggle { position: relative; flex: none; width: 32px; height: 18px; border-radius: 99px; background: #2f6fde; }
+.claude-toggle::after { content: ""; position: absolute; top: 2px; right: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
+.claude-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.claude-back { margin: 0 0 12px; color: var(--c-muted); }
+.claude-plugin-found { padding: 10px; border: 1px solid var(--c-line); background: #fff; }
+.claude-plugin-found small + small { color: var(--c-faint); }
+.claude-plugin-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.claude-plugin-head > span:nth-child(2) { flex: 1; }
+.claude-plugin-head b { font-family: ui-serif, Georgia, serif; font-size: 22px; font-weight: 400; }
+.claude-plugin-head small { display: block; color: var(--c-muted); }
+.claude-plugin-icon { width: 44px; height: 44px; border-radius: 11px; box-shadow: 0 1px 4px rgba(31, 30, 27, .18); }
+.claude-new { margin-left: 8px; padding: 1px 7px; border-radius: 99px; background: #e6edfa; color: #2f5aa8; font-size: 11px; vertical-align: 3px; }
+.claude-plugin-tabs { margin: 0 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--c-line); }
+.claude-plugin-about { max-width: 52ch; margin: 0 0 14px; color: var(--c-muted); }
+.claude-chip { display: inline-flex; align-items: center; gap: 7px; margin: 0 0 12px; padding: 8px 12px; border-radius: 10px; background: #fff; border: 1px solid var(--c-line); }
+.claude-chip .t-ico { width: 14px; height: 14px; color: var(--c-muted); }
+/* The browser Claude opens to sign in: the app's own pages, and Google's list of accounts. */
+.claude-browser { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 420px; border: 1px solid #e2e0d8; border-radius: 14px; overflow: hidden; background: var(--bg); text-align: left; }
+.claude-browser-bar { display: flex; align-items: center; gap: 6px; padding: 9px 12px; background: #efeee9; border-bottom: 1px solid #e2e0d8; }
+.claude-browser-bar i { width: 10px; height: 10px; border-radius: 50%; background: #d8d6cf; }
+.claude-address { display: flex; align-items: center; gap: 5px; margin: 0 auto; padding: 4px 14px; border-radius: 99px; background: #fff; color: var(--muted); font-size: 12px; }
+.claude-address .t-ico { width: 11px; height: 11px; }
+.claude-browser-page { display: grid; min-height: 0; }
+.claude-browser-page .sign-in { margin: 18px auto 0; zoom: .86; }
+.claude-browser-page .connect { margin: 10px auto 0; padding-block: 22px 20px; zoom: .74; }
+.claude-browser-page .btn-google { display: flex; }
+.claude-google { display: flex; flex-direction: column; align-items: center; gap: 4px; width: min(360px, 100%); margin: 26px auto 0; padding: 26px 24px 18px; border: 1px solid #dadce0; border-radius: 12px; background: #fff; font-family: Roboto, Arial, sans-serif; }
+.claude-google > svg { width: 30px; height: 30px; margin-bottom: 8px; }
+.claude-google > b { font-size: 20px; font-weight: 400; }
+.claude-google > small { margin-bottom: 14px; color: #5f6368; }
+.claude-google-account { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 8px; border-top: 1px solid #e8eaed; border-radius: 6px; }
+.claude-google-account b, .claude-google-account small { display: block; }
+.claude-google-account b { font-weight: 500; font-size: 13.5px; }
+.claude-google-account small { color: #5f6368; font-size: 12px; }
+.claude-google-other { display: grid; place-items: center; width: 26px; height: 26px; color: #5f6368; }
+.claude-google-other .t-ico { width: 18px; height: 18px; }
+/* The first scene: the app and Claude, side by side, joined. */
+.claude-hello { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 30px; height: 420px; border-radius: 14px; background: linear-gradient(180deg, #f6efe7, var(--bg)); }
+.claude-hello-pair { display: flex; align-items: center; gap: 22px; }
+.claude-hello-app { display: block; width: 104px; height: 104px; border-radius: 24px; box-shadow: 0 12px 32px rgba(30, 30, 20, .18); }
+.claude-hello-app svg { display: block; width: 100%; height: 100%; }
+.claude-hello-claude { display: grid; place-items: center; width: 104px; height: 104px; border-radius: 24px; background: #fff; box-shadow: 0 12px 32px rgba(30, 30, 20, .14); }
+.claude-hello-claude .claude-mark { width: 62px; height: 62px; }
+.claude-hello-dots { display: flex; gap: 8px; }
+.claude-hello-dot { width: 10px; height: 10px; border-radius: 50%; background: #d6d2c8; animation-name: claude-video-dot; }
+@keyframes claude-video-dot { from { background: #d6d2c8; scale: 1; } 50% { scale: 1.5; } to { background: #d97757; } }
+.claude-hello-ask { margin: 0; padding: 11px 16px; border-radius: 16px; border-bottom-right-radius: 5px; background: #fff; color: var(--text); font-size: 15px; box-shadow: 0 6px 18px rgba(30, 30, 20, .1); }
+.claude-hello .intro-video-press, .claude-hello-dot { animation-duration: .5s; }
+@media (max-width: 760px) {
+  .claude-ui { grid-template-columns: minmax(0, 1fr); height: 380px; }
+  .claude-side { display: none; }
+  .claude-main > .claude-screen, .claude-browser-page > .claude-screen { padding: 16px; }
+  .claude-tabs { display: none; }
+  .claude-greeting { font-size: 22px; }
+  .claude-hello { height: 380px; gap: 22px; }
+  .claude-hello-app, .claude-hello-claude { width: 72px; height: 72px; border-radius: 18px; }
+  .claude-hello-claude .claude-mark { width: 44px; height: 44px; }
+  .claude-hello-ask { max-width: 88%; font-size: 13px; }
+  /* The card doesn't fit whole: publishing shows its top, where Publicar is. */
+  .claude-at-card .claude-thread { justify-content: flex-start; }
+  .claude-app .page-top:has(.history) { flex-wrap: nowrap; }
+  .claude-app .page-top:has(.history)::after { content: none; }
+  .claude-app .page-top:has(.history) > .history { order: 0; margin: 0; }
+  .claude-saved-at { display: none; }
 }

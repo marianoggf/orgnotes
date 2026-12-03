@@ -422,6 +422,7 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
 
     card = draft.reload.original
     assert_equal [ "Vacas", "Toros" ], card.versions.map(&:title)
+    assert_equal users(:mariano), card.versions.last.user, "what Claude did is in the name of whoever asked"
     draft.undo
     assert_equal "Vacas", card.reload.title
   end
@@ -526,6 +527,9 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
     assert_match "[[recover]] Borré o cambié algo sin querer, ¿lo puedo recuperar?", system
     assert_match "todas las noches se hace una copia de seguridad", system
     assert_match "Archivos protegidos por la misma sesión.", system
+    assert_match "[[claude]] ¿Puedo usar la app desde Claude?", system
+    assert_match "lo conectás con Affari Ferrari una sola vez", system
+    assert_no_match "<svg", system, "the names with Claude's mark are the page's, not the assistant's"
     assert_no_match "Aldea", system
     assert_no_match "%{", system
     bubble = streams.last.css(".ai-it").first

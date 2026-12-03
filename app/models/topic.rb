@@ -101,7 +101,7 @@ class Topic < ApplicationRecord
 
     transaction do
       card = original || organization.topics.create!(draft: false, published: published, creator: creator).tap { |created| update!(original: created) }
-      card.keep_version if card.versions.none? && (card.title.present? || card.blocks.any?)
+      card.keep_version(user: nil) if card.versions.none? && (card.title.present? || card.blocks.any?)
       unless card.title == title && card.kind_id == kind_id && card.blocks.map(&:to_version) == kept
         card.fill(title, kind, kept)
         card.versions.undone.destroy_all
@@ -179,7 +179,7 @@ class Topic < ApplicationRecord
   def revise
     before = [ title, kind_id, blocks.map(&:to_version) ]
     transaction do
-      keep_version if versions.none? && (title.present? || blocks.any?)
+      keep_version(user: nil) if versions.none? && (title.present? || blocks.any?)
       yield
       blocks.reset
       next false if [ title, kind_id, blocks.map(&:to_version) ] == before
@@ -200,10 +200,17 @@ class Topic < ApplicationRecord
     blocks.reset
   end
 
-  # A version of the card as it is now. Only the last Version::KEPT stay.
-  def keep_version
-    versions.create!(title: title, kind: kind, blocks: blocks.map(&:to_version), files: blocks.flat_map { |block| block.files.blobs })
+  # A version of the card as it is now, made by `user`: whoever saves it, or nobody for the card as it was before its
+  # first version, who made it isn't known. Only the last Version::KEPT stay.
+  def keep_version(user: Current.user)
+    versions.create!(title: title, kind: kind, blocks: blocks.map(&:to_version), files: blocks.flat_map { |block| block.files.blobs }, user: user)
     versions.reorder(id: :desc).offset(Version::KEPT).destroy_all
+  end
+
+  # Who made the card as it is now: its last version's author, which undo and "Volver a esta versión" move with it.
+  # Nil for a card whose last version is from before versions had one.
+  def editor
+    versions.reject(&:undone?).last&.user
   end
 
   # All its text, for finding it and for the assistant.

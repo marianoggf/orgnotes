@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Pictures and PDFs for the assistant, attached in the field under the card form's card (decision 80). Files dragged
+// Pictures and PDFs for the assistant, attached in the field under the card form's card (decision 85). Files dragged
 // anywhere on the page open the field into a drop zone over the blurred page, and drop anywhere; the clip in the
 // field picks them, and pasting into the field adds them too. Each waits as a thumbnail over the text, with its × to
 // take it away, and goes with the next instruction (the hidden files[] input the form sends). What isn't a picture

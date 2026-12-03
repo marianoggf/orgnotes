@@ -1,13 +1,20 @@
 import { Controller } from "@hotwired/stimulus"
 
 // The app's one modal, a native <dialog>: Esc, the focus trap and the inert page come with showModal().
-// A click that starts and ends outside the box closes it (a drag that ends outside doesn't).
+// A click that starts and ends outside the box closes it (a drag that ends outside doesn't). A page opened with one of
+// its dialogs' id as the anchor (…#feedback-modal, from the card in Claude's chat) opens with that dialog open.
 export default class extends Controller {
   static targets = [ "picture" ]
 
   connect() {
     this.closeAll = () => this.element.querySelectorAll("dialog[open]").forEach(dialog => dialog.close())
     document.addEventListener("turbo:before-cache", this.closeAll)
+
+    const anchored = location.hash && this.element.querySelector(`dialog[id="${CSS.escape(location.hash.slice(1))}"]`)
+    if (anchored) {
+      history.replaceState(history.state, "", location.pathname + location.search)
+      this.show(anchored)
+    }
   }
 
   disconnect() {
