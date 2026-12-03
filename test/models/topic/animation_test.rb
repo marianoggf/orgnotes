@@ -1,6 +1,10 @@
 require "test_helper"
+require "turbo/broadcastable/test_helper"
 
 class Topic::AnimationTest < ActiveSupport::TestCase
+  include ActiveJob::TestHelper
+  include Turbo::Broadcastable::TestHelper
+
   SCRIPT = {
     "scenes" => [
       { "technique" => "cover", "says" => "Estos son los papeles de la sociedad.", "title" => "Papeles", "subtitle" => "Lo que firmamos" },
@@ -21,14 +25,15 @@ class Topic::AnimationTest < ActiveSupport::TestCase
   def make(animation, *responses)
     fake = FakeClaude.new(responses)
     animation.define_singleton_method(:client) { fake }
-    with_piper_saying { |said| animation.make; yield fake, said if block_given? }
+    with_piper_saying { |said, given| animation.make; yield fake, said, given if block_given? }
   end
 
   test "each user asks for five a month, and a video that failed doesn't count" do
     travel_to Time.zone.local(2026, 12, 10) do
       animation(created_at: 1.month.ago)
       3.times { animation }
-      animation(status: :failed)
+      animation(status: :failed, failure: "script")
+      animation(status: :discarded, failure: "late")
       animation(user: users(:ana))
 
       assert_equal 2, Topic::Animation.remaining_for(users(:mariano))
@@ -89,6 +94,8 @@ class Topic::AnimationTest < ActiveSupport::TestCase
     assert other.reload.failed?
     assert_equal "script", other.failure
     assert_not_includes Topic::Animation.counted, other
+    other.discarded!
+    assert_not_includes Topic::Animation.counted, other, "nor once the next one puts it aside"
   end
 
   test "a voice that fails leaves the video failed" do
@@ -134,5 +141,255 @@ class Topic::AnimationTest < ActiveSupport::TestCase
     assert_includes block.files.blobs, active_storage_blobs(:photo)
     assert video.reload.accepted?
     assert_equal "Animation", card.versions.last.blocks.first["type"].demodulize
+  end
+
+  # --- No video stays being made for ever (decision 88) ---
+
+  # A Claude that does something before it answers, to make things happen while the video is made.
+  def claude_that(response = written, &before)
+    fake = FakeClaude.new([ response ])
+    fake.define_singleton_method(:create) { |**params| before.call; super(**params) }
+    fake
+  end
+
+  def make_with(animation, fake)
+    animation.define_singleton_method(:client) { fake }
+    with_piper_saying { animation.make }
+  end
+
+  test "whatever goes wrong while it's made leaves the video failed, never being made, and doesn't count" do
+    video = animation
+    make_with(video, FakeClaude.new([ TypeError.new("no implicit conversion of nil into String") ]))
+
+    assert video.reload.failed?
+    assert_equal "error", video.failure
+    assert_not_includes Topic::Animation.counted, video
+
+    voiceless = animation
+    fake = FakeClaude.new([ written ])
+    voiceless.define_singleton_method(:client) { fake }
+    with_piper_saying(error: RuntimeError.new("Piper blew up")) { voiceless.make }
+
+    assert voiceless.reload.failed?
+    assert_equal "error", voiceless.failure
+  end
+
+  test "Claude not answering in time leaves it failed" do
+    video = animation
+    make_with(video, FakeClaude.new([ Anthropic::Errors::APITimeoutError.new(url: URI("https://api.anthropic.com")) ]))
+
+    assert video.reload.failed?
+    assert_equal "script", video.failure
+  end
+
+  test "Claude gets what's left of the video's time to answer, three minutes at most, and isn't asked many times over" do
+    fresh = animation
+    make(fresh, written) do |fake|
+      options = fake.requests.first[:request_options]
+      assert_in_delta Topic::Animation::ANSWER.to_f, options[:timeout], 1
+      assert_equal 1, options[:max_retries]
+    end
+
+    old = animation(created_at: (Topic::Animation::LIMIT - 30.seconds).ago)
+    make(old, written) do |fake|
+      assert_operator fake.requests.first[:request_options][:timeout], :<=, 30
+    end
+    assert old.reload.ready?
+  end
+
+  test "a video whose time ran out before it was made isn't made, and Claude isn't asked" do
+    video = animation(created_at: (Topic::Animation::LIMIT + 1.second).ago)
+
+    make(video, written) do |fake, said|
+      assert_empty fake.requests
+      assert_empty said
+    end
+
+    assert video.reload.failed?
+    assert_equal "late", video.failure
+  end
+
+  test "the time running out while it's made is why it failed, whatever the error was" do
+    video = animation
+    make_with(video, claude_that(RuntimeError.new("the connection broke")) { travel Topic::Animation::LIMIT + 1.second })
+
+    assert_equal "late", video.reload.failure
+  end
+
+  test "the time running out between Claude's tries stops it" do
+    video = animation
+    wrong = written({ "scenes" => [] })
+    fake = FakeClaude.new([ wrong, written ])
+    later = -> { travel Topic::Animation::LIMIT + 1.second }
+    fake.define_singleton_method(:create) { |**params| super(**params).tap { later.call } }
+
+    make_with(video, fake)
+
+    assert_equal 1, fake.requests.size
+    assert_equal "late", video.reload.failure
+  end
+
+  test "the voice gets what's left of the video's time for each sentence, a minute and a half at most" do
+    fresh = animation
+    make(fresh, written) { |_fake, _said, given| assert_equal [ Topic::Animation::Voice::SENTENCE ] * 4, given }
+
+    old = animation(created_at: (Topic::Animation::LIMIT - 40.seconds).ago)
+    make(old, written) { |_fake, _said, given| given.each { |seconds| assert_operator seconds, :<=, 40 } }
+    assert old.reload.ready?
+  end
+
+  test "one still being made after its time is given up on as soon as anyone looks, and doesn't count" do
+    travel_to Time.zone.local(2026, 12, 10, 12) do
+      stuck = animation(created_at: (Topic::Animation::LIMIT + 1.second).ago)
+      going = animation(topic: topics(:people), created_at: (Topic::Animation::LIMIT - 1.second).ago)
+
+      assert_equal 4, Topic::Animation.remaining_for(users(:mariano)), "only the one still in time counts"
+      assert stuck.reload.failed?
+      assert_equal "late", stuck.failure
+      assert going.reload.working?
+
+      travel 2.seconds
+      shown = Topic::Animation.current(topics(:people), users(:mariano))
+      assert_equal going, shown
+      assert shown.failed?
+      assert_equal 5, Topic::Animation.remaining_for(users(:mariano))
+    end
+  end
+
+  test "a video given up on while it was being made stays failed, and what was made for it is dropped" do
+    video = animation
+    make_with(video, claude_that { Topic::Animation.where(id: video.id).update_all(status: "failed", failure: "late") })
+
+    assert video.reload.failed?
+    assert_equal "late", video.failure
+    assert_not video.audio.attached?
+    assert_nil video.script
+  end
+
+  test "a video already made, failed or put aside isn't made again by a job that runs twice" do
+    %i[ failed accepted discarded ].each do |status|
+      video = animation(status: status)
+
+      make(video, written) do |fake, said|
+        assert_empty fake.requests, "#{status}: Claude isn't asked"
+        assert_empty said
+      end
+      assert_equal status.to_s, video.reload.status
+    end
+  end
+
+  test "a video deleted while it was being made ends without an error" do
+    video = animation
+
+    assert_nothing_raised do
+      make_with(video, claude_that { Topic::Animation.where(id: video.id).delete_all })
+    end
+    assert_not Topic::Animation.exists?(video.id)
+  end
+
+  test "the modal is told about the video the user is on now, not the one that was being made" do
+    old = animation(created_at: (Topic::Animation::LIMIT + 1.second).ago)
+    newer = animation(status: :ready, script: { "scenes" => [ { "technique" => "phrase", "says" => "Hola.", "text" => "Hola", "start" => 0.0, "length" => 2.0 } ], "length" => 2.0 })
+    newer.audio.attach(io: StringIO.new("RIFF"), filename: "video.wav", content_type: "audio/wav")
+
+    streams = capture_turbo_stream_broadcasts([ users(:mariano), topics(:papers), :animation ]) { make(old, written) }
+
+    assert_equal 1, streams.size
+    assert_equal [ "replace", "animation-body" ], [ streams.first["action"], streams.first["target"] ]
+    body = streams.first.to_html
+    assert_includes body, "card-video"
+    assert_not_includes body, "animation-failed"
+  end
+
+  test "asking makes one video at a time for a user on a card, and none once the month's are used up" do
+    first = Topic::Animation.ask(topics(:papers), users(:mariano), instructions: "Corto")
+
+    assert first.working?
+    assert_enqueued_with job: Topic::AnimationJob, args: [ first ]
+    assert_nil Topic::Animation.ask(topics(:papers), users(:mariano), instructions: "Otro"), "one is being made"
+    assert_equal 1, Topic::Animation.where(topic: topics(:papers)).count
+
+    first.update!(status: :ready)
+    3.times { animation(topic: topics(:people), status: :accepted) }
+    assert Topic::Animation.ask(topics(:people), users(:mariano), instructions: ""), "the fifth"
+    assert_nil Topic::Animation.ask(topics(:shed), users(:mariano), instructions: ""), "the sixth"
+  end
+
+  test "asking again after one got stuck works: the stuck one failed and doesn't count" do
+    stuck = animation(created_at: (Topic::Animation::LIMIT + 1.minute).ago)
+
+    again = Topic::Animation.ask(topics(:papers), users(:mariano), instructions: "")
+
+    assert again.working?
+    assert stuck.reload.discarded?, "the failed one is put aside by the new one"
+    assert_equal 4, Topic::Animation.remaining_for(users(:mariano))
+  end
+
+  test "a queue that doesn't take the video leaves it failed, not waiting for no one" do
+    job = Topic::AnimationJob.method(:perform_later)
+    Topic::AnimationJob.define_singleton_method(:perform_later) { |*| raise "the queue is down" }
+
+    video = Topic::Animation.ask(topics(:papers), users(:mariano), instructions: "")
+
+    assert video.reload.failed?
+    assert_equal "error", video.failure
+  ensure
+    Topic::AnimationJob.define_singleton_method(:perform_later, job)
+  end
+
+  test "a change leaves the video it changes to be seen until it's ready, and if it fails" do
+    first = animation
+    make(first, written)
+
+    change = Topic::Animation.ask(topics(:papers), users(:mariano), instructions: "Más corto", based_on: first.reload)
+    assert first.reload.ready?, "still there while the change is made"
+    assert_equal change, Topic::Animation.current(topics(:papers), users(:mariano))
+
+    make(change, *Array.new(Topic::Animation::TRIES) { written({ "scenes" => [] }) })
+    assert change.reload.failed?
+    assert_equal first, change.watchable, "the change failed: the video it changed is the one to see"
+
+    second = Topic::Animation.ask(topics(:papers), users(:mariano), instructions: "Más corto", based_on: first)
+    assert change.reload.discarded?
+    make(second, written)
+    assert second.reload.ready?
+    assert first.reload.discarded?, "put aside once there's another to see"
+    assert_equal second, second.watchable
+  end
+
+  test "putting a video aside or on the card forgets the changes of it that failed" do
+    first = animation
+    make(first, written)
+    failed = animation(based_on: first, status: :failed, failure: "late")
+
+    first.reload.put_aside
+
+    assert first.reload.discarded?
+    assert failed.reload.discarded?
+    assert_nil Topic::Animation.current(topics(:papers), users(:mariano))
+
+    second = animation
+    make(second, written)
+    other = animation(based_on: second, status: :failed, failure: "script")
+    second.reload.accept
+    assert other.reload.discarded?
+  end
+
+  test "a video goes on the card once, and one being made isn't put aside" do
+    video = animation
+    make(video, written)
+    make(video.reload, written) { |fake| assert_empty fake.requests, "ready: it isn't made again" }
+
+    assert_difference -> { topics(:papers).blocks.where(type: "Block::Animation").count }, 1 do
+      video.accept
+      Topic::Animation.find(video.id).accept
+      video.accept
+    end
+
+    going = animation
+    going.put_aside
+    assert going.reload.working?
+    going.accept
+    assert going.reload.working?
   end
 end

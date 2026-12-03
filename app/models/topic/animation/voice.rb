@@ -11,12 +11,20 @@ class Topic::Animation::Voice
   # Seconds of silence before each scene's sentence, and after it, while its scene fades into the next.
   BEFORE = 0.4
   AFTER = 0.9
+  # Seconds Piper may take to say one sentence: many times what the longest one takes on the server.
+  SENTENCE = 90
 
   Audio = Data.define(:wav, :timings)
 
-  # The sentences said one after the other: the WAV and each scene's [start, length] in seconds.
-  def self.record(sentences)
-    clips = sentences.map { |sentence| Wav.new(speak(sentence)) }
+  # The sentences said one after the other: the WAV and each scene's [start, length] in seconds. All of it `by` a
+  # time, when one is given: each sentence gets what's left until then, SENTENCE at most.
+  def self.record(sentences, by: nil)
+    clips = sentences.map do |sentence|
+      left = by ? by - Time.current : SENTENCE
+      raise Error, "No time left for the voice" unless left.positive?
+
+      Wav.new(speak(sentence, within: [ left, SENTENCE ].min))
+    end
     format = clips.first or raise Error, "There's nothing to say"
     timings, start = [], 0.0
     pcm = clips.map do |clip|
@@ -30,11 +38,13 @@ class Topic::Animation::Voice
     Audio.new(wav: format.with(pcm.join), timings: timings)
   end
 
-  # One sentence as Piper says it, a WAV.
-  def self.speak(sentence)
+  # One sentence as Piper says it, a WAV, `within` so many seconds: a Piper that takes longer is killed.
+  def self.speak(sentence, within: SENTENCE)
     piper = Rails.configuration.x.piper
+    raise Error, "Piper isn't set up (config.x.piper)" unless piper[:bin].present? && piper[:voice].present?
+
     Tempfile.create([ "voice", ".wav" ]) do |file|
-      _out, error, status = Open3.capture3(piper[:bin], "--model", piper[:voice], "--output_file", file.path, stdin_data: sentence)
+      error, status = run([ piper[:bin], "--model", piper[:voice], "--output_file", file.path ], sentence, within)
       raise Error, "Piper failed: #{error.lines.last}" unless status.success?
 
       File.binread(file.path)
@@ -42,6 +52,24 @@ class Topic::Animation::Voice
   rescue Errno::ENOENT
     raise Error, "Piper isn't installed at #{piper[:bin]}"
   end
+
+  # Runs `command` with `input`: what it wrote as errors and how it ended. Killed after `seconds`, a voice error.
+  def self.run(command, input, seconds)
+    Open3.popen3(*command) do |stdin, stdout, stderr, waiting|
+      reading = [ stdout, stderr ].map { |stream| Thread.new { stream.read } }
+      stdin.write(input)
+      stdin.close
+      unless waiting.join(seconds)
+        Process.kill("KILL", waiting.pid)
+        reading.each { |thread| thread.join(1) }
+        raise Error, "Piper took more than #{seconds.round} seconds"
+      end
+      [ reading.last.value, waiting.value ]
+    rescue Errno::EPIPE
+      [ reading.last.value, waiting.value ]
+    end
+  end
+  private_class_method :run
 
   # A WAV file: its format (the fmt chunk) and its samples (the data chunk).
   class Wav

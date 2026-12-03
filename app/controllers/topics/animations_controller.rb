@@ -1,27 +1,29 @@
 # "Hacer un video", on a card's page (decision 87), a beta: the modal asks for a video (create), or a change to the one it
 # shows, which is a new video based on it; the video, once ready, goes on the card (update), or is put aside to start
-# again (destroy). Each video asked for is one of the user's Topic::Animation::PER_MONTH.
+# again (destroy). Each video asked for is one of the user's Topic::Animation::PER_MONTH. While one is made the modal
+# asks how it's going (show), in case the news of it never came.
 class Topics::AnimationsController < ApplicationController
-  before_action :set_animation, only: %i[ update destroy ]
+  before_action :set_animation, only: %i[ show update destroy ]
   before_action :set_topic
+
+  # Nothing while it's still being made; once it isn't, or its time is up, the modal as it is now.
+  def show
+    Topic::Animation.current(@topic, Current.user)&.working? ? head(:no_content) : render_body
+  end
 
   def create
     based_on = @topic.animations.where(user: Current.user).ready.find_by(id: params[:based_on_id]) if params[:based_on_id]
-    if Topic::Animation.remaining_for(Current.user).positive? && !Topic::Animation.current(@topic, Current.user)&.working?
-      Topic::Animation.current(@topic, Current.user)&.discarded!
-      animation = @topic.animations.create!(user: Current.user, based_on: based_on, instructions: params[:instructions].to_s)
-      Topic::AnimationJob.perform_later(animation)
-    end
+    Topic::Animation.ask(@topic, Current.user, instructions: params[:instructions].to_s, based_on: based_on)
     render_body
   end
 
   def update
-    @animation.accept if @animation.ready?
+    @animation.accept
     redirect_to @topic
   end
 
   def destroy
-    @animation.discarded! unless @animation.working?
+    @animation.put_aside
     render_body
   end
 

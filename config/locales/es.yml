@@ -253,6 +253,9 @@ es:
       failed:
         script: No se pudo hacer el video. No gastó ninguno de los tuyos; probá de nuevo.
         voice: No se pudo grabar la voz del video. No gastó ninguno de los tuyos; probá de nuevo.
+        late: El video tardó demasiado y se canceló. No gastó ninguno de los tuyos; probá de nuevo.
+        error: Algo falló al hacer el video. No gastó ninguno de los tuyos; probá de nuevo.
+        kept: Te queda el video que ya tenías.
     versions:
       title: Historial
       current: Actual
@@ -827,7 +830,7 @@ es:
             de la izquierda.</li>
             <li>Cuando esté lista, tocá <span class="faq-btn">Publicar</span>: hasta entonces solo la ves vos.</li>
             </ol>
-            <p>Y en una tarjeta ya guardada, <span class="faq-btn">Hacer un video</span> (una prueba, todavía) le pide a
+            <p>Y en una tarjeta ya guardada, en los tres puntos, <span class="faq-btn">Hacer un video</span> (una prueba, todavía) le pide a
             Claude un video corto que cuenta lo que dice la tarjeta, con una voz y música. Lo mirás antes, le podés pedir
             cambios, y si te gusta va primero en la tarjeta. Cada uno puede hacer 5 por mes.</p>
           demo:

@@ -139,11 +139,13 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".entry", text: /Papeles/, count: 0
   end
 
-  test "a card's page has three dots after Editar, with \"Eliminar tarjeta\", which asks first" do
+  test "a card's page has three dots after Editar, with \"Hacer un video\" first and \"Eliminar tarjeta\", which asks first" do
     get topic_url(topics(:people))
 
+    assert_select ".page-top .show-video", count: 1
     assert_select ".page-top form:has(button.show-edit) + .card-menu[data-controller=menu]" do
       assert_select "button.card-more[aria-haspopup=menu][aria-label='Más opciones']"
+      assert_select "[role=menu][hidden] button[role=menuitem]:first-child[data-modal-id-param=animation-modal]", text: "Hacer un videoBeta"
       assert_select "[role=menu][hidden] button[role=menuitem][data-modal-id-param=delete-modal]", text: "Eliminar tarjeta"
     end
     assert_select "dialog#delete-modal" do

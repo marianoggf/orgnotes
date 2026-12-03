@@ -27,7 +27,7 @@ Rails.application.routes.draw do
         resource :instruction, only: %i[ show destroy ]
         resource :proposal, only: %i[ show create update destroy ]
         resource :publication, only: :create
-        resources :animations, only: %i[ create update destroy ]
+        resources :animations, only: %i[ show create update destroy ]
       end
     end
   end

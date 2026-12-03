@@ -2287,17 +2287,56 @@ The look was picked from 10 proposals and then 3 on an options page: "Se abre + 
 - **The music plays apart, in the browser**, softly and over and over while the voice does: a 90-second cut of the
   FAQ video's music. The voices are joined into one WAV in Ruby, so the server needs no ffmpeg.
 - **Opus writes it**, as every call (AiModel): about US$0.15 a video, estimated, not measured.
-- **A beta, a button on the card's page only**: "Hacer un video", with a Beta tag, beside "Editar", for everyone.
+- **A beta, on the card's page only**: "Hacer un video", with a Beta tag, in the card's three dots beside
+  "Eliminar tarjeta", for everyone ("In the ⋮ menu", picked from 10 proposals: a button beside "Editar" was the
+  first, and ten other places were tried). The modal's title carries the Beta tag, and what's left this month is
+  five dots by the instructions' label.
   Its modal says it's a test that can go wrong, how many videos are left this month, and takes optional
   instructions. While it's made, three dots; it can be closed and opened again. Then the video plays in the modal.
 - **Five a month per user**, the calendar month in Buenos Aires. Each video asked for counts, a change too, and one
-  put aside; one that failed doesn't. A change is asked for in the modal with instructions, and warns it spends one.
+  put aside; one that failed doesn't (88). A change is asked for in the modal with instructions, and warns it spends one.
 - **"Ponerlo en la tarjeta" puts it first**, as one version of the card, to undo from its history; the modal says so,
   and that it can be moved from Editar. On the form it plays, and is moved or removed as a whole: it can't be
   written, by hand, the assistant or the connector. "Descartar" puts it aside and the modal asks again.
 - **The CSV download (62) has what its voice says**, as text. The assistant reads it the same way.
 - **Not taken**: generated pictures and videos from another service (a second provider seeing the cards, and a cost
   per image), and the assistant making videos from its field (it would change its tools and its model mid-chat).
+
+## 88. No video stays "Haciendo el video…" for ever: it ends ready or failed, ten minutes at most
+
+> A video asked for on "Duilio y Perón" was still "Haciendo el video…" ten minutes later: "Esta se está haciendo o
+> se rompió?" Then: "Arreglalo. Hacé pruebas hasta estar seguro. Buscá edge cases y que haya un timeout que cancele
+> todo o algo así (pensalo vos) para que no se quede en un estado de 'haciendo video' eternamente." (MAR-9)
+
+What happened: the server had started before Piper's settings existed, so the voice step raised an error
+`Topic::Animation#make` didn't catch (it caught three), the job died, and the video stayed `working`: it took one of
+the month's five and no other could be asked for on that card.
+
+- **Making a video ends in ready or failed, whatever goes wrong.** `make` catches every error. What the modal says
+  depends on why: the script, the voice, out of time ("late"), or anything else ("error"). Piper not set up or
+  missing is a voice error, not a crash.
+- **Ten minutes to make it, from when it's asked for** (`LIMIT`; a video takes one or two). Each step gets only what's
+  left: Claude three minutes an answer at most, with one retry of the request, and it isn't asked again once the
+  time is up; Piper a minute and a half a sentence at most, and it's killed when it takes longer.
+- **One still being made after its time is given up on as soon as anyone looks** (`give_up_on_late`, before the
+  modal's video or what's left of the month is read): whatever made it is gone (the server restarted, the job was
+  lost, the database couldn't be written). No clean-up job: it would be one more thing that can fail to run.
+- **The modal doesn't wait for news that may not come.** While a video is made it asks how it's going every twenty
+  seconds and once more when the time is up (the animation controller, `GET /animations/:id`), so a dropped
+  connection or a dead job shows as ready or failed without reloading.
+- **A video that failed never counts as one of the month's**, also after the next one puts it aside (it counted
+  then: what counts is having no `failure`, not the status).
+- **What's made late is dropped.** A job that finishes after its video was given up on leaves it failed; one that
+  runs twice makes nothing the second time; and the modal is told about the video the user is on now, not the one
+  the job was making.
+- **A change that fails leaves the video it was changing.** It was put aside when the change was asked for, so a
+  failed change lost a video that had cost one of the five. Now it's put aside when the change is ready; if the
+  change fails, the modal shows it again with what happened.
+- **One at a time.** Asking is done holding the user's row: two requests at once make one video and can't go over
+  the month's five; a video goes on the card once however many times it's asked; one being made isn't put aside.
+  A queue that doesn't take the job leaves the video failed.
+- **Tried**: every case above in the tests, a real program in Piper's place that hangs (killed), many requests at
+  once against a real database, and in Chrome a video whose Piper hangs, which the open modal showed as cancelled.
 
 ## Standing rules that came out of all this
 

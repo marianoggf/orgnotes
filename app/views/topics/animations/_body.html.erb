@@ -1,21 +1,27 @@
 <%# What "Hacer un video" shows (decision 87): how to ask for a video, the video being made, the video made, to put on
     the card or change, or why it couldn't be made. Redrawn when the user asks and when the video is ready
     (Topic::Animation#broadcast). `animation` is the user's current one for the card, if any, and `remaining` how
-    many they can still ask for this month. %>
+    many they can still ask for this month. While it's made the modal asks how it's going every so often and when
+    its time is up (the animation controller), so it never waits for news that didn't come (decision 88). A change
+    that failed leaves the video it was changing to be seen, with what happened over it. %>
 <div id="animation-body">
   <% if animation&.working? %>
-    <div class="modal-body animation-working" role="status">
+    <div class="modal-body animation-working" role="status" data-controller="animation"
+         data-animation-url-value="<%= animation_path(animation) %>" data-animation-left-value="<%= animation.time_left.ceil %>">
       <span class="animation-loader" aria-hidden="true"><i></i><i></i><i></i></span>
       <p><strong><%= t("topics.animations.working") %></strong></p>
       <p class="animation-note"><%= t("topics.animations.working_note") %></p>
     </div>
-  <% elsif animation&.ready? %>
+  <% elsif (video = animation&.watchable) %>
     <div class="modal-body">
-      <%= render "animations/player", script: animation.script, audio: animation.audio.blob, title: topic.title %>
+      <% if animation.failed? %>
+        <p class="animation-failed" role="alert"><%= t("topics.animations.failed.#{animation.failure}") %> <%= t("topics.animations.failed.kept") %></p>
+      <% end %>
+      <%= render "animations/player", script: video.script, audio: video.audio.blob, title: topic.title %>
       <p class="animation-note"><%= t("topics.animations.first") %></p>
       <% if remaining.positive? %>
         <%= form_with url: topic_animations_path(topic), class: "animation-change" do |form| %>
-          <%= hidden_field_tag :based_on_id, animation.id, id: nil %>
+          <%= hidden_field_tag :based_on_id, video.id, id: nil %>
           <%= form.label :instructions, t("topics.animations.change_label"), for: "animation-change" %>
           <%= form.text_area :instructions, id: "animation-change", rows: 2, required: true, placeholder: t("topics.animations.change_placeholder") %>
           <p class="animation-note"><%= t("topics.animations.change_cost", count: remaining) %></p>
@@ -26,8 +32,8 @@
       <% end %>
     </div>
     <div class="modal-foot">
-      <%= button_to t("topics.animations.discard"), animation_path(animation), method: :delete, class: "btn", form: { style: "display: contents" } %>
-      <%= button_to t("topics.animations.accept"), animation_path(animation), method: :patch, class: "btn primary", form: { style: "display: contents" } %>
+      <%= button_to t("topics.animations.discard"), animation_path(video), method: :delete, class: "btn", form: { style: "display: contents" } %>
+      <%= button_to t("topics.animations.accept"), animation_path(video), method: :patch, class: "btn primary", form: { style: "display: contents" } %>
     </div>
   <% else %>
     <div class="modal-body">

@@ -2848,8 +2848,9 @@ svg.claude-row-icon { padding: 0; border-radius: 8px; box-shadow: 0 1px 3px rgba
    waits for it with three dots, and shows it. The video is played as the introductory one is (.intro-video), its
    scenes the techniques Claude fills in: each comes in on its own, and what's in it comes in after it, one thing at
    a time over the first part of the scene (--at). */
-.show-video { display: inline-flex; align-items: center; gap: 6px; }
-.show-video svg { width: 15px; height: 15px; }
+/* "Hacer un video" is in the card's three dots ("In the ⋮ menu", picked from 10 proposals). */
+.show-video { white-space: nowrap; }
+.show-video .beta-badge { margin-left: 2px; font-size: 10px; }
 .beta-badge {
   display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: .04em;
   color: #fff; background: var(--ai-mix);
@@ -2869,7 +2870,7 @@ svg.claude-row-icon { padding: 0; border-radius: 8px; box-shadow: 0 1px 3px rgba
   width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; font: inherit; resize: vertical;
 }
 .animation-note { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
-.animation-failed { margin: 0 0 14px; padding: 10px 12px; border-radius: 12px; background: #fdf0ee; color: #a3402f; font-size: 14px; }
+.modal-body .animation-failed { margin: 0 0 14px; padding: 10px 12px; border-radius: 12px; background: #fdf0ee; color: #a3402f; font-size: 14px; }
 .animation-change { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
 .animation-change .btn { margin-top: 10px; }
 .animation-working { display: grid; justify-items: center; padding: 36px 20px; text-align: center; }
@@ -2950,5 +2951,4 @@ svg.claude-row-icon { padding: 0; border-radius: 8px; box-shadow: 0 1px 3px rgba
   .card-video-cover h3 { font-size: 26px; }
   .card-video-phrase, .card-video-closing p { font-size: 21px; }
   .card-video-number strong { font-size: 48px; }
-  .show-video span:not(.beta-badge) { display: none; }
 }

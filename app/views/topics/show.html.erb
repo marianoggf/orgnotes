@@ -11,21 +11,21 @@
       <button class="card-more" type="button" title="<%= t(".history") %>" aria-label="<%= t(".history") %>"
         data-action="modal#open" data-modal-id-param="versions-modal"><%= icon(:history) %></button>
     <% end %>
-    <%# "Hacer un video", a beta (decision 87): its modal asks for the card's video and shows it. %>
-    <button class="add-card show-video" type="button" data-action="modal#open" data-modal-id-param="animation-modal">
-      <%= icon(:video) %><span><%= t(".video") %></span><span class="beta-badge"><%= t("topics.animations.beta") %></span>
-    </button>
     <%= button_to organization_topics_path(@organization), params: { original_id: @topic.id }, class: "add-card show-edit", aria: { label: t(".edit", title: title) } do %>
       <%= edit_icon %><span><%= t(".edit_button") %></span>
     <% end %>
     <% unless @topic.published? %>
       <%= button_to t(".publish"), topic_publication_path(@topic), class: "add-card publish" %>
     <% end %>
-    <%# Three dots, as on the form, with "Eliminar tarjeta" (decision 86). %>
+    <%# Three dots, as on the form, with "Hacer un video", a beta whose modal asks for the card's video and shows it
+        (decision 87), and "Eliminar tarjeta" (decision 86). %>
     <div class="card-menu" data-controller="menu" data-action="keydown.esc@document->menu#close click@document->menu#closeOutside">
       <button class="card-more" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="<%= t("topics.edit.more") %>"
         title="<%= t("topics.edit.more") %>" data-menu-target="button" data-action="menu#toggle"><%= icon(:more) %></button>
       <div class="me-menu" role="menu" hidden data-menu-target="menu">
+        <button class="me-item show-video" type="button" role="menuitem" data-action="menu#close modal#open" data-modal-id-param="animation-modal">
+          <%= icon(:video) %><%= t(".video") %><span class="beta-badge"><%= t("topics.animations.beta") %></span>
+        </button>
         <button class="me-item danger" type="button" role="menuitem" data-action="menu#close modal#open" data-modal-id-param="delete-modal">
           <%= icon(:trash) %><%= t("topics.delete.title") %>
         </button>

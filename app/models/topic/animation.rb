@@ -5,10 +5,21 @@
 #
 # Its status: working while it's made (AnimationJob), then ready, or failed; accepted once it's on the card, and
 # discarded when the user starts again.
+#
+# None stays working for ever (decision 88). Making it ends in ready or failed whatever goes wrong, each step has
+# only the time that's left of LIMIT, and one still working after LIMIT, because what made it died or never ran, is
+# given up on as soon as anyone looks.
 class Topic::Animation < ApplicationRecord
   PER_MONTH = 5
   # Times Claude may write the script again when it isn't valid.
   TRIES = 3
+  # How long a video may take to make, from when it's asked for. Past it, it failed: "late".
+  LIMIT = 10.minutes
+  # How long Claude may take to answer once.
+  ANSWER = 3.minutes
+
+  # The time to make it ran out.
+  class Late < StandardError; end
 
   belongs_to :topic
   belongs_to :user
@@ -17,52 +28,119 @@ class Topic::Animation < ApplicationRecord
 
   enum :status, %w[ working ready failed accepted discarded ].index_by(&:itself)
 
-  scope :counted, -> { where.not(status: :failed) }
+  # The ones that count as the month's: every one but those that failed, which keep why (failure) once put aside.
+  scope :counted, -> { where(failure: nil) }
   scope :shown, -> { where(status: %i[ working ready failed ]) }
+  scope :late, -> { working.where(created_at: ...LIMIT.ago) }
 
   normalizes :instructions, with: ->(text) { text.strip }
 
   # How many videos `user` can still ask for this month.
   def self.remaining_for(user)
+    give_up_on_late
     [ PER_MONTH - user.topic_animations.counted.where(created_at: Time.current.all_month).count, 0 ].max
   end
 
   # The video `user` is on for `topic`, the modal shows it: being made, ready to see, or failed. None when they
   # haven't asked for one, or it's on the card or was put aside.
   def self.current(topic, user)
+    give_up_on_late
     where(topic: topic, user: user).shown.order(:id).last
   end
 
-  # Makes the video: the script, then the voice. Whatever happens, the modal is told.
+  # The videos still being made after LIMIT failed: whatever made them is gone. Asked before anything is read, so no
+  # one ever sees one working past its time, and it doesn't count as one of the month's.
+  def self.give_up_on_late
+    late.update_all(status: :failed, failure: "late", updated_at: Time.current)
+  end
+
+  # Asks for a video of `topic` for `user`, made away from the request, or a change of `based_on`, which stays to be
+  # seen until the change is ready. Nil when the month's are used up or one is being made: one at a time for a user,
+  # so two requests at once can't both get one.
+  def self.ask(topic, user, instructions:, based_on: nil)
+    animation = user.with_lock do
+      shown = current(topic, user)
+      next if remaining_for(user).zero? || shown&.working?
+
+      shown.discarded! if shown && shown != based_on
+      create!(topic: topic, user: user, based_on: based_on, instructions: instructions)
+    end
+    animation&.tap(&:enqueue)
+  end
+
+  # Hands it to the job that makes it. A queue that doesn't take it leaves it failed, not waiting for no one.
+  def enqueue
+    Topic::AnimationJob.perform_later(self)
+  rescue StandardError => error
+    Rails.logger.error("The video of topic #{topic_id} couldn't be queued: #{error.class}: #{error.message}")
+    give_up("error")
+  end
+
+  # Makes the video: the script, then the voice. It ends ready or failed whatever happens, and the modal is told.
+  # Only one being made is made: not one already given up on, nor one a job run twice finished the first time.
   def make
+    return unless working?
+
     script = write_script
-    audio = Voice.record(script.says)
-    self.audio.attach(io: StringIO.new(audio.wav), filename: "video.wav", content_type: "audio/wav")
-    update!(script: script.kept(audio.timings), status: :ready)
-  rescue Script::Invalid, Voice::Error, Anthropic::Errors::Error => error
+    audio = Voice.record(script.says, by: deadline)
+    finish(script, audio)
+  rescue StandardError => error
     Rails.logger.error("The video of topic #{topic_id} failed: #{error.class}: #{error.message}")
-    update!(status: :failed, failure: error.is_a?(Voice::Error) ? "voice" : "script")
+    give_up(failure_of(error))
   ensure
     broadcast
   end
 
-  # "Ponerlo en la tarjeta": the video goes first on the card, as one version of it, to undo from its history.
+  # When the time to make it runs out, and the seconds left until then.
+  def deadline
+    created_at + LIMIT
+  end
+
+  def time_left
+    deadline - Time.current
+  end
+
+  # The video the modal plays: this one once it's ready, or the one it was changing when the change failed.
+  def watchable
+    return self if ready?
+
+    based_on if failed? && based_on&.ready?
+  end
+
+  # "Ponerlo en la tarjeta": the video goes first on the card, as one version of it, to undo from its history. Once:
+  # asked twice at the same time, it goes on the card one time.
   def accept
-    transaction do
+    with_lock do
+      next unless ready?
+
       topic.revise do
         block = topic.blocks.create!(type: "Block::Animation", content: script.merge("audio" => audio.blob.id),
           files: [ audio.blob, *ActiveStorage::Blob.where(id: script["scenes"].filter_map { |scene| scene["picture"] }) ])
         block.move_to(1)
       end
       accepted!
+      forget_failed_changes
     end
   end
 
-  # The script Claude writes, valid, or Script::Invalid after TRIES.
+  # "Descartar": the video is put aside, with the changes of it that failed, and the modal asks again.
+  def put_aside
+    with_lock do
+      next if working?
+
+      discarded!
+      forget_failed_changes
+    end
+  end
+
+  # The script Claude writes, valid, or Script::Invalid after TRIES. Claude gets what's left of the video's time to
+  # answer, ANSWER at most, and Late when there's none.
   def write_script
     messages = [ { role: "user", content: request_text } ]
     TRIES.times do
-      response = client.beta.messages.create(**request(messages))
+      raise Late, "No time left to write the script" unless time_left.positive?
+
+      response = client.beta.messages.create(**request(messages), request_options: { timeout: [ time_left, ANSWER ].min.to_f, max_retries: 1 })
       raise Script::Invalid, "Claude declined (#{response.stop_reason})" unless response.stop_reason == :end_turn
 
       text = response.content.select { |block| block.type == :text }.map(&:text).join
@@ -91,6 +169,36 @@ class Topic::Animation < ApplicationRecord
   end
 
   private
+    # Ready, with its voice, if it's still being made: one given up on meanwhile stays failed, and what was made for
+    # it is dropped. The video it changes is put aside only now, when there's another to see.
+    def finish(script, voice)
+      with_lock do
+        next unless working?
+
+        audio.attach(io: StringIO.new(voice.wav), filename: "video.wav", content_type: "audio/wav")
+        update!(script: script.kept(voice.timings), status: :ready)
+        based_on.discarded! if based_on&.ready?
+      end
+    end
+
+    # Failed, if it's still being made, in one statement: nothing to wait for, and nothing happens to one that's gone.
+    def give_up(failure)
+      self.class.working.where(id: id).update_all(status: :failed, failure: failure, updated_at: Time.current)
+    end
+
+    # Why it failed, for what the modal says: out of time, the voice, the script, or anything else.
+    def failure_of(error)
+      if error.is_a?(Late) || !time_left.positive? then "late"
+      elsif error.is_a?(Voice::Error) then "voice"
+      elsif error.is_a?(Script::Invalid) || error.is_a?(Anthropic::Errors::Error) then "script"
+      else "error"
+      end
+    end
+
+    def forget_failed_changes
+      self.class.failed.where(based_on: self).update_all(status: :discarded, updated_at: Time.current)
+    end
+
     def client
       Anthropic::Client.new(api_key: Rails.application.credentials.dig(:anthropic, :api_key))
     end
@@ -132,8 +240,9 @@ class Topic::Animation < ApplicationRecord
       ].compact.join("\n\n")
     end
 
+    # The modal is drawn again with the video the user is on now, which is another one if they've moved on since.
     def broadcast
       broadcast_replace_to [ user, topic, :animation ], target: "animation-body", partial: "topics/animations/body",
-        locals: { topic: topic, animation: self, remaining: self.class.remaining_for(user) }
+        locals: { topic: topic, animation: self.class.current(topic, user), remaining: self.class.remaining_for(user) }
     end
 end
