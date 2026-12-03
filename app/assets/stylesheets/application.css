@@ -118,6 +118,16 @@ body:has(.landscape[data-sky="night"]) .greeting:not(.faq-sky *) { color: #eef1f
 .is-dimmed .welcome-shield::before { opacity: 1; }
 [data-controller~="welcome"] :is(h1, .app-title, .me), [data-controller~="welcome"] + .panel { transition: opacity .8s, filter .8s; }
 .is-dimmed :is(h1, .app-title, .me), .is-dimmed + .panel { opacity: .35; filter: blur(1.5px) saturate(.6); }
+/* Once the sun goes to your avatar, your menu stands clear over the shadow, though nothing in it can be clicked until
+   the sun has pointed for 3 seconds; then only the frequent questions, which glow a little while it points
+   (decision 98). */
+.is-away .me { z-index: 71; }
+.is-dimmed.is-away .me { opacity: 1; filter: none; }
+.is-away:not(.is-armed) .me { pointer-events: none; }
+[data-showing="point"] .me-menu .me-item[href="/faq"] {
+  background: #fdf3e2; box-shadow: inset 0 0 0 1px #f4dcb0; animation: welcome-glow 2.4s ease-in-out infinite;
+}
+@keyframes welcome-glow { 50% { background: #fbe7c6; } }
 .sun-buddy-ring {
   fill: none; stroke: #f6a94e; stroke-width: 10; opacity: 0; transform-box: fill-box; transform-origin: center;
 }
@@ -125,11 +135,10 @@ body:has(.landscape[data-sky="night"]) .greeting:not(.faq-sky *) { color: #eef1f
 .is-dimmed:not(.is-up) .sun-buddy-face { animation: sun-glow 1.3s ease-in-out infinite; }
 @keyframes sun-ring { 0% { transform: none; opacity: 1; } 100% { transform: scale(2.4); opacity: 0; } }
 @keyframes sun-glow { 50% { fill: #ffbe5c; filter: drop-shadow(0 0 14px #ffb347); } }
-/* 3 seconds after the sun points at the frequent questions, those and the bubble's × are the only way out. */
-.is-armed .welcome-shield { z-index: 50; }
+/* 3 seconds after the sun points at the frequent questions, those and your two answers are the only way out. */
 .is-armed :is(.me-btn, .me-menu .me-item:not([href="/faq"])) { pointer-events: none; }
-.welcome[data-bubble="point"] .welcome-close { display: none; }
-.is-armed .welcome[data-bubble="point"] .welcome-close { display: block; }
+.welcome[data-bubble="point"] .welcome-replies { display: none; }
+.is-armed .welcome[data-bubble="point"] .welcome-replies { display: grid; }
 [data-controller~="welcome"] .cordillera { overflow: visible; }
 .sun-buddy, .sun-buddy-body { transform-box: view-box; transform-origin: 0 0; }
 .sun-buddy { transition: transform 1.4s cubic-bezier(.45, 0, .3, 1), opacity .6s; }
@@ -180,10 +189,11 @@ body:has(.landscape[data-sky="night"]) .greeting:not(.faq-sky *) { color: #eef1f
   transform: rotate(45deg); box-shadow: -1px -1px 0 var(--line);
 }
 .welcome[data-bubble="ask"], [data-showing="ask"] .welcome[data-bubble="ask"], [data-showing="tease"] .welcome[data-bubble="tease"],
-[data-showing="point"] .welcome[data-bubble="point"] { display: block; }
+[data-showing="point"] .welcome[data-bubble="point"], [data-showing="say"] .welcome[data-bubble="say"] { display: block; }
 [data-showing]:not([data-showing="ask"]) .welcome[data-bubble="ask"] { display: none; }
 .welcome[data-bubble="tease"] { width: auto; }
-.welcome[data-bubble="point"] { width: 300px; }
+.welcome[data-bubble="point"] { width: 300px; padding-right: 16px; }
+.welcome[data-bubble="say"] { width: max-content; max-width: 300px; padding-right: 16px; }
 .welcome p { margin: 0; }
 /* Your answers under the sun's question, on the right as in a chat: your circle, as in the menu, and a bubble out
    of it, its tip on the right. */
@@ -220,7 +230,7 @@ body:has(.landscape[data-sky="night"]) .greeting:not(.faq-sky *) { color: #eef1f
 @media (prefers-reduced-motion: reduce) {
   .sun-buddy, .sun-buddy-body, .sun-buddy-look, .sun-buddy-features, .sun-buddy-smile, .sun-buddy-glasses,
   .sun-buddy-arms, .welcome, .welcome-reply { transition: none; animation: none; }
-  .sun-buddy-eyes, .sun-buddy-ring, .sun-buddy-face { animation: none !important; }
+  .sun-buddy-eyes, .sun-buddy-ring, .sun-buddy-face, .me-menu .me-item { animation: none !important; }
 }
 /* ---------- the Andes at the foot of every page: "Cordillera al pie", picked from 10 proposals (decision 66) ----------
    Fixed behind everything (z-index -1, under the page's own boxes and text), and it paints the page's colour. Two pale

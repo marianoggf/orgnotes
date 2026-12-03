@@ -3,13 +3,14 @@ import { Controller } from "@hotwired/stimulus"
 // The welcome on the home page (decision 56), played as steps: classes on the header that the stylesheet animates.
 // The sun starts as the usual one, seen from behind; it turns round (sunglasses on), rises and grows, takes the
 // glasses off, tilts its head looking at you, straightens up and asks, and a while later smiles. From the first moment
-// until you answer, the page is dimmed under a light on the sun, so it never looks stuck.
+// until the usual sun is back, the page is dimmed under a light on the sun, so it never looks stuck.
 // The ×: the welcome is saved as closed, the sun teases, goes to your avatar, presses it, and points at the frequent
-// questions in the menu. 3 seconds later the only things you can click are that menu item and the bubble's ×, which
-// sends the sun back the way it came; then the usual sun takes over. Until then a shield over the page, menu
-// included, leaves only the bubbles to click.
+// questions in the menu, which glow a little. 3 seconds later the only things you can click are that menu item and
+// two answers of yours (decision 98): the sun says its lines back, under it, then goes back the way it came, saying
+// the hunter's last two on the way and once home; then the usual sun takes over. Until then a shield over the page
+// leaves only the bubbles to click.
 export default class extends Controller {
-  static targets = [ "sun", "point" ]
+  static targets = [ "sun", "point", "say" ]
   static values = { faq: String }
 
   // The arms reach this far right of the sun's centre, in the drawing's units.
@@ -52,7 +53,6 @@ export default class extends Controller {
     event.preventDefault()
     const form = event.target
     fetch(form.action, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } })
-    this.undim()
     this.show("tease")
     this.play([
       [ 2200, () => { this.show("none"); this.add("is-away"); this.moveTo(this.avatar, 8) } ],
@@ -62,7 +62,8 @@ export default class extends Controller {
     ])
   }
 
-  // Until you answer, the page fades behind a shadow with a light on the sun, which follows it as it rises.
+  // Until it's over, the page fades behind a shadow with a light on the sun, which follows it wherever it goes, and
+  // so does what it says.
   dim() {
     const face = this.sunTarget.querySelector(".sun-buddy-face")
     const follow = () => {
@@ -70,6 +71,7 @@ export default class extends Controller {
       this.element.style.setProperty("--sun-x", `${box.left + box.width / 2}px`)
       this.element.style.setProperty("--sun-y", `${box.top + box.height / 2}px`)
       this.element.style.setProperty("--sun-r", `${box.width / 2}px`)
+      if (this.element.dataset.showing === "say") this.under(box)
       this.following = requestAnimationFrame(follow)
     }
     follow()
@@ -139,18 +141,43 @@ export default class extends Controller {
     event.stopImmediatePropagation()
   }
 
-  // The start played backwards: glasses on, back between the mountains while it shrinks, and it turns its back.
-  goBack() {
+  // Your answer to its pointing: it says its lines back, one at a time, then goes back, saying one more on the way
+  // and one once home, if it has them.
+  answer({ params: { lines, leaving, home } }) {
     this.remove("is-armed")
+    this.play([
+      ...lines.map((line, i) => [ i ? 2800 : 0, () => this.say(line) ]),
+      [ 2800, () => this.goBack(leaving, home) ]
+    ])
+  }
+
+  // The start played backwards: glasses on, back between the mountains while it shrinks, and it turns its back.
+  goBack(leaving, home) {
     window.removeEventListener("keydown", this.holdEscape, true)
     this.closeMenu()
     this.show("none")
     this.remove("is-reaching", "is-smiling", "is-unglassed")
     this.play([
-      [ 1500, () => { this.add("is-returning"); this.sunTarget.style.transform = ""; this.remove("is-up") } ],
-      [ 2300, () => this.remove("is-down", "is-away", "is-turned") ],
-      [ 2800, () => { this.add("is-done"); this.shield.remove() } ]
+      [ 1500, () => { this.add("is-returning"); this.sunTarget.style.transform = ""; this.remove("is-up"); if (leaving) this.say(leaving) } ],
+      [ 2300, () => { this.remove("is-down", "is-away", "is-turned"); if (home) this.say(home) } ],
+      [ home ? 3800 : 2800, () => { this.show("none"); this.add("is-done"); this.undim(); this.shield.remove() } ]
     ])
+  }
+
+  // A line in the bubble under the sun, popping again for each.
+  say(line) {
+    this.sayTarget.querySelector("p").textContent = line
+    this.show("none")
+    this.sayTarget.offsetWidth
+    this.show("say")
+    this.under(this.sunTarget.querySelector(".sun-buddy-face").getBoundingClientRect())
+  }
+
+  // The bubble's tip under the middle of the sun.
+  under(face) {
+    const head = this.element.getBoundingClientRect()
+    this.sayTarget.style.top = `${face.bottom + 16 - head.top}px`
+    this.sayTarget.style.right = `${head.right - face.left - face.width / 2 - 96}px`
   }
 
   // Runs each step that many milliseconds after the one before.

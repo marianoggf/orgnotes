@@ -14,12 +14,12 @@ class WelcomesControllerTest < ActionDispatch::IntegrationTest
   test "you answer from two bubbles out of your own circle: yes is the link, no is the ×" do
     get root_url
 
-    assert_select ".welcome-reply .me-av", count: 2, text: "MG"
+    assert_select ".welcome[data-bubble=ask] .welcome-reply .me-av", count: 2, text: "MG"
     assert_select ".welcome-reply a.welcome-say[href=?][data-turbo-method=delete]", welcome_path(to: "faq"), text: "Dale, vamos a verlo"
     assert_select ".welcome-reply form[action='#{welcome_path}'][data-action='welcome#close'] button.welcome-say", "No se me cantan las pelotas"
   end
 
-  test "the sun that brings it and what it says after the ×, the tease with no × and the pointing with one, are on the page" do
+  test "the sun that brings it and what it says after the ×, the tease and the pointing with no ×, are on the page" do
     get root_url
 
     assert_select ".list-head[data-controller=welcome][data-welcome-faq-value='#{faq_path}']"
@@ -28,7 +28,27 @@ class WelcomesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".welcome[data-bubble=tease]", /cabeza de termo/
     assert_select ".welcome[data-bubble=point][data-welcome-target=point]", /se te llene el culo de preguntas/
     assert_select ".welcome[data-bubble=tease] button", count: 0
-    assert_select ".welcome[data-bubble=point] button.welcome-close[data-action='welcome#goBack']"
+    assert_select ".welcome[data-bubble=point] .welcome-close", count: 0
+    assert_select ".welcome[data-bubble=say][data-welcome-target=say] p"
+  end
+
+  test "you answer its pointing from two more bubbles of your own, and it says its line back to each" do
+    get root_url
+
+    thanks, rude = css_select(".welcome[data-bubble=point] .welcome-reply button.welcome-say[data-action='welcome#answer']")
+    assert_equal "Ok, entendido. Muchas gracias!", thanks.text
+    assert_equal [ "De nada! Ojalá la app les sea útil!" ], JSON.parse(thanks["data-welcome-lines-param"])
+    assert_equal "Tomatelas, sol. Gil", rude.text
+    assert_equal [ "Anda a tomar la chechona!" ], JSON.parse(rude["data-welcome-lines-param"])
+    assert_nil rude["data-welcome-leaving-param"]
+    assert_nil rude["data-welcome-home-param"]
+  end
+
+  test "to Mauricio it says more, one more on the way back and one once home" do
+    sign_in_as User.create!(email: ApplicationHelper::CONDOR_HUNTER, name: "Mauricio", pin: "7391")
+    get root_url
+
+    assert_hunter_lines
   end
 
   test "once it's closed, the sky is the usual one" do
@@ -75,4 +95,23 @@ class WelcomesControllerTest < ActionDispatch::IntegrationTest
     post welcome_url
     assert_response :not_found
   end
+
+  test "the development panel plays it as Mauricio gets it, until it's played again as anyone's" do
+    post welcome_url(as: "hunter")
+    get root_url
+    assert_hunter_lines
+
+    post welcome_url
+    get root_url
+    rude = css_select(".welcome[data-bubble=point] .welcome-say").last
+    assert_equal [ "Anda a tomar la chechona!" ], JSON.parse(rude["data-welcome-lines-param"])
+  end
+
+  private
+    def assert_hunter_lines
+      rude = css_select(".welcome[data-bubble=point] .welcome-say").last
+      assert_equal [ "Anda a tomar la chechona!", "Rubio cara de pichula granosa" ], JSON.parse(rude["data-welcome-lines-param"])
+      assert_equal "Prófugo del ácido fólico", rude["data-welcome-leaving-param"]
+      assert_equal "Si te veo en la calle, te volvés silla de ruedas.", rude["data-welcome-home-param"]
+    end
 end

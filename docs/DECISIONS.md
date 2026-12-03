@@ -1208,6 +1208,8 @@ The initials are part of how the circle looks, like its colour, so they're chang
 
 ## 56. A welcome on the home page: the sun brings the frequent questions
 
+Changed by 98: the shadow stays until the sun is home, and the pointing bubble has two answers instead of its ×.
+
 > "Banner de bienvenida con acceso a FAQ" (MAR-37), "En el home. Que sea bonito, sobre todo en el contexto de la
 > página", then the sun: "Cómo saliendo de las montañas con gafas de sol…"
 
@@ -2620,10 +2622,32 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
   hours after it, `Sky.at`), so the sky, the mountains' colours and the greeting turn together; the four parts of the
   sky rather than the greeting's three. Kept in the session until "Ahora" brings the clock back. The page loads
   anew, since the landscape is permanent.
-- **The welcome (56)**: "Ver la intro del sol" opens it again, so the sun's intro plays on the home page.
+- **The welcome (56)**: "Ver la intro del sol" opens it again, so the sun's intro plays on the home page, and "Ver
+  la de Mauricio" plays it with his lines (98), until it's opened again the other way.
 - **Left out for now**: "reducir movimiento" (the browser's own setting, emulated from Chrome's DevTools), locking
   with the PIN, seeing the app as another user, a sample toast.
 - Not in the FAQ, as 69 and 87.
+
+## 98. The sun's last bubble asks for an answer, says its line back, and the shadow stays until it's home
+
+> "Que no se saque el overlay hasta que termine la animación. [...] que esto tenga un highlight sutil. Además, sacá
+> la x pero agregá dos opciones al usuario (cómo en el paso anterior)", with what the sun answers to each, and more
+> for Mauricio.
+
+- **The shadow and the light on the sun (56) stay until the usual sun is back**, following the sun to your avatar
+  and home. Your menu stands clear over it while the sun is there.
+- **"Preguntas frecuentes" glows a little** in the menu while the sun points at it: a warm background that breathes
+  slowly (still with reduced motion).
+- **No × on the pointing bubble.** 3 seconds after it, two answers of yours come out of your circle, as under the
+  first question: "Ok, entendido. Muchas gracias!" and "Tomatelas, sol. Gil". *Preguntas frecuentes* in the menu
+  still works too.
+- **The sun says its line back** in a bubble under it, then goes home as before: "De nada! Ojalá la app les sea
+  útil!" to the first, "Anda a tomar la chechona!" to the second.
+- **To Mauricio** (`ApplicationHelper#welcome_hunter?`, the hunter of 69), the second gets "Anda a tomar la
+  chechona!", then "Rubio cara de pichula granosa"; on the way back, the bubble going with the sun, "Prófugo del
+  ácido fólico"; and once home, "Si te veo en la calle, te volvés silla de ruedas." Then the usual sun takes over.
+  Only on his pages, and on the development panel's when played as his (97).
+- The lines are the owner's own, written as he wrote them. A secret, as 69: not in the FAQ.
 
 ## Standing rules that came out of all this
 

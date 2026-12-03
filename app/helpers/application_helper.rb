@@ -8,6 +8,12 @@ module ApplicationHelper
     t("layouts.application.condor_shots") if Current.user&.email == CONDOR_HUNTER
   end
 
+  # Whether the sun's welcome answers "Tomatelas, sol. Gil" with the hunter's own lines (decision 98): for him, and on
+  # the development panel's pages when it's played as his.
+  def welcome_hunter?
+    Current.user&.email == CONDOR_HUNTER || (dev_panel? && session[:welcome_as] == "hunter")
+  end
+
   # Who sees something of their own in the landscape, and what (decision 87): a glider for Mauricio, the family's Jeep
   # on a mountain road for Natalia, her Strada over the mountains for Cristina. Each is a partial in shared/, rendered
   # only on that user's pages, and on the development panel's, which gets them all (decision 97).

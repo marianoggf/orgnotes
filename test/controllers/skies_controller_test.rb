@@ -13,7 +13,9 @@ class SkiesControllerTest < ActionDispatch::IntegrationTest
       assert_select "button[data-dev-panel-car-param=jeep]", "Mandar la Jeep"
       assert_select "button[data-dev-panel-car-param=strada]", "Mandar la Strada"
       assert_select "form[action='#{sky_path}'][data-turbo=false] button", 5
-      assert_select "form[action='#{welcome_path}'] button", "Ver la intro del sol"
+      assert_select "form[action='#{welcome_path}'] button", 2
+      assert_select "form[action='#{welcome_path}']:not(:has(input[name=as])) button", "Ver la intro del sol"
+      assert_select "form[action='#{welcome_path}'] input[name=as][value=hunter]"
     end
     shots = JSON.parse(css_select(".dev-panel").first["data-dev-panel-shots-value"])
     assert_equal 3, shots.size
