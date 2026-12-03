@@ -1503,6 +1503,15 @@ html:has(.modal[open]) { overflow: hidden; }
 .modal-body { padding: 24px; }
 .modal-body p { margin: 0; line-height: 1.6; color: var(--muted); }
 .modal-body p + p { margin-top: 12px; }
+.modal-body .export-yours { color: var(--text); font-weight: 600; }
+.export-files {
+  display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; padding: 12px 14px;
+  border: 1px solid var(--line); border-radius: 12px; cursor: pointer; line-height: 1.5;
+}
+.export-files input { margin: 3px 0 0; width: 16px; height: 16px; accent-color: var(--accent); flex: none; }
+.export-files strong { display: block; font-weight: 600; color: var(--text); }
+.export-files span { color: var(--muted); font-size: 14px; }
+.export-files:has(:checked) { border-color: var(--accent); background: var(--accent-soft); }
 .modal-foot {
   display: flex; gap: 10px; justify-content: flex-end;
   padding: 14px 20px; background: #fafaf7; border-top: 1px solid #f0f0eb;

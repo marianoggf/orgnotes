@@ -43,9 +43,68 @@ class Organization::ExportTest < ActiveSupport::TestCase
     assert_match %r{"A qué se dedican",[^\r]*,"",""\r\n}m, csv
   end
 
+  test "with the files it's a zip: the CSV, and each card's files in its company's folder" do
+    export = Organization::Export.new(users(:mariano), files: true)
+    files = unzipped(export.data)
+
+    assert_equal "affari-ferrari-#{Date.current.iso8601}.zip", export.filename
+    assert_equal "application/zip", export.content_type
+    assert_equal [ "Aldea S.A/Papeles/photo.jpg", "Tarjetas.csv" ], files.keys.sort
+    assert_equal file_fixture("photo.jpg").binread, files["Aldea S.A/Papeles/photo.jpg"]
+    assert_equal Organization::Export.new(users(:mariano)).to_csv.b, files["Tarjetas.csv"]
+  end
+
+  test "the zip holds only the files of the cards the user sees" do
+    topics(:papers).update!(published: false, creator: users(:ana))
+
+    assert_equal [ "Tarjetas.csv" ], unzipped(Organization::Export.new(users(:mariano), files: true).data).keys
+  end
+
+  test "two files with one name both go in, and a title is made safe as a folder name" do
+    blocks(:papers_picture).files.attach(io: file_fixture("photo.jpg").open, filename: "PHOTO.jpg")
+    blocks(:papers_picture).update!(content: blocks(:papers_picture).files.blobs.map { |blob| [ blob.id, "" ] })
+    topics(:papers).update!(title: "Papeles / 2026.")
+
+    assert_equal [ "Aldea S.A/Papeles - 2026/PHOTO (2).jpg", "Aldea S.A/Papeles - 2026/photo.jpg", "Tarjetas.csv" ],
+      unzipped(Organization::Export.new(users(:mariano), files: true).data).keys.sort
+  end
+
+  test "names with accents are marked as UTF-8, so Windows shows them right" do
+    topics(:papers).update!(title: "Escritura del año")
+    data = Organization::Export.new(users(:mariano), files: true).data
+
+    assert_includes unzipped(data).keys, "Aldea S.A/Escritura del año/photo.jpg"
+    Zip::InputStream.open(StringIO.new(data)) do |zip|
+      while (entry = zip.get_next_entry)
+        assert_predicate entry.gp_flags & Zip::Entry::EFS, :positive?, "#{entry.name} isn't marked as UTF-8" unless entry.name.ascii_only?
+      end
+    end
+  end
+
+  test "a file that is gone from storage is left out, and the rest still downloads" do
+    blocks(:papers_picture).files.attach(io: file_fixture("acta.pdf").open, filename: "gone.pdf")
+    blocks(:papers_picture).update!(content: blocks(:papers_picture).files.blobs.map { |blob| [ blob.id, "" ] })
+    gone = blocks(:papers_picture).files.blobs.find_by!(filename: "gone.pdf")
+    gone.service.delete(gone.key)
+
+    assert_equal [ "Aldea S.A/Papeles/photo.jpg", "Tarjetas.csv" ], unzipped(Organization::Export.new(users(:mariano), files: true).data).keys.sort
+  end
+
   test "quotes inside a field are doubled" do
     topics(:papers).update!(title: %(El "acta"))
 
     assert_includes Organization::Export.new(users(:mariano)).to_csv, %("El ""acta""")
   end
+
+  private
+    # What the zip holds: each file's path and its bytes.
+    def unzipped(data)
+      files = {}
+      Zip::InputStream.open(StringIO.new(data)) do |zip|
+        while (entry = zip.get_next_entry)
+          files[entry.name.dup.force_encoding("UTF-8")] = zip.read.b
+        end
+      end
+      files
+    end
 end

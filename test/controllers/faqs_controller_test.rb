@@ -24,7 +24,7 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       assert_select ".modal-title", "Descargar todo"
       assert_select ".modal-body p", /CSV/
       assert_select ".modal-foot button[data-action='modal#close']", "Cancelar"
-      assert_select ".modal-foot a.btn.primary[href='#{export_path}'][data-turbo='false']", "Descargar"
+      assert_select "form[action='#{export_path}'][method=get][data-turbo='false'] .modal-foot button.btn.primary", "Descargar"
     end
   end
 

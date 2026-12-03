@@ -64,12 +64,15 @@ es:
     export: Descargar todo
     export_modal:
       title: Descargar todo
-      body: Te bajás un archivo CSV, que se abre con Excel, Sheets o Numbers, con las tarjetas de todas las empresas, una por fila, con lo que dicen como texto. Las fotos, los videos y los documentos no van.
       yours: La información es de todos, y te la podés llevar cuando quieras.
+      body: Te bajás un archivo CSV, que se abre con Excel, Sheets o Numbers, con las tarjetas de todas las empresas, una por fila, con lo que dicen como texto.
+      files: Sumar las fotos, los videos y los documentos
+      files_note: Baja un zip con todo, ordenado en una carpeta por empresa. Puede pesar mucho y tardar unos minutos, mejor con wifi.
       cancel: Cancelar
       download: Descargar
 
   exports:
+    cards_file: Tarjetas.csv
     columns:
       company: Empresa
       kind: Tipo

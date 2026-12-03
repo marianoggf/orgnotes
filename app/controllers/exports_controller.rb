@@ -1,6 +1,6 @@
 class ExportsController < ApplicationController
   def show
-    export = Organization::Export.new(Current.user)
-    send_data export.to_csv, filename: export.filename, type: "text/csv; charset=utf-8"
+    export = Organization::Export.new(Current.user, files: params[:files].present?)
+    send_data export.data, filename: export.filename, type: export.content_type
   end
 end
