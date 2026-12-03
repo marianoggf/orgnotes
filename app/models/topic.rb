@@ -12,6 +12,9 @@
 # A new card starts unpublished, seen only by its creator, until they press "Publicar" on its page (`make_public`),
 # whether it was made in the form or by the connector (the MCP server). Not to be confused with `draft` and
 # `publish`, which are the form's working copy and "Guardar y ver completo" (decisions 58 and 65).
+#
+# A deleted card is gone for everyone, as if it had been deleted, but it stays in the database with its blocks, versions
+# and conversations, for Mariano to bring back by hand (`deleted_at`, decision 85).
 class Topic < ApplicationRecord
   include Positionable
 
@@ -27,8 +30,9 @@ class Topic < ApplicationRecord
   has_many :versions, -> { order(:id) }, dependent: :destroy
 
   scope :saved, -> { where(draft: false) }
-  # The cards `user` sees: the published ones and their own unpublished ones.
-  scope :visible_to, ->(user) { where(published: true).or(where(creator: user)) }
+  scope :not_deleted, -> { where(deleted_at: nil) }
+  # The cards `user` sees: the published ones and their own unpublished ones, none of them deleted.
+  scope :visible_to, ->(user) { not_deleted.and(where(published: true).or(where(creator: user))) }
 
   before_create :place_last, unless: -> { draft? || position? }
 
@@ -162,8 +166,32 @@ class Topic < ApplicationRecord
 
   # Whether `user` may see it: a draft goes by the card it edits, and a new draft by itself.
   def visible_to?(user)
-    card = (original if draft?) || self
-    card.published? || card.creator_id == user.id
+    !card.deleted? && (card.published? || card.creator_id == user.id)
+  end
+
+  # Whether `user` may delete it: only whoever created the card, or anyone when it has no creator (decision 85). A draft
+  # goes by the card it edits, and a new draft by itself.
+  def deletable_by?(user)
+    card.creator_id.nil? || card.creator_id == user.id
+  end
+
+  def deleted?
+    deleted_at?
+  end
+
+  # "Eliminar tarjeta", on the card or on its form's draft: the card is gone for everyone, as if deleted, but stays
+  # with its blocks, versions and conversations, the form's too, for Mariano to bring back by hand (decision 85). The
+  # form's draft and a proposal waiting are working copies, not cards, so they go for good, and so does a new card's
+  # draft that was never saved into a card. Deleting isn't an edit, so "Actualizada" stays.
+  def soft_delete
+    return destroy! if draft? && !original
+
+    transaction do
+      card.draft_copy&.conversations&.update_all(topic_id: card.id)
+      card.draft_copy&.destroy!
+      card.proposal_copy&.destroy!
+      card.update_columns(deleted_at: Time.current)
+    end
   end
 
   # "Publicar", on an unpublished card's page: everyone sees it from now on. It isn't an edit, so "Actualizada" stays.
@@ -218,10 +246,11 @@ class Topic < ApplicationRecord
     [ title, *blocks.map(&:plain_text) ].compact_blank.join("\n")
   end
 
-  # The topic the way the assistant reads it.
-  def to_assistant
+  # The topic the way the assistant reads it. Read for `user`, someone else's card says who made it, since only they
+  # may delete it (decision 85).
+  def to_assistant(user = nil)
     { topic_id: id, title: title, kind: kind.name, updated: updated_at.to_date.iso8601, **(published? ? {} : { unpublished: true }),
-      blocks: blocks.map(&:to_assistant) }
+      **(user && !deletable_by?(user) ? { created_by: creator.name } : {}), blocks: blocks.map(&:to_assistant) }
   end
 
   # One line of it for the organization's list: its first text, or else its first block's lines.
@@ -230,6 +259,11 @@ class Topic < ApplicationRecord
   end
 
   private
+    # The card it is, or the one it edits as a draft; a new draft is its own.
+    def card
+      (original if draft?) || self
+    end
+
     def siblings
       organization.topics.saved
     end

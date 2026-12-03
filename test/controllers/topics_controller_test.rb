@@ -79,7 +79,7 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
   test "a card with no versions has no history" do
     get topic_url(topics(:people))
 
-    assert_select ".page-top .card-more", 0
+    assert_select ".page-top button.card-more[data-modal-id-param=versions-modal]", 0
     assert_select "#versions-modal", 0
   end
 
@@ -122,18 +122,82 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[role=menu] #card_view form[action='#{topic_path(draft)}'] button[role=menuitem]", text: "Guardar y ver completo"
   end
 
-  test "deleting from the form takes the card, its draft and its versions" do
+  test "deleting from the form takes the card away from everyone, and its draft for good, but keeps the card and its versions" do
     draft = topics(:papers).edit_draft
     draft.update!(title: "Papeles al día")
     draft.save_card
 
-    assert_difference -> { Topic.count } => -2, -> { Topic::Version.count } => -2 do
+    assert_difference -> { Topic.count } => -1, -> { Topic::Version.count } => 0 do
       delete topic_url(draft)
     end
     assert_redirected_to organization_url(organizations(:aldea))
+    assert topics(:papers).reload.deleted?
+
+    get topic_url(topics(:papers))
+    assert_response :not_found
+    get organization_url(organizations(:aldea))
+    assert_select ".entry", text: /Papeles/, count: 0
   end
 
-  test "deleting a new card's form takes only its draft" do
+  test "a card's page has three dots after Editar, with \"Eliminar tarjeta\", which asks first" do
+    get topic_url(topics(:people))
+
+    assert_select ".page-top form:has(button.show-edit) + .card-menu[data-controller=menu]" do
+      assert_select "button.card-more[aria-haspopup=menu][aria-label='Más opciones']"
+      assert_select "[role=menu][hidden] button[role=menuitem][data-modal-id-param=delete-modal]", text: "Eliminar tarjeta"
+    end
+    assert_select "dialog#delete-modal" do
+      assert_select ".modal-body p", "“Con quién hablar” se elimina con todas sus versiones. No se puede deshacer."
+      assert_select ".modal-foot form[action='#{topic_path(topics(:people))}'] input[name=_method][value=delete]"
+    end
+  end
+
+  test "deleting from a card's page takes it away from everyone, and nothing of it is there any more" do
+    card = topics(:people)
+
+    assert_no_difference "Topic.count" do
+      delete topic_url(card)
+    end
+    assert_redirected_to organization_url(organizations(:aldea))
+    assert card.reload.deleted?
+
+    get topic_url(card)
+    assert_response :not_found
+    assert_no_difference "Topic.count" do
+      post organization_topics_url(organizations(:aldea)), params: { original_id: card.id }
+    end
+    assert_response :not_found
+    post topic_proposal_url(card)
+    assert_response :not_found
+
+    sign_in_as users(:ana)
+    get topic_url(card)
+    assert_response :not_found
+  end
+
+  test "someone else's card still has \"Eliminar tarjeta\", whose modal says only its creator may, and deleting it is refused" do
+    topics(:people).update!(creator: users(:ana))
+
+    get topic_url(topics(:people))
+
+    assert_select "[role=menu] button[role=menuitem][data-modal-id-param=delete-modal]", text: "Eliminar tarjeta"
+    assert_select "dialog#delete-modal" do
+      assert_select ".modal-body p", "Solo quien creó una tarjeta puede eliminarla, y “Con quién hablar” la creó #{users(:ana).name}."
+      assert_select ".modal-foot button[data-action='modal#close']", "Entendido"
+      assert_select "form", 0
+    end
+
+    get edit_topic_url(topics(:people).edit_draft)
+    assert_select "dialog#delete-modal .modal-body p", /la creó #{users(:ana).name}/
+
+    delete topic_url(topics(:people))
+    assert_response :forbidden
+    delete topic_url(topics(:people).edit_draft)
+    assert_response :forbidden
+    assert_not topics(:people).reload.deleted?
+  end
+
+  test "deleting a new card's form never saved into a card takes only its draft" do
     assert_difference "Topic.count", -1 do
       delete topic_url(topics(:new_draft))
     end

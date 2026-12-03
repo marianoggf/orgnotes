@@ -30,9 +30,9 @@ class Organization < ApplicationRecord
   end
 
   # The organization the way the assistant reads it: its profile, then every saved topic `user` sees, in order (their
-  # own unpublished ones too), leaving out the topic `except` names.
+  # own unpublished ones too, and who made the ones they can't delete), leaving out the topic `except` names.
   def to_assistant(user:, except: nil)
-    profile.merge(topics: topics.saved.visible_to(user).where.not(id: except).ordered.includes(:kind, blocks: { files_attachments: :blob }).map(&:to_assistant))
+    profile.merge(topics: topics.saved.visible_to(user).where.not(id: except).ordered.includes(:kind, :creator, blocks: { files_attachments: :blob }).map { |topic| topic.to_assistant(user) })
   end
 
   # Its profile, the way the assistant and the connector read it.

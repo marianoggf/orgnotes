@@ -44,14 +44,18 @@ class TopicsController < ApplicationController
     end
   end
 
-  # "Eliminar tarjeta", from its form: the card goes, with its draft and its versions. A new card's draft just goes.
+  # "Eliminar tarjeta", from its page or its form: the card is gone for everyone, though kept for Mariano to bring back
+  # (decision 85). Only whoever created it may; anyone else's press only explains why, in the modal, so here it's refused.
   def destroy
-    (@topic.original || @topic).destroy!
+    return head :forbidden unless @topic.deletable_by?(Current.user)
+
+    @topic.soft_delete
     redirect_to @topic.organization, status: :see_other
   end
 
   private
-    # Someone else's unpublished card, or a draft of one, isn't there for anyone but its creator.
+    # Someone else's unpublished card, or a draft of one, isn't there for anyone but its creator, and a deleted card isn't
+    # there for anyone.
     def set_topic
       @topic = Topic.find(params[:id])
       raise ActiveRecord::RecordNotFound unless @topic.visible_to?(Current.user)

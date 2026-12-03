@@ -2200,6 +2200,38 @@ ticket's open questions, the answers picked:
   doesn't say it, so nothing was recorded again.
 - **The welcome dims it with the question,** so only the sun stays bright.
 
+## 85. Deleting a card is final for users, but the card is kept; only its creator deletes it
+
+> "Agregar opción de eliminar tarjeta. Pensar bien en las implicaciones. Usar soft deleted?" (MAR-65). The owner
+> answered the ticket's open questions.
+
+- **A soft delete in place of the real one, invisible to users.** "Eliminar tarjeta" sets `deleted_at` on the card
+  (a column, no gem). To everyone, the card is gone as if deleted: there's no trash, no restore and no undo toast.
+  It stays in the database with its blocks, versions (and the files they hold), conversations, and those of its
+  form's draft, which move to it. Before, deleting took all of that for good, and the only way back was the nightly
+  backup, by hand.
+- **Recovery is Mariano's alone, from the console** (`update_columns(deleted_at: nil)`). Nothing in the app brings a
+  card back, and nothing purges deleted cards: they're kept forever.
+- **A deleted card is gone everywhere**, by the same path as someone else's unpublished card (decision 65): the
+  `visible_to` scope and `visible_to?` leave it out, so the company's list, the search, what the assistant and its
+  widget read, the connector (58), the proposals (63), the CSV download (62) and any URL to it (a 404) don't see it.
+- **Working copies still go for good.** The form's draft and a waiting proposal aren't cards, so deleting the card
+  destroys them as before. A new card's draft never saved into a card just goes too. An unpublished card is deleted
+  like any other.
+- **Offered from the card's page too**: three dots after "Editar" (and after "Publicar", when it's there, as on the
+  form), with "Eliminar tarjeta" in red, as well as on the form (35). Not in the company's list. Always through the
+  confirmation modal.
+- **Only whoever created the card deletes it**, or anyone when it has no creator (cards from before decision 65).
+  This is the first exception to decision 17's "every user has the same permissions". The button is always shown:
+  for anyone else, the modal says why instead of asking ("Solo quien creó una tarjeta puede eliminarla, y “…” la creó
+  …", with "Entendido"), and the server refuses the delete (`Topic#deletable_by?`, a 403).
+- **The assistant and the connector never delete.** There's no tool for it. Asked to, they say so: for someone else's
+  card, that only its creator can delete it; otherwise, that they can't delete cards themselves and the user can,
+  from the card's three dots. The assistant reads who made the cards the user can't delete (`created_by`), and the
+  connector reads `deletable` on every card.
+- **The FAQ no longer mentions recovering a deleted card** ("¿Y si borraste la tarjeta entera?…" is gone from
+  "Recuperar cambios"): to users, deleting is final.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

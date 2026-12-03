@@ -53,7 +53,7 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       assert_equal label, css_select(".faq-side a.faq-link[href='##{key}']").sole.text.squish
       assert_includes css_select(".faq-panel:not(.on)[data-id='#{key}'] h2").map { |h2| h2.text.squish }, question
     end
-    assert_select ".faq-panel[data-id='recover'] .faq-tip", /todas las noches se hace una copia de seguridad de todo, y las copias se guardan por meses/
+    assert_select ".faq-panel[data-id='recover'] .faq-tip", 0, "to users a deleted card is gone, so the answer offers no way back for one"
     assert_select ".faq-panel[data-id='assistant'] .faq-answer", /todas las noches se hace una copia de seguridad/
     assert_select ".faq-panel[data-id='drafts'] .faq-answer", /Guardada 16:24 · Borrador/
     assert_select ".faq-panel[data-id='drafts'] .faq-btn-round svg.t-ico"

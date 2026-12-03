@@ -69,12 +69,14 @@ class MCP::Tool
       @base_url + Rails.application.routes.url_helpers.topic_path(topic)
     end
 
-    # A card the way the connector reads it, with its blocks' ids to change them.
+    # A card the way the connector reads it, with its blocks' ids to change them, and whether the user may delete it in
+    # the app, for Claude to say why it can't when asked to (decision 85).
     def card_json(topic)
       {
         card_id: topic.id, organization_id: topic.organization.slug, organization: topic.organization.name, title: topic.title,
         kind: topic.kind.name, published: topic.published?, **(topic.creator ? { created_by: topic.creator.name } : {}),
         **(topic.editor ? { edited_by: topic.editor.name } : {}),
+        deletable: topic.deletable_by?(@user),
         updated: topic.updated_at.to_date.iso8601, url: card_url(topic),
         blocks: topic.blocks.map { |block| { block_id: block.id, **block.to_assistant } }
       }

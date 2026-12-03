@@ -21,6 +21,9 @@ class MCP::Server
     - Every change you make is kept in the card's history, so it can be undone in Affari Ferrari.
     - Where the chat can show it, the card you create or edit appears in the chat itself, right above your answer, as its form in the app: the user can change all of it there, and press "Publicar". Only the user can publish: you can't, so don't offer to.
 
+    Deleting cards:
+    - You can't delete cards: there's no tool for it, and you never offer to. When the user asks you to delete one, read it (read_card) and answer by its "deletable": when it's false, someone else made it (created_by), so say it can't be deleted because only whoever created it can delete it; when it's true, say you can't delete cards yourself, and that they can delete it in Affari Ferrari, from the three dots on the card's page, next to "Editar" ("Eliminar tarjeta"), with the card's link.
+
     When you finish, or think you have:
     - Answer in one line, with the card's title as a link to it, whether it's unpublished, and the company: "Tarjeta [Colmenas y miel](link) sin publicar creada en Estancia La Paz." or "Tarjeta [Colmenas y miel](link) actualizada." Don't describe or list what's on the card: the user sees it.
     - Say more only when there's something that isn't on the card or isn't obvious: something you left out and why, a doubt, a conflict with another card.

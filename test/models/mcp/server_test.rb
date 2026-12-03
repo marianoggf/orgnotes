@@ -72,6 +72,24 @@ class MCP::ServerTest < ActiveSupport::TestCase
     assert_match "three letters or more", error("search_cards", query: "a y")
   end
 
+  test "a deleted card isn't there for the connector" do
+    topics(:shed).soft_delete
+
+    assert_match "There's no card", error("read_card", card_id: topics(:shed).id)
+    assert_equal [ "Una idea suelta" ], json("read_organization", organization_id: "bosque")["cards"].pluck("title")
+    assert_equal [ "Una idea suelta" ], json("search_cards", query: "galpon")["cards"].pluck("title")
+  end
+
+  test "the connector never deletes: no tool does, and Claude is told what to say, by whether the user may delete the card" do
+    topics(:shed).update!(creator: users(:ana))
+
+    assert_empty @server.reply_to("jsonrpc" => "2.0", "id" => 1, "method" => "tools/list")[:result][:tools].pluck(:name).grep(/delete|remove/)
+    assert_match "You can't delete cards", @server.reply_to("jsonrpc" => "2.0", "id" => 1, "method" => "initialize", "params" => {})[:result][:instructions]
+    assert_equal false, json("read_card", card_id: topics(:shed).id)["deletable"]
+    assert_equal true, json("read_card", card_id: topics(:idea).id)["deletable"]
+    assert_equal true, json("read_card", card_id: topics(:people).id)["deletable"]
+  end
+
   test "read_card reads a card the user sees, never someone else's unpublished one" do
     assert_equal "Con quién hablar", json("read_card", card_id: topics(:people).id)["title"]
     assert_match "Someone else's unpublished cards can't be seen", error("read_card", card_id: topics(:others_idea).id)
