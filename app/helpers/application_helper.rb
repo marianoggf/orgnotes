@@ -72,6 +72,16 @@ module ApplicationHelper
     "#{day} #{l(time, format: "%H:%M")}"
   end
 
+  # What a version changed (Topic::Version#changes_since), in one line: "Cambió el nombre · Cambió: Texto, Fechas".
+  def version_changes(changes)
+    return t("topics.versions.changes.none") if changes.empty?
+
+    changes.group_by(&:first).map do |change, all|
+      types = all.filter_map(&:second).uniq.map { |type| t("blocks.types.#{type}") }
+      types.any? ? t("topics.versions.changes.#{change}", types: types.join(", ")) : t("topics.versions.changes.#{change}")
+    end.join(" · ")
+  end
+
   # The part of the day for the home page's greeting and the mountains' colours, on the sky's clock (Sky#time_of_day).
   def part_of_day(time = Time.current)
     Sky.new(time).time_of_day

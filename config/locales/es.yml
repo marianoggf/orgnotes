@@ -314,6 +314,15 @@ es:
       title: Historial
       current: Actual
       restore: Volver a esta versión
+      # What a version changed from the one before it, under its time in the history.
+      changes:
+        title: Cambió el nombre
+        kind: Cambió el tipo
+        order: Cambió el orden
+        added: "Agregó: %{types}"
+        changed: "Cambió: %{types}"
+        removed: "Quitó: %{types}"
+        none: Sin cambios
     edit:
       new_title: Nueva tarjeta · %{organization}
       edit_title: Editar · %{title}
@@ -992,7 +1001,7 @@ es:
             <p>Si ya saliste de la edición, entrá a la tarjeta y tocá el relojito
             <span class="faq-btn faq-btn-round">%{history}</span> que está antes de
             <span class="faq-btn">%{edit}Editar</span>. Es el <b>Historial</b>: las últimas 20 versiones, cada una con
-            su día, su hora y quién la guardó. Elegí la que querías y tocá <span class="faq-btn">Volver a esta versión</span>.</p>
+            su día, su hora, quién la guardó y qué cambió. Elegí la que querías y tocá <span class="faq-btn">Volver a esta versión</span>.</p>
         widget:
           question: ¿Le puedo preguntar algo al asistente sobre una empresa?
           label: Preguntarle al asistente

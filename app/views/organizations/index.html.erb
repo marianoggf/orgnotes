@@ -23,7 +23,7 @@
             <div class="row-name"><%= organization.name %></div>
             <div class="row-sub"><%= organization.tagline %></div>
           </span>
-          <span><% if organization.industry.present? %><span class="pill"><%= organization.industry %></span><% end %></span>
+          <span class="row-kind"><% if organization.industry.present? %><span class="pill"><%= organization.industry %></span><% end %></span>
           <span class="chev">›</span>
         <% end %>
       </li>
