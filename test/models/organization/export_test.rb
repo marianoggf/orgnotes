@@ -28,6 +28,12 @@ class Organization::ExportTest < ActiveSupport::TestCase
     assert_includes Organization::Export.new(users(:ana)).to_csv, "Papeles"
   end
 
+  test "a deleted card stays out of everyone's file" do
+    topics(:papers).soft_delete
+
+    assert_not_includes Organization::Export.new(users(:mariano)).to_csv, "Papeles"
+  end
+
   test "who made it and who made it as it is now go last, empty for a card from before" do
     topics(:papers).update!(creator: users(:mariano))
     topics(:papers).keep_version(user: users(:ana))

@@ -236,9 +236,6 @@ es:
       edit_title: Editar · %{title}
       view: Guardar y ver completo
       more: Más opciones
-      delete: Eliminar tarjeta
-      delete_confirm: "“%{title}” se elimina con todas sus versiones. No se puede deshacer."
-      delete_button: Eliminar
       cancel: Cancelar
       name: Nombre de la tarjeta
       instruct: Decime qué agregar o cambiar
@@ -252,6 +249,13 @@ es:
       remove_file: Quitar %{name}
       wrong_kind: "«%{name}» no es una foto ni un PDF"
       too_big: "«%{name}» pesa más de %{limit}"
+    delete:
+      title: Eliminar tarjeta
+      confirm: "“%{title}” se elimina con todas sus versiones. No se puede deshacer."
+      button: Eliminar
+      cancel: Cancelar
+      creator_only: "Solo quien creó una tarjeta puede eliminarla, y “%{title}” la creó %{name}."
+      ok: Entendido
     proposals:
       instruction: Proponé mejoras generales para esta tarjeta.
       show:
@@ -897,10 +901,6 @@ es:
             <span class="faq-btn faq-btn-round">%{history}</span> que está antes de
             <span class="faq-btn">%{edit}Editar</span>. Es el <b>Historial</b>: las últimas 20 versiones, cada una con
             su día, su hora y quién la guardó. Elegí la que querías y tocá <span class="faq-btn">Volver a esta versión</span>.</p>
-            <p class="faq-tip">%{info}¿Y si borraste la tarjeta entera? Eso no se deshace desde la app (por eso te
-            pregunta antes). Pero todas las noches se hace una copia de seguridad de todo, y las copias se guardan por
-            meses, así que escribile a Su Excelencia Mariano. Con humildad, la cabeza gacha y un poco de suerte con su
-            humor, la recupera.</p>
         widget:
           question: ¿Le puedo preguntar algo al asistente sobre una empresa?
           label: Preguntarle al asistente

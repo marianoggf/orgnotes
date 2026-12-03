@@ -436,6 +436,18 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
     assert_match "You help the user fill in a card", Assistant::Prompt.new(@form).to_s
   end
 
+  test "the prompt says the assistant never deletes, and what to say: who made a card the user can't delete, or where they can" do
+    topics(:shed).update!(creator: users(:ana))
+    on_bosque = Assistant::Conversation.create!(user: users(:mariano), organization: organizations(:bosque))
+
+    assert_match "You can't delete cards", Assistant::Prompt.new(on_bosque).to_s
+    assert_match %("title":"El galpón","kind":"General","updated":"#{Date.current.iso8601}","created_by":"#{users(:ana).name}"), Assistant::Prompt.new(on_bosque).to_s
+    assert_match "they can delete it from the app, from the three dots at the top of this form", Assistant::Prompt.new(@form).to_s
+
+    on_shed = Assistant::Conversation.create!(user: users(:mariano), organization: organizations(:bosque), topic: topics(:shed).edit_draft)
+    assert_match "only whoever created it, #{users(:ana).name}, can delete it", Assistant::Prompt.new(on_shed).to_s
+  end
+
   test "the prompt has the user's own unpublished cards, marked, and never someone else's" do
     conversation = Assistant::Conversation.create!(user: users(:mariano), organization: organizations(:bosque))
     prompt = Assistant::Prompt.new(conversation).to_s

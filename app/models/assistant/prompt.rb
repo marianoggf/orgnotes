@@ -33,6 +33,7 @@ class Assistant::Prompt
         - For another organization, use read_organization.
         - Give a new card a short title when it has none and you can tell what it's about, and the kind that fits it (set_kind) when it isn't #{Kind.ordered.first.name}. The kinds: #{Kind.ordered.pluck(:name).join(", ")}.
         - When you finish, end with one short sentence in Spanish, in plain text: what you did (they only see it when the card didn't change, since they see the card), or why you couldn't do it. If you can't tell what they want, ask one short question with ask instead of guessing, never in your answer's text. Don't read the card back to them.
+        #{deleting_this_card(:form)}
       PROMPT
     end
 
@@ -57,6 +58,7 @@ class Assistant::Prompt
         - Write in Spanish.
         - Don't ask questions unless they ask for a change you can't make sense of; then ask one short question with ask.
         - When you finish, end with one short sentence in Spanish, in plain text: what you changed, or why you changed nothing. Don't read the card back to them.
+        #{deleting_this_card(:proposal)}
       PROMPT
     end
 
@@ -72,6 +74,7 @@ class Assistant::Prompt
         - For another organization, use read_organization.
         - When they tell you something about the organization that its cards don't have, or that contradicts them (a new fact, a change, a correction), call offer_card: it leaves a button under your answer that opens the card's form with what they told you already written in its field, for them to send. Offer the card it belongs in (its topic_id), one call per card it touches, #{Assistant::Message::OFFERS} at most; when no card fits, offer a new card (no topic_id). Then say in one short sentence that the cards don't have it, or say otherwise, and that the button takes them there. Only when it's clear they're telling you something: never for a plain question, nor for what the cards already say.
         - Answer in Spanish, short and direct, in plain text (no Markdown: no asterisks, no headings, no tables). A short list with "•" is fine when there are several things. Name the card where you found something when that helps them find it, by its title in quotes. If the question isn't clear, ask one short question.
+        - You can't delete cards, and you never offer to. When they ask you to delete one: if it has created_by, someone else made it, so say it can't be deleted because only whoever created it (created_by) can delete it; otherwise say you can't delete cards yourself, and that they can delete it from the app, from the three dots on the card's page, next to "Editar" ("Eliminar tarjeta").
       PROMPT
     end
 
@@ -107,6 +110,19 @@ class Assistant::Prompt
       case value
       when Hash, Array then (value.is_a?(Hash) ? value.values : value).flat_map { |item| texts(item) }
       else [ value.to_s ]
+      end
+    end
+
+    # What to say when they ask to delete the card on the form or the proposal (decision 86): no assistant deletes, and
+    # only whoever created a card may, or anyone when it has no creator.
+    def deleting_this_card(on)
+      topic = @conversation.topic
+      rule = "- You can't delete this card, and you never offer to. When they ask you to delete it, say"
+      if topic.deletable_by?(@conversation.user)
+        where = on == :form ? %(from the three dots at the top of this form ("Eliminar tarjeta")) : %(from the three dots on the card's page, next to "Editar" ("Eliminar tarjeta"))
+        "#{rule} you can't delete cards yourself, and that they can delete it from the app, #{where}."
+      else
+        "#{rule} it can't be deleted because only whoever created it, #{(topic.original || topic).creator.name}, can delete it."
       end
     end
 

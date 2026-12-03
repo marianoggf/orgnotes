@@ -410,6 +410,63 @@ class TopicTest < ActiveSupport::TestCase
     assert_equal [ "El galpón", "La idea de Ana" ], organizations(:bosque).to_assistant(user: users(:ana))[:topics].pluck(:title)
   end
 
+  test "only whoever created a card deletes it, or anyone when it has no creator, and a draft goes by its card" do
+    topics(:shed).update!(creator: users(:ana))
+
+    assert topics(:about).deletable_by?(users(:ana)), "a card from before has no creator"
+    assert topics(:shed).deletable_by?(users(:ana))
+    assert_not topics(:shed).deletable_by?(users(:mariano))
+    assert_not topics(:shed).edit_draft.deletable_by?(users(:mariano))
+    assert topics(:new_draft).deletable_by?(users(:mariano))
+  end
+
+  test "a deleted card stays, with its blocks, versions and conversations, but nobody sees it, its creator neither" do
+    card = topics(:idea)
+    card.keep_version
+    card.conversations.create!(user: users(:mariano), organization: card.organization)
+    card.propose(users(:mariano))
+    updated_at = card.updated_at
+
+    assert_difference -> { Topic.count } => -1, -> { Topic::Version.count } => 0 do
+      card.soft_delete
+    end
+
+    card.reload
+    assert card.deleted?
+    assert_equal updated_at, card.updated_at, "deleting isn't an edit"
+    assert_nil card.proposal_copy, "a proposal is a working copy, and goes for good"
+    assert_equal [ 1, 1, 1 ], [ card.blocks.count, card.versions.count, card.conversations.count ]
+    assert_not card.visible_to?(users(:mariano))
+    assert_not Topic.visible_to(users(:mariano)).include?(card)
+    assert_not_includes organizations(:bosque).to_assistant(user: users(:mariano))[:topics].pluck(:title), "Una idea suelta"
+  end
+
+  test "deleting from the form deletes its card and drops the draft, its conversations going to the card" do
+    draft = topics(:papers).edit_draft
+    conversation = draft.conversations.create!(user: users(:mariano), organization: draft.organization)
+
+    draft.soft_delete
+
+    assert topics(:papers).reload.deleted?
+    assert_not Topic.exists?(draft.id)
+    assert_equal topics(:papers), conversation.reload.topic
+  end
+
+  test "a new card's draft never saved into a card just goes" do
+    assert_difference "Topic.count", -1 do
+      topics(:new_draft).soft_delete
+    end
+  end
+
+  test "the assistant reads who made a card the user can't delete, and nothing of it for one they can" do
+    topics(:shed).update!(creator: users(:ana))
+
+    assert_equal "#{users(:ana).name}", topics(:shed).to_assistant(users(:mariano))[:created_by]
+    assert_not topics(:shed).to_assistant(users(:ana)).key?(:created_by)
+    assert_not topics(:about).to_assistant(users(:mariano)).key?(:created_by)
+    assert_not topics(:shed).to_assistant.key?(:created_by)
+  end
+
   test "revising a card in place keeps it as it was and as it is, drops what was undone, and brings a draft left open to it" do
     card = topics(:people)
     draft = card.edit_draft

@@ -3,7 +3,7 @@
 class Topics::PublicationsController < ApplicationController
   def create
     topic = Topic.find(params[:topic_id])
-    card = Topic.saved.where(creator: Current.user, published: false).find(topic.draft? ? topic.original_id : topic.id)
+    card = Topic.saved.not_deleted.where(creator: Current.user, published: false).find(topic.draft? ? topic.original_id : topic.id)
     topic.publish if topic.draft?
     card.reload.make_public
     flash[:fresh] = card.id

@@ -57,4 +57,8 @@ TODO: try installing the plugin from Claude (Plugins → + → Add marketplace �
 Connect) once this is deployed — would add the steps that install it and use /affari-ferrari, and replace adding the
 connector by hand.
 
+TODO: try step 5 again and ask Claude to delete the card (decision 86) — would change step 5 to say the top row has
+the three dots (⋮, "Eliminar tarjeta") between "Publicar" and your avatar, and add a step where Claude answers that it
+can't delete cards and that you can delete it from the ⋮ on the card's page.
+
 After: `bin/rails runner 'Organization.find_by!(slug: "estancia-de-prueba-mcp").destroy'`.

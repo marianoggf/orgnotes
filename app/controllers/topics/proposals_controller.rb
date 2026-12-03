@@ -29,7 +29,7 @@ class Topics::ProposalsController < ApplicationController
 
   private
     def set_topic
-      @topic = Topic.saved.find(params[:topic_id])
+      @topic = Topic.saved.visible_to(Current.user).find(params[:topic_id])
     end
 
     def set_proposal
