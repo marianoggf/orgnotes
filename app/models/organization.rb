@@ -6,8 +6,13 @@ class Organization < ApplicationRecord
 
   has_many :topics, dependent: :destroy
   has_many :conversations, class_name: "Assistant::Conversation", dependent: :destroy
-  has_one_attached :logo
-  has_one_attached :cover
+  # Shown through a lighter copy, at most the size it's drawn at on a sharp screen (decision 98).
+  has_one_attached :logo do |logo|
+    logo.variant :display, resize_to_limit: [ 400, 400 ], format: :webp
+  end
+  has_one_attached :cover do |cover|
+    cover.variant :display, resize_to_limit: [ 1800, 1800 ], format: :webp
+  end
 
   validates :name, presence: true
   validates :slug, presence: true, uniqueness: true, format: { with: /\A[a-z0-9-]+\z/ }
