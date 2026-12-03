@@ -17,15 +17,13 @@ for recording the voice again.
 3. Let it run through the first three scenes, watching the pointer.
    → The picture follows the voice, without hurry. At "la propuesta" the welcome gives way to eight small pictures
    around the frame, each with its name: papers, Word, Excel, a PDF, WhatsApp, a mail, binders and a head. The one
-   the voice names grows and shrinks back as it is named. A square with mountains and a condor, with no name under
-   it, shows in the middle before "ahora", and at "ahora podría estar acá" every picture goes into it. Right after
-   "acá" it goes up and gets smaller. Just before "preguntás" a drawn woman in a circle shows on the left (long
+   the voice names grows and shrinks back as it is named. A square with mountains and a condor, "Affari Ferrari"
+   under it, small and grey, shows in the middle before "ahora", and at "ahora podría estar acá" every picture goes
+   into it. Right after "acá" it goes up and gets smaller, its name with it. Just before "preguntás" a drawn woman in a circle shows on the left (long
    light-brown hair with bangs, a blue, violet and pink scarf), and at "preguntás" a white bubble beside her asks
    "¿Qué era el edificio de Construcenter?", her mouth moving for a moment. Three dots show on the right, and as
    the voice says "contesta" they give way to the answer in a blue-violet bubble, "El de Colón y Brown, en Bahía
    Blanca…", which stays some five seconds before the next scene. No arrow yet.
-   TODO: try the first scene in Chrome — would change "with no name under it" above: "Affari Ferrari" now shows
-   under the square, small and grey, and goes up with it.
    → The picture fades to the home page's companies, with their logos, each row as wide as the frame, and the voice
    says "La página principal…" right after them. An arrow moves over the picture as a mouse would: when that sentence ends it goes
    to the first company, which turns grey under it, and presses it, with a ring around its tip. The companies
@@ -98,11 +96,10 @@ for recording the voice again.
    es su prioridad" another says "Estos hippies se creen que soy su empleado", which stays until the picture fades.
    → The picture fades to the same man in the same room, whole, with no bubble: his mouth opens and shuts while
    the voice says "Y ahí estamos…", and the picture closes in on him until his face fills it at "Chau".
-   → It fades to a sign as the welcome's, "¡Gracias por bancarse el video!", "Los quiero." under it and a big grey heart under that, which
-   stays six and a half seconds, and there the video ends. The play button turns into a round arrow that starts it
+   → It fades to a sign as the welcome's: a big grey heart, under it "¡Gracias por bancarse el video!" and "Los
+   quiero.", and under them "Pero fuera de joda, tengan en cuenta…". It stays six and a half seconds, and there the
+   video ends. The play button turns into a round arrow that starts it
    again.
-   TODO: try the end of the video in Chrome — would change the sign above: the big grey heart now comes first, over
-   "¡Gracias por bancarse el video!" and "Los quiero.", and under them "Pero fuera de joda, tengan en cuenta…".
 9. On a phone, or with the window about 400px wide, play it.
    → The video takes the width of the card, nothing runs off the side, and the text is as big as the page's. The
    arrow is still on what it presses, and the assistant's panel fits in the picture. "Publicar" has no "?" beside
@@ -117,5 +114,9 @@ for recording the voice again.
    pressed, the list of cards slides away to the left and the card's form comes in from the right, inside the grey
    box. At the end Publicar is pressed, the card's page shows with "← El Ombú" and "Publicada. Ahora la ven
    todos.", and it slides away to the right as the list of cards comes back.
-
-TODO: try the two videos of the question about Claude ("Cómo instalarlo", "Cómo usarlo") with the sound on, through to the end — would add their steps here: the voice in time with the pointer and the typing, the music under it, and only one playing at a time.
+12. Open "Usar desde Claude" and play "Cómo instalarlo" with the sound on, through to the end.
+   → The music plays under the voice. The pointer presses what the voice names as it names it ("Personalizar",
+   "Sincronizar", "Continuar", "Permitir"), and the video ends on Claude's empty chat with a round arrow.
+13. Play "Cómo usarlo", and while it talks press play on "Cómo instalarlo".
+   → "Cómo usarlo" stops where it was: only one plays at a time. Played through, the ask is typed as the voice says
+   it, and the video ends on Claude's answer, "El 15 de marzo…".
