@@ -2414,8 +2414,9 @@ the month's five and no other could be asked for on that card.
   - **"Eliminarlo y hacer uno nuevo"**, which asks first in a second modal over the first. The video is taken off the
     card as one version of it, so the card's history brings it back, and the modal asks from nothing. The video
     that was made still counts as one of the month's.
-- **"¿El video salió raro, o se te ocurre cómo mejorarlo? Contale a Mariano"** ends the modal in every state but
-  the wait. It opens a field right there; what's sent is a `Feedback` kept with its card, filed as the footer's is.
+- **"¿El video salió raro, o se te ocurre cómo mejorarlo? Contale a Mariano"** ends the modal once there's a video
+  to see, the one just made or the card's: not before asking, nor during the wait ("esto tiene que mostrarse una
+  vez que el video esté hecho"). It opens a field right there; what's sent is a `Feedback` kept with its card, filed as the footer's is.
   Its issue says the card's address, which video they had in front (the one asked for, or the card's), what was
   asked of it and how it failed if it did, and takes **a copy of the video: its script in full and its voice**, the
   WAV kept in Linear (`Linear#upload`). The video is no file (87), so there's no film of it to attach; if Linear

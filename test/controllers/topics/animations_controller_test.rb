@@ -276,16 +276,16 @@ class Topics::AnimationsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".animation-body .animation-change textarea[name=instructions]", "Ponelo al día"
   end
 
-  test "every state but the wait ends with the line to tell Mariano how the video came out" do
+  test "once there's a video to see, the modal ends with the line to tell Mariano how it came out; before, it doesn't" do
     get topic_url(topics(:papers))
-    assert_select ".animation-body details.animation-feedback" do
-      assert_select "summary", "¿El video salió raro, o se te ocurre cómo mejorarlo? Contale a Mariano"
-      assert_select "form[action='#{topic_animation_feedback_path(topics(:papers))}'] textarea[name=comment][required]"
-    end
+    assert_select ".animation-body .animation-feedback", count: 0
 
     video = ready_video
     get topic_url(topics(:papers))
-    assert_select ".animation-body .card-video ~ details.animation-feedback"
+    assert_select ".animation-body .card-video ~ details.animation-feedback" do
+      assert_select "summary", "¿El video salió raro, o se te ocurre cómo mejorarlo? Contale a Mariano"
+      assert_select "form[action='#{topic_animation_feedback_path(topics(:papers))}'] textarea[name=comment][required]"
+    end
 
     video.accept
     get topic_url(topics(:papers))

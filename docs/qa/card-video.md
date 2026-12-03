@@ -12,8 +12,7 @@ videos made here (`Topic::Animation`) when done.
 1. Open a saved card, ⋮ → "Hacer un video".
    → A modal, "Un video de la tarjeta" with a Beta tag by the title. It says what the video is, with Claude's mark
    by "Claude" (a summary of the card), what it can't do, what comes next and, last, that it's a beta; then
-   "Instrucciones (opcional)" with five dots and "N de 5 este mes" beside it, the line "¿El video salió raro, o se te
-   ocurre cómo mejorarlo? Contale a Mariano", Cancelar and "Hacer el video".
+   "Instrucciones (opcional)" with five dots and "N de 5 este mes" beside it, Cancelar and "Hacer el video".
 2. Write an instruction and press "Hacer el video".
    → Three dots and "Haciendo el video…", with "Podés cerrar esto y seguir con lo tuyo: abajo, en cualquier página,
    la app te avisa cuando esté." under it. In the bottom-left corner of the page, a notice: a ring that turns,
@@ -23,7 +22,8 @@ videos made here (`Topic::Animation`) when done.
    listo", with "Verlo" and a ×.
 4. Press "Verlo".
    → The card opens with the modal open on the video: its cover with a play button, "Pedir un cambio" under it,
-   Descartar and "Ponerlo en la tarjeta".
+   the line "¿El video salió raro, o se te ocurre cómo mejorarlo? Contale a Mariano", Descartar and "Ponerlo en la
+   tarjeta".
 5. Play it.
    → The scenes come one after the other as the bar moves, with the voice and, under it, the music (after "Verlo"
    too, which is where the music once stayed silent). The picture is the same size on every scene, 640 by 360 where

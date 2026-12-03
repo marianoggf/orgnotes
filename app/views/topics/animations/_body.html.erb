@@ -8,7 +8,8 @@
 
     A card that has its video (decision 90) shows it here instead of asking: a change can be asked of it, which is
     another video to see first and then put in its place, or it can be removed, after asking, to make one from
-    nothing. Every state but the wait ends with the line to tell Mariano how it came out (the feedback partial). %>
+    nothing. Once there's a video to see, the one just made or the card's, the modal ends with the line to tell
+    Mariano how it came out (the feedback partial). %>
 <% can_ask = remaining.positive? || Topic::Animation.unlimited? %>
 <% on_card = Topic::Animation.on_card(topic) %>
 <div id="animation-body-<%= topic.id %>" class="animation-body">
@@ -79,7 +80,6 @@
       <% unless remaining.positive? %>
         <p class="animation-note animation-none-left"><%= t("topics.animations.none_left", of: Topic::Animation::PER_MONTH) %></p>
       <% end %>
-      <%= render "topics/animations/feedback", topic: topic %>
     </div>
     <div class="modal-foot">
       <button class="btn" type="button" data-action="modal#close"><%= t("topics.animations.cancel") %></button>
