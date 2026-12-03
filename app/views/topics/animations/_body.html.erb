@@ -1,12 +1,12 @@
-<%# What "Hacer un video" shows (decision 87): how to ask for a video, the video being made, the video made, to put on
+<%# What "Hacer un video" shows (decision 92): how to ask for a video, the video being made, the video made, to put on
     the card or change, or why it couldn't be made. Redrawn when the user asks and when the video is ready
     (Topic::Animation#broadcast). `animation` is the user's current one for the card, if any, and `remaining` how
     many they can still ask for this month. While it's made the modal asks how it's going every so often and when
-    its time is up (the animation controller), so it never waits for news that didn't come (decision 88). A change
+    its time is up (the animation controller), so it never waits for news that didn't come (decision 93). A change
     that failed leaves the video it was changing to be seen, with what happened over it. Its id is the card's: the
     notice at the foot of every page asks for videos too, and its answer mustn't land in another card's modal.
 
-    A card that has its video (decision 90) shows it here instead of asking: a change can be asked of it, which is
+    A card that has its video (decision 95) shows it here instead of asking: a change can be asked of it, which is
     another video to see first and then put in its place, or it can be removed, after asking, to make one from
     nothing. Once there's a video to see, the one just made or the card's, the modal ends with the line to tell
     Mariano how it came out (the feedback partial). %>

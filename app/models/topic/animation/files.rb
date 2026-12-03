@@ -1,4 +1,4 @@
-# What Claude is given of a card's files to write its video's script (decision 91), so the video tells what's in them
+# What Claude is given of a card's files to write its video's script (decision 96), so the video tells what's in them
 # and not only their names: its PDFs and its pictures as they are, and its Word (.docx) and text files as their text.
 # Each goes after a line saying which it is, a picture by its number in the list of the card's pictures.
 #
@@ -49,7 +49,7 @@ class Topic::Animation::Files
       elsif type == WORD then written(word_text(blob.download))
       elsif type.start_with?("text/") then written(blob.download.force_encoding(Encoding::UTF_8).scrub)
       end
-    rescue ActiveStorage::FileNotFoundError, Zlib::Error => error
+    rescue StandardError => error
       Rails.logger.warn("#{blob.filename} couldn't be read for the video of topic #{@topic.id}: #{error.class}")
       nil
     end
@@ -80,33 +80,8 @@ class Topic::Animation::Files
 
     # A .docx is a zip, with what it says in word/document.xml: its paragraphs, one per line, without the markup.
     def word_text(data)
-      xml = unzipped(data, "word/document.xml") or return
+      xml = Zip::File.open_buffer(StringIO.new(data)).find_entry("word/document.xml")&.get_input_stream&.read or return
       text = xml.force_encoding(Encoding::UTF_8).scrub.gsub(%r{</w:p>}, "\n").gsub(%r{<w:(tab|br)\b[^>]*/>}, " ").gsub(/<[^>]+>/, "")
       CGI.unescapeHTML(text).gsub(/\n{3,}/, "\n\n").strip
-    end
-
-    # One file out of a zip, by its name: found in the zip's directory, at its end, and inflated when it's deflated.
-    # Nothing when the zip is cut short or isn't one.
-    def unzipped(data, name)
-      data = data.b
-      ending = data.rindex("PK\x05\x06".b) or return
-      entries, at = data[ending + 10, 2].to_s.unpack1("v"), data[ending + 16, 4].to_s.unpack1("V")
-      entries.to_i.times do
-        entry = data[at.to_i, 46].to_s
-        return unless entry.bytesize == 46 && entry.start_with?("PK\x01\x02".b)
-
-        method, size = entry[10, 2].unpack1("v"), entry[20, 4].unpack1("V")
-        name_size, extra_size, comment_size = entry[28, 6].unpack("vvv")
-        if data[at + 46, name_size] == name.b
-          start = entry[42, 4].unpack1("V")
-          header = data[start, 30].to_s
-          return unless header.bytesize == 30
-
-          body = data[start + 30 + header[26, 4].unpack("vv").sum, size].to_s
-          return method == 8 ? Zlib::Inflate.new(-Zlib::MAX_WBITS).inflate(body) : body
-        end
-        at += 46 + name_size + extra_size + comment_size
-      end
-      nil
     end
 end

@@ -42,11 +42,12 @@ module Orgnotes
         "Feature" => "249b04f4-f62e-4894-aa95-9c267e3bd558",
         "Polish" => "4b353967-21a6-4b88-800e-87a332eaa482"
       },
-      area_label_id: "e4352116-16b3-46cc-aa58-77c872f79587"
+      area_label_id: "e4352116-16b3-46cc-aa58-77c872f79587",
+      infra_label_id: "8884dda1-bda8-45bd-8898-58a9cc7df81e"
     }
 
     # Where the nightly backups go (Backup). Outside the app, since they hold the real data.
-    # Piper, the voice of the cards' videos (decision 87): the program and Daniela's voice file. The Docker image
+    # Piper, the voice of the cards' videos (decision 92): the program and Daniela's voice file. The Docker image
     # has them in /usr/local/piper; on a Mac, the program is installed with pip (`pip install piper-tts`).
     config.x.piper = {
       bin: ENV.fetch("PIPER_BIN") { File.expand_path("~/.local/share/piper/venv/bin/piper") },

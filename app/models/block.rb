@@ -11,7 +11,7 @@ class Block < ApplicationRecord
 
   # In the order the card form offers them.
   TYPES = %w[text list todo people event link number picture video document place].freeze
-  # Types the form doesn't offer, since only the app makes them: a card's narrated video (decision 87).
+  # Types the form doesn't offer, since only the app makes them: a card's narrated video (decision 92).
   MADE = %w[animation].freeze
 
   class_attribute :shape

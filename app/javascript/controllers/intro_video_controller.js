@@ -13,7 +13,7 @@ import { Controller } from "@hotwired/stimulus"
 // (data-cursor, see faqs/_intro_video), and it is drawn from the second too: on the last thing it had to be on,
 // and on its way to the next one in the moments before.
 //
-// A card's video (decision 87) plays the same way, with its music apart (the music target): it plays softly, over and
+// A card's video (decision 92) plays the same way, with its music apart (the music target): it plays softly, over and
 // over, while the voice does.
 const TRAVEL = 0.6, PRESS = 0.45, MUSIC = 0.12
 

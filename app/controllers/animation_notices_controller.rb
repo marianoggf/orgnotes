@@ -1,4 +1,4 @@
-# The notice of the cards' videos, at the foot of every page (decision 89): it follows the user while a video is made
+# The notice of the cards' videos, at the foot of every page (decision 94): it follows the user while a video is made
 # and tells them how it ended. While one is made the page asks whether anything changed (index), in case the news never
 # came; × closes the notice of one that ended (destroy).
 class AnimationNoticesController < ApplicationController

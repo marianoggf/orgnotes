@@ -227,7 +227,7 @@ class Topics::AnimationsControllerTest < ActionDispatch::IntegrationTest
     Rails.configuration.x.unlimited_videos = nil
   end
 
-  # --- A card has one video (decision 90) ---
+  # --- A card has one video (decision 95) ---
 
   def video_on_card
     ready_video.tap(&:accept)

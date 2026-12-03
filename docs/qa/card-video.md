@@ -1,6 +1,6 @@
 # A card's video
 
-"Hacer un video", a beta (decisions 87 to 91). The tests stub Claude, Piper and Linear; this is what they can't see:
+"Hacer un video", a beta (decisions 92 to 96). The tests stub Claude, Piper and Linear; this is what they can't see:
 a real video made and played, at its one size, the notice that follows the user from page to page, both finding out
 by themselves how a video ended, and a note about a video reaching Linear.
 
@@ -69,4 +69,4 @@ videos made here (`Topic::Animation`) when done.
    folded under "El guion del video". Close the issue.
 15. On a test card whose documents have a made-up PDF and a made-up Word file, each saying something the card
    doesn't: ⋮ → "Hacer un video" → "Hacer el video", with no instructions, and play it.
-   → The video tells something only the PDF says and something only the Word file says (decision 91).
+   → The video tells something only the PDF says and something only the Word file says (decision 96).

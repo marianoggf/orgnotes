@@ -1,8 +1,8 @@
-# "Hacer un video", on a card's page (decision 87), a beta: the modal asks for a video (create), or a change to the one it
+# "Hacer un video", on a card's page (decision 92), a beta: the modal asks for a video (create), or a change to the one it
 # shows, which is a new video based on it; the video, once ready, goes on the card (update), or is put aside to start
 # again (destroy). Each video asked for is one of the user's Topic::Animation::PER_MONTH. While one is made the modal
 # asks how it's going (show), in case the news of it never came. Every answer also draws the notice at the foot of the
-# page again (decision 89), which can ask for a video too: the one that failed, again.
+# page again (decision 94), which can ask for a video too: the one that failed, again.
 class Topics::AnimationsController < ApplicationController
   before_action :set_animation, only: %i[ show update destroy ]
   before_action :set_topic

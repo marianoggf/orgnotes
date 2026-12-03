@@ -1,6 +1,6 @@
 require "open3"
 
-# The voice of a card's video (decision 87): each scene's sentence said by Piper, a voice that runs on the server
+# The voice of a card's video (decision 92): each scene's sentence said by Piper, a voice that runs on the server
 # itself, free and with no outside service, as Daniela, an Argentine voice (config.x.piper: the program and the voice
 # file). Piper doesn't say when each word is said, so the scenes hang their moves on their own start and length.
 # The sentences are joined into one WAV, with a moment of silence before each and a longer one after, the clock the

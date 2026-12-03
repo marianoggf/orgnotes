@@ -1,4 +1,4 @@
-# What a user says of a card's video, from the line at the end of its modal (decision 90). It's filed while they wait,
+# What a user says of a card's video, from the line at the end of its modal (decision 95). It's filed while they wait,
 # as the footer's is (FeedbacksController), and kept with the card: its issue takes the card's address and a copy of
 # the video. The line then says thanks or, when it couldn't be sent, shows what they wrote again.
 class Topics::AnimationFeedbacksController < ApplicationController

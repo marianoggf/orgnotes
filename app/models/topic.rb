@@ -28,7 +28,7 @@ class Topic < ApplicationRecord
   has_many :blocks, -> { ordered }, dependent: :destroy
   has_many :conversations, class_name: "Assistant::Conversation", dependent: :destroy
   has_many :versions, -> { order(:id) }, dependent: :destroy
-  # The videos asked for of it (decision 87), on it or not.
+  # The videos asked for of it (decision 92), on it or not.
   has_many :animations, dependent: :destroy
 
   scope :saved, -> { where(draft: false) }

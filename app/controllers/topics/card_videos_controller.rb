@@ -1,4 +1,4 @@
-# The card's own video, the one put on it (decision 90). "Eliminarlo y hacer uno nuevo", in the video's modal, takes it
+# The card's own video, the one put on it (decision 95). "Eliminarlo y hacer uno nuevo", in the video's modal, takes it
 # off the card after asking: the card's page loses it, and the modal asks for a new one, from nothing.
 class Topics::CardVideosController < ApplicationController
   def destroy

@@ -1,21 +1,21 @@
-# A video of a card, asked for with "Hacer un video" on its page (decision 87), a beta: a summary of the card. Claude
+# A video of a card, asked for with "Hacer un video" on its page (decision 92), a beta: a summary of the card. Claude
 # writes its script from the card and the user's instructions (Script), Piper says it (Voice), and the user sees it in
 # the modal: they put it on the card, first, or ask for a change, which is another video, based on this one. Each one
 # asked for is one of the user's PER_MONTH, unless it failed.
 #
-# Claude reads the card's files too (Files, decision 91): its pictures, its PDFs and what its Word files say.
+# Claude reads the card's files too (Files, decision 96): its pictures, its PDFs and what its Word files say.
 #
-# A card has one video at most (decision 90). Once it has one, the modal shows it: a video asked for then is a change
+# A card has one video at most (decision 95). Once it has one, the modal shows it: a video asked for then is a change
 # of the card's, which takes its place when it's put on the card, and the card's can be removed to start from nothing.
 #
 # Its status: working while it's made (AnimationJob), then ready, or failed; accepted once it's on the card, and
 # discarded when the user starts again.
 #
-# None stays working for ever (decision 88). Making it ends in ready or failed whatever goes wrong, each step has
+# None stays working for ever (decision 93). Making it ends in ready or failed whatever goes wrong, each step has
 # only the time that's left of LIMIT, and one still working after LIMIT, because what made it died or never ran, is
 # given up on as soon as anyone looks.
 #
-# A notice at the foot of every page follows the user while it's made and tells them how it ended (decision 89),
+# A notice at the foot of every page follows the user while it's made and tells them how it ended (decision 94),
 # until they close it (seen_at).
 class Topic::Animation < ApplicationRecord
   PER_MONTH = 5
@@ -84,7 +84,7 @@ class Topic::Animation < ApplicationRecord
     unlimited? || remaining_for(user).positive?
   end
 
-  # What the notice at the foot of every page tells `user` (decision 89): for each card, the video they're on, while
+  # What the notice at the foot of every page tells `user` (decision 94): for each card, the video they're on, while
   # it's made and, once it's ready or failed, until they close the notice.
   def self.notices_for(user)
     latest = -> { where(user: user, topic: Topic.saved.visible_to(user)).shown.includes(:topic).order(:id).index_by(&:topic_id).values }

@@ -2,7 +2,7 @@
 # doesn't work, Feature when it asks for something the app can't do, Polish when it can but could do it better) and a
 # title. The comment goes in as they wrote it, with the page they were on; it goes to Triage like a thumb down.
 #
-# One sent from a card's video modal (decision 90) also takes a copy of the video they had in front of them: the one
+# One sent from a card's video modal (decision 95) also takes a copy of the video they had in front of them: the one
 # they asked for or, with none, the card's own. The video is no file: its copy is its script, what each scene shows
 # and says, and its voice, kept in Linear.
 class Feedback::Issue

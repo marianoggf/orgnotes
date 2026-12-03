@@ -24,7 +24,7 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       assert_select ".modal-title", "Descargar todo"
       assert_select ".modal-body p", /CSV/
       assert_select ".modal-foot button[data-action='modal#close']", "Cancelar"
-      assert_select ".modal-foot a.btn.primary[href='#{export_path}'][data-turbo='false']", "Descargar"
+      assert_select "form[action='#{export_path}'][method=get][data-turbo='false'] .modal-foot button.btn.primary", "Descargar"
     end
   end
 
@@ -201,6 +201,16 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     end
     assert_select ".faq-panel[data-id='claude'] figure.intro-video .intro-video-scene", /Affari Ferrari/
     assert_select ".faq-panel[data-id='claude'] figure.intro-video", text: %r{(^|\s)/affari-ferrari}, count: 0
+  end
+
+  test "the question about Claude ends with the same question for the other assistants" do
+    sign_in_as users(:mariano)
+
+    get faq_url
+
+    assert_select ".faq-panel[data-id='claude'] .faq-answer > *:last-child", "No, todavía no. Pero si querés, pedíselo a Mariano."
+    assert_select ".faq-panel[data-id='claude'] h2.faq-other + p.faq-lead", "No, todavía no. Pero si querés, pedíselo a Mariano."
+    assert_select ".faq-panel[data-id='claude'] h2.faq-other", "¿Puedo usar la app desde ChatGPT, Gemini u otras?"
   end
 
   test "between the question about Claude's videos, the marketplace's address copies with a press, saying when the video writes it" do

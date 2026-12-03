@@ -1,4 +1,4 @@
-# What a card's video says and shows (decision 87): 3 to 8 scenes, each one of TECHNIQUES, a fixed animated template
+# What a card's video says and shows (decision 92): 3 to 8 scenes, each one of TECHNIQUES, a fixed animated template
 # that Claude only picks and fills in with what the card says. Claude writes it to SCHEMA; `errors` says in English
 # what's wrong with it, for Claude to write it again, since a schema can't say it all (how many, how long, which
 # picture). A photo scene names the card's picture by its number in the list Claude is given, and is kept with the

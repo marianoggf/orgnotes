@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// A card's video while it's made (decision 88). The news that it's ready, or that it failed, comes by itself; in case
+// A card's video while it's made (decision 93). The news that it's ready, or that it failed, comes by itself; in case
 // it doesn't (the connection dropped, or what made the video died), the modal asks how it's going every so often,
 // and once more when the video's time is up, which is when the app gives up on it. So it never waits for ever.
 const EVERY = 20

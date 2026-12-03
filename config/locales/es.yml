@@ -52,7 +52,7 @@ es:
     issue:
       comment: Lo que escribió
       page: "Desde:"
-      # What an issue sent from a card's video modal says of the video (decision 90).
+      # What an issue sent from a card's video modal says of the video (decision 95).
       video: "El video:"
       video_asked: uno que pidió y todavía no puso en la tarjeta (Topic::Animation %{id})
       video_on_card: el que la tarjeta ya tiene
@@ -63,6 +63,10 @@ es:
       voice_failed: no se pudo subir
       script: El guion del video
       footer: "Pedido %{id} · versión %{revision} · %{date}"
+  backups:
+    failure:
+      title: Falló la copia de seguridad del %{date}
+      body: La copia de seguridad de esta noche no se terminó de hacer o no llegó a R2. Mirá el error y los logs del servidor.
   me:
     settings: Configuración
     faq: Preguntas frecuentes
@@ -70,12 +74,15 @@ es:
     export: Descargar todo
     export_modal:
       title: Descargar todo
-      body: Te bajás un archivo CSV, que se abre con Excel, Sheets o Numbers, con las tarjetas de todas las empresas, una por fila, con lo que dicen como texto. Las fotos, los videos y los documentos no van.
       yours: La información es de todos, y te la podés llevar cuando quieras.
+      body: Te bajás un archivo CSV, que se abre con Excel, Sheets o Numbers, con las tarjetas de todas las empresas, una por fila, con lo que dicen como texto.
+      files: Sumar las fotos, los videos y los documentos
+      files_note: Baja un zip con todo, ordenado en una carpeta por empresa. Puede pesar mucho y tardar unos minutos, mejor con wifi.
       cancel: Cancelar
       download: Descargar
 
   exports:
+    cards_file: Tarjetas.csv
     columns:
       company: Empresa
       kind: Tipo
@@ -216,6 +223,8 @@ es:
 
   topics:
     unpublished: Borrador
+    destroy:
+      deleted: Tarjeta eliminada
     list:
       find: ¿Qué tarjeta estás buscando?
       none: En %{organization}, ninguna tarjeta coincide con “%{query}”.
@@ -241,7 +250,7 @@ es:
     animations:
       title: Un video de la tarjeta
       beta: Beta
-      # What the modal says before asking ("Corto", picked from 10 proposals, decision 90): what it's for, what
+      # What the modal says before asking ("Corto", picked from 10 proposals, decision 95): what it's for, what
       # comes next, and that it's a beta, with its limits, right over the field.
       what_html: "%{claude} <strong>Claude</strong> resume esta tarjeta en un video corto, con una voz que lo cuenta y música."
       then: Lo ves antes de ponerlo en la tarjeta. Una vez ahí, al editarla lo movés adonde quieras.
@@ -255,7 +264,7 @@ es:
       working: Haciendo el video…
       working_note: "Tarda un par de minutos. Podés cerrar esto y seguir con lo tuyo: abajo, en cualquier página, la app te avisa cuando esté."
       first: Si lo ponés en la tarjeta, va primero. Después, al editarla, lo movés adonde quieras.
-      # The card already has its video (decision 90): the modal shows it, to change or to start over.
+      # The card already has its video (decision 95): the modal shows it, to change or to start over.
       has: Esta tarjeta ya tiene su video. Podés pedirle un cambio, por ejemplo para ponerlo al día, o eliminarlo y hacer uno nuevo de cero.
       replaces: Si lo ponés en la tarjeta, reemplaza al video que ya tiene, en el mismo lugar.
       replace: Reemplazar el de la tarjeta
@@ -288,7 +297,7 @@ es:
         error: Algo falló al hacer el video. No gastó ninguno de los tuyos; probá de nuevo.
         kept: Te queda el video que ya tenías.
         kept_on_card: La tarjeta sigue con su video.
-      # The notice at the foot of every page (decision 89).
+      # The notice at the foot of every page (decision 94).
       notices:
         working: Haciendo el video…
         ready: Tu video está listo
@@ -325,7 +334,7 @@ es:
       too_big: "«%{name}» pesa más de %{limit}"
     delete:
       title: Eliminar tarjeta
-      confirm: "“%{title}” se elimina con todas sus versiones. No se puede deshacer."
+      confirm: "“%{title}” se elimina con todas sus versiones. ¿Estás seguro?"
       button: Eliminar
       cancel: Cancelar
       creator_only: "Solo quien creó una tarjeta puede eliminarla, y “%{title}” la creó %{name}."
@@ -1055,7 +1064,7 @@ es:
             <span class="faq-btn">Proponer</span>. Ves la tarjeta como está al lado de su propuesta, con lo que cambia
             marcado, le pedís cambios si querés, y la aceptás o la descartás. Hasta que la aceptás, la tarjeta no
             cambia.</p>
-            <p class="faq-note">Y por las dudas, todas las noches se hace una copia de seguridad de todo.</p>
+            <p class="faq-note">Y por las dudas, todas las noches se hace una copia de seguridad de todo, que se guarda también fuera del servidor.</p>
         claude:
           question: ¿Puedo usar la app desde Claude?
           label: Usar desde Claude
@@ -1089,6 +1098,9 @@ es:
               claude_ready:
                 title: ¡Listo!
                 says: Y listo, Affari Ferrari ya está en tu Claude. Esto se hace una sola vez. ¿Y cómo se usa? Mirá el otro video, que ahí te cuento.
+          others:
+            question: ¿Puedo usar la app desde ChatGPT, Gemini u otras?
+            answer: No, todavía no. Pero si querés, pedíselo a Mariano.
           use:
             title: Cómo usarlo
             scenes:
@@ -1153,13 +1165,13 @@ es:
             - title: Sin filtración de información en los errores.
               text: Si algo falla, la app muestra un aviso genérico, nunca stack traces ni detalles internos.
             - title: Los bypass de desarrollo no existen en producción.
-              text: Entrar sin Google o elegir otro modelo de IA solo funciona en el entorno de desarrollo.
+              text: Entrar sin Google ni PIN, o elegir otro modelo de IA, solo funciona en el entorno de desarrollo.
             - title: Solo navegadores modernos.
               text: Un navegador desactualizado, sin los parches de seguridad actuales, se bloquea.
             - title: Análisis de seguridad automático en cada cambio (CI).
               text: Brakeman hace análisis estático (SAST) del código, bundler-audit e importmap audit buscan dependencias con CVE conocidos, y Dependabot propone actualizarlas cada semana.
-            - title: Backups automáticos cada noche.
-              text: De la base de datos y de todos los archivos.
+            - title: Backups automáticos cada noche, también fuera del servidor.
+              text: De la base de datos y de todos los archivos. Una copia sale cifrada a otro servicio (Cloudflare), donde se guardan las de cada noche del último mes y una por mes del último año.
         feedback:
           question: ¿Cómo le hago llegar algo a Mariano?
           label: Feedback

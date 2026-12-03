@@ -69,5 +69,8 @@ end
 gem "omniauth-google-oauth2"
 gem "omniauth-rails_csrf_protection"
 
+# The zip of "Descargar todo" with its files (decision 91): the zip command garbles accented names
+gem "rubyzip", require: "zip"
+
 # The assistant: Claude, called from a job on the server [https://github.com/anthropics/anthropic-sdk-ruby]
 gem "anthropic"

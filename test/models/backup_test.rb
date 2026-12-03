@@ -40,9 +40,44 @@ class BackupTest < ActiveSupport::TestCase
     assert_equal "2026-11-27-030000", Backup.all.last.basename.to_s
   end
 
-  test "the job makes one" do
+  test "the job makes one, and without R2 set up it stays on the server" do
+    assert_not Backup::Offsite.new.configured?
     assert_difference -> { Backup.all.size } do
       BackupJob.perform_now
     end
+  end
+
+  test "the job sends it to R2 when it's set up" do
+    target = Pathname(Dir.mktmpdir("offsite"))
+    offsite = Backup::Offsite.new(target: target.to_s, password: "a password", salt: "a salt")
+    Backup::Offsite.define_singleton_method(:new) { |**| offsite }
+
+    BackupJob.perform_now
+
+    assert_equal [ Backup.all.last.basename.to_s ], offsite.dumps("daily")
+  ensure
+    Backup::Offsite.singleton_class.remove_method(:new)
+    target.rmtree
+  end
+
+  test "a night that fails files a Bug in Linear and still fails the job" do
+    filed = nil
+    linear = Linear.new
+    linear.define_singleton_method(:configured?) { true }
+    linear.define_singleton_method(:file) { |**issue| filed = issue; "https://linear.app/marianoggf/issue/MAR-99" }
+    Linear.define_singleton_method(:new) { linear }
+    unreachable = Backup::Offsite.new(target: "/nonexistent/offsite", password: "a password", salt: "a salt")
+    Backup::Offsite.define_singleton_method(:new) { |**| unreachable }
+
+    assert_raises(Backup::Offsite::Failed) { BackupJob.perform_now }
+
+    assert_equal "Bug", filed[:type]
+    assert_nil filed[:user]
+    assert_equal Rails.configuration.x.feedback_linear[:infra_label_id], filed[:area_label_id]
+    assert_match "Falló la copia de seguridad", filed[:title]
+    assert_match "Backup::Offsite::Failed: rclone copy", filed[:description]
+  ensure
+    Linear.singleton_class.remove_method(:new)
+    Backup::Offsite.singleton_class.remove_method(:new)
   end
 end

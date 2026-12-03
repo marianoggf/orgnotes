@@ -18,7 +18,7 @@
       <%= button_to t(".publish"), topic_publication_path(@topic), class: "add-card publish" %>
     <% end %>
     <%# Three dots, as on the form, with "Hacer un video", a beta whose modal asks for the card's video and shows it
-        (decision 87), and "Eliminar tarjeta" (decision 86). %>
+        (decision 92), and "Eliminar tarjeta" (decision 86). %>
     <div class="card-menu" data-controller="menu" data-action="keydown.esc@document->menu#close click@document->menu#closeOutside">
       <button class="card-more" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="<%= t("topics.edit.more") %>"
         title="<%= t("topics.edit.more") %>" data-menu-target="button" data-action="menu#toggle"><%= icon(:more) %></button>

@@ -1,6 +1,7 @@
 <%# The question about Claude, past its lead: a video of how to install Affari Ferrari in Claude, and one of how to
     use it there (decision 83), each under its title, once its voice is recorded. Under the first, the marketplace's
-    address, to copy with a press, saying at what second of the video it's written. %>
+    address, to copy with a press, saying at what second of the video it's written. At the end, the same question for
+    the other assistants (decision 89). %>
 <% @claude_videos.each do |part, video| %>
   <% next unless video.recorded? %>
   <h3 class="faq-video-title"><%= t("faqs.show.questions.claude.#{part}.title") %></h3>
@@ -18,3 +19,5 @@
     </div>
   <% end %>
 <% end %>
+<h2 class="faq-other"><%= t("faqs.show.questions.claude.others.question") %></h2>
+<p class="faq-lead"><%= t("faqs.show.questions.claude.others.answer") %></p>

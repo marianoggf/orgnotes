@@ -22,15 +22,19 @@
 
   <body <%= tag.attributes(data: { depth: yield(:depth).presence, condor_shots: condor_shots }) %>>
     <%= render "shared/landscape" %>
+    <%= render "shared/#{landscape_guest}" if landscape_guest %>
     <main class="wrap">
       <%= yield %>
     </main>
     <%= render "feedbacks/footer" if authenticated? %>
     <% if authenticated? %>
-      <%# The videos being made follow the user to every page, and say how they ended (decision 89). %>
+      <%# The videos being made follow the user to every page, and say how they ended (decision 94). %>
       <%= turbo_stream_from Current.user, :animation_notices %>
       <%= render "topics/animations/notices", notices: Topic::Animation.notices_for(Current.user), fresh: false %>
-      <%# Twenty minutes without use lock the session (decisions 70 and 77): then the page opens itself again, on the PIN. %>
+    <% end %>
+    <% if authenticated? && !Current.session.developer? %>
+      <%# Twenty minutes without use lock the session (decisions 70 and 77): then the page opens itself again, on the PIN.
+          The developer strategy's session never locks (decision 88). %>
       <div data-controller="session" data-session-url-value="<%= session_path %>" data-session-seconds-left-value="<%= Current.session.seconds_left %>"></div>
     <% end %>
     <% if notice %>

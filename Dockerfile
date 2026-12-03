@@ -16,7 +16,7 @@ WORKDIR /rails
 
 # Install base packages
 RUN apt-get update -qq && \
-    apt-get install --no-install-recommends -y curl libjemalloc2 libvips postgresql-client && \
+    apt-get install --no-install-recommends -y curl libjemalloc2 libvips postgresql-client rclone && \
     ln -s /usr/lib/$(uname -m)-linux-gnu/libjemalloc.so.2 /usr/local/lib/libjemalloc.so && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives
 
@@ -60,7 +60,7 @@ RUN mkdir -p backups
 
 
 
-# Piper, the voice of the cards' videos (decision 87): the program and Daniela's Argentine voice, checked against
+# Piper, the voice of the cards' videos (decision 92): the program and Daniela's Argentine voice, checked against
 # their known checksums.
 FROM base AS piper
 ARG PIPER_RELEASE=https://github.com/rhasspy/piper/releases/download/2023.11.14-2

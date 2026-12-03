@@ -1390,7 +1390,7 @@ closed button and a line under the field.
 - **Content is the entry's sections in order, as plain text**, one after another in the same cell: text as is,
   lists and todos as bullets (`☐`/`☑`), a person as "name, phone, email", events with their date, links as their URL,
   numbers and places as they read.
-- **Pictures, videos and documents stay out** in this first version.
+- **Pictures, videos and documents stay out** of the CSV. Since decision 91 they can come with it, in a zip.
 - **The CSV follows the database.** A change to companies, entries, kinds or sections (a new section type, a renamed
   or new field in a section's content) updates the CSV in the same branch, so nothing gets lost from the download
   or comes out wrong. A test fails when a block type is neither turned into text nor left out on purpose.
@@ -1864,8 +1864,7 @@ The comparison is in `docs/hosting.html`.
   use that address.
 - **Data:** production started from the seed folder (`bin/rails db:seed` with `ORGNOTES_SEED_DIR`), not from the
   development database, which only adds test data.
-- **Still to do:** a copy of the backups off the server ([MAR-34](https://linear.app/marianoggf/issue/MAR-34)):
-  today they live on the same VM.
+- **Backups off the server:** every night's also goes, encrypted, to Cloudflare R2 (decision 90).
 
 ## 74. Every merge to main deploys itself to production once CI passes
 
@@ -2249,7 +2248,9 @@ The look was picked from 10 proposals and then 3 on an options page: "Se abre + 
   like any other.
 - **Offered from the card's page too**: three dots after "Editar" (and after "Publicar", when it's there, as on the
   form), with "Eliminar tarjeta" in red, as well as on the form (35). Not in the company's list. Always through the
-  confirmation modal.
+  confirmation modal, which asks "¿Estás seguro?" after saying it goes with all its versions (it said "No se puede
+  deshacer." at first: > "Qué pregunte "Estás seguro?""). Once deleted, the company's page says so in a toast,
+  "Tarjeta eliminada" (> "Qué al elimar diga "Tarjeta eliminada" en un toaster"), which isn't an undo.
 - **Only whoever created the card deletes it**, or anyone when it has no creator (cards from before decision 65).
   This is the first exception to decision 17's "every user has the same permissions". The button is always shown:
   for anyone else, the modal says why instead of asking ("Solo quien creó una tarjeta puede eliminarla, y “…” la creó
@@ -2261,7 +2262,129 @@ The look was picked from 10 proposals and then 3 on an options page: "Se abre + 
 - **The FAQ no longer mentions recovering a deleted card** ("¿Y si borraste la tarjeta entera?…" is gone from
   "Recuperar cambios"): to users, deleting is final.
 
-## 87. "Hacer un video": a beta that makes a card's narrated video, five a month per user
+## 87. Something of their own in the landscape: a glider for Mauricio, the family's Jeep for Natalia, a Strada for Cristina
+
+> "crear animaciones de fondo distintas para cada usuario, solo por diversión" (MAR-71). The owner said what each
+> gets: for Mauricio, "cada tanto, pase un planeador [...] de derecha a izquierda, suavemente. Si se acerca el mouse
+> que simule una térmica y que el planeador se eleve"; for Natalia, "que se dibuje una ruta sinuosa, cerca de la
+> montaña, y que pase un auto tipo una Jeep Renegade azul" with the family in it; for Cristina, "similar a lo del
+> Jeep, pero una mujer de pelo oscuro, sola, con anteojos de sol, como si saliera música del vehículo [...] una FIAT
+> Strada. Y en vez de la ruta que sea como por las montañas".
+
+- **Added to everyone's landscape, not instead of it.** The condor still flies for all (66), and Mauricio can still
+  shoot it (69). Mariano has nothing of his own yet.
+- **Only on that user's pages** (`ApplicationHelper::LANDSCAPE_GUESTS`, by email): each is a partial in `shared/`,
+  rendered for them alone, so nobody else's page carries its drawing. Their controllers (`glider`, and `ride` for
+  both cars) are as small as the landscape's and load for all, as every controller does. Each is its own permanent
+  element beside the landscape, not inside it: the landscape is permanent and would keep the last user's.
+- **Mauricio's glider**: a small white sailplane, 125 px wide (90 on a phone), with a long, slender wing and a
+  T-tail, seen from a little below, nose to the left, a blond pilot with short hair in its canopy. Every 30
+  minutes to 2 hours, at random, it crosses the window from right to left in about 20 seconds, at a random height above the
+  mountains, sinking slowly and rocking a little. **The pointer near it is a thermal**: within 180 px it climbs, up
+  to about 70 px a second, and makes less way, and warm wisps rise from the pointer. **The higher it is, the less a
+  thermal lifts it**: fully just over the mountains, then as the square of the height left above it, so near the
+  top of the window it hardly moves it.
+- **Natalia's family on the road**: every 30 minutes to 2 hours a winding road draws itself over the near range in 3
+  seconds, a blue Jeep Renegade drives it from left to right in 16, leaning with the slopes, and the road fades
+  away. Drawn as a Renegade from its side: boxy and upright, a short flat bonnet, a round headlight, the X in its
+  tail lights and on its fuel cap, square wheel arches in thick black cladding, a black roof with rails. **The
+  family is happy**, all looking out of the windows and laughing, heads bobbing as if singing, the children waving,
+  and notes and hearts rise from the windows, just over the roof, going along with it: the father at the wheel,
+  short dark hair and glasses, the mother beside him with light brown hair to her shoulders, and three children in
+  the back, about 12 and 8, and the youngest, 3, in a car seat.
+- **Cristina's Strada over the mountains**: every 30 minutes to 2 hours a grey double-cab Fiat Strada, smaller than the
+  Jeep, drives from left to right in 18 seconds with no road, up and down the near range's own edge, its peaks and
+  valleys rounded off, raising dust behind. From its side: two doors and their windows under a roof with rails, a
+  steeply raked windscreen, a long sloping bonnet with a wide headlight sweeping back, the short open bed, tall tail
+  lights, round wheel arches in black cladding. She drives alone, dark hair to her shoulders and sunglasses,
+  laughing, head bobbing, and notes rise from the cab.
+- **Rare: every 30 minutes to 2 hours, at random**, so each stays a surprise, where the condor comes every 3 to 7
+  minutes. The wait starts again when the page is loaded anew (not on Turbo's visits).
+- **All go on from one page to the next** (their flight or trip lives on the permanent element) and **"reducir
+  movimiento" turns them off**, as the rest of the landscape.
+- **Not in the FAQ for now**, as the hunt (69).
+
+## 88. Signing in with the development button asks for no PIN
+
+> "Hace que si es entra cómo dev, no pida el pin". "Entrar como … (desarrollo)", OmniAuth's developer strategy, only
+exists in development, so the PIN (77) only got in the way there.
+
+- **A session started with it is never locked** (`Session#developer`): no PIN to choose or type, and the 20 minutes
+  without use don't lock it either, since unlocking would need the PIN again. Its pages don't watch the time left.
+- **Google still asks for it in development**, so the PIN's flow can be tried there (`docs/qa/pin.md`).
+
+## 89. The FAQ says the app can't be used from ChatGPT, Gemini or others yet
+
+> "Agregá, en la misma tarjeta pero al final [...] La misma pregunta para chatgpt, gemini u otras [...] Y que la
+> respuesta sea: no todavía. Pero si querés, pediselo al Mariano."
+
+- **At the end of the question about Claude (83)**, after its two videos, not a question of its own: the same
+  heading, "¿Puedo usar la app desde ChatGPT, Gemini u otras?", and one line in the lead's style, "No, todavía no.
+  Pero si querés, pedíselo a Mariano."
+## 90. Every nightly backup also goes, encrypted, to Cloudflare R2: the last 30 nights and the last 12 months
+
+> "Hacer backup periódico completo diario." (MAR-34). The owner chose rclone inside the app over a timer on the
+> server, and a Linear issue when it fails.
+
+- **Why:** the nightly backup (step 5) lived on the same VM as the app, so losing the VM or the Oracle account lost
+  the backups too.
+- **Where:** a private bucket in Cloudflare R2, in the account that already holds the domain. 10 GB free and no
+  charge for downloads; the copies stay well under that.
+- **How:** the same `BackupJob`, once the backup is made, hands it to `Backup::Offsite`, which runs `rclone` (an apt
+  package in the image and in CI, like `pg_dump`; no gem). rclone's `crypt` encrypts names and contents before they
+  leave, with two passwords in the credentials (`backup.password`, `backup.salt`). Without them, or without the
+  bucket's credentials (`r2.account_id`, `access_key_id`, `secret_access_key`, `bucket`), nothing leaves the server.
+  **Losing those passwords makes every copy in R2 useless**: besides the credentials, they go in Mariano's password
+  manager too.
+- **What's kept there:** the uploaded files once, in `files/`, never removed, since a stored file never changes. The
+  database as one dump a night in `daily/`, the last 30, and the first of each month also in `monthly/`, the last
+  12. A dump plus `files/` is a whole restore. The server keeps its own 30, as before.
+- **"Complete" is the primary database and the uploaded files.** Solid Queue, the cache and Action Cable hold nothing
+  that can't be lost.
+- **When a night fails,** on the server or on its way to R2, the job files a Bug labelled Infra in orgnotes' Linear
+  Triage, as the app itself (no user), and still fails. A night the job never runs files nothing.
+- **The bucket** is `affari-ferrari-backups`, in Mariano's personal Cloudflare account (R2 on its free plan, the card
+  on file only charged past the free limits), placed by Cloudflare in Eastern North America. Its token can only
+  read, write and list objects in that bucket.
+- **Restoring** starts with `bin/rails "backup:download[folder]"`, which brings back the latest night (or the one
+  named) decrypted: `database.dump` and `storage/`. `docs/qa/restore.md` has the steps; on 2026-12-03 a copy went up
+  to R2 and came back identical, and the app opened on it with its pictures.
+- A copy for each user to keep is decision 91.
+- The FAQ's security list and "Recuperar cambios" say the copy also lives off the server.
+
+## 91. "Descargar todo" can bring the files too, in a zip; the copy in each user's Google Drive was dropped
+
+> "Qué en vez de esto, el botón de descargar todo […] Puede ser todo en un zip y que el usuario después haga lo que
+> quiera." "Agregá un checkbox para que elija agregar los videos, fotos o cualquier otro archivo, mencionando el
+> problema del peso." "Si elige csv, que descargue un csv, pero si no un zip." (MAR-72)
+
+- **Why:** so the family has its own copy, outside the server and Mariano's accounts. The first answer, a weekly
+  copy of the backup sent to each user's own Google Drive, was built and tried against a real Drive on 2026-12-03,
+  and then dropped: Google only lets test users through, and cancels their permission after 7 days, until the
+  consent screen is published, which asks for a public privacy policy page the app doesn't have. It also meant a
+  token per user to keep, a weekly job and more of Google to depend on. A button that already existed does the job,
+  for whoever remembers to press it.
+- **What:** the modal of "Descargar todo" (decision 62) has one checkbox, unticked: "Sumar las fotos, los videos y
+  los documentos". Unticked, the download is the CSV, as before. Ticked, it's a zip: `Tarjetas.csv`, and each
+  card's files in a folder per company and, inside, one per card (`Aldea S.A/Papeles/acta.pdf`). The modal says it
+  can be heavy and slow, better on wifi.
+- **Not the backup.** The backup holds the whole database: open sessions, Claude's tokens, everyone's PIN digest.
+  The zip holds only what that user sees in the app, the same cards as the CSV, so it is theirs to take. Bringing
+  the app back is still the encrypted copy in R2 (decision 90).
+- **Names:** files keep the name they were uploaded with; a card with no title is "Sin título"; two with one name get
+  "(2)"; characters a folder can't have become "-", and a dot at the end is dropped, since Windows refuses it. A
+  file that is gone from storage is left out, so the rest still downloads.
+- **How:** `Organization::Export` writes the zip with the `rubyzip` gem, which the owner approved ("Te mando mi ok").
+  The `zip` command was tried first and dropped: in the image, which has no locale, it doesn't mark names as UTF-8,
+  so a folder with an accent reads wrong on Windows. Files go in as they are, since pictures and videos are
+  compressed already. The whole zip is built in memory before it is sent, which is fine at today's 70 MB and would
+  need streaming if the videos grow a lot.
+- **The modal's design** was picked from 10 proposals (`~/general/export-modal-alternatives`, "?o=1"): the sentence
+  "La información es de todos, y te la podés llevar cuando quieras." first, in bold; then the paragraph about the
+  CSV; then the checkbox in a bordered box, with the note about its weight under its label, which turns pale blue
+  when ticked. Left in the exploration: the sentence as a headline or as the modal's title, a preview of the file,
+  a switch, the checkbox in the footer, a button that names the file, and weight tags.
+## 92. "Hacer un video": a beta that makes a card's narrated video, five a month per user
 
 > "Mi idea era de darle la opción de generar un video, tipo el de intro del faq de esta app, en base a la info de un
 > video. Que sea corto y que solo pueda generar 3 por día o algo así." Then: "Usemos Opus. 5 por mes por usuario." and
@@ -2292,10 +2415,10 @@ The look was picked from 10 proposals and then 3 on an options page: "Se abre + 
   first, and ten other places were tried). The modal's title carries the Beta tag, and what's left this month is
   five dots by the instructions' label.
   Its modal says it's a test that can go wrong, how many videos are left this month, and takes optional
-  instructions. While it's made, three dots; it can be closed, and a notice follows the user until it's made (89).
+  instructions. While it's made, three dots; it can be closed, and a notice follows the user until it's made (94).
   Then the video plays in the modal.
 - **Five a month per user**, the calendar month in Buenos Aires. Each video asked for counts, a change too, and one
-  put aside; one that failed doesn't (88). A change is asked for in the modal with instructions, and warns it spends one.
+  put aside; one that failed doesn't (93). A change is asked for in the modal with instructions, and warns it spends one.
 - **"Ponerlo en la tarjeta" puts it first**, as one version of the card, to undo from its history; the modal says so,
   and that it can be moved from Editar. On the form it plays, and is moved or removed as a whole: it can't be
   written, by hand, the assistant or the connector. "Descartar" puts it aside and the modal asks again.
@@ -2303,7 +2426,7 @@ The look was picked from 10 proposals and then 3 on an options page: "Se abre + 
 - **Not taken**: generated pictures and videos from another service (a second provider seeing the cards, and a cost
   per image), and the assistant making videos from its field (it would change its tools and its model mid-chat).
 
-## 88. No video stays "Haciendo el video…" for ever: it ends ready or failed, ten minutes at most
+## 93. No video stays "Haciendo el video…" for ever: it ends ready or failed, ten minutes at most
 
 > A video asked for on "Duilio y Perón" was still "Haciendo el video…" ten minutes later: "Esta se está haciendo o
 > se rompió?" Then: "Arreglalo. Hacé pruebas hasta estar seguro. Buscá edge cases y que haya un timeout que cancele
@@ -2339,7 +2462,7 @@ the month's five and no other could be asked for on that card.
 - **Tried**: every case above in the tests, a real program in Piper's place that hangs (killed), many requests at
   once against a real database, and in Chrome a video whose Piper hangs, which the open modal showed as cancelled.
 
-## 89. A video being made follows the user to every page, and tells them how it ended
+## 94. A video being made follows the user to every page, and tells them how it ended
 
 > "Mostrar algo indicando que el video se está haciendo. Esto debería ser algo flotante que acompañe al usuario por
 > todas las páginas. Cuando el video termine de hacerse o falle, que le avise al usuario. Que sea linda la interfaz y
@@ -2351,7 +2474,7 @@ the month's five and no other could be asked for on that card.
   ("Tu video está listo") or failed (why, in a few words), with the card's name. It's what
   `Topic::Animation.notices_for` gives: for each card, the video the user is on. The modal says it while it waits:
   "Podés cerrar esto y seguir con lo tuyo: abajo, en cualquier página, te avisamos cuando esté."
-- **It finds out by itself, as the modal does (88).** The news comes over the user's own stream
+- **It finds out by itself, as the modal does (93).** The news comes over the user's own stream
   (`Topic::Animation#broadcast`); in case it doesn't, the page asks whether anything changed every twenty seconds
   while a video is made (`GET /animation_notices?state=…`, nothing back while it's the same). What just changed comes
   in moving, the ready one with a halo. No sound, and no notification from the browser: it would ask for a permission.
@@ -2379,7 +2502,7 @@ the month's five and no other could be asked for on that card.
   failed in another process showed as failed without news of it and was made with "Probar de nuevo", × left the
   video in its modal, and a sixth video was made past the month's five.
 
-## 90. A card has one video: one size for all, a summary that ends in thanks, changed or started over from its modal
+## 95. A card has one video: one size for all, a summary that ends in thanks, changed or started over from its modal
 
 > "'la app te va a avisar cuando esté' o algo similar, no me gusta esta pluralización de 'te vamos a avisar': ¿quiénes
 > son ellos?" · "Que el final, una vez terminado el resumen, diga variaciones de 'Gracias por ver este video' y no
@@ -2419,24 +2542,24 @@ the month's five and no other could be asked for on that card.
   vez que el video esté hecho"). It opens a field right there; what's sent is a `Feedback` kept with its card, filed as the footer's is.
   Its issue says the card's address, which video they had in front (the one asked for, or the card's), what was
   asked of it and how it failed if it did, and takes **a copy of the video: its script in full and its voice**, the
-  WAV kept in Linear (`Linear#upload`). The video is no file (87), so there's no film of it to attach; if Linear
+  WAV kept in Linear (`Linear#upload`). The video is no file (92), so there's no film of it to attach; if Linear
   can't keep the voice the issue goes without it and says so. Claude is told it's about a video, to title it well.
 - **At the month's limit the modal sends people to Mariano**: more videos aren't free, but he gives more gladly to
   whoever finds them useful, for telling him how to make them better. On a development machine it says the same and
-  still asks (89). There's no setting yet to give one user more than five: `PER_MONTH` is one number for all.
+  still asks (94). There's no setting yet to give one user more than five: `PER_MONTH` is one number for all.
 - **What the modal says before asking was picked from 10 proposals** (`/html-alternatives`, on a copy of the
   page): "Corto", the shortest. No "Es una prueba"; Claude with its mark, and what it does, a summary of the card;
   that it's seen before it goes on the card and can be moved there when editing; and, last, right over the field,
   that it's a beta with limited results, with its limits in the same line: under a minute, a computer's voice, it
   can be wrong. No list of what it can't do: the one that said it doesn't look inside the files was the thing to
-  fix (91). At the month's limit: "Llegaste a los 5 de este mes. ¿Querés más? Escribile a Mariano…".
+  fix (96). At the month's limit: "Llegaste a los 5 de este mes. ¿Querés más? Escribile a Mariano…".
 - **Tried in Chrome**: the video of "Duilio y Perón" at 640 by 360 on every scene, on the card and in the modal,
   and at 16:9 in a 390px and a 560px page, with its photo whole; a change asked of the card's video, then a change
   of that one, put on the card in the old one's place; the video of "Hola" deleted after the second modal and made
   again from nothing ("Este es el resumen de la tarjeta Hola…", "Gracias por ver este video."); and a note sent from
   the modal, which reached Linear with the card's address, the voice's file and the script.
 
-## 91. The video reads the card's files: its PDFs, its Word files and its pictures
+## 96. The video reads the card's files: its PDFs, its Word files and its pictures
 
 > "Sí debería mirar adentro de fotos [...] y documentos. Lo digo porque esto me llamó la atención ['No mira adentro de
 > fotos, videos ni documentos']. [...] Asegurate que sí pueda, por lo menos sí saque info de pdf, words, etc. No
@@ -2450,12 +2573,12 @@ the month's five and no other could be asked for on that card.
   - a **picture** as it is (JPEG, PNG, GIF, WebP), by its number in the card's pictures, so a photo scene is picked
     knowing what the picture shows.
   - a **Word file (.docx)** and a **text file** as their text.
-- **A .docx is read without a gem.** It's a zip with what it says in `word/document.xml`: the zip's directory is
-  read by hand and the file inflated with Zlib, which Ruby ships. `rubyzip` would do it in fewer lines, but it's a
-  gem to ask for (it's in the lockfile only through selenium, for the tests). What's read is the text of the
-  paragraphs and the tables; not headers, footnotes or the pictures inside.
+- **A .docx is read with rubyzip**, the gem "Descargar todo" brought (91): it's a zip with what it says in
+  `word/document.xml`. It was first read by hand, with Ruby's own Zlib, so as not to ask for a gem; once the gem
+  was there, that gave way to it. What's read is the text of the paragraphs and the tables; not headers, footnotes
+  or the pictures inside.
 - **What stays a name**: videos and audios (understood), an old `.doc` and a spreadsheet (no reader for them without
-  a gem or LibreOffice), a picture over 5 MB (Claude's limit, and the app makes no smaller copy of a picture), a
+  another gem or LibreOffice), a picture over 5 MB (Claude's limit, and the app makes no smaller copy of a picture), a
   file that isn't in storage. The rules tell Claude never to guess what's in a file it wasn't shown.
 - **One video carries so much**, documents first so the pictures never push them out: 20 MB in all (what one request
   takes), of which 10 MB of PDFs, 20 pictures (past twenty in one request Claude takes only small ones), and 60,000
@@ -2465,7 +2588,7 @@ the month's five and no other could be asked for on that card.
   fewer.
 - **If Claude doesn't take the files** (a PDF it can't open, too many pages), the script is written from the card
   alone, as before, instead of the video failing; the log says so.
-- **The modal says nothing of this**: its text ("Corto", 90) has no list of what the video can't do. The FAQ says
+- **The modal says nothing of this**: its text ("Corto", 95) has no list of what the video can't do. The FAQ says
   it, with what isn't read.
 - **Tried in Chrome**, on a test card with a made-up PDF and a made-up Word file: asked with no instructions, the
   video (Haiku, half a minute to make) told what each says, the tournament's rules and its date from the PDF and

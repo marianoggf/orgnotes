@@ -33,7 +33,7 @@ class Feedback::IssueTest < ActiveSupport::TestCase
     end
   end
 
-  # --- Sent from a card's video modal (decision 90) ---
+  # --- Sent from a card's video modal (decision 95) ---
 
   SCRIPT = { "scenes" => [ { "technique" => "phrase", "says" => "Hola.", "text" => "Hola", "start" => 0.0, "length" => 2.0 } ], "length" => 2.0 }.freeze
 

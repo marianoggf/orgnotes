@@ -192,6 +192,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_210000) do
     t.datetime "last_active_at", default: -> { "CURRENT_TIMESTAMP" }, null: false
     t.datetime "unlocked_at"
     t.integer "pin_failures", default: 0, null: false
+    t.boolean "developer", default: false, null: false
     t.index ["user_id"], name: "index_sessions_on_user_id"
   end
 

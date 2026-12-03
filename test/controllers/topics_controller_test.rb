@@ -107,7 +107,7 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
       end
     end
     assert_select "dialog#delete-modal" do
-      assert_select ".modal-body p", "“Sin título” se elimina con todas sus versiones. No se puede deshacer."
+      assert_select ".modal-body p", "“Sin título” se elimina con todas sus versiones. ¿Estás seguro?"
       assert_select ".modal-foot button[data-action='modal#close']", "Cancelar"
       assert_select ".modal-foot form[action='#{topic_path(topics(:new_draft))}'] input[name=_method][value=delete]"
       assert_select ".modal-foot button.danger", "Eliminar"
@@ -149,7 +149,7 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
       assert_select "[role=menu][hidden] button[role=menuitem][data-modal-id-param=delete-modal]", text: "Eliminar tarjeta"
     end
     assert_select "dialog#delete-modal" do
-      assert_select ".modal-body p", "“Con quién hablar” se elimina con todas sus versiones. No se puede deshacer."
+      assert_select ".modal-body p", "“Con quién hablar” se elimina con todas sus versiones. ¿Estás seguro?"
       assert_select ".modal-foot form[action='#{topic_path(topics(:people))}'] input[name=_method][value=delete]"
     end
   end
@@ -162,6 +162,8 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     end
     assert_redirected_to organization_url(organizations(:aldea))
     assert card.reload.deleted?
+    follow_redirect!
+    assert_select "p.toast", text: I18n.t("topics.destroy.deleted")
 
     get topic_url(card)
     assert_response :not_found

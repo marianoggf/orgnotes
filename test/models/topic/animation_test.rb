@@ -181,7 +181,7 @@ class Topic::AnimationTest < ActiveSupport::TestCase
     assert_equal "Animation", card.versions.last.blocks.first["type"].demodulize
   end
 
-  # --- A card has one video (decision 90) ---
+  # --- A card has one video (decision 95) ---
 
   test "put on a card that has its video, the new one takes its place, where it was" do
     card = topics(:papers)
@@ -257,7 +257,7 @@ class Topic::AnimationTest < ActiveSupport::TestCase
     end
   end
 
-  # --- No video stays being made for ever (decision 88) ---
+  # --- No video stays being made for ever (decision 93) ---
 
   # A Claude that does something before it answers, to make things happen while the video is made.
   def claude_that(response = written, &before)
