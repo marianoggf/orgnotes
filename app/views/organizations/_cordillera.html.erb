@@ -11,6 +11,13 @@
     <mask id="cordillera-moon"><rect width="900" height="160" fill="#fff"/><circle class="cordillera-moon-cut" cx="712" cy="50" r="22"/></mask>
   <% end %>
   <circle class="cordillera-sun" cx="700" cy="<%= part == "evening" ? 82 : 58 %>" r="26" <%= tag.attributes(mask: ("url(#cordillera-moon)" if part == "night")) %>/>
+  <%# For the hunter, an angry face the sun puts on when he shoots the condor down (decision 105). Not on the moon. %>
+  <% if local_assigns[:curse] && part != "night" %>
+    <g class="cordillera-face" transform="translate(0 <%= part == "evening" ? 24 : 0 %>)">
+      <circle cx="691" cy="55" r="3.2"/><circle cx="709" cy="55" r="3.2"/>
+      <path d="M684 46 L695 50 M716 46 L705 50 M690 69 Q700 61 710 69"/>
+    </g>
+  <% end %>
   <path class="cordillera-far" d="<%= far %>"/>
   <path class="cordillera-snow" d="M622 44 L640 30 L660 46 L648 44 L640 52 L632 44Z"/>
   <path class="cordillera-near" d="<%= near %>"/>

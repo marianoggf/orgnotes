@@ -91,6 +91,29 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "Te vas a ir al infierno, forro.", "Sos muy mala leche", "Alejate de mis hijos, enfermo" ], shots
   end
 
+  test "on the hunter's home page the sun says it when the condor falls, once the welcome is over" do
+    sign_in_as users(:ana)
+    get root_url
+
+    assert_select ".sun-curse", false
+    assert_select ".cordillera-face", false
+
+    hunter = User.create!(email: ApplicationHelper::CONDOR_HUNTER, name: "Mauricio", pin: "7391")
+    sign_in_as hunter
+    get root_url
+
+    assert_select ".sun-curse", false
+
+    hunter.update!(welcome_closed_at: Time.current)
+    travel_to Time.zone.parse("2026-06-01 12:00") do
+      get root_url
+    end
+
+    assert_select ".list-head p.sun-curse[data-controller=curse][data-action='landscape:downed@document->curse#say']",
+      "¡Pero qué pedazo de hijo de puta!"
+    assert_select ".cordillera-face"
+  end
+
   test "only Mauricio gets the glider, only Natalia the road with the Jeep and the family in it, only Cristina the Strada" do
     sign_in_as users(:ana)
     get root_url

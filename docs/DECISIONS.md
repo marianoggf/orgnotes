@@ -1599,6 +1599,9 @@ y dispararle al cóndor. Este tiene que caer y un toaster tiene que decirle que 
   down.
 - **A secret:** not in the FAQ, nor in `docs/qa/`.
 
+Changed by 105: no sight over the list or the menu, and on the home page the sun says "¡Pero qué pedazo de hijo de
+puta!" instead of the toast.
+
 ## 70. The session closes itself after 20 minutes without use, with a warning a minute before
 
 Changed by 77: the 20 minutes now lock the session and ask for the PIN, with no warning before.
@@ -2743,6 +2746,26 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
 - **The second middle finger comes out of the sun's left side**, mirroring the first, instead of the hand it had put
   away coming back on the right. Both go away together as it nears home, as in 102.
 - **Mauricio's question has a blank line between its two paragraphs.**
+
+## 105. The sight stays off the list, and on the home page the sun curses the shot
+
+> "Que el crosshair para matar al cóndor no se ponga sobre el menú. Que cuando se mate al cóndor, en vez del toaster
+> de ahora, que el sol diga: 'Pero qué pedazo de hijo de puta!'"
+
+- **No sight over the list** of companies (any page's `.panel`) **nor over your menu**: there the pointer stays the
+  usual one, and a click there doesn't fire.
+- **On the home page, the sun says it**: when Mauricio brings the condor down, the sun frowns (angry eyes, brows and
+  mouth), shakes for a moment and says "¡Pero qué pedazo de hijo de puta!" in a bubble under it for 4 seconds, in
+  place of the toast. At night the moon has no face, only the bubble.
+- **On other pages, where there is no sun, the toast stays** as 69 has it (the owner's pick of four options).
+- While the welcome is on, the sun is the welcome's character, so the toast shows then too.
+
+## 106. At night the home page's question is white
+
+> "De noche, el '¿Dónde arrancamos hoy?' y sus variaciones deberían ser blancas, para el contraste."
+
+- Over the night sky the question over the list is white, with the greeting's soft shadow, like the app's name and
+  the greeting already were.
 
 ## Standing rules that came out of all this
 
