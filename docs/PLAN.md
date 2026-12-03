@@ -89,7 +89,7 @@ db/seeds.rb
   "~/Projects/personal/orgnotes-data/seed")` and does nothing (with a one-line note) when the folder isn't there, so CI
   passes.
 - **Backups:** `BackupJob`, nightly through `config/recurring.yml`: a `pg_dump` and a copy of the storage folder,
-  keeping the last 30.
+  keeping the last 30, and a copy of each encrypted in Cloudflare R2 (decision 90).
 - **Search:** `Organization::Search` and `SearchesController` (decision 30).
 - **MCP connector:** built (decision 54): an OAuth 2.1 server by hand, a stateless MCP endpoint at `/mcp`, six tools.
 - **Deployment:** done (decision 73): Kamal to an Oracle Cloud VM, at https://affariferrari.family. Every merge to

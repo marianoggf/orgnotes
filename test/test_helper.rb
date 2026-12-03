@@ -4,9 +4,10 @@ require "rails/test_help"
 
 OmniAuth.config.test_mode = true
 
-# Tests never reach Linear or Claude, even with the real credentials around: a test fakes them
-# (with_linear_filing, with_claude_answering, claude_answers) or the call fails.
+# Tests never reach Linear, Claude or R2, even with the real credentials around: a test fakes them
+# (with_linear_filing, with_claude_answering, claude_answers), sends the backup to a folder, or the call fails.
 Linear.prepend(Module.new { private def credentials = nil })
+Backup::Offsite.prepend(Module.new { private def r2 = {}; private def secrets = {} })
 Anthropic::Client.singleton_class.include(Module.new { def new(**) = raise("A test called Claude without faking it") })
 
 module ActiveSupport

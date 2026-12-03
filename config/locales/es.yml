@@ -53,6 +53,10 @@ es:
       comment: Lo que escribió
       page: "Desde:"
       footer: "Pedido %{id} · versión %{revision} · %{date}"
+  backups:
+    failure:
+      title: Falló la copia de seguridad del %{date}
+      body: La copia de seguridad de esta noche no se terminó de hacer o no llegó a R2. Mirá el error y los logs del servidor.
   me:
     settings: Configuración
     faq: Preguntas frecuentes
@@ -971,7 +975,7 @@ es:
             <span class="faq-btn">Proponer</span>. Ves la tarjeta como está al lado de su propuesta, con lo que cambia
             marcado, le pedís cambios si querés, y la aceptás o la descartás. Hasta que la aceptás, la tarjeta no
             cambia.</p>
-            <p class="faq-note">Y por las dudas, todas las noches se hace una copia de seguridad de todo.</p>
+            <p class="faq-note">Y por las dudas, todas las noches se hace una copia de seguridad de todo, que se guarda también fuera del servidor.</p>
         claude:
           question: ¿Puedo usar la app desde Claude?
           label: Usar desde Claude
@@ -1077,8 +1081,8 @@ es:
               text: Un navegador desactualizado, sin los parches de seguridad actuales, se bloquea.
             - title: Análisis de seguridad automático en cada cambio (CI).
               text: Brakeman hace análisis estático (SAST) del código, bundler-audit e importmap audit buscan dependencias con CVE conocidos, y Dependabot propone actualizarlas cada semana.
-            - title: Backups automáticos cada noche.
-              text: De la base de datos y de todos los archivos.
+            - title: Backups automáticos cada noche, también fuera del servidor.
+              text: De la base de datos y de todos los archivos. Una copia sale cifrada a otro servicio (Cloudflare), donde se guardan las de cada noche del último mes y una por mes del último año.
         feedback:
           question: ¿Cómo le hago llegar algo a Mariano?
           label: Feedback

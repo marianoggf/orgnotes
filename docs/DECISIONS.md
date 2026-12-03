@@ -1860,8 +1860,7 @@ The comparison is in `docs/hosting.html`.
   use that address.
 - **Data:** production started from the seed folder (`bin/rails db:seed` with `ORGNOTES_SEED_DIR`), not from the
   development database, which only adds test data.
-- **Still to do:** a copy of the backups off the server ([MAR-34](https://linear.app/marianoggf/issue/MAR-34)):
-  today they live on the same VM.
+- **Backups off the server:** every night's also goes, encrypted, to Cloudflare R2 (decision 90).
 
 ## 74. Every merge to main deploys itself to production once CI passes
 
@@ -2318,6 +2317,36 @@ exists in development, so the PIN (77) only got in the way there.
 - **At the end of the question about Claude (83)**, after its two videos, not a question of its own: the same
   heading, "¿Puedo usar la app desde ChatGPT, Gemini u otras?", and one line in the lead's style, "No, todavía no.
   Pero si querés, pedíselo a Mariano."
+## 90. Every nightly backup also goes, encrypted, to Cloudflare R2: the last 30 nights and the last 12 months
+
+> "Hacer backup periódico completo diario." (MAR-34). The owner chose rclone inside the app over a timer on the
+> server, and a Linear issue when it fails.
+
+- **Why:** the nightly backup (step 5) lived on the same VM as the app, so losing the VM or the Oracle account lost
+  the backups too.
+- **Where:** a private bucket in Cloudflare R2, in the account that already holds the domain. 10 GB free and no
+  charge for downloads; the copies stay well under that.
+- **How:** the same `BackupJob`, once the backup is made, hands it to `Backup::Offsite`, which runs `rclone` (an apt
+  package in the image and in CI, like `pg_dump`; no gem). rclone's `crypt` encrypts names and contents before they
+  leave, with two passwords in the credentials (`backup.password`, `backup.salt`). Without them, or without the
+  bucket's credentials (`r2.account_id`, `access_key_id`, `secret_access_key`, `bucket`), nothing leaves the server.
+  **Losing those passwords makes every copy in R2 useless**: besides the credentials, they go in Mariano's password
+  manager too.
+- **What's kept there:** the uploaded files once, in `files/`, never removed, since a stored file never changes. The
+  database as one dump a night in `daily/`, the last 30, and the first of each month also in `monthly/`, the last
+  12. A dump plus `files/` is a whole restore. The server keeps its own 30, as before.
+- **"Complete" is the primary database and the uploaded files.** Solid Queue, the cache and Action Cable hold nothing
+  that can't be lost.
+- **When a night fails,** on the server or on its way to R2, the job files a Bug labelled Infra in orgnotes' Linear
+  Triage, as the app itself (no user), and still fails. A night the job never runs files nothing.
+- **The bucket** is `affari-ferrari-backups`, in Mariano's personal Cloudflare account (R2 on its free plan, the card
+  on file only charged past the free limits), placed by Cloudflare in Eastern North America. Its token can only
+  read, write and list objects in that bucket.
+- **Restoring** starts with `bin/rails "backup:download[folder]"`, which brings back the latest night (or the one
+  named) decrypted: `database.dump` and `storage/`. `docs/qa/restore.md` has the steps; on 2026-12-03 a copy went up
+  to R2 and came back identical, and the app opened on it with its pictures.
+- Sending a copy to each user's own Google Drive is its own ticket ([MAR-72](https://linear.app/marianoggf/issue/MAR-72)).
+- The FAQ's security list and "Recuperar cambios" say the copy also lives off the server.
 
 ## Standing rules that came out of all this
 

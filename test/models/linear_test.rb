@@ -20,6 +20,16 @@ class LinearTest < ActiveSupport::TestCase
     assert_equal config.values_at(:team_id, :project_id, :state_id), sent.values_at(:teamId, :projectId, :stateId)
   end
 
+  test "without a user it's the app's own issue" do
+    sent = nil
+    answer = linear_answer(Net::HTTPOK, { data: { issueCreate: { success: true, issue: { url: "https://linear.app/marianoggf/issue/MAR-31" } } } })
+    @linear.define_singleton_method(:deliver) { |input| sent = input; answer }
+
+    @linear.file(title: "T", description: "D", user: nil, type: "Bug")
+
+    assert_nil sent[:createAsUser]
+  end
+
   test "without the app's credentials nothing is filed" do
     @linear.define_singleton_method(:credentials) { nil }
     @linear.define_singleton_method(:deliver) { |_input| flunk "Linear was called" }
