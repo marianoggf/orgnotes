@@ -21,4 +21,9 @@ module Positionable
     def place_last
       self.position = siblings.where.not(id: id).maximum(:position).to_i + 1
     end
+
+    def place_first
+      siblings.where.not(id: id).update_all("position = position + 1")
+      self.position = 1
+    end
 end

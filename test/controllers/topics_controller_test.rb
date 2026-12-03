@@ -415,12 +415,12 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "A qué se dedican", topics(:about).reload.title
   end
 
-  test "saving a new draft opens its page, unpublished with Publicar, and it goes last in the organization" do
+  test "saving a new draft opens its page, unpublished with Publicar, and it goes first in the organization" do
     topics(:new_draft).update!(title: "Vacas")
 
     patch topic_url(topics(:new_draft)), params: { publish: true }
 
-    card = organizations(:aldea).topics.saved.ordered.last
+    card = organizations(:aldea).topics.saved.ordered.first
     assert_equal "Vacas", card.title
     assert_redirected_to topic_url(card)
     follow_redirect!

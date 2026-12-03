@@ -788,7 +788,7 @@ into the card. Now it does:
 - **Every 10 seconds** while the form is open, when the page is hidden, and before leaving by "← Company", the draft
   goes into its card. The draft stays, to go on editing. Empty lines and blocks stay out of the card but stay in the
   draft, so a part just added isn't taken away while it's being filled. The first save of a new card makes it, last
-  in its company. A draft with nothing in it leaves the card as it was.
+  in its company (first since decision 101). A draft with nothing in it leaves the card as it was.
 - **Three dots** in place of the blue floppy disk, a white circle opening a menu like the avatar's: "Ver completo"
   (with an eye) saves one last time, the draft goes, and the card's page opens, a new card's too; "Eliminar tarjeta"
   (in red, with a bin) asks first in the modal, then the card goes with its draft and its versions. First it was a
@@ -2710,6 +2710,15 @@ and on a phone. What was picked where the ticket left a choice:
   el narrador, ya que están los subtítulos. Que sea más una sugerencia que una restricción." Claude is told that the
   voice can also be read, so the screen needn't repeat it, and to prefer showing what adds to it or sums it up: a
   leaning, not a rule, and nothing checks it (`Script#errors` doesn't compare the two).
+
+## 101. A new card goes first in its company's list
+
+> "Cuando se crea una tarjeta. Se pone primera en la lista en el index"
+
+- **A new card is first, and the others move down one**, whether it was made in the form (its first save, decision
+  35) or by the connector. It was last: the newest is the one most likely looked for next, and at the end of a long
+  list it was out of sight. Moving the others down is a reorder, not an edit, so their "Actualizada" stays.
+- **A company brought in from the data folder keeps the order it comes in**, as it did.
 
 ## Standing rules that came out of all this
 

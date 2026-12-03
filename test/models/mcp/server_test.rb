@@ -104,7 +104,7 @@ class MCP::ServerTest < ActiveSupport::TestCase
     ])
 
     topic = Topic.order(:id).last
-    assert_equal [ "Vacunación", "Personal de empresa", false, users(:mariano), 4 ], [ topic.title, topic.kind.name, topic.published?, topic.creator, topic.position ]
+    assert_equal [ "Vacunación", "Personal de empresa", false, users(:mariano), 1 ], [ topic.title, topic.kind.name, topic.published?, topic.creator, topic.position ]
     assert_equal %w[ text todo event ], topic.blocks.map(&:type_key)
     assert_equal [ [ "Vacunación", users(:mariano) ] ], topic.versions.map { |version| [ version.title, version.user ] }
     assert_equal "Mariano Gonzalez", JSON.parse(answer.lines.last)["edited_by"]

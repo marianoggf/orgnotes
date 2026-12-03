@@ -39,6 +39,7 @@ destroy it after.
      → A numbered list, friendly and short, and "No cambio nada hasta que me digas cuáles querés".
 4. Open the made-up company.
    → The card is last in the list, with its kind's pill and a quiet grey "Borrador" after it.
+   TODO: try it after decision 101 — would change "last" to "first", the others moved down one.
 5. Open the card.
    → Under the title, "Actualizada hoy · Borrador". In the top row: the history clock (creating it and editing it
    left two versions), "Editar", and "Publicar" in the page's soft blue, before your avatar.
