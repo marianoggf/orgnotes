@@ -25,9 +25,20 @@
     <%= render "shared/me", faq: "drafts" %>
   </div>
 
-  <div class="builder-col" data-controller="instruction" data-action="input->instruction#edited change->instruction#edited keydown.esc@document->instruction#interrupt"
+  <%# Files dragged anywhere on the page open the field into a drop zone over the blurred page, and wait in it as
+      thumbnails over the text until they're sent ("Se abre + miniaturas, con blur", picked from 10 proposals,
+      decision 80). %>
+  <div class="builder-col" data-controller="instruction attachments"
+    data-action="input->instruction#edited change->instruction#edited keydown.esc@document->instruction#interrupt
+      dragenter@document->attachments#enter dragover@document->attachments#over dragleave@document->attachments#leave
+      drop@document->attachments#drop instruction:cleared->attachments#clear"
     data-instruction-placeholder-value="<%= t(".instruct") %>" data-instruction-answer-value="<%= t(".answer") %>"
-    data-instruction-state-url-value="<%= topic_instruction_path(@topic) %>">
+    data-instruction-state-url-value="<%= topic_instruction_path(@topic) %>"
+    data-attachments-limits-value="<%= Assistant::Conversation::LIMITS.transform_values(&:to_i).to_json %>"
+    data-attachments-images-value="<%= Assistant::Conversation::IMAGE_TYPES.to_json %>"
+    data-attachments-wrong-kind-value="<%= t(".wrong_kind", name: "%{name}") %>" data-attachments-too-big-value="<%= t(".too_big", name: "%{name}", limit: "%{limit}") %>"
+    data-attachments-remove-value="<%= t(".remove_file", name: "%{name}") %>">
+    <div class="attach-veil" aria-hidden="true"></div>
     <%# Parts are added from a + between two of them, or after the last one ("Insert between parts", picked from 10
         proposals, decision 46): it opens the types there. %>
     <section class="card section builder" data-instruction-target="card" data-controller="insert"
@@ -55,14 +66,32 @@
       <% end %>
       <%# Opened from a button the widget offered, what you told it is already in the field, for you to send. %>
       <%= render layout: "shared/ai_field" do %>
-        <%= form.text_area :text, value: flash[:instruction], autofocus: flash[:instruction].present?, rows: 1,
-          placeholder: t("topics.edit.instruct"), autocomplete: "off", id: nil,
-          aria: { label: t("topics.edit.instruction") }, data: { instruction_target: "input", action: "keydown.enter->instruction#enter" } %>
+        <div class="attach-main">
+          <div class="attach-list" data-attachments-target="list"></div>
+          <%= form.text_area :text, value: flash[:instruction], autofocus: flash[:instruction].present?, rows: 1,
+            placeholder: t("topics.edit.instruct"), autocomplete: "off", id: nil,
+            aria: { label: t("topics.edit.instruction") },
+            data: { instruction_target: "input", action: "keydown.enter->instruction#enter paste->attachments#paste" } %>
+        </div>
+        <span class="attach-drop" aria-hidden="true">
+          <%= icon(:upload) %><b><%= t("topics.edit.drop") %></b><small><%= t("topics.edit.drop_kinds") %></small>
+        </span>
+        <%= tag.button icon(:attach), type: "button", class: "ai-field-attach", title: t("topics.edit.attach"), aria: { label: t("topics.edit.attach") },
+          data: { action: "attachments#pick" } %>
         <%# While it works, a × in the microphone's place stops it, and so does Esc. %>
         <%= tag.button icon(:remove), type: "button", class: "ai-field-stop", title: t("assistant.stop"), aria: { label: t("assistant.stop") },
           data: { action: "instruction#interrupt" } %>
       <% end %>
       <%= form.file_field :file, hidden: true, id: nil, data: { instruction_target: "file", action: "change->instruction#send" } %>
+      <%= file_field_tag "files[]", multiple: true, hidden: true, id: nil, accept: [ *Assistant::Conversation::IMAGE_TYPES, "application/pdf" ].join(","),
+        data: { attachments_target: "input", action: "change->attachments#picked" } %>
+      <template data-attachments-target="template">
+        <div class="attach-item">
+          <span class="attach-thumb"><span class="attach-page"><i></i><i></i><i></i><i></i></span><em>PDF</em></span>
+          <span class="attach-name"></span>
+          <button type="button" class="attach-x" data-action="attachments#remove"><%= icon(:remove) %></button>
+        </div>
+      </template>
     <% end %>
     <% if @conversation&.state == :working %>
       <%= render "assistant/messages/bar", state: :working, text: t("assistant.steps.working") %>

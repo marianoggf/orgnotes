@@ -36,6 +36,15 @@ class Assistant::MessagesControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-stream", count: 0
   end
 
+  test "the files attached in the card's field go with the message" do
+    post assistant_messages_url, params: { topic_id: topics(:new_draft).id, text: "Sumá las tareas",
+      files: [ fixture_file_upload("acta.pdf", "application/pdf"), fixture_file_upload("photo.jpg", "image/jpeg") ] }
+
+    message = assistant_conversations(:on_draft).messages.last
+    assert_equal "Sumá las tareas", message.text
+    assert_equal %w[ acta.pdf photo.jpg ], message.files.map { |file| file.filename.to_s }
+  end
+
   test "from a card's page the question says which card is open" do
     post assistant_messages_url, params: { organization_id: "aldea", open_topic_id: topics(:people).id, text: "¿A quién llamo?" }, as: :turbo_stream
 

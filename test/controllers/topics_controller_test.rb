@@ -130,7 +130,7 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
   test "the form has the field for instructions under the card, with its microphone, no question and an empty bar" do
     get edit_topic_url(topics(:new_draft))
 
-    assert_select ".builder-col[data-controller=instruction] .builder + form.instruction .ai-field textarea[name=text][rows='1'][placeholder='Decime qué agregar o cambiar']"
+    assert_select ".builder-col[data-controller~=instruction] .builder + form.instruction .ai-field textarea[name=text][rows='1'][placeholder='Decime qué agregar o cambiar']"
     assert_select "form.instruction input[name=topic_id][value='#{topics(:new_draft).id}']"
     assert_select "form.instruction .ai-field[data-controller=microphone] button.ai-field-mic[type=button][aria-label=Hablar]"
     assert_select "form.instruction .ai-field button.ai-field-stop[type=button][aria-label=Interrumpir][data-action='instruction#interrupt']"
@@ -140,6 +140,17 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
       assert_select ".ask", count: 0
     end
     assert_select ".builder-col[data-instruction-placeholder-value='Decime qué agregar o cambiar'][data-instruction-answer-value='Respondele acá']"
+  end
+
+  test "the field takes pictures and PDFs: dragged over the page, pasted or picked with the clip" do
+    get edit_topic_url(topics(:new_draft))
+
+    assert_select ".builder-col[data-controller~=attachments][data-action*='drop@document->attachments#drop'][data-action*='instruction:cleared->attachments#clear']"
+    assert_select ".builder-col > .attach-veil"
+    assert_select "form.instruction .ai-field .attach-main .attach-list[data-attachments-target=list] + textarea[data-action*='paste->attachments#paste']"
+    assert_select "form.instruction .ai-field .attach-drop b", "Soltá acá para el asistente"
+    assert_select "form.instruction .ai-field button.ai-field-attach[type=button][aria-label='Adjuntar fotos o PDF'][data-action='attachments#pick']"
+    assert_select "form.instruction input[type=file][name='files[]'][multiple][accept*='application/pdf'][accept*='image/png']"
   end
 
   test "under the field, thumbs for the assistant open a card to say more, closed at first" do

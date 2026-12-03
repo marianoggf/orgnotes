@@ -229,6 +229,13 @@ es:
       answer: Respondele acá
       instruction: Indicaciones para el asistente
       add_part: Agregar una parte
+      # Files for the assistant, attached in its field (decision 80).
+      attach: Adjuntar fotos o PDF
+      drop: Soltá acá para el asistente
+      drop_kinds: Fotos y PDF
+      remove_file: Quitar %{name}
+      wrong_kind: "«%{name}» no es una foto ni un PDF"
+      too_big: "«%{name}» pesa más de %{limit}"
     proposals:
       instruction: Proponé mejoras generales para esta tarjeta.
       show:
@@ -378,6 +385,7 @@ es:
         number: Anoto los números
         place: Anoto los lugares
       add_picture: Agrego una foto
+      attach_file: Pongo tu archivo en la tarjeta
       replace_block: Cambio una parte
       remove_block: Saco una parte
       read_organization: Miro otra empresa
@@ -821,13 +829,17 @@ es:
             <li>Debajo está el campo <span class="faq-field"><i>%{spark}</i>Decime qué agregar o cambiar</span>.
             Escribile, o tocá el micrófono <span class="faq-btn faq-btn-round faq-btn-ai">%{mic}</span> y decíselo
             (en Chrome o Safari).</li>
+            <li>¿Tenés una foto o un PDF? Arrastralo a la página, pegalo en el campo o tocá el clip
+            <span class="faq-btn faq-btn-round">%{attach}</span>. Lo lee para hacer lo que le pidas, como armar las
+            tareas de un presupuesto, y si se lo pedís lo pone en la tarjeta.</li>
             <li>Mandalo con <kbd>Enter</kbd> y miralo trabajar.</li>
             </ol>
           demo:
             kind: Trámites
             title: Mudanza de la oficina
             text: Nos mudamos al local nuevo el 1 de marzo.
-            instruction: Sumá las tareas para la mudanza
+            instruction: Sumá las tareas que dice este PDF
+            file: presupuesto-mudanza.pdf
             by_hand: Comprar cajas y cinta
             you: Vos
             todos:

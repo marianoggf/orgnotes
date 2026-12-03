@@ -38,7 +38,11 @@ for recording the voice again.
    with the clock and "Editar" in its top row and "← " and the first company's name, and under the card a green
    "Publicada. Ahora la ven todos." The fourth of the numbers over the picture is lit.
 4. Let it run through the next five scenes.
-   → The assistant's instruction is typed while the voice says what can be asked of it.
+   → The assistant's instruction, "Sumá las tareas que dice este PDF", is typed while the voice says what can be
+   asked of it. At "algo" a card named "presupuesto-mudanza.pdf" shows over the form and the arrow carries it down
+   to the field while the card blurs and the field opens into a dashed "Soltá acá para el asistente"; at "adjunto"
+   it is dropped and waits over the instruction as a small page with a red PDF tag, until the list of tasks is
+   typed into the card.
    → "Editar una tarjeta" starts on the page of the card the second scene added. "Editar" is pressed as the voice
    says it and the form slides in from the right; its text is picked, in blue, and written again as "Vence el 5
    de cada mes, en efectivo.", and "Guardada 16:31" shows. At "historial" the form slides back to the card, which
