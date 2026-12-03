@@ -412,7 +412,17 @@ es:
       label: "Video de %{title}"
       subtitles: Subtítulos
       cc: CC
-      shade: Fondo de los subtítulos
+      sample: Aa
+      looks:
+        white_on_black_75: "Subtítulos: texto blanco sobre negro al 75%"
+        white_on_black_50: "Subtítulos: texto blanco sobre negro al 50%"
+        white_on_grey: "Subtítulos: texto blanco sobre gris"
+        white_on_black_25: "Subtítulos: texto blanco sobre negro al 25%"
+        white_outlined: "Subtítulos: texto blanco con borde negro"
+        white: "Subtítulos: texto blanco"
+        black_on_white: "Subtítulos: texto negro sobre blanco"
+        black_outlined: "Subtítulos: texto negro con borde blanco"
+        black: "Subtítulos: texto negro"
   blocks:
     types:
       text: Texto

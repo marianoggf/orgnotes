@@ -33,10 +33,10 @@ videos made here (`Topic::Animation`) when done.
    there's room, and a photo of the card shows whole. The first scene says it's the summary of the card; the last
    one only thanks for watching. No subtitles. Press CC at the end of the bar: low over each scene, white on a dark
    band the scene shows through, a subtitle with what the voice is saying, two lines at most, changing as it goes,
-   and the video keeps playing, with a button of two sliders after CC. Press it: beside the video, level with CC, a
-   vertical slider with no words in a black pill, halfway: up makes the band darker, down lighter, down to none.
-   Click outside the video: the slider closes and the band stays as it was left. Press CC again: the subtitles and
-   the button go.
+   and the video keeps playing, with an "Aa" after CC that looks like the subtitle. Press it again and again: the
+   subtitle and the "Aa" go through white on a grey band, white on a lighter dark band, white outlined in black, white
+   alone, black on white, black outlined in white, black alone, white on a darker band, and back to how they started.
+   Press CC again: the subtitles and the "Aa" go.
 6. Write a change in "Pedir un cambio", with something the card doesn't say (a nickname, said three times), and
    press "Cambiar el video". Leave the modal open.
    → Three dots, then the new video in its place, saying the nickname three times.
