@@ -3,9 +3,8 @@
     Permitir pressed as the voice says it. The pages are the app's own, from their partials' classes and words. %>
 <% words = t("faqs.show.claude_video.google") %>
 <% google, account, allow = scene.at("entrás"), scene.at("google+0.2"), scene.at("permitir$") %>
-<% host = YAML.load_file(Rails.root.join("config/deploy.yml")).dig("proxy", "host") %>
 <div class="claude-browser">
-  <div class="claude-browser-bar"><i></i><i></i><i></i><span class="claude-address"><%= icon(:lock) %><%= host %></span></div>
+  <div class="claude-browser-bar"><i></i><i></i><i></i><span class="claude-address"><%= icon(:lock) %><%= Rails.configuration.x.host %></span></div>
   <div class="claude-browser-page">
     <div class="claude-screen claude-out" style="--till: <%= (google + 0.35).round(3) %>s">
       <section class="card sign-in">

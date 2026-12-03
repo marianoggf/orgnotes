@@ -2,7 +2,6 @@
     will connect, the app's own address. The pointer goes over it as the voice says so, and presses Continuar. %>
 <% words = t("faqs.show.claude_video.connect") %>
 <% finish, shows, goes = scene.at("configuración"), scene.at("conectar"), scene.at("continuar") %>
-<% host = YAML.load_file(Rails.root.join("config/deploy.yml")).dig("proxy", "host") %>
 <%= render layout: "faqs/claude_video/window" do %>
   <div class="claude-screen">
     <p class="claude-back">← <%= words[:back] %></p>
@@ -24,8 +23,8 @@
         <p class="claude-field-label"><%= words[:name_label] %></p>
         <p class="claude-value"><%= words[:name] %></p>
         <p class="claude-field-label"><%= words[:url_label] %></p>
-        <p class="claude-value intro-video-move intro-video-hover" style="--at: <%= shows %>s" data-cursor="<%= shows %>~">https://<%= host %>/mcp</p>
-        <p class="claude-hint claude-mono"><%= words[:connects] % { host: host } %></p>
+        <p class="claude-value intro-video-move intro-video-hover" style="--at: <%= shows %>s" data-cursor="<%= shows %>~">https://<%= Rails.configuration.x.host %>/mcp</p>
+        <p class="claude-hint claude-mono"><%= words[:connects] % { host: Rails.configuration.x.host } %></p>
         <p class="claude-hint"><%= words[:warning] %></p>
         <div class="claude-modal-actions">
           <span class="claude-btn"><%= words[:cancel] %></span>

@@ -17,10 +17,15 @@ class ClaudePluginTest < ActiveSupport::TestCase
   test "the production plugin brings the production connector and /affari-ferrari" do
     assert_equal "affari-ferrari", JSON.parse(PLUGIN.join(".claude-plugin/plugin.json").read)["name"]
 
-    host = YAML.load_file(Rails.root.join("config/deploy.yml")).dig("proxy", "host")
-    assert_equal({ "type" => "http", "url" => "https://#{host}/mcp" }, JSON.parse(PLUGIN.join(".mcp.json").read).dig("mcpServers", "affari-ferrari"))
+    assert_equal({ "type" => "http", "url" => "https://#{Rails.configuration.x.host}/mcp" }, JSON.parse(PLUGIN.join(".mcp.json").read).dig("mcpServers", "affari-ferrari"))
 
     assert_match(/\A---\nname: affari-ferrari\n/, PLUGIN.join("skills/affari-ferrari/SKILL.md").read)
+  end
+
+  test "the app's address is the one kamal-proxy serves, and nothing in the app reads deploy.yml, which isn't in the image" do
+    assert_equal YAML.load_file(Rails.root.join("config/deploy.yml")).dig("proxy", "host"), Rails.configuration.x.host
+    assert_includes Rails.root.join(".dockerignore").read, "/config/deploy*.yml"
+    assert_empty Dir[Rails.root.join("{app,lib,config}/**/*.{rb,erb}")].select { |file| File.read(file).include?(%("config/deploy)) }
   end
 
   test "the local plugin brings only /affari-ferrari-local, which uses the local connector" do
