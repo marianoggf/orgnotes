@@ -77,8 +77,13 @@ module ApplicationHelper
     Sky.new(time).time_of_day
   end
 
-  # An image shown on an element as its background (a logo in a monogram, a cover), the prototype's way.
+  # An image shown on an element as its background (a logo in a monogram, a cover), the prototype's way: its lighter
+  # copy, at an address that doesn't change, so the browser keeps it (decision 97). An image libvips can't read
+  # (an SVG) is shown as it is.
   def image_style(attachment)
-    "--img: url('#{url_for(attachment)}')" if attachment.attached?
+    return unless attachment.attached?
+
+    image = attachment.variable? ? attachment.variant(:display) : attachment
+    "--img: url('#{rails_storage_proxy_path(image)}')"
   end
 end
