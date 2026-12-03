@@ -257,6 +257,14 @@ class Topic::AnimationTest < ActiveSupport::TestCase
     end
   end
 
+  test "the screen leans away from what the voice says, since it's in the subtitles, without being bound to" do
+    make(animation, written) do |fake|
+      prompt = fake.requests.first[:system_]
+      assert_includes prompt, "What the voice says can also be read, as subtitles, so the screen needn't repeat it."
+      assert_includes prompt, "Take this as a leaning, not a rule"
+    end
+  end
+
   # --- No video stays being made for ever (decision 93) ---
 
   # A Claude that does something before it answers, to make things happen while the video is made.

@@ -2659,6 +2659,10 @@ and on a phone. What was picked where the ticket left a choice:
   esté off por defecto" (they were on at first, as option 7). They help with a voice that is a computer's and can get
   things wrong, and with the sound off.
 - **Only the cards' videos.** The frequent questions' videos stay without subtitles, as decision 71 asked.
+- **The screen leans away from what the voice says.** "Que la generación de videos no ponga exactamente lo que dice
+  el narrador, ya que están los subtítulos. Que sea más una sugerencia que una restricción." Claude is told that the
+  voice can also be read, so the screen needn't repeat it, and to prefer showing what adds to it or sums it up: a
+  leaning, not a rule, and nothing checks it (`Script#errors` doesn't compare the two).
 
 ## Standing rules that came out of all this
 
