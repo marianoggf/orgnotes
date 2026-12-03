@@ -2792,7 +2792,7 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
   while it says everything and leaves, and puts it away as it's nearly home. Only Mauricio has it since 105.
 - **To Mauricio** (`ApplicationHelper#welcome_hunter?`, the hunter of 69), the second gets "Anda a tomar la
   chechona!", then "Rubio cara de pichula granosa"; on the way back, the bubble going with the sun, "Prófugo del
-  ácido fólico"; and once home, "Si te veo en la calle, te volvés silla de ruedas." Then the usual sun takes over.
+  ácido fólico"; and once home, "Si te veo en la calle, te volvés en silla de rueda." Then the usual sun takes over.
   Only on his pages, and on the development panel's when played as his (103).
 - The lines are the owner's own, written as he wrote them. A secret, as 69: not in the FAQ.
 

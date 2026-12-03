@@ -7,7 +7,7 @@ class WelcomesControllerTest < ActionDispatch::IntegrationTest
     get root_url
 
     assert_select ".list-head .welcome[data-bubble=ask] p", "Hola 👋 Veo que esta es la primera vez que ingresás a Affari Ferrari ❤️¿Por qué no mirás una intro primero?"
-    assert_select ".welcome[data-bubble=ask] p br", 1
+    assert_select ".welcome[data-bubble=ask] p br", 2
     assert_select ".welcome[data-bubble=think]", count: 0
     assert_select ".welcome[data-bubble=ask] p a", count: 0
     assert_select ".welcome[data-bubble=ask] > form", count: 0
@@ -138,7 +138,7 @@ class WelcomesControllerTest < ActionDispatch::IntegrationTest
       assert_equal "¡Tomátelas! 🖕 Sol puto, sol tonto.", rude.text
       assert_equal [ "¡Andá a tomar la chechona!", "Rubio cara de pichula granosa" ], JSON.parse(rude["data-welcome-lines-param"])
       assert_equal "Prófugo del ácido fólico", rude["data-welcome-leaving-param"]
-      assert_equal "Si te veo en la calle, te volvés silla de ruedas.", rude["data-welcome-home-param"]
+      assert_equal "Si te veo en la calle, te volvés en silla de rueda.", rude["data-welcome-home-param"]
       assert_equal "finger", rude["data-welcome-mood-param"]
     end
 end

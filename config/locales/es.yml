@@ -173,7 +173,7 @@ es:
 
   organizations:
     welcome:
-      ask_html: "Hola 👋 Veo que esta es la primera vez que ingresás a %{app} ❤️<br>¿Por qué no mirás una intro primero?"
+      ask_html: "Hola 👋 Veo que esta es la primera vez que ingresás a %{app} ❤️<br><br>¿Por qué no mirás una intro primero?"
       "yes": "¡Dale, vamos a verlo! 💪"
       later: "¡Gracias! ❤️ Pero quizá luego."
       later_tease: "¡No hay problema!"
@@ -192,7 +192,7 @@ es:
           - "¡Andá a tomar la chechona!"
           - Rubio cara de pichula granosa
         leaving: Prófugo del ácido fólico
-        home: Si te veo en la calle, te volvés silla de ruedas.
+        home: Si te veo en la calle, te volvés en silla de rueda.
     index:
       curse: "¡Pero qué pedazo de hijo de puta!"
       greeting:
