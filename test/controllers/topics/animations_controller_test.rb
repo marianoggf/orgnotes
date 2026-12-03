@@ -204,7 +204,7 @@ class Topics::AnimationsControllerTest < ActionDispatch::IntegrationTest
       assert_select "#{where} .card-video[data-subtitles=on]" do
         assert_select ".card-video-subtitles span[data-from='0.0'][data-to='2.0']", "Hola."
         assert_select ".intro-video-bar button.card-video-cc[aria-pressed=true][aria-label=Subtítulos]", "CC"
-        assert_select "input.card-video-shade[type=range][value='0.5'][aria-label='Fondo de los subtítulos']"
+        assert_select ".card-video-shade input[type=range][value='0.5'][aria-label='Fondo de los subtítulos']"
       end
     end
   end

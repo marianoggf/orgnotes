@@ -3177,8 +3177,11 @@ div.card-video-photo p { font-size: calc(16 * var(--u)); color: var(--muted); te
 .card-video { position: relative; overflow: visible; }
 .card-video .intro-video-stage { border-radius: 20px 20px 0 0; }
 .card-video-shade {
-  position: absolute; left: calc(100% + 10px); bottom: 12px; width: 18px; height: 96px; margin: 0;
-  writing-mode: vertical-lr; direction: rtl; accent-color: var(--text); cursor: pointer;
+  position: absolute; left: calc(100% + 8px); bottom: 8px; display: grid; padding: 10px 4px; border-radius: 999px;
+  background: #1d1d1b; box-shadow: 0 8px 28px rgba(0,0,0,.25);
+}
+.card-video-shade input {
+  width: 18px; height: 96px; margin: 0; writing-mode: vertical-lr; direction: rtl; accent-color: var(--ai-lilac); cursor: pointer;
 }
 @media (max-width: 760px) { .card-video-shade { display: none; } }
 .card-video-cc {
