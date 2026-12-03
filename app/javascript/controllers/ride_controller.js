@@ -1,14 +1,15 @@
 import { Controller } from "@hotwired/stimulus"
 
 // A car crossing the landscape for one user (decision 87): Natalia's family in their Jeep, Cristina in her Strada.
-// Every 3 to 7 minutes it drives along its track from left to right in `drive` seconds, leaning with the slopes,
-// wheels turning and body bouncing a little, notes (and hearts, for the family) rising from its windows. A road
+// Every 30 minutes to 2 hours, at random, it drives along its track from left to right in `drive` seconds, leaning
+// with the slopes, wheels turning and body bouncing a little, notes (and hearts, for the family) rising from its
+// windows. A road
 // first draws itself in `draw` seconds and fades away in `fade` after (the Jeep's); with none, the car rides the
 // mountains' own edge, raising dust (the Strada's). "Reducir movimiento" keeps it home.
 //
 // The element is permanent, so Turbo carries it from page to page; when the trip started lives on it, and every
 // frame is worked out from that, so the trip goes on from where it was.
-const MIN_WAIT = 3 * 60_000, MAX_WAIT = 7 * 60_000
+const MIN_WAIT = 30 * 60_000, MAX_WAIT = 120 * 60_000
 const WHEEL = 10, NOTE_EVERY = 350, DUST_EVERY = 90
 
 export default class extends Controller {

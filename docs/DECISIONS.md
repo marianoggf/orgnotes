@@ -2273,13 +2273,13 @@ The look was picked from 10 proposals and then 3 on an options page: "Se abre + 
   both cars) are as small as the landscape's and load for all, as every controller does. Each is its own permanent
   element beside the landscape, not inside it: the landscape is permanent and would keep the last user's.
 - **Mauricio's glider**: a small white sailplane, 125 px wide (90 on a phone), with a long, slender wing and a
-  T-tail, seen from a little below, nose to the left, a blond pilot with short hair in its canopy. Every 3 to 7
-  minutes, as the condor, it crosses the window from right to left in about 20 seconds, at a random height above the
+  T-tail, seen from a little below, nose to the left, a blond pilot with short hair in its canopy. Every 30
+  minutes to 2 hours, at random, it crosses the window from right to left in about 20 seconds, at a random height above the
   mountains, sinking slowly and rocking a little. **The pointer near it is a thermal**: within 180 px it climbs, up
   to about 70 px a second, and makes less way, and warm wisps rise from the pointer. **The higher it is, the less a
   thermal lifts it**: fully just over the mountains, then as the square of the height left above it, so near the
   top of the window it hardly moves it.
-- **Natalia's family on the road**: every 3 to 7 minutes a winding road draws itself over the near range in 3
+- **Natalia's family on the road**: every 30 minutes to 2 hours a winding road draws itself over the near range in 3
   seconds, a blue Jeep Renegade drives it from left to right in 16, leaning with the slopes, and the road fades
   away. Drawn as a Renegade from its side: boxy and upright, a short flat bonnet, a round headlight, the X in its
   tail lights and on its fuel cap, square wheel arches in thick black cladding, a black roof with rails. **The
@@ -2287,12 +2287,14 @@ The look was picked from 10 proposals and then 3 on an options page: "Se abre + 
   and notes and hearts rise from the windows, just over the roof, going along with it: the father at the wheel,
   short dark hair and glasses, the mother beside him with light brown hair to her shoulders, and three children in
   the back, about 12 and 8, and the youngest, 3, in a car seat.
-- **Cristina's Strada over the mountains**: every 3 to 7 minutes a grey double-cab Fiat Strada, smaller than the
+- **Cristina's Strada over the mountains**: every 30 minutes to 2 hours a grey double-cab Fiat Strada, smaller than the
   Jeep, drives from left to right in 18 seconds with no road, up and down the near range's own edge, its peaks and
   valleys rounded off, raising dust behind. From its side: two doors and their windows under a roof with rails, a
   steeply raked windscreen, a long sloping bonnet with a wide headlight sweeping back, the short open bed, tall tail
   lights, round wheel arches in black cladding. She drives alone, dark hair to her shoulders and sunglasses,
   laughing, head bobbing, and notes rise from the cab.
+- **Rare: every 30 minutes to 2 hours, at random**, so each stays a surprise, where the condor comes every 3 to 7
+  minutes. The wait starts again when the page is loaded anew (not on Turbo's visits).
 - **All go on from one page to the next** (their flight or trip lives on the permanent element) and **"reducir
   movimiento" turns them off**, as the rest of the landscape.
 - **Mariano tries them out** (`ApplicationHelper::LANDSCAPE_TRIER`): he gets them all, but they never come on their

@@ -1,14 +1,14 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Mauricio's glider (decision 87). Every 3 to 7 minutes it crosses the sky from right to left, just above the
-// mountains, in about 20 seconds, sinking a little and rocking gently. The pointer near it is a thermal: warm air
+// Mauricio's glider (decision 87). Every 30 minutes to 2 hours, at random, it crosses the sky from right to left,
+// just above the mountains, in about 20 seconds, sinking a little and rocking gently. The pointer near it is a thermal: warm air
 // rises from it, and the glider climbs and slows down, as one circling in a thermal makes little way, for as long as
 // the pointer stays near. The higher it is the less a thermal lifts it, and near the top of the window hardly at
 // all. Once the pointer leaves, the glider glides on and sinks again. "Reducir movimiento" keeps it on the ground.
 //
 // The element is permanent, so Turbo carries it from page to page; the flight lives on it and goes on from where it
 // was.
-const MIN_WAIT = 3 * 60_000, MAX_WAIT = 7 * 60_000
+const MIN_WAIT = 30 * 60_000, MAX_WAIT = 120 * 60_000
 const SPEED = 80, SINK = 6, LIFT = 75, REACH = 180, CEILING = 24, WISP_EVERY = 120
 
 export default class extends Controller {
