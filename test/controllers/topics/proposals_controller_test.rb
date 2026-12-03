@@ -77,6 +77,11 @@ class Topics::ProposalsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Engorde", @card.reload.title
     assert_equal [ "A qué se dedican", "Engorde" ], @card.versions.map(&:title)
     assert_nil @card.proposal_copy
+
+    follow_redirect!
+    assert_select ".offer", 0
+    get topic_url(@card)
+    assert_select ".offer"
   end
 
   test "Aceptar y editar saves it into the card and opens the card's form, even with a draft left from before" do

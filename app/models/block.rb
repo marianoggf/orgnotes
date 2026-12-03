@@ -41,6 +41,13 @@ class Block < ApplicationRecord
     end
   end
 
+  # One block with all of the uploads, for a type that holds several files; none when no file is of its kind.
+  def self.create_with_files(topic, uploads)
+    block = new(topic: topic)
+    block.new_files = uploads
+    block.files.attached? ? [ block.tap(&:save!) ] : []
+  end
+
   # Blocks just added at the end, moved to stand together from `position` on, in order: the + between two parts
   # puts them there.
   def self.insert_at(blocks, position)

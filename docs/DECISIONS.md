@@ -2600,6 +2600,42 @@ the month's five and no other could be asked for on that card.
   video (Haiku, half a minute to make) told what each says, the tournament's rules and its date from the PDF and
   the treasurer and the new fee from the Word file, and showed them in its scenes.
 
+## 97. What going through production on December 3rd changed
+
+[MAR-80](https://linear.app/marianoggf/issue/MAR-80), the bugs found trying every screen of production on desktop
+and on a phone. What was picked where the ticket left a choice:
+
+- **The app's address is `config.x.host`**, not read from `config/deploy.yml`: that file stays out of the image
+  (`.dockerignore`), so reading it made every visit to the frequent questions a 500. A test keeps the two the same,
+  and keeps the app from reading `deploy.yml` again.
+- **The history says what each version changed** ("Cambió el nombre · Cambió: Texto, Fechas · Agregó: Videos"),
+  compared with the version before it; the oldest one kept shows its title. Of the two answers the ticket offered,
+  this one keeps decision 80 as it is: a proposal accepted stays the version of whoever accepted it. Marking the
+  assistant's versions would need each version to keep where it came from, and is left for later.
+- **On a phone, the kind's tooltip is gone everywhere**, as it already was in the kind menu: there's no hover to
+  show it, and hidden it still made the page wider than the screen. The list of companies keeps hiding its kind on
+  a phone, as the prototype does; what was wrong was only the "›" falling to a line of its own.
+- **On a phone, a card's title in the list takes whole lines**, and its kind goes under it when both don't fit, so
+  the title is never cut.
+- **The note "Guardado automáticamente" goes under the time on an unpublished card**, where "· Borrador" and
+  "Publicar" leave no room beside it (64); on the others it stays beside the time.
+- **Right after Aceptar, the card doesn't offer another proposal** (63); the next visit does again.
+- **"Documentos" opens the file picker**, as Imágenes and Videos do, and the files picked come in together, in one
+  part, since a Documents part holds many.
+- **A date or a number in the form is as wide as what's written in it**, the widest of its part, so the column
+  after them stays straight.
+- **The error pages are in Spanish**, plain pages with the app's icon and "Volver al inicio", still static files: a
+  page made by the app wouldn't show when the app itself is what failed.
+- **"Contanos" still files the issue while the user waits** (the modal says thanks only once it's there), but
+  Claude gets 10 seconds and no retries, and each call to Linear 3 to connect and 8 to answer, so it ends before
+  kamal-proxy's 30. When Claude doesn't answer in time, the issue goes as a Bug titled with the comment.
+- **The narrated video writes a date the way the card does** ("12 mar 2026"), not "12/03/2026".
+- **The company's "Actualizado" is its last change or its last published card's**, whichever is later, not only
+  its details'.
+- **Not now**: smaller copies of the companies' pictures (it needs `image_processing` and libvips;
+  [MAR-81](https://linear.app/marianoggf/issue/MAR-81)), letting older browsers in (`allow_browser` stays
+  `:modern`), and making the zip of "Descargar todo" outside the request.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

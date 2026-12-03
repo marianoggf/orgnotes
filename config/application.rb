@@ -28,6 +28,9 @@ module Orgnotes
       nataliagonzalezferrari@gmail.com
       mauricio_201@gmail.com
     ]
+    # The app's address in production. config/deploy.yml says it too, for kamal-proxy, but isn't in the image
+    # (.dockerignore), so the app reads it from here.
+    config.x.host = "affariferrari.family"
     # The code's revision, kept with what users report: Kamal sets it on the server; in development it's the checkout's.
     config.x.revision = ENV.fetch("KAMAL_VERSION") { `git rev-parse --short HEAD 2>/dev/null`.strip.presence }
     # Where a thumb down for the assistant (Assistant::Feedback::Issue) and what a user sends from the footer

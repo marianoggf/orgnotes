@@ -288,7 +288,7 @@ class Topic::Animation < ApplicationRecord
         A video is #{Script::SCENES.min} to #{Script::SCENES.max} scenes. Each scene is one of these techniques, a fixed animated template you only fill in:
         #{Script.described}
 
-        Each scene also has "says": the sentence a voice says while the scene is on screen, at most #{Script::SAYS} characters, and at most #{Script::TOTAL} for the whole video. The voice is Argentine: write in Spanish as it's spoken in Argentina (vos), simple and natural, never like an advertisement. Write numbers, dates and abbreviations the way they're said aloud ("mil novecientos noventa", "el doce de marzo"), since a machine reads them, but in the fields on screen write them as they're written ("1990", "12/03").
+        Each scene also has "says": the sentence a voice says while the scene is on screen, at most #{Script::SAYS} characters, and at most #{Script::TOTAL} for the whole video. The voice is Argentine: write in Spanish as it's spoken in Argentina (vos), simple and natural, never like an advertisement. Write numbers, dates and abbreviations the way they're said aloud ("mil novecientos noventa", "el doce de marzo"), since a machine reads them, but in the fields on screen write them as they're written ("1990"), and a date the way the card writes it ("12 mar 2026", not "12/03/2026").
 
         How to write it:
         - Everything comes from the card or from the user's instructions: never make up a fact, a name or a figure yourself.
