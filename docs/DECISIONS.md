@@ -2257,25 +2257,28 @@ The look was picked from 10 proposals and then 3 on an options page: "Se abre + 
 - **The FAQ no longer mentions recovering a deleted card** ("¿Y si borraste la tarjeta entera?…" is gone from
   "Recuperar cambios"): to users, deleting is final.
 
-## 87. Something of their own in the landscape: a glider for Mauricio, the family's Jeep for Natalia
+## 87. Something of their own in the landscape: a glider for Mauricio, the family's Jeep for Natalia, a Strada for Cristina
 
 > "crear animaciones de fondo distintas para cada usuario, solo por diversión" (MAR-71). The owner said what each
 > gets: for Mauricio, "cada tanto, pase un planeador [...] de derecha a izquierda, suavemente. Si se acerca el mouse
 > que simule una térmica y que el planeador se eleve"; for Natalia, "que se dibuje una ruta sinuosa, cerca de la
-> montaña, y que pase un auto tipo una Jeep Renegade azul" with the family in it.
+> montaña, y que pase un auto tipo una Jeep Renegade azul" with the family in it; for Cristina, "similar a lo del
+> Jeep, pero una mujer de pelo oscuro, sola, con anteojos de sol, como si saliera música del vehículo [...] una FIAT
+> Strada. Y en vez de la ruta que sea como por las montañas".
 
 - **Added to everyone's landscape, not instead of it.** The condor still flies for all (66), and Mauricio can still
-  shoot it (69). Cris and Mariano have nothing of their own yet.
+  shoot it (69). Mariano has nothing of his own yet.
 - **Only on that user's pages** (`ApplicationHelper::LANDSCAPE_GUESTS`, by email): each is a partial in `shared/`,
-  rendered for them alone, so nobody else's page carries its drawing. Its controller (`glider`, `jeep`) is as small
-  as the landscape's and loads for all, as every controller does. Each is its own permanent element beside the
-  landscape, not inside it: the landscape is permanent and would keep the last user's.
+  rendered for them alone, so nobody else's page carries its drawing. Their controllers (`glider`, and `ride` for
+  both cars) are as small as the landscape's and load for all, as every controller does. Each is its own permanent
+  element beside the landscape, not inside it: the landscape is permanent and would keep the last user's.
 - **Mauricio's glider**: a small white sailplane, 125 px wide (90 on a phone), with a long, slender wing and a
-  T-tail, seen from a little below, nose to the left. Every 3 to 7 minutes, as the condor, it crosses the window from right to left in about 20 seconds, at a
-  random height above the mountains, sinking slowly and rocking a little. **The pointer near it is a thermal**:
-  within 180 px it climbs, up to about 70 px a second, and makes less way, and warm wisps rise from the pointer.
-  **The higher it is, the less a thermal lifts it**: fully just over the mountains, then as the square of the height
-  left above it, so near the top of the window it hardly moves it.
+  T-tail, seen from a little below, nose to the left, a blond pilot with short hair in its canopy. Every 3 to 7
+  minutes, as the condor, it crosses the window from right to left in about 20 seconds, at a random height above the
+  mountains, sinking slowly and rocking a little. **The pointer near it is a thermal**: within 180 px it climbs, up
+  to about 70 px a second, and makes less way, and warm wisps rise from the pointer. **The higher it is, the less a
+  thermal lifts it**: fully just over the mountains, then as the square of the height left above it, so near the
+  top of the window it hardly moves it.
 - **Natalia's family on the road**: every 3 to 7 minutes a winding road draws itself over the near range in 3
   seconds, a blue Jeep Renegade drives it from left to right in 16, leaning with the slopes, and the road fades
   away. Drawn as a Renegade from its side: boxy and upright, a short flat bonnet, a round headlight, the X in its
@@ -2284,11 +2287,16 @@ The look was picked from 10 proposals and then 3 on an options page: "Se abre + 
   and notes and hearts rise from the windows, just over the roof, going along with it: the father at the wheel,
   short dark hair and glasses, the mother beside him with light brown hair to her shoulders, and three children in
   the back, about 12 and 8, and the youngest, 3, in a car seat.
-- **Both go on from one page to the next** (their flight or trip lives on the permanent element) and **"reducir
+- **Cristina's Strada over the mountains**: every 3 to 7 minutes a red Fiat Strada drives from left to right in 18
+  seconds with no road, up and down the near range's own edge, its peaks and valleys rounded off, raising dust
+  behind. A small pickup from its side: the cab with one window, a slim headlight, the open bed with a sport bar,
+  round wheel arches in black cladding. She drives alone, dark hair to her shoulders and sunglasses, laughing, head
+  bobbing, and notes rise from the cab. Red was picked since the request named no colour.
+- **All go on from one page to the next** (their flight or trip lives on the permanent element) and **"reducir
   movimiento" turns them off**, as the rest of the landscape.
-- **Mariano tries them out** (`ApplicationHelper::LANDSCAPE_TRIER`): he gets both, but they never come on their
-  own for him, only from a button to send each at once, bottom left, "Mandar el planeador" and "Mandar la Jeep".
-  Nobody else has the buttons. To be removed.
+- **Mariano tries them out** (`ApplicationHelper::LANDSCAPE_TRIER`): he gets them all, but they never come on their
+  own for him, only from a button to send each at once, bottom left, "Mandar el planeador", "Mandar la Jeep" and
+  "Mandar la Strada". Nobody else has the buttons. To be removed.
 - **Not in the FAQ for now**, as the hunt (69).
 
 ## Standing rules that came out of all this

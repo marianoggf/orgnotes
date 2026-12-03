@@ -5,16 +5,22 @@
 <div id="glider" data-turbo-permanent data-controller="glider" <%= tag.attributes(data: { glider_on_its_own_value: !trier }) %>>
   <div class="glider-sky" data-glider-target="sky" aria-hidden="true">
     <%# A white sailplane seen from a little below and in front, nose to the left: the far wing, the fuselage with its
-        canopy and pilot, the T-tail, then the near wing, long and slender. %>
+        canopy and its pilot, blond with short hair, the T-tail, then the near wing, long and slender. %>
     <svg class="glider" data-glider-target="plane" viewBox="0 0 240 112">
       <path class="glider-far" d="M104 50 C80 36 50 20 16 5 C13 3.6 13.6 6.6 17 8 C50 24 78 40 96 53 Z"/>
       <path class="glider-fin" d="M186 55 L199 21 L211 19 L208 57 Z"/>
       <path class="glider-tailplane" d="M181 22 C195 17 214 14 233 17 C232 20.5 215 23 197 24.5 Z"/>
       <path class="glider-body" d="M27 62 C29 55 43 52 62 51 L110 50 C140 51 175 53 206 54 L206 58 C175 60 140 62 110 64 L64 67 C45 68 29 67.5 27 62 Z"/>
       <path class="glider-belly" d="M30 64.5 C42 66.5 56 66.5 66 66 L110 63.5 C140 61.5 175 59.5 206 58 L206 58 C175 60 140 62 110 64 L64 67 C45 68 32 67 30 64.5 Z"/>
-      <path class="glider-canopy" d="M48 54.5 C54 49 71 48 83 50 L85 55.5 C72 56.5 58 57 48 56.5 Z"/>
-      <circle class="glider-pilot" cx="70" cy="52.6" r="2.4"/>
-      <path class="glider-shine" d="M54 52.4 C60 50.2 68 49.6 76 50.2"/>
+      <defs><clipPath id="glider-cockpit"><path d="M46 55 C50 46 72 44.5 84 49.5 L86 55.5 C72 56.5 58 57 46 56.5 Z"/></clipPath></defs>
+      <path class="glider-canopy" d="M46 55 C50 46 72 44.5 84 49.5 L86 55.5 C72 56.5 58 57 46 56.5 Z"/>
+      <g clip-path="url(#glider-cockpit)">
+        <ellipse class="glider-pilot-shirt" cx="68" cy="56.5" rx="5.5" ry="3.2"/>
+        <circle class="glider-pilot" cx="67.5" cy="50.8" r="3.4"/>
+        <path class="glider-pilot-hair" d="M64.2 50.6 A3.55 3.55 0 0 1 71 51.2 L70.8 53 Q70.2 50.4 67.7 49.7 Q65.6 49.3 64.2 50.6 Z"/>
+        <circle class="glider-pilot-eye" cx="65" cy="51" r="0.45"/>
+      </g>
+      <path class="glider-shine" d="M52 50.6 C58 47.6 68 46.6 77 47.8"/>
       <path class="glider-near" d="M95 58 C130 72 180 92 235 104 C239.5 105 239.5 108.5 235 107.6 C181 100 127 82 90 66 Z"/>
     </svg>
   </div>

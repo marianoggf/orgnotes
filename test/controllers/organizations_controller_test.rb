@@ -91,7 +91,7 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "Te vas a ir al infierno, forro.", "Sos muy mala leche", "Alejate de mis hijos, enfermo" ], shots
   end
 
-  test "only Mauricio gets the glider, and only Natalia the road with the Jeep and the family in it" do
+  test "only Mauricio gets the glider, only Natalia the road with the Jeep and the family in it, only Cristina the Strada" do
     sign_in_as users(:ana)
     get root_url
 
@@ -111,25 +111,41 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     sign_in_as User.create!(email: "nataliagonzalezferrari@gmail.com", name: "Natalia", pin: "7391")
     get root_url
 
-    assert_select "#jeep[data-turbo-permanent][data-controller=jeep]" do
-      assert_select "svg.jeep-road[aria-hidden=true] .jeep[data-jeep-target=car] .jeep-wheel", 2
-      assert_select ".jeep [clip-path] .jeep-rider", 5
-      assert_select ".jeep [clip-path] .jeep-smile", 5
-      assert_select ".jeep [clip-path] circle.jeep-glasses", 2
-      assert_select ".jeep [clip-path] .jeep-arm", 4
-      assert_select ".jeep [clip-path] .jeep-seat", 1
+    assert_select "#jeep[data-turbo-permanent][data-controller=ride]" do
+      assert_select "svg.ride-layer[aria-hidden=true] .ride-road-trace[data-ride-target=trace]"
+      assert_select ".ride-car[data-ride-target=car] .ride-wheel", 2
+      assert_select ".ride-car [clip-path] .ride-rider", 5
+      assert_select ".ride-car [clip-path] .ride-smile", 5
+      assert_select ".ride-car [clip-path] circle.ride-glasses", 2
+      assert_select ".ride-car [clip-path] .ride-arm", 4
+      assert_select ".ride-car [clip-path] .ride-seat", 1
     end
-    assert_select "#jeep[data-jeep-on-its-own-value=true]"
+    assert_select "#jeep[data-ride-on-its-own-value=true][data-ride-draw-value='3']"
     assert_select ".guest-send", false
     assert_select "#glider", false
+    assert_select "#strada", false
+
+    sign_in_as User.create!(email: "crisnamama@gmail.com", name: "Cristina", pin: "7391")
+    get root_url
+
+    assert_select "#strada[data-turbo-permanent][data-controller=ride][data-ride-on-its-own-value=true]" \
+      "[data-ride-dust-value=true]" do
+      assert_select "svg.ride-layer .ride-track[data-ride-target=road]"
+      assert_select ".ride-road-trace", false
+      assert_select ".ride-car [clip-path] .ride-rider", 1
+      assert_select ".ride-car [clip-path] circle.ride-sunglasses", 2
+    end
+    assert_select ".guest-send", false
+    assert_select "#glider, #jeep", false
   end
 
-  test "Mariano gets both to try them out, sent only from their buttons" do
+  test "Mariano gets them all to try them out, sent only from their buttons" do
     sign_in_as users(:mariano)
     get root_url
 
     assert_select "#glider[data-glider-on-its-own-value=false] button.guest-send[data-action='glider#send']", "Mandar el planeador"
-    assert_select "#jeep[data-jeep-on-its-own-value=false] button.guest-send[data-action='jeep#send']", "Mandar la Jeep"
+    assert_select "#jeep[data-ride-on-its-own-value=false] button.guest-send[data-action='ride#send']", "Mandar la Jeep"
+    assert_select "#strada[data-ride-on-its-own-value=false] button.guest-send[data-action='ride#send']", "Mandar la Strada"
   end
 
   test "the sky follows the sun in Mendoza: dawn, day, dusk" do
