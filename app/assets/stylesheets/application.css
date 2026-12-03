@@ -987,6 +987,15 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
    "Actualizada" on its page, and "Publicar" in the page's top row, in the page's soft blue. */
 .unpublished { flex: none; font-size: 12px; font-weight: 500; color: var(--faint); white-space: nowrap; }
 .show-updated .unpublished { font-size: inherit; }
+/* In the list, a draft's tile is white with a dashed border of its kind's colour, a small pencil in a soft-blue circle
+   on its corner, and its "Borrador" in that blue (picked from 10 proposals, two of them together, decision 102). */
+.entry:has(.unpublished) .entry-tile { position: relative; background: var(--surface); border: 1.5px dashed color-mix(in srgb, var(--kind) 45%, white); }
+.entry:has(.unpublished) .entry-tile::after {
+  content: ""; position: absolute; right: -5px; bottom: -5px; width: 20px; height: 20px; border-radius: 50%;
+  border: 2px solid var(--surface);
+  background: var(--h-fg, var(--accent)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z'/%3E%3C/svg%3E") center / 11px no-repeat;
+}
+.entry .unpublished { color: var(--h-fg, var(--accent)); }
 .add-card.publish { background: var(--h-bg); color: var(--h-fg); font-weight: 500; }
 .add-card.publish:hover { color: var(--h-fg); filter: brightness(.97); }
 /* A card's history, from the clock before "Editar": its versions on the left, the one picked as it was on the right. */

@@ -2720,6 +2720,17 @@ and on a phone. What was picked where the ticket left a choice:
   list it was out of sight. Moving the others down is a reorder, not an edit, so their "Actualizada" stays.
 - **A company brought in from the data folder keeps the order it comes in**, as it did.
 
+## 102. A draft shows in the list by its tile: dashed, with a pencil
+
+> "para indicar cuales son los borradores acá en el index de las tarjetas". Of 10 proposals on the real list, "9 con 3".
+
+- **The tile of a draft is white with a dashed border** in its kind's colour (proposal 3), like a card not yet filled
+  in, and **a small pencil in a soft-blue circle sits on its corner** (proposal 9). Its "Borrador" after the kind
+  stays, now in that blue, the one of Publicar, instead of the grey of decision 54, which read as part of the line.
+- The others were a dashed or blue pill for the word, the row faded, tinted, striped or outlined, "Solo vos la ves"
+  with an eye crossed out, and "Borrador" in the date's place.
+- Only the list's rows: the card's page and the form keep "· Borrador" after the time as it was.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like
