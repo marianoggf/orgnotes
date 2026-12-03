@@ -2310,6 +2310,15 @@ exists in development, so the PIN (77) only got in the way there.
   without use don't lock it either, since unlocking would need the PIN again. Its pages don't watch the time left.
 - **Google still asks for it in development**, so the PIN's flow can be tried there (`docs/qa/pin.md`).
 
+## 89. The FAQ says the app can't be used from ChatGPT, Gemini or others yet
+
+> "Agregá, en la misma tarjeta pero al final [...] La misma pregunta para chatgpt, gemini u otras [...] Y que la
+> respuesta sea: no todavía. Pero si querés, pediselo al Mariano."
+
+- **At the end of the question about Claude (83)**, after its two videos, not a question of its own: the same
+  heading, "¿Puedo usar la app desde ChatGPT, Gemini u otras?", and one line in the lead's style, "No, todavía no.
+  Pero si querés, pedíselo a Mariano."
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

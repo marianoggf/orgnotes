@@ -1005,6 +1005,9 @@ es:
               claude_ready:
                 title: ¡Listo!
                 says: Y listo, Affari Ferrari ya está en tu Claude. Esto se hace una sola vez. ¿Y cómo se usa? Mirá el otro video, que ahí te cuento.
+          others:
+            question: ¿Puedo usar la app desde ChatGPT, Gemini u otras?
+            answer: No, todavía no. Pero si querés, pedíselo a Mariano.
           use:
             title: Cómo usarlo
             scenes:
