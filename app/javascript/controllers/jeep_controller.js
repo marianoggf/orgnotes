@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 
 // Natalia's family on the road (decision 87). Every 3 to 7 minutes a winding road draws itself over the near range
 // in 3 seconds, the blue Jeep drives along it from left to right in 16, leaning with the slopes, wheels turning and
-// body bouncing a little, notes and hearts flying out behind, and the road fades away in 2.5. "Reducir movimiento"
+// body bouncing a little, notes and hearts rising from its windows, and the road fades away in 2.5. "Reducir movimiento"
 // keeps the road unbuilt.
 //
 // The element is permanent, so Turbo carries it from page to page; when the trip started lives on it, and every
@@ -77,7 +77,6 @@ export default class extends Controller {
     const ahead = this.roadTarget.getPointAtLength(Math.min(this.length, distance + 4))
     const behind = this.roadTarget.getPointAtLength(Math.max(0, distance - 4))
     const lean = Math.atan2(ahead.y - behind.y, ahead.x - behind.x) * 180 / Math.PI
-    this.here = here
     this.carTarget.setAttribute("transform", `translate(${here.x} ${here.y + 1.5}) rotate(${lean}) scale(${SCALE})`)
     this.bodyTarget.setAttribute("transform", `translate(0 ${Math.sin(time * 13) * 0.25})`)
 
@@ -85,7 +84,8 @@ export default class extends Controller {
     this.wheelTargets.forEach((wheel) => wheel.setAttribute("transform", `rotate(${turned} ${wheel.dataset.x} -10)`))
   }
 
-  // A note or a heart out of the windows, rising and drifting back as the Jeep drives on.
+  // A note or a heart out of a window, rising just over the roof and drifting back a little. It's drawn in the Jeep's
+  // own drawing, so it goes along with it instead of being left behind.
   sing() {
     this.noteAt = Date.now()
     const note = document.createElementNS("http://www.w3.org/2000/svg", "text")
@@ -93,10 +93,10 @@ export default class extends Controller {
     note.textContent = sign
     note.classList.add("jeep-note")
     note.classList.toggle("is-heart", sign === "♥")
-    note.setAttribute("x", this.here.x + (Math.random() * 40 - 30) * SCALE)
-    note.setAttribute("y", this.here.y - 46 * SCALE)
+    note.setAttribute("x", -34 + Math.random() * 48)
+    note.setAttribute("y", -40)
     note.addEventListener("animationend", () => note.remove())
-    this.layerTarget.append(note)
+    this.carTarget.append(note)
   }
 
   arrive() {

@@ -2270,7 +2270,7 @@ The look was picked from 10 proposals and then 3 on an options page: "Se abre + 
   rendered for them alone, so nobody else's page carries its drawing. Its controller (`glider`, `jeep`) is as small
   as the landscape's and loads for all, as every controller does. Each is its own permanent element beside the
   landscape, not inside it: the landscape is permanent and would keep the last user's.
-- **Mauricio's glider**: a small white sailplane, 160 px wide (110 on a phone), with a long, slender wing and a
+- **Mauricio's glider**: a small white sailplane, 125 px wide (90 on a phone), with a long, slender wing and a
   T-tail, seen from a little below, nose to the left. Every 3 to 7 minutes, as the condor, it crosses the window from right to left in about 20 seconds, at a
   random height above the mountains, sinking slowly and rocking a little. **The pointer near it is a thermal**:
   within 180 px it climbs, up to about 70 px a second, and makes less way, and warm wisps rise from the pointer.
@@ -2281,9 +2281,9 @@ The look was picked from 10 proposals and then 3 on an options page: "Se abre + 
   away. Drawn as a Renegade from its side: boxy and upright, a short flat bonnet, a round headlight, the X in its
   tail lights and on its fuel cap, square wheel arches in thick black cladding, a black roof with rails. **The
   family is happy**, all looking out of the windows and laughing, heads bobbing as if singing, the children waving,
-  and notes and hearts fly out behind: the father at the wheel, short dark hair and glasses, the mother beside him
-  with light brown hair to her shoulders, and three children in the back, about 12 and 8, and the youngest, 3, in a
-  car seat.
+  and notes and hearts rise from the windows, just over the roof, going along with it: the father at the wheel,
+  short dark hair and glasses, the mother beside him with light brown hair to her shoulders, and three children in
+  the back, about 12 and 8, and the youngest, 3, in a car seat.
 - **Both go on from one page to the next** (their flight or trip lives on the permanent element) and **"reducir
   movimiento" turns them off**, as the rest of the landscape.
 - **Mariano tries them out** (`ApplicationHelper::LANDSCAPE_TRIER`): he gets both, but they never come on their
