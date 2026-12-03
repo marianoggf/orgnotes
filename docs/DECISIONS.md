@@ -2014,6 +2014,17 @@ PIN of its own.
 - **His words close the sign**, in the muted grey of "Los quiero.", 15px, at most 40 characters a line. They are
   only on the sign, so the voice was not recorded again.
 
+## 79. The app's name, Affari Ferrari, over the home page's question and the frequent questions' title
+
+> "para donde y cómo mostrar el título de Affari Ferrari en la página de inicio" ... "Y poné algo similar en la
+> página de faq. El resto de las páginas, dejalas sin eso." "Eyebrow", picked from 10 proposals on an options page.
+
+- **An eyebrow:** "AFFARI FERRARI" in small spaced grey capitals (12px, `--muted`), just above "¿Dónde nos metemos
+  hoy?" and above "Preguntas frecuentes". The question stays the page's title; the name only says whose app it is.
+- **Only those two pages.** A company's page, its cards and the settings have no name on them.
+- **It is `app.title`, apart from `app.name`.** The tab still says "Empresas"; changing it was not part of this.
+- **The welcome dims it with the question,** so only the sun stays bright.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

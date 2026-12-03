@@ -8,6 +8,8 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", "Preguntas frecuentes"
+    assert_select ".app-title + h1", count: 1
+    assert_select ".app-title", "Affari Ferrari"
     assert_select ".me-menu a.me-item[href='#{faq_path}']"
   end
 
