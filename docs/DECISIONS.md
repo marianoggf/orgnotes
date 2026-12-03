@@ -2381,9 +2381,13 @@ exists in development, so the PIN (77) only got in the way there.
     tries again, and one Drive failing doesn't stop the others.
 - **The FAQ** says it in the security list: the backups item mentions the Drive copy and that its permission is kept
   encrypted, and the OAuth scopes item says `drive.file` is asked for only when it's turned on.
-- **Set up in Google Cloud, by hand:** the Drive API enabled, `drive.file` on the consent screen, the redirect URI
-  `https://affariferrari.family/auth/google_drive/callback` (and the local one) on the client, and the consent
-  screen published (not in Testing), since Testing makes refresh tokens die after 7 days.
+- **Set up in Google Cloud, by hand** (done on 2026-12-03): the Drive API enabled, `drive.file` on the consent
+  screen, and the redirect URI `https://affariferrari.family/auth/google_drive/callback` (and the local one, port by
+  port) on the client. **Still to do:** publish the consent screen. In Testing only test users get past Google and
+  refresh tokens die after 7 days, and Google won't publish until the Branding page has a privacy policy link, which
+  needs a public page the app doesn't have.
+- **Tried by hand** against a real account and Drive on 2026-12-03 (`docs/qa/drive-backup.md`): the file in the
+  Drive had the MD5 of the local archive, which restored with every card.
 
 ## Standing rules that came out of all this
 
