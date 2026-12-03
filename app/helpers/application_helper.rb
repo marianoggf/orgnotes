@@ -8,6 +8,17 @@ module ApplicationHelper
     t("layouts.application.condor_shots") if Current.user&.email == CONDOR_HUNTER
   end
 
+  # Who sees something of their own in the landscape, and what (decision 87): a glider for Mauricio, the family's Jeep
+  # on a mountain road for Natalia, her Strada over the mountains for Cristina. Each is a partial in shared/, rendered
+  # only on that user's pages.
+  LANDSCAPE_GUESTS = {
+    "mauricio_201@gmail.com" => "glider", "nataliagonzalezferrari@gmail.com" => "jeep", "crisnamama@gmail.com" => "strada"
+  }.freeze
+
+  def landscape_guest
+    LANDSCAPE_GUESTS[Current.user&.email]
+  end
+
   # The colours a logo or a cover can take (Organization::HUES of them): background, foreground and tint. Blue,
   # the first, is every company page's own. A cover blends its colour's background into the one before it.
   HUES = [ %w[#e2ebfa #2f5aa8 #f3f7fd], %w[#ebe5fa #6248ad #f8f5fd], %w[#dcf1e6 #2d7652 #f2faf6], %w[#fde5d8 #b0532c #fef5f0] ].freeze
