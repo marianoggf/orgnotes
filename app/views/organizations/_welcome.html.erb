@@ -42,11 +42,14 @@
   <%# What the sun says back to each: its lines where it is, then, the hunter's, one on the way back and one home; and
       what it does (its mood): a hug, or its middle finger up. %>
   <div class="welcome-replies">
-    <div class="welcome-reply">
-      <%= avatar_for(Current.user) %>
-      <button type="button" class="welcome-say" data-action="welcome#answer"
-        <%= tag.attributes(data: { welcome_lines_param: [ t(".thanked") ], welcome_mood_param: "hug" }) %>><%= t(".thanks") %></button>
-    </div>
+    <%# On the hunter's path his thanks are his own (decision 101). %>
+    <% { "later" => t(".thanks"), "no" => (t(".hunter.thanks") if hunter) }.compact.each do |path, thanks| %>
+      <div class="welcome-reply" <%= tag.attributes(data: { path: (path if hunter) }) %>>
+        <%= avatar_for(Current.user) %>
+        <button type="button" class="welcome-say" data-action="welcome#answer"
+          <%= tag.attributes(data: { welcome_lines_param: [ t(".thanked") ], welcome_mood_param: "hug" }) %>><%= thanks %></button>
+      </div>
+    <% end %>
     <% if hunter %>
       <div class="welcome-reply" data-path="no">
         <%= avatar_for(Current.user) %>

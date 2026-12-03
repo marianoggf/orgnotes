@@ -2700,6 +2700,17 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
   of them) reached the page, and the menu took it as a click outside it and closed. Those bubbles keep their clicks
   now. The question's own bubble doesn't, since Turbo needs the click on "¡Dale, vamos a verlo!".
 
+## 101. On Mauricio's path the sun points harder, and he thanks it his own way
+
+> "Para mauricio: 'Cuando se te llene el culo de preguntas 🙄 , hacé click acá en “Preguntas frecuentes”...
+> Boludito 🤣'. En vez de: [Ok, entendido. ¡Muchas gracias! ❤️] [...] 'Ok, dale 🙂 Muchas gracias por el aviso'".
+
+- **After "No se me cantan las pelotas"** the sun points with "Cuando se te llene el culo de preguntas 🙄, hacé
+  click acá en “Preguntas frecuentes”... Boludito 🤣" (it was "... Salame.").
+- **His thanks there are "Ok, dale 🙂 ¡Muchas gracias por el aviso!"**, with the same hug and the same "¡De nada!
+  ¡Ojalá la app les sea útil!" back; "¡Tomátelas!" stays beside it.
+- On his kind path ("Quizá luego") his thanks stay everyone's, "Ok, entendido. ¡Muchas gracias! ❤️".
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like
