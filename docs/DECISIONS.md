@@ -2467,9 +2467,9 @@ the month's five and no other could be asked for on that card.
   alone, as before, instead of the video failing; the log says so.
 - **The modal says nothing of this**: its text ("Corto", 90) has no list of what the video can't do. The FAQ says
   it, with what isn't read.
-- **Tried**: a real video (Haiku) of a test card with a made-up PDF and a made-up Word file, made from the console:
-  it told what each says (the tournament's rules from the PDF, the treasurer's note from the Word file), in 26
-  seconds. Not in Chrome, where the session was locked: `docs/qa/card-video.md` has the two things to try.
+- **Tried in Chrome**, on a test card with a made-up PDF and a made-up Word file: asked with no instructions, the
+  video (Haiku, half a minute to make) told what each says, the tournament's rules and its date from the PDF and
+  the treasurer and the new fee from the Word file, and showed them in its scenes.
 
 ## Standing rules that came out of all this
 

@@ -10,12 +10,11 @@ in, Haiku picked on the slider. The development database holds the real companie
 videos made here (`Topic::Animation`) when done.
 
 1. Open a saved card, ⋮ → "Hacer un video".
-   → A modal, "Un video de la tarjeta" with a Beta tag by the title. It says what the video is, with Claude's mark
-   by "Claude" (a summary of the card), what it can't do, what comes next and, last, that it's a beta; then
+   → A modal, "Un video de la tarjeta" with a Beta tag by the title. It says "Claude resume esta tarjeta en un video
+   corto, con una voz que lo cuenta y música." with Claude's mark by "Claude", "Lo ves antes de ponerlo en la
+   tarjeta. Una vez ahí, al editarla lo movés adonde quieras." and, last, a Beta tag with "Es una beta y los
+   resultados son limitados: dura menos de un minuto, la voz es de computadora y puede equivocarse."; then
    "Instrucciones (opcional)" with five dots and "N de 5 este mes" beside it, Cancelar and "Hacer el video".
-   TODO: try step 1 in Chrome — would change what the modal says above: two sentences ("Claude resume esta tarjeta
-   en un video corto…", "Lo ves antes de ponerlo en la tarjeta…") and the beta line with its limits, with no list
-   of what the video can't do (decision 90).
 2. Write an instruction and press "Hacer el video".
    → Three dots and "Haciendo el video…", with "Podés cerrar esto y seguir con lo tuyo: abajo, en cualquier página,
    la app te avisa cuando esté." under it. In the bottom-left corner of the page, a notice: a ring that turns,
@@ -68,6 +67,6 @@ videos made here (`Topic::Animation`) when done.
    → The line turns into "🙌 ¡Gracias! Le llegó a Mariano." In Linear's Triage a new issue has the note, the card's
    address with its id, "El video: el que la tarjeta ya tiene", "La voz:" with a WAV that plays, and the script
    folded under "El guion del video". Close the issue.
-
-TODO: try a video of a test card with a made-up PDF and a made-up Word file among its documents (decision 91) — would
-add a step: the video tells something only the PDF says and something only the Word file says.
+15. On a test card whose documents have a made-up PDF and a made-up Word file, each saying something the card
+   doesn't: ⋮ → "Hacer un video" → "Hacer el video", with no instructions, and play it.
+   → The video tells something only the PDF says and something only the Word file says (decision 91).
