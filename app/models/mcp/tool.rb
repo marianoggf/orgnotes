@@ -70,7 +70,7 @@ class MCP::Tool
     end
 
     # A card the way the connector reads it, with its blocks' ids to change them, and whether the user may delete it in
-    # the app, for Claude to say why it can't when asked to (decision 85).
+    # the app, for Claude to say why it can't when asked to (decision 86).
     def card_json(topic)
       {
         card_id: topic.id, organization_id: topic.organization.slug, organization: topic.organization.name, title: topic.title,

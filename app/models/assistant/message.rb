@@ -6,8 +6,10 @@ class Assistant::Message < ApplicationRecord
   ROLES = %w[ user assistant notice stop ].freeze
 
   belongs_to :conversation, class_name: "Assistant::Conversation"
-  # A file the user uploaded when Claude asked for one. It goes to Claude from here, not from the content.
+  # A file the user uploaded when Claude asked for one, and the files they attached in the field themselves. They go
+  # to Claude from here, not from the content.
   has_one_attached :file
+  has_many_attached :files
 
   # The tools that ask the user something: the run stops on them until the answer comes.
   QUESTIONS = %w[ ask request_file ].freeze
@@ -60,14 +62,21 @@ class Assistant::Message < ApplicationRecord
   end
 
   private
-    # Files are kept as attachments, and put back into the content as base64 when it's sent.
+    # Files are kept as attachments, and put back into the content as base64 when it's sent: the file asked for
+    # (`attached`), or one of the files attached, by its place among them (`attached_file`).
     def with_file(block)
       if block["attached"]
-        { "type" => block["type"], "source" => { "type" => "base64", "media_type" => file.content_type, "data" => Base64.strict_encode64(file.download) } }
+        base64(block["type"], file)
+      elsif block.key?("attached_file")
+        base64(block["type"], files.attachments.sort_by(&:id).fetch(block["attached_file"]))
       elsif block["type"] == "tool_result" && block["content"].is_a?(Array)
         block.merge("content" => block["content"].map { |inner| with_file(inner) })
       else
         block
       end
+    end
+
+    def base64(type, attachment)
+      { "type" => type, "source" => { "type" => "base64", "media_type" => attachment.content_type, "data" => Base64.strict_encode64(attachment.download) } }
     end
 end

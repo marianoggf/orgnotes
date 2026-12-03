@@ -45,7 +45,7 @@ class TopicsController < ApplicationController
   end
 
   # "Eliminar tarjeta", from its page or its form: the card is gone for everyone, though kept for Mariano to bring back
-  # (decision 85). Only whoever created it may; anyone else's press only explains why, in the modal, so here it's refused.
+  # (decision 86). Only whoever created it may; anyone else's press only explains why, in the modal, so here it's refused.
   def destroy
     return head :forbidden unless @topic.deletable_by?(Current.user)
 

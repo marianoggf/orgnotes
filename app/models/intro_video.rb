@@ -54,9 +54,12 @@ class IntroVideo
       "título+1.3" => 25, "título+1.7" => 28, "texto" => 29.5, "texto+0.4" => 34, "lista$" => 42, "personas" => 45.5,
       "personas+0.5" => 50, "fechas" => 62, "fechas+0.3" => 65, "fechas+0.5" => 67, "fotos$" => 78, "guarda-0.1" => 82,
       "guarda" => 84, "nadie" => 85, "tocás#2" => 86, "publicar" => 89, "publicar+0.3" => 91, "publicar+0.7" => 93, "$" => 96 },
-    # The instruction is typed while the voice says what can be asked (4.5 to 17.5) and sent (20), the assistant
-    # writes (24.5 to 44), a task is ticked (60) and another typed by hand (65 to 76), and it saves itself (82.5).
-    "assistant" => { "" => 0, "decís-0.5" => 4, "decís" => 4.5, "adjunto$" => 17.5, "persona$" => 20, "escribe" => 24.5, "vos#2$" => 36,
+    # The instruction is typed while the voice says what can be asked (4.5 to 10), a PDF shows (10) and is dragged to
+    # the field while the voice says to summarize a document (10.6 to 16.5) and dropped on "adjunto" (17.5), the
+    # instruction is sent (20), the assistant writes (24.5 to 44), a task is ticked (60) and another typed by hand
+    # (65 to 76), and it saves itself (82.5).
+    "assistant" => { "" => 0, "decís-0.5" => 4, "decís" => 4.5, "algo" => 10, "algo$" => 10.6, "documento$" => 16.5, "adjunto$" => 17.5,
+      "persona$" => 20, "escribe" => 24.5, "vos#2$" => 36,
       "cualquiera" => 46, "editás-0.5" => 56.5, "editás" => 60, "editás+0.5" => 65, "corrija" => 76, "$" => 84 },
     # Editar is pressed (10) and the form slides in (13), the text is picked (18 to 22) and written again (22 to
     # 30), and the form says it saved (33). Back on the card (44 to 47), the clock is pressed (54), the history

@@ -14,7 +14,7 @@
 # `publish`, which are the form's working copy and "Guardar y ver completo" (decisions 58 and 65).
 #
 # A deleted card is gone for everyone, as if it had been deleted, but it stays in the database with its blocks, versions
-# and conversations, for Mariano to bring back by hand (`deleted_at`, decision 85).
+# and conversations, for Mariano to bring back by hand (`deleted_at`, decision 86).
 class Topic < ApplicationRecord
   include Positionable
 
@@ -169,7 +169,7 @@ class Topic < ApplicationRecord
     !card.deleted? && (card.published? || card.creator_id == user.id)
   end
 
-  # Whether `user` may delete it: only whoever created the card, or anyone when it has no creator (decision 85). A draft
+  # Whether `user` may delete it: only whoever created the card, or anyone when it has no creator (decision 86). A draft
   # goes by the card it edits, and a new draft by itself.
   def deletable_by?(user)
     card.creator_id.nil? || card.creator_id == user.id
@@ -180,7 +180,7 @@ class Topic < ApplicationRecord
   end
 
   # "Eliminar tarjeta", on the card or on its form's draft: the card is gone for everyone, as if deleted, but stays
-  # with its blocks, versions and conversations, the form's too, for Mariano to bring back by hand (decision 85). The
+  # with its blocks, versions and conversations, the form's too, for Mariano to bring back by hand (decision 86). The
   # form's draft and a proposal waiting are working copies, not cards, so they go for good, and so does a new card's
   # draft that was never saved into a card. Deleting isn't an edit, so "Actualizada" stays.
   def soft_delete
@@ -247,7 +247,7 @@ class Topic < ApplicationRecord
   end
 
   # The topic the way the assistant reads it. Read for `user`, someone else's card says who made it, since only they
-  # may delete it (decision 85).
+  # may delete it (decision 86).
   def to_assistant(user = nil)
     { topic_id: id, title: title, kind: kind.name, updated: updated_at.to_date.iso8601, **(published? ? {} : { unpublished: true }),
       **(user && !deletable_by?(user) ? { created_by: creator.name } : {}), blocks: blocks.map(&:to_assistant) }

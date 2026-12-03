@@ -1,9 +1,9 @@
-# What the user says to the assistant (or the file it asked for). The message is stored and Claude's reply is
-# queued; the reply reaches the page over Turbo Streams.
+# What the user says to the assistant, with the file it asked for or the files attached in the field. The message
+# is stored and Claude's reply is queued; the reply reaches the page over Turbo Streams.
 class Assistant::MessagesController < ApplicationController
   def create
     @conversation = find_or_start_conversation
-    if @message = @conversation.ask(params[:text], file: params[:file].presence, open_topic: open_topic)
+    if @message = @conversation.ask(params[:text], file: params[:file].presence, files: Array(params[:files]).compact_blank, open_topic: open_topic)
       Assistant::ReplyJob.perform_later(@message)
     else
       head :no_content
