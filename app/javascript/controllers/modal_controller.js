@@ -10,6 +10,9 @@ export default class extends Controller {
     this.closeAll = () => this.element.querySelectorAll("dialog[open]").forEach(dialog => dialog.close())
     document.addEventListener("turbo:before-cache", this.closeAll)
 
+    // Not on Turbo's preview of a page seen before: the page itself comes right after, and it opens it.
+    if (document.documentElement.hasAttribute("data-turbo-preview")) return
+
     const anchored = location.hash && this.element.querySelector(`dialog[id="${CSS.escape(location.hash.slice(1))}"]`)
     if (anchored) {
       history.replaceState(history.state, "", location.pathname + location.search)

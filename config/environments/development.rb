@@ -6,6 +6,9 @@ Rails.application.configure do
   # The MCP connector says it's this machine's copy, so Claude tells it from production's (MCP::Server).
   config.x.local_copy = true
 
+  # The month's videos of a card are counted here too, but they never run out (Topic::Animation.unlimited?).
+  config.x.unlimited_videos = true
+
   # Make code changes take effect immediately without server restart.
   config.enable_reloading = true
 

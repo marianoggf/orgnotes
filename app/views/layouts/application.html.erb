@@ -27,6 +27,9 @@
     </main>
     <%= render "feedbacks/footer" if authenticated? %>
     <% if authenticated? %>
+      <%# The videos being made follow the user to every page, and say how they ended (decision 89). %>
+      <%= turbo_stream_from Current.user, :animation_notices %>
+      <%= render "topics/animations/notices", notices: Topic::Animation.notices_for(Current.user), fresh: false %>
       <%# Twenty minutes without use lock the session (decisions 70 and 77): then the page opens itself again, on the PIN. %>
       <div data-controller="session" data-session-url-value="<%= session_path %>" data-session-seconds-left-value="<%= Current.session.seconds_left %>"></div>
     <% end %>

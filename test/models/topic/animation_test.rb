@@ -4,6 +4,7 @@ require "turbo/broadcastable/test_helper"
 class Topic::AnimationTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
   include Turbo::Broadcastable::TestHelper
+  include Rails.application.routes.url_helpers
 
   SCRIPT = {
     "scenes" => [
@@ -64,6 +65,7 @@ class Topic::AnimationTest < ActiveSupport::TestCase
       assert_includes asked, "Papeles"
       assert_includes asked, "1. photo.jpg"
       assert_includes asked, "The user's instructions:\nContalo corto"
+      assert_includes request[:system_], "What they tell you there (a nickname, a fact, a detail the card doesn't have) is theirs to give"
       assert_equal SCRIPT["scenes"].map { |scene| scene["says"] }, said
     end
 
@@ -295,7 +297,7 @@ class Topic::AnimationTest < ActiveSupport::TestCase
     streams = capture_turbo_stream_broadcasts([ users(:mariano), topics(:papers), :animation ]) { make(old, written) }
 
     assert_equal 1, streams.size
-    assert_equal [ "replace", "animation-body" ], [ streams.first["action"], streams.first["target"] ]
+    assert_equal [ "replace", "animation-body-#{topics(:papers).id}" ], [ streams.first["action"], streams.first["target"] ]
     body = streams.first.to_html
     assert_includes body, "card-video"
     assert_not_includes body, "animation-failed"
@@ -391,5 +393,99 @@ class Topic::AnimationTest < ActiveSupport::TestCase
     assert going.reload.working?
     going.accept
     assert going.reload.working?
+  end
+
+  test "the notice tells the user about each card's video while it's made and, once it ended, until they close it" do
+    going = animation
+    ready = animation(topic: topics(:people), status: :ready)
+    animation(topic: topics(:about), status: :accepted)
+    animation(user: users(:ana))
+
+    assert_equal [ going, ready ], Topic::Animation.notices_for(users(:mariano))
+
+    going.seen
+    ready.seen
+    assert_nil going.reload.seen_at, "one being made keeps its notice"
+    assert_equal [ going ], Topic::Animation.notices_for(users(:mariano))
+
+    going.update!(status: :failed, failure: "voice")
+    assert_equal [ going ], Topic::Animation.notices_for(users(:mariano)), "how it ended is news"
+    going.seen
+    assert_empty Topic::Animation.notices_for(users(:mariano))
+  end
+
+  test "the notice is about the video the user is on for a card: the change, not the video it changes" do
+    shown = animation(status: :ready)
+    change = animation(based_on: shown)
+    assert_equal [ change ], Topic::Animation.notices_for(users(:mariano))
+
+    change.update!(status: :failed, failure: "script")
+    assert_equal [ change ], Topic::Animation.notices_for(users(:mariano))
+
+    change.seen
+    assert_empty Topic::Animation.notices_for(users(:mariano)), "the one it changed was there before: no news"
+  end
+
+  test "the notice gives up on a video past its time, and says nothing of a card that's gone or isn't the user's to see" do
+    stuck = animation(created_at: (Topic::Animation::LIMIT + 1.minute).ago)
+
+    assert_equal [ stuck ], Topic::Animation.notices_for(users(:mariano))
+    assert_equal [ "failed", "late" ], [ stuck.reload.status, stuck.failure ]
+
+    topics(:papers).update!(deleted_at: Time.current)
+    assert_empty Topic::Animation.notices_for(users(:mariano))
+  end
+
+  test "what the notices say changes when a video ends, so the page that asks finds out" do
+    video = animation
+    before = Topic::Animation.state_of(Topic::Animation.notices_for(users(:mariano)))
+
+    assert_equal before, Topic::Animation.state_of(Topic::Animation.notices_for(users(:mariano)))
+    video.update!(status: :ready)
+    assert_not_equal before, Topic::Animation.state_of(Topic::Animation.notices_for(users(:mariano)))
+  end
+
+  test "a video made tells the notice on whatever page the user is, as news" do
+    video = animation
+
+    streams = capture_turbo_stream_broadcasts([ users(:mariano), :animation_notices ]) { make(video, written) }
+
+    assert_equal [ [ "replace", "animation-notices" ] ], streams.map { |stream| [ stream["action"], stream["target"] ] }
+    notice = streams.first.to_html
+    assert_includes notice, "video-notice is-ready is-fresh"
+    assert_includes notice, "Tu video está listo"
+    assert_includes notice, topic_path(topics(:papers), anchor: "animation-modal")
+  end
+
+  test "a video that failed tells the notice too, with a way to ask again" do
+    video = animation(instructions: "Corto")
+
+    fake = FakeClaude.new([ written ])
+    video.define_singleton_method(:client) { fake }
+
+    streams = capture_turbo_stream_broadcasts([ users(:mariano), :animation_notices ]) do
+      with_piper_saying(error: Topic::Animation::Voice::Error.new("Piper failed")) { video.make }
+    end
+
+    notice = streams.first.to_html
+    assert_includes notice, "video-notice is-failed is-fresh"
+    assert_includes notice, "No se pudo grabar la voz"
+    assert_includes notice, "Probar de nuevo"
+  end
+
+  test "on a development machine the month's videos are counted but never run out" do
+    Topic::Animation::PER_MONTH.times { animation(status: :accepted) }
+    assert_nil Topic::Animation.ask(topics(:papers), users(:mariano), instructions: "")
+    assert_not Topic::Animation.left_for?(users(:mariano))
+
+    Rails.configuration.x.unlimited_videos = true
+    assert Topic::Animation.left_for?(users(:mariano))
+    assert_enqueued_with(job: Topic::AnimationJob) do
+      assert Topic::Animation.ask(topics(:papers), users(:mariano), instructions: "").working?
+    end
+    assert_equal 0, Topic::Animation.remaining_for(users(:mariano))
+    assert_nil Topic::Animation.ask(topics(:papers), users(:mariano), instructions: ""), "still one at a time"
+  ensure
+    Rails.configuration.x.unlimited_videos = nil
   end
 end

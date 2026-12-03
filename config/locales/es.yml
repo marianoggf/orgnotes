@@ -239,7 +239,7 @@ es:
       cancel: Cancelar
       make: Hacer el video
       working: Haciendo el video…
-      working_note: "Tarda un par de minutos. Podés cerrar esto y volver: lo vas a encontrar acá."
+      working_note: "Tarda un par de minutos. Podés cerrar esto y seguir con lo tuyo: abajo, en cualquier página, te avisamos cuando esté."
       first: Si lo ponés en la tarjeta, va primero. Después lo podés mover desde Editar.
       change_label: Pedir un cambio
       change_placeholder: Por ejemplo, que la voz cuente menos y muestre más
@@ -256,6 +256,21 @@ es:
         late: El video tardó demasiado y se canceló. No gastó ninguno de los tuyos; probá de nuevo.
         error: Algo falló al hacer el video. No gastó ninguno de los tuyos; probá de nuevo.
         kept: Te queda el video que ya tenías.
+      # On a development machine the month's videos never run out (Topic::Animation.unlimited?).
+      unlimited: Ya hiciste los %{of} de este mes. Acá, en desarrollo, podés seguir haciendo.
+      # The notice at the foot of every page (decision 89).
+      notices:
+        working: Haciendo el video…
+        ready: Tu video está listo
+        failed:
+          script: No se pudo hacer el video
+          voice: No se pudo grabar la voz
+          late: El video tardó demasiado
+          error: Algo falló con el video
+        see: Verlo
+        retry: Probar de nuevo
+        why: Ver qué pasó
+        close: Cerrar el aviso
     versions:
       title: Historial
       current: Actual
@@ -831,8 +846,9 @@ es:
             <li>Cuando esté lista, tocá <span class="faq-btn">Publicar</span>: hasta entonces solo la ves vos.</li>
             </ol>
             <p>Y en una tarjeta ya guardada, en los tres puntos, <span class="faq-btn">Hacer un video</span> (una prueba, todavía) le pide a
-            Claude un video corto que cuenta lo que dice la tarjeta, con una voz y música. Lo mirás antes, le podés pedir
-            cambios, y si te gusta va primero en la tarjeta. Cada uno puede hacer 5 por mes.</p>
+            Claude un video corto que cuenta lo que dice la tarjeta, con una voz y música. Tarda un par de minutos: mientras
+            tanto podés seguir con lo tuyo, que un aviso abajo, en cualquier página, te dice cuando está listo o si falló.
+            Lo mirás antes, le podés pedir cambios, y si te gusta va primero en la tarjeta. Cada uno puede hacer 5 por mes.</p>
           demo:
             existing:
               - title: Reunión de socios

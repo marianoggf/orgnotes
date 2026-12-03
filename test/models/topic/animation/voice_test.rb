@@ -54,7 +54,7 @@ class Topic::Animation::VoiceTest < ActiveSupport::TestCase
   test "a Piper that takes too long is killed, a voice error, and nothing is left running" do
     with_piper_as(%(echo $$ > "$(dirname "$0")/pid"; exec sleep 30)) do |folder|
       started = Time.current
-      error = assert_raises(Topic::Animation::Voice::Error) { Topic::Animation::Voice.speak("Hola", within: 0.5) }
+      error = assert_raises(Topic::Animation::Voice::Error) { Topic::Animation::Voice.speak("Hola", within: 2) }
 
       assert_match(/\APiper took more than \d+ seconds\z/, error.message)
       assert_operator Time.current - started, :<, 5, "it didn't wait for Piper to end by itself"

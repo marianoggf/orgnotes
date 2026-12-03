@@ -1,0 +1,41 @@
+<%# The notice of the cards' videos, at the foot of every page (decision 89), in the corner the assistant leaves free:
+    one for each card with a video being made, ready to see, or failed (Topic::Animation.notices_for). It's drawn
+    again when one ends (Topic::Animation#broadcast) and, in case that news never comes, the page asks whether
+    anything changed while one is made (the animation controller). `fresh` is for what just changed: it comes in
+    moving, so it's noticed. Its links open the card with the video's modal open (the notice controller). %>
+<% working = notices.select(&:working?) %>
+<div id="animation-notices" class="video-notices" data-controller="notice">
+  <% if working.any? %>
+    <span hidden data-controller="animation" data-animation-url-value="<%= animation_notices_path(state: Topic::Animation.state_of(notices)) %>"
+          data-animation-left-value="<%= working.map(&:time_left).min.ceil %>"></span>
+  <% end %>
+  <% notices.each do |video| %>
+    <% card = topic_path(video.topic, anchor: "animation-modal") %>
+    <section class="video-notice is-<%= video.status %> <%= "is-fresh" if fresh %>" role="<%= video.failed? ? "alert" : "status" %>">
+      <span class="video-notice-mark" aria-hidden="true"><%= icon(video.ready? ? :play : :video) %></span>
+      <div class="video-notice-text">
+        <strong><%= video.failed? ? t("topics.animations.notices.failed.#{video.failure}") : t("topics.animations.notices.#{video.status}") %></strong>
+        <%= link_to video.topic.title, card, class: "video-notice-card", data: { action: "notice#open" } %>
+        <% if video.ready? %>
+          <div class="video-notice-acts">
+            <%= link_to t("topics.animations.notices.see"), card, class: "btn video-notice-act", data: { action: "notice#open" } %>
+          </div>
+        <% elsif video.failed? %>
+          <div class="video-notice-acts">
+            <% if Topic::Animation.left_for?(video.user) %>
+              <%= button_to topic_animations_path(video.topic), class: "btn video-notice-act", form: { style: "display: contents" }, title: t("topics.animations.notices.retry"),
+                    params: { instructions: video.instructions, based_on_id: (video.based_on_id if video.based_on&.ready?) }.compact do %>
+                <%= icon(:again) %><span><%= t("topics.animations.notices.retry") %></span>
+              <% end %>
+            <% end %>
+            <%= link_to t("topics.animations.notices.why"), card, class: "video-notice-why", data: { action: "notice#open" } %>
+          </div>
+        <% end %>
+      </div>
+      <% unless video.working? %>
+        <%= button_to animation_notice_path(video), method: :delete, class: "video-notice-close", form: { style: "display: contents" },
+              aria: { label: t("topics.animations.notices.close") } do %><%= close_icon %><% end %>
+      <% end %>
+    </section>
+  <% end %>
+</div>

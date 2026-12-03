@@ -16,8 +16,8 @@ class Topics::AnimationsControllerTest < ActionDispatch::IntegrationTest
     get topic_url(topics(:papers))
 
     assert_select "button.show-video .beta-badge", "Beta"
-    assert_select "#animation-modal #animation-body textarea[name=instructions]"
-    assert_select "#animation-body .animation-left", "5 de 5 este mes"
+    assert_select "#animation-modal .animation-body textarea[name=instructions]"
+    assert_select ".animation-body .animation-left", "5 de 5 este mes"
   end
 
   test "asking for a video makes it away from the request, and the modal waits for it" do
@@ -28,7 +28,7 @@ class Topics::AnimationsControllerTest < ActionDispatch::IntegrationTest
     video = Topic::Animation.last
     assert_equal [ users(:mariano), "Corto" ], [ video.user, video.instructions ]
     assert video.working?
-    assert_select "turbo-stream[action=replace][target=animation-body] .animation-working[data-controller=animation]" do |working|
+    assert_select "turbo-stream[action=replace][target^=animation-body-] .animation-working[data-controller=animation]" do |working|
       assert_equal animation_path(video), working.first["data-animation-url-value"]
       assert_in_delta Topic::Animation::LIMIT.to_i, working.first["data-animation-left-value"].to_i, 2
     end
@@ -59,10 +59,10 @@ class Topics::AnimationsControllerTest < ActionDispatch::IntegrationTest
 
     get topic_url(topics(:papers))
 
-    assert_select "#animation-body .animation-failed", "El video tardó demasiado y se canceló. No gastó ninguno de los tuyos; probá de nuevo. Te queda el video que ya tenías."
-    assert_select "#animation-body .card-video"
-    assert_select "#animation-body input[name=based_on_id][value='#{shown.id}']"
-    assert_select "#animation-body form[action='#{animation_path(shown)}'] input[name=_method][value=patch]"
+    assert_select ".animation-body .animation-failed", "El video tardó demasiado y se canceló. No gastó ninguno de los tuyos; probá de nuevo. Te queda el video que ya tenías."
+    assert_select ".animation-body .card-video"
+    assert_select ".animation-body input[name=based_on_id][value='#{shown.id}']"
+    assert_select ".animation-body form[action='#{animation_path(shown)}'] input[name=_method][value=patch]"
   end
 
   test "while it's made the modal asks how it's going: nothing yet, then the video, or that its time ran out" do
@@ -76,7 +76,7 @@ class Topics::AnimationsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert video.reload.failed?
-    assert_select "turbo-stream[action=replace][target=animation-body] .animation-failed", "El video tardó demasiado y se canceló. No gastó ninguno de los tuyos; probá de nuevo."
+    assert_select "turbo-stream[action=replace][target^=animation-body-] .animation-failed", "El video tardó demasiado y se canceló. No gastó ninguno de los tuyos; probá de nuevo."
     assert_select "turbo-stream textarea[name=instructions]"
     assert_select "turbo-stream .animation-left", "5 de 5 este mes"
   end
@@ -86,8 +86,8 @@ class Topics::AnimationsControllerTest < ActionDispatch::IntegrationTest
 
     get topic_url(topics(:papers))
 
-    assert_select "#animation-body .animation-working", count: 0
-    assert_select "#animation-body .animation-failed"
+    assert_select ".animation-body .animation-working", count: 0
+    assert_select ".animation-body .animation-failed"
     assert stuck.reload.failed?
 
     assert_enqueued_with(job: Topic::AnimationJob) do
@@ -103,7 +103,7 @@ class Topics::AnimationsControllerTest < ActionDispatch::IntegrationTest
 
       get topic_url(topics(:papers))
 
-      assert_select "#animation-body .animation-failed", I18n.t("topics.animations.failed.#{failure}")
+      assert_select ".animation-body .animation-failed", I18n.t("topics.animations.failed.#{failure}")
     end
   end
 
@@ -161,6 +161,45 @@ class Topics::AnimationsControllerTest < ActionDispatch::IntegrationTest
 
     assert video.reload.discarded?
     assert_select "turbo-stream textarea[name=instructions]"
+  end
+
+  test "a video that failed leaves what was asked in the field, to ask again" do
+    Topic::Animation.create!(topic: topics(:papers), user: users(:mariano), status: :failed, failure: "voice", instructions: "Contalo corto")
+
+    get topic_url(topics(:papers))
+
+    assert_select ".animation-body textarea[name=instructions]", "Contalo corto"
+  end
+
+  test "the answer to one card's video never lands in another card's modal" do
+    get topic_url(topics(:people))
+    assert_select "#animation-body-#{topics(:people).id}"
+
+    post topic_animations_url(topics(:papers)), as: :turbo_stream
+    assert_select "turbo-stream[target='animation-body-#{topics(:papers).id}']"
+    assert_select "turbo-stream[target='animation-body-#{topics(:people).id}']", count: 0
+  end
+
+  test "on a development machine the modal still asks once the month's are used up, and says why" do
+    Topic::Animation::PER_MONTH.times { Topic::Animation.create!(topic: topics(:people), user: users(:mariano), status: :accepted) }
+
+    get topic_url(topics(:papers))
+    assert_select ".animation-body textarea[name=instructions]", count: 0
+    assert_select ".animation-body .animation-note", "Ya hiciste los 5 videos de este mes. El mes que viene podés hacer más."
+
+    Rails.configuration.x.unlimited_videos = true
+    get topic_url(topics(:papers))
+    assert_select ".animation-body textarea[name=instructions]"
+    assert_select ".animation-body .animation-left", "0 de 5 este mes"
+    assert_select ".animation-body .animation-note", "Ya hiciste los 5 de este mes. Acá, en desarrollo, podés seguir haciendo."
+    assert_select "#animation-modal button[form=animation-ask]", "Hacer el video"
+
+    assert_enqueued_with(job: Topic::AnimationJob) do
+      post topic_animations_url(topics(:papers)), as: :turbo_stream
+    end
+    assert_select "turbo-stream .animation-working"
+  ensure
+    Rails.configuration.x.unlimited_videos = nil
   end
 
   test "someone else's video can't be touched" do

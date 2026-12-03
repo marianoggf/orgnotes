@@ -9,6 +9,9 @@
 # None stays working for ever (decision 88). Making it ends in ready or failed whatever goes wrong, each step has
 # only the time that's left of LIMIT, and one still working after LIMIT, because what made it died or never ran, is
 # given up on as soon as anyone looks.
+#
+# A notice at the foot of every page follows the user while it's made and tells them how it ended (decision 89),
+# until they close it (seen_at).
 class Topic::Animation < ApplicationRecord
   PER_MONTH = 5
   # Times Claude may write the script again when it isn't valid.
@@ -54,13 +57,37 @@ class Topic::Animation < ApplicationRecord
     late.update_all(status: :failed, failure: "late", updated_at: Time.current)
   end
 
+  # On a development machine the month's videos are counted but never run out, so trying this isn't held up.
+  def self.unlimited?
+    Rails.configuration.x.unlimited_videos == true
+  end
+
+  # Whether `user` can ask for one more.
+  def self.left_for?(user)
+    unlimited? || remaining_for(user).positive?
+  end
+
+  # What the notice at the foot of every page tells `user` (decision 89): for each card, the video they're on, while
+  # it's made and, once it's ready or failed, until they close the notice.
+  def self.notices_for(user)
+    latest = -> { where(user: user, topic: Topic.saved.visible_to(user)).shown.includes(:topic).order(:id).index_by(&:topic_id).values }
+    videos = latest.call
+    videos = latest.call if videos.any?(&:overdue?) && give_up_on_late
+    videos.select { |video| video.working? || video.seen_at.nil? }
+  end
+
+  # What the notices say, in a word, for the page to ask whether anything changed.
+  def self.state_of(videos)
+    videos.map { |video| "#{video.id}#{video.status}" }.join("-")
+  end
+
   # Asks for a video of `topic` for `user`, made away from the request, or a change of `based_on`, which stays to be
   # seen until the change is ready. Nil when the month's are used up or one is being made: one at a time for a user,
   # so two requests at once can't both get one.
   def self.ask(topic, user, instructions:, based_on: nil)
     animation = user.with_lock do
       shown = current(topic, user)
-      next if remaining_for(user).zero? || shown&.working?
+      next if !left_for?(user) || shown&.working?
 
       shown.discarded! if shown && shown != based_on
       create!(topic: topic, user: user, based_on: based_on, instructions: instructions)
@@ -98,6 +125,16 @@ class Topic::Animation < ApplicationRecord
 
   def time_left
     deadline - Time.current
+  end
+
+  # Still being made after its time: whatever made it is gone.
+  def overdue?
+    working? && !time_left.positive?
+  end
+
+  # The user closed its notice: it isn't told again. One being made keeps its notice.
+  def seen
+    update!(seen_at: Time.current) unless working?
   end
 
   # The video the modal plays: this one once it's ready, or the one it was changing when the change failed.
@@ -221,11 +258,11 @@ class Topic::Animation < ApplicationRecord
         Each scene also has "says": the sentence a voice says while the scene is on screen, at most #{Script::SAYS} characters, and at most #{Script::TOTAL} for the whole video. The voice is Argentine: write in Spanish as it's spoken in Argentina (vos), simple and natural, never like an advertisement. Write numbers, dates and abbreviations the way they're said aloud ("mil novecientos noventa", "el doce de marzo"), since a machine reads them, but in the fields on screen write them as they're written ("1990", "12/03").
 
         How to write it:
-        - Everything comes from the card: never make up a fact, a name or a figure.
+        - Everything comes from the card or from the user's instructions: never make up a fact, a name or a figure yourself.
         - Start with cover and end with closing. In between, pick the technique that fits each part of the card, and don't repeat one unless the card asks for it.
         - What's on screen is short; what the voice says tells it. Don't read the screen aloud word for word.
         - Use photo only for the card's pictures, by their number in the list you're given, and only when there are any.
-        - Follow the user's instructions when there are some, as long as the card supports them.
+        - Follow the user's instructions when there are some, to the letter. What they tell you there (a nickname, a fact, a detail the card doesn't have) is theirs to give: put it in the video as they say it. When they ask for something a number of times, say it that many times, in different scenes.
       PROMPT
     end
 
@@ -240,9 +277,12 @@ class Topic::Animation < ApplicationRecord
       ].compact.join("\n\n")
     end
 
-    # The modal is drawn again with the video the user is on now, which is another one if they've moved on since.
+    # The modal is drawn again with the video the user is on now, which is another one if they've moved on since,
+    # and so is the notice at the foot of whatever page they're on.
     def broadcast
-      broadcast_replace_to [ user, topic, :animation ], target: "animation-body", partial: "topics/animations/body",
+      broadcast_replace_to [ user, topic, :animation ], target: "animation-body-#{topic_id}", partial: "topics/animations/body",
         locals: { topic: topic, animation: self.class.current(topic, user), remaining: self.class.remaining_for(user) }
+      broadcast_replace_to [ user, :animation_notices ], target: "animation-notices", partial: "topics/animations/notices",
+        locals: { notices: self.class.notices_for(user), fresh: true }
     end
 end

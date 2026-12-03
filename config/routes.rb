@@ -31,6 +31,8 @@ Rails.application.routes.draw do
       end
     end
   end
+  # The notice of the cards' videos, at the foot of every page (decision 89): how they're going, and one closed.
+  resources :animation_notices, only: %i[ index destroy ]
   resource :settings, only: %i[ show update ]
   # How the app is used, from the avatar menu.
   resource :faq, only: :show

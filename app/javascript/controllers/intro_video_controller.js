@@ -92,6 +92,9 @@ export default class extends Controller {
     const own = [ this.audioTarget, ...this.musicTargets ]
     document.querySelectorAll("audio").forEach(audio => { if (!own.includes(audio)) audio.pause() })
     if (this.hasMusicTarget) {
+      // Drawn by Turbo (a visit, the modal's answer) the element was made in a document that loads nothing, and it
+      // gave up on its file there: it's told to look again, or the music never plays.
+      if (this.musicTarget.error) this.musicTarget.load()
       this.musicTarget.volume = MUSIC
       this.musicTarget.play()
     }

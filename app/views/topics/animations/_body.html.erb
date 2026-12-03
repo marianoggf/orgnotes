@@ -3,8 +3,10 @@
     (Topic::Animation#broadcast). `animation` is the user's current one for the card, if any, and `remaining` how
     many they can still ask for this month. While it's made the modal asks how it's going every so often and when
     its time is up (the animation controller), so it never waits for news that didn't come (decision 88). A change
-    that failed leaves the video it was changing to be seen, with what happened over it. %>
-<div id="animation-body">
+    that failed leaves the video it was changing to be seen, with what happened over it. Its id is the card's: the
+    notice at the foot of every page asks for videos too, and its answer mustn't land in another card's modal. %>
+<% can_ask = remaining.positive? || Topic::Animation.unlimited? %>
+<div id="animation-body-<%= topic.id %>" class="animation-body">
   <% if animation&.working? %>
     <div class="modal-body animation-working" role="status" data-controller="animation"
          data-animation-url-value="<%= animation_path(animation) %>" data-animation-left-value="<%= animation.time_left.ceil %>">
@@ -19,12 +21,12 @@
       <% end %>
       <%= render "animations/player", script: video.script, audio: video.audio.blob, title: topic.title %>
       <p class="animation-note"><%= t("topics.animations.first") %></p>
-      <% if remaining.positive? %>
+      <% if can_ask %>
         <%= form_with url: topic_animations_path(topic), class: "animation-change" do |form| %>
           <%= hidden_field_tag :based_on_id, video.id, id: nil %>
           <%= form.label :instructions, t("topics.animations.change_label"), for: "animation-change" %>
           <%= form.text_area :instructions, id: "animation-change", rows: 2, required: true, placeholder: t("topics.animations.change_placeholder") %>
-          <p class="animation-note"><%= t("topics.animations.change_cost", count: remaining) %></p>
+          <p class="animation-note"><%= remaining.positive? ? t("topics.animations.change_cost", count: remaining) : t("topics.animations.unlimited", of: Topic::Animation::PER_MONTH) %></p>
           <%= form.button t("topics.animations.change"), class: "btn" %>
         <% end %>
       <% else %>
@@ -41,7 +43,7 @@
       <% if animation&.failed? %>
         <p class="animation-failed" role="alert"><%= t("topics.animations.failed.#{animation.failure}") %></p>
       <% end %>
-      <% if remaining.positive? %>
+      <% if can_ask %>
         <%= form_with url: topic_animations_path(topic), id: "animation-ask" do |form| %>
           <div class="animation-ask-head">
             <%= form.label :instructions, t("topics.animations.instructions_label"), for: "animation-instructions" %>
@@ -51,7 +53,12 @@
               <%= t("topics.animations.left", count: remaining, of: Topic::Animation::PER_MONTH) %>
             </span>
           </div>
-          <%= form.text_area :instructions, id: "animation-instructions", rows: 3, placeholder: t("topics.animations.instructions_placeholder") %>
+          <%# What was asked of the one that failed is there to ask again. %>
+          <%= form.text_area :instructions, id: "animation-instructions", rows: 3, value: (animation.instructions if animation&.failed?),
+                placeholder: t("topics.animations.instructions_placeholder") %>
+          <% unless remaining.positive? %>
+            <p class="animation-note"><%= t("topics.animations.unlimited", of: Topic::Animation::PER_MONTH) %></p>
+          <% end %>
         <% end %>
       <% else %>
         <p class="animation-note"><%= t("topics.animations.none_left", of: Topic::Animation::PER_MONTH) %></p>
@@ -59,7 +66,7 @@
     </div>
     <div class="modal-foot">
       <button class="btn" type="button" data-action="modal#close"><%= t("topics.animations.cancel") %></button>
-      <% if remaining.positive? %>
+      <% if can_ask %>
         <button class="btn primary" type="submit" form="animation-ask"><%= t("topics.animations.make") %></button>
       <% end %>
     </div>

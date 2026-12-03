@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_180000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -203,6 +203,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_150000) do
     t.string "failure"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "seen_at"
     t.index ["based_on_id"], name: "index_topic_animations_on_based_on_id"
     t.index ["topic_id"], name: "index_topic_animations_on_topic_id"
     t.index ["user_id", "created_at"], name: "index_topic_animations_on_user_id_and_created_at"

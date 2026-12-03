@@ -2292,7 +2292,8 @@ The look was picked from 10 proposals and then 3 on an options page: "Se abre + 
   first, and ten other places were tried). The modal's title carries the Beta tag, and what's left this month is
   five dots by the instructions' label.
   Its modal says it's a test that can go wrong, how many videos are left this month, and takes optional
-  instructions. While it's made, three dots; it can be closed and opened again. Then the video plays in the modal.
+  instructions. While it's made, three dots; it can be closed, and a notice follows the user until it's made (89).
+  Then the video plays in the modal.
 - **Five a month per user**, the calendar month in Buenos Aires. Each video asked for counts, a change too, and one
   put aside; one that failed doesn't (88). A change is asked for in the modal with instructions, and warns it spends one.
 - **"Ponerlo en la tarjeta" puts it first**, as one version of the card, to undo from its history; the modal says so,
@@ -2337,6 +2338,46 @@ the month's five and no other could be asked for on that card.
   A queue that doesn't take the job leaves the video failed.
 - **Tried**: every case above in the tests, a real program in Piper's place that hangs (killed), many requests at
   once against a real database, and in Chrome a video whose Piper hangs, which the open modal showed as cancelled.
+
+## 89. A video being made follows the user to every page, and tells them how it ended
+
+> "Mostrar algo indicando que el video se está haciendo. Esto debería ser algo flotante que acompañe al usuario por
+> todas las páginas. Cuando el video termine de hacerse o falle, que le avise al usuario. Que sea linda la interfaz y
+> fácil para el usuario reaccionar en cada caso." And: "que en dev mode, que cuente los límites pero llegado al
+> límite, que permita seguir creando videos, como para no estar limitado en ese aspecto." (MAR-9)
+
+- **A notice in the bottom-left corner of every page**, the corner the assistant's button leaves free, for anyone
+  signed in: one small card for each card with a video being made (a ring that turns, "Haciendo el video…"), ready
+  ("Tu video está listo") or failed (why, in a few words), with the card's name. It's what
+  `Topic::Animation.notices_for` gives: for each card, the video the user is on. The modal says it while it waits:
+  "Podés cerrar esto y seguir con lo tuyo: abajo, en cualquier página, te avisamos cuando esté."
+- **It finds out by itself, as the modal does (88).** The news comes over the user's own stream
+  (`Topic::Animation#broadcast`); in case it doesn't, the page asks whether anything changed every twenty seconds
+  while a video is made (`GET /animation_notices?state=…`, nothing back while it's the same). What just changed comes
+  in moving, the ready one with a halo. No sound, and no notification from the browser: it would ask for a permission.
+- **Each ending has its way out, in one press.** Ready: "Verlo" opens the card with the video's modal open (on the
+  card's own page the modal just opens). Failed: "Probar de nuevo" asks for it again with the same instructions, and
+  as a change of the same video when it was one, from whatever page; "Ver qué pasó" opens the modal, which says the
+  whole reason and keeps what was asked in the field. × closes the notice of a video that ended (`seen_at`) and
+  nothing else: a ready video is still in its card's modal. One being made has no ×, and can't be cancelled.
+- **Two forms.** Where the window is wide enough for it to stand beside the page (1600px), a roomy card; where it
+  isn't, one row as tall as the assistant's button, in its row, with "Probar de nuevo" as its icon alone. There the
+  assistant's note under a card floats above it, as it does above the assistant's button.
+- **The modal's body carries its card's id** (`animation-body-<id>`): asking again from the notice answers on any
+  page, and the answer mustn't land in another card's modal.
+- **On a development machine the month's videos are counted but never run out** (`config.x.unlimited_videos`, set in
+  development only): at "0 de 5" the modal still asks, and says "Acá, en desarrollo, podés seguir haciendo".
+- **What the user writes in the instructions is theirs to give.** The script's rule was "everything comes from the
+  card", so a video asked for with "Duilio, aka 'el Tata'" left the nickname out: the card doesn't say it. Now what
+  the instructions tell (a nickname, a fact) goes in the video as said, and what's asked for a number of times is
+  said that many times. Decided while trying it, since the instruction came with the request.
+- **Found while trying it: the music never played in a video Turbo drew** (a visit, or the modal's answer), only
+  after a whole page load. The music's element is made in a document that loads nothing and gives up on its file
+  there; the player now tells it to look again.
+- **Tried in Chrome**, recorded: three cards got their video ("Vacas Hereford del campo", "Duilio y Perón" with a
+  change asked for, "Hola"), the notice followed across pages and turned to ready by itself, a video whose voice
+  failed in another process showed as failed without news of it and was made with "Probar de nuevo", × left the
+  video in its modal, and a sixth video was made past the month's five.
 
 ## Standing rules that came out of all this
 
