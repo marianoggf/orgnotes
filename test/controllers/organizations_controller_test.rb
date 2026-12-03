@@ -91,6 +91,35 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "Te vas a ir al infierno, forro.", "Sos muy mala leche", "Alejate de mis hijos, enfermo" ], shots
   end
 
+  test "only Mauricio gets the glider, and only Natalia the road with the Jeep and the family in it" do
+    sign_in_as users(:mariano)
+    get root_url
+
+    assert_select "#glider", false
+    assert_select "#jeep", false
+
+    sign_in_as User.create!(email: "mauricio_201@gmail.com", name: "Mauricio", pin: "7391")
+    get root_url
+
+    assert_select "#glider[data-turbo-permanent][data-controller=glider]" do
+      assert_select ".glider-sky[aria-hidden=true] svg.glider[data-glider-target=plane]"
+      assert_select "button.guest-send[data-action='glider#send']", "Mandar el planeador"
+    end
+    assert_select "#jeep", false
+
+    sign_in_as User.create!(email: "nataliagonzalezferrari@gmail.com", name: "Natalia", pin: "7391")
+    get root_url
+
+    assert_select "#jeep[data-turbo-permanent][data-controller=jeep]" do
+      assert_select "svg.jeep-road[aria-hidden=true] .jeep[data-jeep-target=car] .jeep-wheel", 2
+      assert_select ".jeep [clip-path] .jeep-eye", 5
+      assert_select ".jeep [clip-path] circle.jeep-glasses", 1
+      assert_select ".jeep [clip-path] .jeep-seat", 1
+      assert_select "button.guest-send[data-action='jeep#send']", "Mandar la Jeep"
+    end
+    assert_select "#glider", false
+  end
+
   test "the sky follows the sun in Mendoza: dawn, day, dusk" do
     { "06:00" => "dawn", "12:00" => "day", "20:40" => "dusk" }.each do |hour, sky|
       travel_to Time.zone.parse("2026-11-27 #{hour}") do

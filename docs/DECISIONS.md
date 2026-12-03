@@ -2257,6 +2257,34 @@ The look was picked from 10 proposals and then 3 on an options page: "Se abre + 
 - **The FAQ no longer mentions recovering a deleted card** ("¿Y si borraste la tarjeta entera?…" is gone from
   "Recuperar cambios"): to users, deleting is final.
 
+## 87. Something of their own in the landscape: a glider for Mauricio, the family's Jeep for Natalia
+
+> "crear animaciones de fondo distintas para cada usuario, solo por diversión" (MAR-71). The owner said what each
+> gets: for Mauricio, "cada tanto, pase un planeador [...] de derecha a izquierda, suavemente. Si se acerca el mouse
+> que simule una térmica y que el planeador se eleve"; for Natalia, "que se dibuje una ruta sinuosa, cerca de la
+> montaña, y que pase un auto tipo una Jeep Renegade azul" with the family in it.
+
+- **Added to everyone's landscape, not instead of it.** The condor still flies for all (66), and Mauricio can still
+  shoot it (69). Cris and Mariano have nothing of their own yet.
+- **Only on that user's pages** (`ApplicationHelper::LANDSCAPE_GUESTS`, by email): each is a partial in `shared/`,
+  rendered for them alone, so nobody else's page carries its drawing. Its controller (`glider`, `jeep`) is as small
+  as the landscape's and loads for all, as every controller does. Each is its own permanent element beside the
+  landscape, not inside it: the landscape is permanent and would keep the last user's.
+- **Mauricio's glider**: a white sailplane with a long, slender wing and a T-tail, seen from a little below, nose to
+  the left. Every 3 to 7 minutes, as the condor, it crosses the window from right to left in about 40 seconds, at a
+  random height above the mountains, sinking slowly and rocking a little. **The pointer near it is a thermal**:
+  within 180 px it climbs, up to about 70 px a second, and makes less way, and warm wisps rise from the pointer.
+- **Natalia's family on the road**: every 3 to 7 minutes a winding road draws itself over the near range in 3
+  seconds, a blue Jeep Renegade with a black roof drives it from left to right in 32, leaning with the slopes, and
+  the road fades away. Seen from the driver's side: the father at the wheel, short dark hair and glasses, the mother
+  beside him with light brown hair to her shoulders, and three children in the back, about 12 and 8, and the
+  youngest, 3, in a car seat.
+- **Both go on from one page to the next** (their flight or trip lives on the permanent element) and **"reducir
+  movimiento" turns them off**, as the rest of the landscape.
+- **A button to send each at once**, bottom left, "Mandar el planeador" and "Mandar la Jeep": only to try them out,
+  to be removed.
+- **Not in the FAQ for now**, as the hunt (69).
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

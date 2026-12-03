@@ -308,7 +308,57 @@ body:has(.landscape[data-sky="night"]) .greeting:not(.faq-sky *) { color: #eef1f
   65% { transform: translate(calc(var(--dx) * .85), calc(var(--dy) * .6)) rotate(calc(var(--from) + var(--turn) * .7)); opacity: 1; }
   100% { transform: translate(var(--dx), var(--dy)) rotate(calc(var(--from) + var(--turn))); opacity: 0; }
 }
-@media (max-width: 560px) { .landscape-hills { height: 110px; } }
+/* Something of their own in the landscape for two users (decision 87, shared/_glider and shared/_jeep), each over
+   the Andes and under the page. The buttons that send them at once are there only for now. */
+.guest-send {
+  position: fixed; z-index: 30; left: 12px; bottom: 12px; padding: 6px 12px; border: 1px solid rgba(40, 55, 90, .15);
+  border-radius: 999px; background: rgba(255, 255, 255, .85); color: #3b4458; font: inherit; font-size: 12px; cursor: pointer;
+}
+/* Mauricio's glider, white, crossing the sky from right to left; warm wisps rise from the pointer, its thermal. */
+.glider-sky { position: fixed; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; }
+.glider { display: none; position: absolute; left: 0; top: 0; width: 210px; overflow: visible; filter: drop-shadow(0 3px 4px rgba(40, 55, 90, .16)); }
+.glider-sky.is-flying .glider { display: block; }
+.glider-far { fill: #e9edf3; }
+.glider-fin, .glider-tailplane, .glider-body, .glider-near { fill: #fdfdfd; stroke: #c9d0da; stroke-width: .7; }
+.glider-belly { fill: #dfe4ec; }
+.glider-canopy { fill: #3e5874; }
+.glider-pilot { fill: #e2b48e; }
+.glider-shine { fill: none; stroke: rgba(255, 255, 255, .6); stroke-width: 1.2; stroke-linecap: round; }
+.glider-wisp {
+  position: absolute; width: 16px; height: 30px; margin: -15px 0 0 -8px; border-radius: 50%;
+  background: radial-gradient(rgba(255, 196, 140, .55), transparent 70%); filter: blur(2px);
+  animation: glider-wisp var(--t) ease-out forwards;
+}
+@keyframes glider-wisp {
+  from { transform: translate(0, 0) scale(.6); opacity: 0; }
+  25% { opacity: 1; }
+  to { transform: translate(var(--dx), -120px) scale(1.7); opacity: 0; }
+}
+/* Natalia's family: a winding road over the near range, in the landscape's own drawing, and the blue Jeep on it. */
+.jeep-road { display: none; position: fixed; z-index: -1; left: 0; bottom: 0; width: 100%; height: 150px; overflow: visible; pointer-events: none; }
+.jeep-road.is-driving { display: block; }
+.jeep-road-trace { fill: none; stroke: #fff; stroke-width: 16; }
+.jeep-road-edge, .jeep-road-asphalt, .jeep-road-line { fill: none; }
+.jeep-road-edge { stroke: #b9c0cc; stroke-width: 10; }
+.jeep-road-asphalt { stroke: #8f98a7; stroke-width: 8; }
+.jeep-road-line { stroke: #f4f1e6; stroke-width: .8; stroke-dasharray: 6 6; }
+.jeep-well, .jeep-trim, .jeep-tire { fill: #1d2330; }
+.jeep-arches { fill: none; stroke: #1d2330; stroke-width: 2.4; }
+.jeep-rim { fill: #c3c9d2; }
+.jeep-spokes { stroke: #7d8592; stroke-width: 1.1; stroke-linecap: round; }
+.jeep-hub { fill: #7d8592; }
+.jeep-paint { fill: #2f63b5; }
+.jeep-shine { stroke: #6f9ee0; stroke-width: .8; opacity: .8; }
+.jeep-rails { stroke: #9aa3b0; stroke-width: 1; stroke-linecap: round; }
+.jeep-glass { fill: #5b7590; }
+.jeep-seat { fill: #4a5260; }
+.jeep-eye { fill: #1d2330; }
+.jeep-glasses { fill: rgba(255, 255, 255, .25); stroke: #111; stroke-width: .5; }
+.jeep-glare { fill: rgba(255, 255, 255, .16); }
+.jeep-lines { fill: none; stroke: #234e94; stroke-width: .5; }
+.jeep-taillight { fill: #c43a3a; }
+.jeep-headlight { fill: #fff4cf; stroke: #1d2330; stroke-width: .6; }
+@media (max-width: 560px) { .landscape-hills, .jeep-road { height: 110px; } .glider { width: 140px; } }
 @media (prefers-reduced-motion: reduce) { .landscape-sky, .landscape-stars i, .landscape-mist { animation: none; } }
 
 .panel { background: var(--surface); border-radius: 24px; padding: 10px; box-shadow: var(--shadow); }

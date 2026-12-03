@@ -1,0 +1,79 @@
+<%# Natalia's family on the road (decision 87): now and then a winding road draws itself over the near range, their
+    blue Jeep Renegade drives along it from left to right with the five of them inside, and the road fades away behind
+    it. The road's drawing is the landscape's own (viewBox 1600 by 140, sliced to cover), so it lies on the mountains.
+    Permanent, so a trip carries on from one page to the next. The wrapper isn't positioned, so the road sits behind
+    the page (z-index -1) while the button to send the Jeep, there only for now, sits over it. %>
+<% road = "M-120 121 C40 107 160 129 320 119 S560 101 720 113 S980 131 1140 117 S1400 103 1560 115 S1700 123 1780 119" %>
+<%# Who rides, seen from the driver's side (the car's left): in front the mother, light brown hair down to her
+    shoulders, behind the father at the wheel, short dark hair and glasses; in the back the children, about 12 and 8,
+    and the youngest, 3, in a car seat by the rear window. Head (x, y, radius), skin, hair, and top. %>
+<% family = [
+     { head: [ 20, -38.2, 3.0 ], skin: "#e7b892", hair: "#b07a4e", top: "#c7697a", long: true },
+     { head: [ 11.5, -38.6, 3.2 ], skin: "#dca983", hair: "#2b211c", top: "#6c7a89", glasses: true },
+     { head: [ -7, -38.3, 2.9 ], skin: "#f0c6a0", hair: "#4a3424", top: "#3f9a6b" },
+     { head: [ -15, -37, 2.6 ], skin: "#efc39c", hair: "#8a5a35", top: "#e0a33a" },
+     { head: [ -29.3, -37, 2.2 ], skin: "#f3cdaa", hair: "#d9b26a", top: "#e66b6b", seat: true }
+   ] %>
+<% windows = "M3 -43.5 L19.5 -43.5 L28 -33.5 L3 -33.5 Z M-19 -43.5 L0 -43.5 L0 -33.5 L-19 -33.5 Z M-37.5 -43.5 L-22 -43.5 L-22 -33.5 L-39.6 -33.5 Z" %>
+<div id="jeep" data-turbo-permanent data-controller="jeep">
+  <svg class="jeep-road" data-jeep-target="layer" viewBox="0 0 1600 140" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <mask id="jeep-road-drawn" maskUnits="userSpaceOnUse" x="-200" y="0" width="2100" height="140">
+        <path class="jeep-road-trace" data-jeep-target="trace" d="<%= road %>"/>
+      </mask>
+      <clipPath id="jeep-windows"><path d="<%= windows %>"/></clipPath>
+    </defs>
+    <g mask="url(#jeep-road-drawn)">
+      <path class="jeep-road-edge" data-jeep-target="road" d="<%= road %>"/>
+      <path class="jeep-road-asphalt" d="<%= road %>"/>
+      <path class="jeep-road-line" d="<%= road %>"/>
+    </g>
+    <%# The Jeep, facing right with its wheels' foot at 0: the wheel wells and wheels, the body, the black roof and
+        pillars, the glass with the family behind it, then the details. The controller moves it along the road. %>
+    <g class="jeep" data-jeep-target="car">
+      <circle class="jeep-well" cx="-31" cy="-10" r="11"/>
+      <circle class="jeep-well" cx="31" cy="-10" r="11"/>
+      <% [ -31, 31 ].each do |x| %>
+        <g class="jeep-wheel" data-jeep-target="wheel" data-x="<%= x %>">
+          <circle class="jeep-tire" cx="<%= x %>" cy="-9" r="9"/>
+          <circle class="jeep-rim" cx="<%= x %>" cy="-9" r="5.6"/>
+          <path class="jeep-spokes" d="<%= 5.times.map { |i| a = i * Math::PI * 2 / 5; format("M%.2f %.2f L%.2f %.2f", x + Math.cos(a) * 1.6, -9 + Math.sin(a) * 1.6, x + Math.cos(a) * 5, -9 + Math.sin(a) * 5) }.join(" ") %>"/>
+          <circle class="jeep-hub" cx="<%= x %>" cy="-9" r="1.5"/>
+        </g>
+      <% end %>
+      <g data-jeep-target="body">
+        <path class="jeep-paint" d="M-50 -12 L-50 -27 Q-50 -30 -47 -31 L-44 -31 L-41 -45 Q-40.5 -47.5 -38 -47.5 L17 -47.5 Q20 -47.5 22 -45.5 L31 -34 L45 -31 Q50 -30 51 -26 L51 -13 Q51 -10 48 -10 L42 -10 A11 11 0 0 0 20 -10 L-20 -10 A11 11 0 0 0 -42 -10 L-48 -10 Q-50 -10 -50 -12 Z"/>
+        <path class="jeep-shine" d="M-44 -29 L44 -28.4"/>
+        <path class="jeep-trim" d="M-41 -44.5 L-40.4 -46.5 Q-39.8 -47.8 -38 -47.8 L17 -47.8 Q19.8 -47.8 21.8 -45.8 L22.6 -44.5 Z M-40 -44.5 L22.6 -44.5 L30 -33 L-41.8 -33 Z"/>
+        <path class="jeep-rails" d="M-36 -49 L14 -49"/>
+        <path class="jeep-glass" d="<%= windows %>"/>
+        <g clip-path="url(#jeep-windows)">
+          <% family.each do |person| %>
+            <% x, y, r = person[:head] %>
+            <% if person[:seat] %>
+              <path class="jeep-seat" d="M<%= x - 4.7 %> -33.5 L<%= x - 4.7 %> -41 Q<%= x - 4.7 %> -43 <%= x - 2.7 %> -43 L<%= x + 2.3 %> -43 Q<%= x + 3.8 %> -43 <%= x + 3.8 %> -41.5 L<%= x + 3.8 %> -33.5 Z"/>
+            <% end %>
+            <ellipse cx="<%= x - 0.4 %>" cy="<%= y + r * 2.1 %>" rx="<%= r * 1.5 %>" ry="<%= r * 1.15 %>" fill="<%= person[:top] %>"/>
+            <% if person[:long] %>
+              <path fill="<%= person[:hair] %>" d="<%= format("M%.2f %.2f Q%.2f %.2f %.2f %.2f L%.2f %.2f Z", x - r * 1.05, y - r * 0.2, x - r * 1.5, y + r * 1.5, x - r * 0.5, y + r * 2.1, x - r * 0.05, y + r * 0.9) %>"/>
+            <% end %>
+            <circle cx="<%= x %>" cy="<%= y %>" r="<%= r %>" fill="<%= person[:skin] %>"/>
+            <path fill="<%= person[:hair] %>" d="<%= format("M%.2f %.2f A%.2f %.2f 0 0 1 %.2f %.2f Q%.2f %.2f %.2f %.2f Z", x - r * 0.97, y + r * 0.3, r * 1.04, r * 1.04, x + r * 0.78, y - r * 0.68, x - r * 0.1, y - r * 0.45, x - r * 0.4, y + r * 0.15) %>"/>
+            <circle class="jeep-eye" cx="<%= x + r * 0.72 %>" cy="<%= y - r * 0.08 %>" r="<%= r * 0.15 %>"/>
+            <% if person[:glasses] %>
+              <circle class="jeep-glasses" cx="<%= x + r * 0.62 %>" cy="<%= y - r * 0.06 %>" r="<%= r * 0.38 %>"/>
+              <path class="jeep-glasses" d="M<%= x + r * 0.24 %> <%= y - r * 0.1 %> L<%= x - r * 0.75 %> <%= y - r * 0.18 %>"/>
+            <% end %>
+          <% end %>
+          <path class="jeep-glare" d="M-30 -33 L-22 -44 L-17 -44 L-25 -33 Z M8 -33 L16 -44 L20 -44 L12 -33 Z"/>
+        </g>
+        <path class="jeep-lines" d="M1.5 -33 L1.5 -14 M-21 -33 L-21 -15 M-3 -30 L1 -30 M18 -30 L22 -30"/>
+        <path class="jeep-arches" d="M-43 -10 A12 12 0 0 1 -19 -10 M19 -10 A12 12 0 0 1 43 -10"/>
+        <path class="jeep-trim" d="M-20 -13 L20 -13 L20 -10 L-20 -10 Z M-51 -17 L-47 -17 L-47 -10.5 L-50 -10.5 Q-51 -10.5 -51 -12 Z M47 -17 L52 -17 L52 -12 Q52 -10.5 50.5 -10.5 L47 -10.5 Z M27 -34 L31 -35.2 L31.6 -32 L27.4 -32 Z"/>
+        <rect class="jeep-taillight" x="-50.8" y="-28.5" width="1.8" height="5.5"/>
+        <circle class="jeep-headlight" cx="48.3" cy="-23.5" r="2.4"/>
+      </g>
+    </g>
+  </svg>
+  <button type="button" class="guest-send" data-action="jeep#send"><%= t(".send") %></button>
+</div>
