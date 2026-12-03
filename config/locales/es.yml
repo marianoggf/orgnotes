@@ -234,9 +234,7 @@ es:
       warning: Es una prueba. Claude arma un video corto con lo que dice la tarjeta, con una voz que lo cuenta y música. Puede salir con errores.
       instructions_label: Instrucciones (opcional)
       instructions_placeholder: Por ejemplo, contalo en tres escenas o enfocalo en las fechas
-      remaining:
-        one: Te queda 1 video de %{of} este mes.
-        other: Te quedan %{count} videos de %{of} este mes.
+      left: "%{count} de %{of} este mes"
       none_left: Ya hiciste los %{of} videos de este mes. El mes que viene podés hacer más.
       cancel: Cancelar
       make: Hacer el video

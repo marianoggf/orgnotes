@@ -60,7 +60,7 @@
   <% end %>
   <%= render "versions", topic: @topic if @topic.versions.many? %>
   <%= render "delete", topic: @topic %>
-  <%= render layout: "shared/modal", locals: { id: "animation-modal", title: t("topics.animations.title"), style: "width: min(720px, 100vw - 32px)" } do %>
+  <%= render layout: "shared/modal", locals: { id: "animation-modal", title: safe_join([ t("topics.animations.title"), tag.span(t("topics.animations.beta"), class: "beta-badge") ], " "), style: "width: min(720px, 100vw - 32px)" } do %>
     <%= turbo_stream_from Current.user, @topic, :animation %>
     <%= render "topics/animations/body", topic: @topic, animation: Topic::Animation.current(@topic, Current.user),
       remaining: Topic::Animation.remaining_for(Current.user) %>

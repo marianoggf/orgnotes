@@ -31,16 +31,22 @@
     </div>
   <% else %>
     <div class="modal-body">
-      <p class="animation-beta"><span class="beta-badge"><%= t("topics.animations.beta") %></span><%= t("topics.animations.warning") %></p>
+      <p class="animation-warning"><%= t("topics.animations.warning") %></p>
       <% if animation&.failed? %>
         <p class="animation-failed" role="alert"><%= t("topics.animations.failed.#{animation.failure}") %></p>
       <% end %>
       <% if remaining.positive? %>
         <%= form_with url: topic_animations_path(topic), id: "animation-ask" do |form| %>
-          <%= form.label :instructions, t("topics.animations.instructions_label"), for: "animation-instructions" %>
+          <div class="animation-ask-head">
+            <%= form.label :instructions, t("topics.animations.instructions_label"), for: "animation-instructions" %>
+            <%# What's left this month: a dot for each video of the month, filled while it can still be asked for. %>
+            <span class="animation-left">
+              <span class="animation-dots" aria-hidden="true"><% Topic::Animation::PER_MONTH.times do |index| %><i class="<%= "used" if index >= remaining %>"></i><% end %></span>
+              <%= t("topics.animations.left", count: remaining, of: Topic::Animation::PER_MONTH) %>
+            </span>
+          </div>
           <%= form.text_area :instructions, id: "animation-instructions", rows: 3, placeholder: t("topics.animations.instructions_placeholder") %>
         <% end %>
-        <p class="animation-note"><%= t("topics.animations.remaining", count: remaining, of: Topic::Animation::PER_MONTH) %></p>
       <% else %>
         <p class="animation-note"><%= t("topics.animations.none_left", of: Topic::Animation::PER_MONTH) %></p>
       <% end %>

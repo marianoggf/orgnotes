@@ -2854,8 +2854,16 @@ svg.claude-row-icon { padding: 0; border-radius: 8px; box-shadow: 0 1px 3px rgba
   display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: .04em;
   color: #fff; background: var(--ai-mix);
 }
-.animation-beta { display: flex; align-items: baseline; gap: 10px; margin: 0 0 16px; }
-.animation-beta .beta-badge { flex: none; }
+/* The modal's Beta tag sits by its title, and what's left this month is dots by the field's label ("Beta in the
+   title" and "Dots", picked from 10 proposals each). */
+.modal-title .beta-badge { margin-left: 6px; font-size: 10px; vertical-align: 3px; }
+.modal-body .animation-warning { margin-bottom: 20px; font-size: 14px; }
+.animation-ask-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+#animation-body .animation-ask-head label { margin: 0; }
+.animation-left { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.animation-dots { display: inline-flex; gap: 4px; }
+.animation-dots i { width: 8px; height: 8px; border-radius: 999px; background: var(--ai-mix); }
+.animation-dots i.used { background: var(--line); }
 #animation-body label { display: block; margin: 0 0 6px; font-size: 14px; font-weight: 500; }
 #animation-body textarea {
   width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; font: inherit; resize: vertical;

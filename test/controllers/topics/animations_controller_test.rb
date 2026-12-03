@@ -17,7 +17,7 @@ class Topics::AnimationsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "button.show-video .beta-badge", "Beta"
     assert_select "#animation-modal #animation-body textarea[name=instructions]"
-    assert_select "#animation-body .animation-note", "Te quedan 5 videos de 5 este mes."
+    assert_select "#animation-body .animation-left", "5 de 5 este mes"
   end
 
   test "asking for a video makes it away from the request, and the modal waits for it" do
