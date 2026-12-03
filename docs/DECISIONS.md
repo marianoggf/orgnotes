@@ -2375,9 +2375,11 @@ exists in development, so the PIN (77) only got in the way there.
   so a folder with an accent reads wrong on Windows. Files go in as they are, since pictures and videos are
   compressed already. The whole zip is built in memory before it is sent, which is fine at today's 70 MB and would
   need streaming if the videos grow a lot.
-- **The modal's design** is waiting for the owner to pick one of 10 proposals
-  (`~/general/export-modal-alternatives`); until then it is the plainest: the sentence in bold, the paragraph about
-  the CSV, and the checkbox in a box with the note about its weight.
+- **The modal's design** was picked from 10 proposals (`~/general/export-modal-alternatives`, "?o=1"): the sentence
+  "La información es de todos, y te la podés llevar cuando quieras." first, in bold; then the paragraph about the
+  CSV; then the checkbox in a bordered box, with the note about its weight under its label, which turns pale blue
+  when ticked. Left in the exploration: the sentence as a headline or as the modal's title, a preview of the file,
+  a switch, the checkbox in the footer, a button that names the file, and weight tags.
 
 ## Standing rules that came out of all this
 
