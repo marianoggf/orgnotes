@@ -788,7 +788,7 @@ into the card. Now it does:
 - **Every 10 seconds** while the form is open, when the page is hidden, and before leaving by "← Company", the draft
   goes into its card. The draft stays, to go on editing. Empty lines and blocks stay out of the card but stay in the
   draft, so a part just added isn't taken away while it's being filled. The first save of a new card makes it, last
-  in its company. A draft with nothing in it leaves the card as it was.
+  in its company (first since decision 101). A draft with nothing in it leaves the card as it was.
 - **Three dots** in place of the blue floppy disk, a white circle opening a menu like the avatar's: "Ver completo"
   (with an eye) saves one last time, the draft goes, and the card's page opens, a new card's too; "Eliminar tarjeta"
   (in red, with a bin) asks first in the modal, then the card goes with its draft and its versions. First it was a
@@ -2719,7 +2719,27 @@ and on a phone. What was picked where the ticket left a choice:
   voice can also be read, so the screen needn't repeat it, and to prefer showing what adds to it or sums it up: a
   leaning, not a rule, and nothing checks it (`Script#errors` doesn't compare the two).
 
-## 101. A development panel sends the landscape's animations at once and picks the sky's part of the day
+## 101. A new card goes first in its company's list
+
+> "Cuando se crea una tarjeta. Se pone primera en la lista en el index"
+
+- **A new card is first, and the others move down one**, whether it was made in the form (its first save, decision
+  35) or by the connector. It was last: the newest is the one most likely looked for next, and at the end of a long
+  list it was out of sight. Moving the others down is a reorder, not an edit, so their "Actualizada" stays.
+- **A company brought in from the data folder keeps the order it comes in**, as it did.
+
+## 102. A draft shows in the list by its tile: dashed, with a pencil
+
+> "para indicar cuales son los borradores acá en el index de las tarjetas". Of 10 proposals on the real list, "9 con 3".
+
+- **The tile of a draft is white with a dashed border** in its kind's colour (proposal 3), like a card not yet filled
+  in, and **a small pencil in a soft-blue circle sits on its corner** (proposal 9). Its "Borrador" after the kind
+  stays, now in that blue, the one of Publicar, instead of the grey of decision 54, which read as part of the line.
+- The others were a dashed or blue pill for the word, the row faded, tinted, striped or outlined, "Solo vos la ves"
+  with an eye crossed out, and "Borrador" in the date's place.
+- Only the list's rows: the card's page and the form keep "· Borrador" after the time as it was.
+
+## 103. A development panel sends the landscape's animations at once and picks the sky's part of the day
 
 > "Agregar esto en modo desarrollo [los botones para mandar el planeador, la Jeep y la Strada], entre otras cosas de
 > este estilo, como cambiar entre themes (mañana, día, tarde y noche)" (MAR-78). "Que solo se aplique para el modo de
@@ -2740,12 +2760,12 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
   sky rather than the greeting's three. Kept in the session until "Ahora" brings the clock back. The page loads
   anew, since the landscape is permanent.
 - **The welcome (56)**: "Ver la intro del sol" opens it again, so the sun's intro plays on the home page, and "Ver
-  la de Mauricio" plays it with his lines (102), until it's opened again the other way.
+  la de Mauricio" plays it with his lines (104), until it's opened again the other way.
 - **Left out for now**: "reducir movimiento" (the browser's own setting, emulated from Chrome's DevTools), locking
   with the PIN, seeing the app as another user, a sample toast.
 - Not in the FAQ, as 69 and 87.
 
-## 102. The sun's last bubble asks for an answer, says its line back, and the shadow stays until it's home
+## 104. The sun's last bubble asks for an answer, says its line back, and the shadow stays until it's home
 
 > "Que no se saque el overlay hasta que termine la animación. [...] que esto tenga un highlight sutil. Además, sacá
 > la x pero agregá dos opciones al usuario (cómo en el paso anterior)", with what the sun answers to each, and more
@@ -2766,14 +2786,14 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
 - **"Ok": a hug.** Its pointing arms go, its eyes close happy (two arches, ^^), two arms open wide from its sides
   and close round in front of it, it squeezes itself twice and three small hearts rise.
 - **"Tomatelas": it puts one hand away and raises the other with its middle finger up**, shaking it a little,
-  while it says everything and leaves, and puts it away as it's nearly home. Only Mauricio has it since 103.
+  while it says everything and leaves, and puts it away as it's nearly home. Only Mauricio has it since 105.
 - **To Mauricio** (`ApplicationHelper#welcome_hunter?`, the hunter of 69), the second gets "Anda a tomar la
   chechona!", then "Rubio cara de pichula granosa"; on the way back, the bubble going with the sun, "Prófugo del
   ácido fólico"; and once home, "Si te veo en la calle, te volvés silla de ruedas." Then the usual sun takes over.
-  Only on his pages, and on the development panel's when played as his (101).
+  Only on his pages, and on the development panel's when played as his (103).
 - The lines are the owner's own, written as he wrote them. A secret, as 69: not in the FAQ.
 
-## 103. The sun's question has a kind way out, and the rude one is only Mauricio's
+## 105. The sun's question has a kind way out, and the rude one is only Mauricio's
 
 > "Quitá la x [...] que [Dale, vamos a verlo] tenga signos de exclamación. Que haga una opción nueva que sea:
 > Gracias! Pero quizá luego. [...] Solo para mauricio: que estén las otras 2 opciones que tienen todos más [No se me
@@ -2782,10 +2802,10 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
 - **No × on the sun's question.** Everyone answers from bubbles of their own: "¡Dale, vamos a verlo!", which goes to
   the frequent questions as before, and **"Gracias! Pero quizá luego."**, which closes it for good as the × did.
 - **"Quizá luego" is the kind path**: the sun says "No hay problema!", goes to your avatar and unfolds your menu as
-  in 102, and points with "Cuando tengas dudas sobre la app, hacé click acá." The only answer there is "Ok, entendido.
+  in 104, and points with "Cuando tengas dudas sobre la app, hacé click acá." The only answer there is "Ok, entendido.
   Muchas gracias!", with its hug.
 - **Mauricio also has "No se me cantan las pelotas"**, the path as it was: "¿Sos medio cabeza de termo, ah?", the
-  "Salame" pointing, and both "Ok, entendido" and "Tomatelas, sol. Gil" with his lines and the finger (102). Everyone
+  "Salame" pointing, and both "Ok, entendido" and "Tomatelas, sol. Gil" with his lines and the finger (104). Everyone
   else never sees those words.
 - The page carries both paths' words; the controller marks the one it's on (`data-path`), and only that one shows.
   Without JavaScript it's the question alone, and each answer closes it.
@@ -2795,7 +2815,7 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
   "¡Tomatelas! 🖕 Sol puto, sol tonto." and "¡Anda a tomar la chechona!". The quotes above keep the words as first
   asked for.
 
-## 104. The sun's question is a hello, Mauricio's is a jab after a thought, and its bubbles never close the menu
+## 106. The sun's question is a hello, Mauricio's is a jab after a thought, and its bubbles never close the menu
 
 > "Solo para Mauricio: [...] cuando termina y la endereza que diga pero como con nube de pensamiento: 'Mamita! Qué
 > cara de pelotudo.'" "bug: En algunos casos, el contextual menu desaparece".
@@ -2807,14 +2827,14 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
   quizás algo entiendas 😃".
 - **Before it, a thought for Mauricio**: once the sun has tilted its head and straightened it, "¡Mamita! ¡Qué cara de
   pelotudo!" in a thought cloud (rounder, in italics, joined to the sun by two little puffs), for 3 seconds, then the
-  question. Changed by 107: the cloud is at the sun's left, and it stays beside the question a while before fading.
+  question. Changed by 109: the cloud is at the sun's left, and it stays beside the question a while before fading.
 - **Punctuation and accents, as the owner asked**: "ingresás", "que la tecnología" (it was "qué tecnología"), "¡Andá
-  a tomar la chechona!" and "¡Tomátelas! 🖕", besides the ¡ and ¿ of 103.
+  a tomar la chechona!" and "¡Tomátelas! 🖕", besides the ¡ and ¿ of 105.
 - **The bug**: a click on the sun's bubbles while it holds your menu open (its pointing, its answers, the text of any
   of them) reached the page, and the menu took it as a click outside it and closed. Those bubbles keep their clicks
   now. The question's own bubble doesn't, since Turbo needs the click on "¡Dale, vamos a verlo!".
 
-## 105. On Mauricio's path the sun points harder, and he thanks it his own way
+## 107. On Mauricio's path the sun points harder, and he thanks it his own way
 
 > "Para mauricio: 'Cuando se te llene el culo de preguntas 🙄 , hacé click acá en “Preguntas frecuentes”...
 > Boludito 🤣'. En vez de: [Ok, entendido. ¡Muchas gracias! ❤️] [...] 'Ok, dale 🙂 Muchas gracias por el aviso'".
@@ -2825,7 +2845,7 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
   ¡Ojalá la app les sea útil!" back; "¡Tomátelas!" stays beside it.
 - On his kind path ("Quizá luego") his thanks stay everyone's, "Ok, entendido. ¡Muchas gracias! ❤️".
 
-## 106. Every answer folds the menu away, and Mauricio's insults come with both hands
+## 108. Every answer folds the menu away, and Mauricio's insults come with both hands
 
 > "Al hacer click en cualquier opción, sea quien sea, el contextual menu se tiene que ir, con el mismo efecto con el
 > que aparece, pero invertido." "Para Mauricio: al hacer click en ¡Tomátelas! que cada insulto dure más tiempo, no
@@ -2836,9 +2856,9 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
   unfolded it, backwards: up and to the right into the avatar's corner in 1.4 seconds, then the menu closes.
 - **Mauricio's insults last 3.6 seconds each** instead of 2.8.
 - **With the second one, the hand it had put away comes back out**, raised beside the other, its middle finger up
-  too, shaking a little out of step. Changed by 108: it's a new arm out of the sun's left side instead. Both go away together as it nears home.
+  too, shaking a little out of step. Changed by 110: it's a new arm out of the sun's left side instead. Both go away together as it nears home.
 
-## 107. Mauricio's thought floats at the sun's left and lingers beside the question
+## 109. Mauricio's thought floats at the sun's left and lingers beside the question
 
 > "Que el 'Mamita [...]' aparezca en el costado izquierdo. Y que se demore más en irse. Pero que eso no frene al resto
 > de la animación. Qué por unos instantes, ese y [la pregunta] esten al mismo tiempo y lo de 'Mamita' desaparezca
@@ -2849,16 +2869,16 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
 - **The question comes when it did**, 3 seconds after the thought; the thought stays 1.8 seconds more beside it, then
   fades out over 0.9 seconds. Nothing else waits for it.
 
-## 108. Mauricio gets one middle finger each side, and his question breathes
+## 110. Mauricio gets one middle finger each side, and his question breathes
 
 > "Que el segundo fuk u aparezca del lado izquierdo, así queda una mano en un lado y otra en la otra." "Da un br más
 > así los párrafos quedan más separados."
 
 - **The second middle finger comes out of the sun's left side**, mirroring the first, instead of the hand it had put
-  away coming back on the right. Both go away together as it nears home, as in 106.
+  away coming back on the right. Both go away together as it nears home, as in 108.
 - **Mauricio's question has a blank line between its two paragraphs.**
 
-## 109. The sight stays off the list, and on the home page the sun curses the shot
+## 111. The sight stays off the list, and on the home page the sun curses the shot
 
 > "Que el crosshair para matar al cóndor no se ponga sobre el menú. Que cuando se mate al cóndor, en vez del toaster
 > de ahora, que el sol diga: 'Pero qué pedazo de hijo de puta!'"
@@ -2871,7 +2891,7 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
 - **On other pages, where there is no sun, the toast stays** as 69 has it (the owner's pick of four options).
 - While the welcome is on, the sun is the welcome's character, so the toast shows then too.
 
-## 110. At night the home page's question is white
+## 112. At night the home page's question is white
 
 > "De noche, el '¿Dónde arrancamos hoy?' y sus variaciones deberían ser blancas, para el contraste."
 

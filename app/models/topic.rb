@@ -36,7 +36,7 @@ class Topic < ApplicationRecord
   # The cards `user` sees: the published ones and their own unpublished ones, none of them deleted.
   scope :visible_to, ->(user) { not_deleted.and(where(published: true).or(where(creator: user))) }
 
-  before_create :place_last, unless: -> { draft? || position? }
+  before_create :place_first, unless: -> { draft? || position? }
 
   # The draft to edit this topic in: the copy left from before, if any, or a new copy of it.
   def edit_draft
@@ -97,7 +97,7 @@ class Topic < ApplicationRecord
   end
 
   # Saves a draft into its card, and it stays a draft to go on editing. Empty lines and blocks stay out of the card.
-  # The first save of a new draft makes its card, last in its organization, unpublished and the draft's creator's as
+  # The first save of a new draft makes its card, first in its organization, unpublished and the draft's creator's as
   # the draft is. A draft with nothing in it leaves the
   # card as it was. A save that changes the card keeps it as a version, after the one from before editing, and drops
   # the versions undone. Returns the card, or nil when there's none yet.

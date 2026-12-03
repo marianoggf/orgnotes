@@ -998,7 +998,7 @@ es:
             <p>Una tarjeta nueva arranca como <b>Borrador</b>. Se guarda sola mientras escribís, con su
             <span class="faq-btn">%{undo}Deshacer</span> y su historial como cualquier otra, pero nadie más la ve: ni en
             la lista de la empresa, ni en el buscador, ni en lo que responde el asistente. Vos sí la ves en la lista,
-            con un “Borrador” gris al lado.</p>
+            con un lapicito en su ícono y un “Borrador” azul al lado.</p>
             <ol class="faq-steps">
             <li>Mientras la escribís, arriba a la derecha dice <b>Guardada 16:24 · Borrador</b>.</li>
             <li>Cuando esté lista, tocá <span class="faq-btn">Publicar</span> ahí mismo, o en la tarjeta. El
