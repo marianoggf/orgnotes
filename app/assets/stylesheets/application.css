@@ -179,6 +179,13 @@ body:has(.landscape[data-sky="night"]) .greeting:not(.faq-sky *) { color: #eef1f
 .sun-buddy-glasses { fill: #2b2b33; stroke: #2b2b33; stroke-width: 3; stroke-linecap: round;
   transform-box: fill-box; transform-origin: center; transition: transform 1.4s ease-in-out, opacity 1.4s ease-in-out; }
 .is-unglassed .sun-buddy-glasses { transform: translate(40px, -60px) rotate(25deg); opacity: 0; }
+/* The way up takes half as long as the way back (decision 113): until it sets off for your menu, each move is quicker. */
+[data-controller~="welcome"]:not(.is-away, .is-returning) :is(.sun-buddy-body, .sun-buddy-face) { transition-duration: .95s; }
+[data-controller~="welcome"]:not(.is-away, .is-returning) .sun-buddy-features { transition-duration: 1.3s; }
+[data-controller~="welcome"]:not(.is-away, .is-returning) .sun-buddy-glasses { transition-duration: .7s; }
+[data-controller~="welcome"]:not(.is-away, .is-returning) .sun-buddy-smile { transition-duration: 1.4s; }
+[data-controller~="welcome"]:not(.is-away, .is-returning) .sun-buddy-look { transition-duration: .6s; }
+[data-controller~="welcome"].is-tilted:not(.is-away, .is-returning) .sun-buddy-look { transition-duration: .45s; }
 .sun-buddy-arms {
   fill: #ecb862; stroke: #ecb862; stroke-width: 6; stroke-linecap: round; opacity: 0;
   transform-box: fill-box; transform-origin: left center; transform: scaleX(0); transition: transform 1s ease-out, opacity .3s;

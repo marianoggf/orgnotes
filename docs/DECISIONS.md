@@ -1212,7 +1212,8 @@ The initials are part of how the circle looks, like its colour, so they're chang
 Changed by 102: the shadow stays until the sun is home, and the pointing bubble has two answers instead of its ×.
 Changed by 103: the question has no ×, and its answers are "¡Dale, vamos a verlo!" and "Gracias! Pero quizá luego.";
 "No se me cantan las pelotas", the tease and the "Salame" are only Mauricio's now. Changed by 104: the question's
-words are new, one for everyone and one for Mauricio, who first gets a thought.
+words are new, one for everyone and one for Mauricio, who first gets a thought. Changed by 113: the way up, to the
+question, takes half as long.
 
 > "Banner de bienvenida con acceso a FAQ" (MAR-37), "En el home. Que sea bonito, sobre todo en el contexto de la
 > página", then the sun: "Cómo saliendo de las montañas con gafas de sol…"
@@ -2791,7 +2792,7 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
   while it says everything and leaves, and puts it away as it's nearly home. Only Mauricio has it since 105.
 - **To Mauricio** (`ApplicationHelper#welcome_hunter?`, the hunter of 69), the second gets "Anda a tomar la
   chechona!", then "Rubio cara de pichula granosa"; on the way back, the bubble going with the sun, "Prófugo del
-  ácido fólico"; and once home, "Si te veo en la calle, te volvés silla de ruedas." Then the usual sun takes over.
+  ácido fólico"; and once home, "Si te veo en la calle, te volvés en silla de rueda." Then the usual sun takes over.
   Only on his pages, and on the development panel's when played as his (103).
 - The lines are the owner's own, written as he wrote them. A secret, as 69: not in the FAQ.
 
@@ -2899,6 +2900,22 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
 
 - Over the night sky the question over the list is white, with the greeting's soft shadow, like the app's name and
   the greeting already were.
+
+## 113. The sun's way up to the question takes half as long
+
+> "Que la parte de movimientos del sol sean más cortas/rápidas así no tan aburrida." (MAR-84)
+
+- **Every step of the welcome's start, and every move in it, takes half as long**: the sun turns round after 0.6
+  seconds instead of 1.2, rises, takes the glasses off, tilts and straightens, and asks at 5.8 seconds instead of
+  11.6; it smiles 1.5 seconds after asking instead of 3. Nothing is taken out, so it's the same character, only
+  brisker. While it lasts the page is dimmed and nothing but the bubbles can be clicked, so each second less is a
+  second less stuck.
+- **The start still shows at once**: the shadow, the light and the pulses (MAR-61) begin from the first moment, as
+  before.
+- **Mauricio's thought keeps its time** (3 seconds before his question, decision 109): it's there to be read, not a
+  move.
+- **What comes after "Quizá luego" stays as it was**: the tease, the trip to your avatar, the pointing and
+  the way back.
 
 ## Standing rules that came out of all this
 

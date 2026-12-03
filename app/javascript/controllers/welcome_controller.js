@@ -37,15 +37,17 @@ export default class extends Controller {
       return
     }
     this.show("none")
+    // Brisk, so it doesn't bore: the question comes at under 6 seconds (decision 113).
     this.play([
-      [ 1200, () => this.add("is-turned") ],
-      [ 3300, () => this.add("is-up") ],
-      [ 2400, () => this.add("is-unglassed") ],
-      [ 1800, () => this.add("is-tilted") ],
-      [ 1600, () => this.remove("is-tilted") ],
-      // Once it has sized the hunter up, it thinks something of him first (decision 104).
-      ...(this.hasThinkTarget ? [ [ 700, () => this.think() ], [ 3000, () => this.show("ask") ] ] : [ [ 1300, () => this.show("ask") ] ]),
-      [ 3000, () => this.add("is-smiling") ]
+      [ 600, () => this.add("is-turned") ],
+      [ 1650, () => this.add("is-up") ],
+      [ 1200, () => this.add("is-unglassed") ],
+      [ 900, () => this.add("is-tilted") ],
+      [ 800, () => this.remove("is-tilted") ],
+      // Once it has sized the hunter up, it thinks something of him first (decision 104), for as long as it takes to
+      // read.
+      ...(this.hasThinkTarget ? [ [ 700, () => this.think() ], [ 3000, () => this.show("ask") ] ] : [ [ 650, () => this.show("ask") ] ]),
+      [ 1500, () => this.add("is-smiling") ]
     ])
   }
 
