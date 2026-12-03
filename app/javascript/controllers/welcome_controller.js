@@ -4,10 +4,11 @@ import { Controller } from "@hotwired/stimulus"
 // The sun starts as the usual one, seen from behind; it turns round (sunglasses on), rises and grows, takes the
 // glasses off, tilts its head looking at you, straightens up and asks, and a while later smiles. From the first moment
 // until the usual sun is back, the page is dimmed under a light on the sun, so it never looks stuck.
-// The ×: the welcome is saved as closed, the sun teases, goes to your avatar in front of the mountains, presses it,
-// unfolds the menu with its hands and points at the frequent questions, which glow a little but can't be clicked.
-// Half a second later two answers of yours come out (decision 98). "Ok": it hugs you, eyes closed happy. "Tomatelas":
-// it puts its hands away, or, to the hunter, raises its middle finger until it's nearly home. It says its lines back,
+// "Quizá luego" (or the hunter's "No se me cantan", decision 99): the welcome is saved as closed, the sun says it's
+// fine (or teases), goes to your avatar in front of the mountains, presses it, unfolds the menu with its hands and
+// points at the frequent questions, which glow a little but can't be clicked. Half a second later your answers come
+// out (decision 98). "Ok": it hugs you, eyes closed happy. The hunter's "Tomatelas": it puts one hand away and raises
+// its middle finger with the other until it's nearly home. It says its lines back,
 // under it, then goes back the way it came, in front of the mountains, saying the hunter's last two on the way and
 // once home; then the usual sun takes over. Until then a shield over the page leaves only the bubbles to click.
 export default class extends Controller {
@@ -49,9 +50,11 @@ export default class extends Controller {
     window.removeEventListener("keydown", this.holdEscape, true)
   }
 
-  // The first ×: saved in the background, and the sun goes on by itself.
+  // "Quizá luego", or the hunter's "No se me cantan": saved in the background, and the sun goes on by itself, on that
+  // answer's path (decision 99).
   close(event) {
     event.preventDefault()
+    this.element.dataset.path = event.params.path
     const form = event.target
     fetch(form.action, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } })
     this.show("tease")

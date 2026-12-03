@@ -1209,6 +1209,8 @@ The initials are part of how the circle looks, like its colour, so they're chang
 ## 56. A welcome on the home page: the sun brings the frequent questions
 
 Changed by 98: the shadow stays until the sun is home, and the pointing bubble has two answers instead of its ×.
+Changed by 99: the question has no ×, and its answers are "¡Dale, vamos a verlo!" and "Gracias! Pero quizá luego.";
+"No se me cantan las pelotas", the tease and the "Salame" are only Mauricio's now.
 
 > "Banner de bienvenida con acceso a FAQ" (MAR-37), "En el home. Que sea bonito, sobre todo en el contexto de la
 > página", then the sun: "Cómo saliendo de las montañas con gafas de sol…"
@@ -2648,13 +2650,30 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
   útil!" to the first, "Anda a tomar la chechona!" to the second.
 - **"Ok": a hug.** Its pointing arms go, its eyes close happy (two arches, ^^), two arms open wide from its sides
   and close round in front of it, it squeezes itself twice and three small hearts rise.
-- **"Tomatelas": it puts its hands away.** To Mauricio it puts one away and raises the other with its middle finger
-  up, shaking it a little, while it says everything and leaves, and puts it away as it's nearly home.
+- **"Tomatelas": it puts one hand away and raises the other with its middle finger up**, shaking it a little,
+  while it says everything and leaves, and puts it away as it's nearly home. Only Mauricio has it since 99.
 - **To Mauricio** (`ApplicationHelper#welcome_hunter?`, the hunter of 69), the second gets "Anda a tomar la
   chechona!", then "Rubio cara de pichula granosa"; on the way back, the bubble going with the sun, "Prófugo del
   ácido fólico"; and once home, "Si te veo en la calle, te volvés silla de ruedas." Then the usual sun takes over.
   Only on his pages, and on the development panel's when played as his (97).
 - The lines are the owner's own, written as he wrote them. A secret, as 69: not in the FAQ.
+
+## 99. The sun's question has a kind way out, and the rude one is only Mauricio's
+
+> "Quitá la x [...] que [Dale, vamos a verlo] tenga signos de exclamación. Que haga una opción nueva que sea:
+> Gracias! Pero quizá luego. [...] Solo para mauricio: que estén las otras 2 opciones que tienen todos más [No se me
+> cantan las pelotas]".
+
+- **No × on the sun's question.** Everyone answers from bubbles of their own: "¡Dale, vamos a verlo!", which goes to
+  the frequent questions as before, and **"Gracias! Pero quizá luego."**, which closes it for good as the × did.
+- **"Quizá luego" is the kind path**: the sun says "No hay problema!", goes to your avatar and unfolds your menu as
+  in 98, and points with "Cuando tengas dudas sobre la app, hacé click acá." The only answer there is "Ok, entendido.
+  Muchas gracias!", with its hug.
+- **Mauricio also has "No se me cantan las pelotas"**, the path as it was: "¿Sos medio cabeza de termo, ah?", the
+  "Salame" pointing, and both "Ok, entendido" and "Tomatelas, sol. Gil" with his lines and the finger (98). Everyone
+  else never sees those words.
+- The page carries both paths' words; the controller marks the one it's on (`data-path`), and only that one shows.
+  Without JavaScript it's the question alone, and each answer closes it.
 
 ## Standing rules that came out of all this
 
