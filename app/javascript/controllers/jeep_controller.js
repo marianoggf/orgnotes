@@ -11,13 +11,14 @@ const DRAW = 3, DRIVE = 32, FADE = 2.5, SCALE = 1.15, WHEEL = 9
 
 export default class extends Controller {
   static targets = [ "layer", "trace", "road", "car", "body", "wheel" ]
+  static values = { onItsOwn: Boolean }
 
   connect() {
     this.trip = this.element.jeepTrip ||= { due: null, started: null }
     if (this.still) return
 
     if (this.trip.started) this.drive()
-    else this.schedule(this.trip.due && this.trip.due - Date.now())
+    else if (this.onItsOwnValue) this.schedule(this.trip.due && this.trip.due - Date.now())
   }
 
   disconnect() {
@@ -25,7 +26,7 @@ export default class extends Controller {
     cancelAnimationFrame(this.frame)
   }
 
-  // The button, there only for now, sends it at once.
+  // The button, there only for the trier and only for now, sends it at once; it's the only way his comes.
   send() {
     if (this.still || this.trip.started) return
 
@@ -84,6 +85,6 @@ export default class extends Controller {
     this.trip.started = null
     this.layerTarget.classList.remove("is-driving")
     this.layerTarget.style.opacity = ""
-    this.schedule()
+    if (this.onItsOwnValue) this.schedule()
   }
 }

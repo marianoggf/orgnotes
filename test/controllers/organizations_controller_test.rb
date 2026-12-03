@@ -92,7 +92,7 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "only Mauricio gets the glider, and only Natalia the road with the Jeep and the family in it" do
-    sign_in_as users(:mariano)
+    sign_in_as users(:ana)
     get root_url
 
     assert_select "#glider", false
@@ -103,8 +103,9 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "#glider[data-turbo-permanent][data-controller=glider]" do
       assert_select ".glider-sky[aria-hidden=true] svg.glider[data-glider-target=plane]"
-      assert_select "button.guest-send[data-action='glider#send']", "Mandar el planeador"
     end
+    assert_select "#glider[data-glider-on-its-own-value=true]"
+    assert_select ".guest-send", false
     assert_select "#jeep", false
 
     sign_in_as User.create!(email: "nataliagonzalezferrari@gmail.com", name: "Natalia", pin: "7391")
@@ -115,9 +116,18 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
       assert_select ".jeep [clip-path] .jeep-eye", 5
       assert_select ".jeep [clip-path] circle.jeep-glasses", 1
       assert_select ".jeep [clip-path] .jeep-seat", 1
-      assert_select "button.guest-send[data-action='jeep#send']", "Mandar la Jeep"
     end
+    assert_select "#jeep[data-jeep-on-its-own-value=true]"
+    assert_select ".guest-send", false
     assert_select "#glider", false
+  end
+
+  test "Mariano gets both to try them out, sent only from their buttons" do
+    sign_in_as users(:mariano)
+    get root_url
+
+    assert_select "#glider[data-glider-on-its-own-value=false] button.guest-send[data-action='glider#send']", "Mandar el planeador"
+    assert_select "#jeep[data-jeep-on-its-own-value=false] button.guest-send[data-action='jeep#send']", "Mandar la Jeep"
   end
 
   test "the sky follows the sun in Mendoza: dawn, day, dusk" do

@@ -12,6 +12,7 @@ const SPEED = 38, SINK = 6, LIFT = 75, REACH = 180, CEILING = 24, WISP_EVERY = 1
 
 export default class extends Controller {
   static targets = [ "sky", "plane" ]
+  static values = { onItsOwn: Boolean }
 
   connect() {
     this.flight = this.element.gliderFlight ||= { due: null, x: null }
@@ -23,7 +24,7 @@ export default class extends Controller {
     document.documentElement.addEventListener("pointerleave", this.leave)
 
     if (this.flight.x !== null) this.glide()
-    else this.schedule(this.flight.due && this.flight.due - Date.now())
+    else if (this.onItsOwnValue) this.schedule(this.flight.due && this.flight.due - Date.now())
   }
 
   disconnect() {
@@ -33,7 +34,7 @@ export default class extends Controller {
     document.documentElement.removeEventListener("pointerleave", this.leave)
   }
 
-  // The button, there only for now, sends it at once.
+  // The button, there only for the trier and only for now, sends it at once; it's the only way his comes.
   send() {
     if (this.still || this.flight.x !== null) return
 
@@ -91,7 +92,7 @@ export default class extends Controller {
   land() {
     this.flight.x = null
     this.skyTarget.classList.remove("is-flying")
-    this.schedule()
+    if (this.onItsOwnValue) this.schedule()
   }
 
   // How much the thermal lifts it: nothing beyond REACH px from the pointer, more the closer it is.

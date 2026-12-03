@@ -2281,8 +2281,9 @@ The look was picked from 10 proposals and then 3 on an options page: "Se abre + 
   youngest, 3, in a car seat.
 - **Both go on from one page to the next** (their flight or trip lives on the permanent element) and **"reducir
   movimiento" turns them off**, as the rest of the landscape.
-- **A button to send each at once**, bottom left, "Mandar el planeador" and "Mandar la Jeep": only to try them out,
-  to be removed.
+- **Mariano tries them out** (`ApplicationHelper::LANDSCAPE_TRIER`): he gets both, but they never come on their
+  own for him, only from a button to send each at once, bottom left, "Mandar el planeador" and "Mandar la Jeep".
+  Nobody else has the buttons. To be removed.
 - **Not in the FAQ for now**, as the hunt (69).
 
 ## Standing rules that came out of all this
