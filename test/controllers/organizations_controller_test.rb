@@ -13,6 +13,7 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
 
   test "the app's name is over the question on the list, and on no company's page" do
     get root_url
+    assert_select "title", "Affari Ferrari"
     assert_select ".list-head .app-title + h1", count: 1
     assert_select ".app-title", "Affari Ferrari"
 

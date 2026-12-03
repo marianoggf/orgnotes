@@ -2022,7 +2022,11 @@ PIN of its own.
 - **An eyebrow:** "AFFARI FERRARI" in small spaced grey capitals (12px, `--muted`), just above "¿Dónde nos metemos
   hoy?" and above "Preguntas frecuentes". The question stays the page's title; the name only says whose app it is.
 - **Only those two pages.** A company's page, its cards and the settings have no name on them.
-- **It is `app.title`, apart from `app.name`.** The tab still says "Empresas"; changing it was not part of this.
+- **It is the app's name, `app.name`, in the tab too** (> "Que diga Affari Ferrari y tenga in lindo favicon :D"): the
+  tab said "Empresas", and a company's page says "Aldebaran S.A. · Affari Ferrari".
+- **The favicon is the app's icon from the intro video:** the sky tile with the mountains, the snowy peak, the sun
+  and the condor, in `public/icon.svg`, and drawn by Chrome into the 512px `public/icon.png` (ImageMagick leaves out
+  the sky's gradient). It replaces the red circle Rails ships.
 - **The welcome dims it with the question,** so only the sun stays bright.
 
 ## Standing rules that came out of all this

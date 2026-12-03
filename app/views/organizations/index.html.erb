@@ -9,7 +9,7 @@
     <p class="greeting"><%= t(".greeting.#{part}") %></p>
   </div>
   <%= render "organizations/welcome" if welcome %>
-  <p class="app-title"><%= t("app.title") %></p>
+  <p class="app-title"><%= t("app.name") %></p>
   <%= tag.h1 t(".questions").first, data: { controller: "pick", pick_options_value: t(".questions") } %>
 </div>
 
