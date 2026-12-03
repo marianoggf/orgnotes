@@ -1072,7 +1072,7 @@ es:
             - title: Sin filtración de información en los errores.
               text: Si algo falla, la app muestra un aviso genérico, nunca stack traces ni detalles internos.
             - title: Los bypass de desarrollo no existen en producción.
-              text: Entrar sin Google o elegir otro modelo de IA solo funciona en el entorno de desarrollo.
+              text: Entrar sin Google ni PIN, o elegir otro modelo de IA, solo funciona en el entorno de desarrollo.
             - title: Solo navegadores modernos.
               text: Un navegador desactualizado, sin los parches de seguridad actuales, se bloquea.
             - title: Análisis de seguridad automático en cada cambio (CI).
