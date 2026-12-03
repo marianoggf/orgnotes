@@ -2745,6 +2745,8 @@ html:has(.modal[open]) { overflow: hidden; }
 .claude-mark { display: inline-block; width: 1.05em; height: 1.05em; vertical-align: -.15em; flex: none; }
 .faq-link .claude-mark { margin-left: 4px; }
 .faq-panel h2 .claude-mark { margin-right: 2px; }
+/* The same question for the other assistants, at the end of the one about Claude (decision 89). */
+.faq-panel h2.faq-other { margin-top: 40px; }
 .faq-video-title { margin: 28px 0 0; font-size: 18px; color: var(--text); letter-spacing: -.01em; }
 .faq-video-title + .intro-video { margin-top: 12px; }
 /* The marketplace's address under the video that writes it, copied with a press. */

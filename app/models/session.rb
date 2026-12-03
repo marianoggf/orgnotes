@@ -1,6 +1,7 @@
 # Signed in, on one browser. It starts locked: the user's PIN opens it, after Google (decision 77). Twenty minutes
 # without use lock it again (decision 70): every page or save counts as use, and the page opens itself again then, so
-# it lands on the PIN. Five wrong PINs in a row end it.
+# it lands on the PIN. Five wrong PINs in a row end it. One started with the developer strategy, in development, has
+# no PIN and never locks (decision 88).
 class Session < ApplicationRecord
   TIMEOUT = 20.minutes
   PIN_TRIES = 5
@@ -14,7 +15,7 @@ class Session < ApplicationRecord
   end
 
   def locked?
-    unlocked_at.nil? || seconds_left.zero?
+    !developer? && (unlocked_at.nil? || seconds_left.zero?)
   end
 
   def seconds_left
