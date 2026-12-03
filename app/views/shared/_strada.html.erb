@@ -1,4 +1,4 @@
-<%# Cristina's Strada (decision 87): now and then her red Fiat Strada drives over the mountains from left to right,
+<%# Cristina's Strada (decision 87): now and then her grey double-cab Fiat Strada drives over the mountains from left to right,
     up and down the near range's own edge, raising dust, with her alone at the wheel, dark hair and sunglasses,
     singing, and music coming out of it. Its drawing is the landscape's own (viewBox 1600 by 140, sliced to cover),
     so it rides the mountains. Permanent, so a trip carries on from one page to the next. The wrapper isn't
@@ -12,19 +12,20 @@
      before, after = [ [ px, py ], [ nx, ny ] ].map { |ox, oy| t = [ 0.4, 50 / Math.hypot(ox - x, oy - y) ].min; [ x + (ox - x) * t, y + (oy - y) * t ] }
      format("L%.1f %.1f Q%d %d %.1f %.1f", *before, x, y, *after)
    end.unshift("M#{ridge.first.join(" ")}").push("L#{ridge.last.join(" ")}").join(" ") %>
-<% driver = { head: [ 5.5, -35.4, 3.9 ], skin: "#e2b08a", hair: "#2a1d18", top: "#f1ece0", long: true, glasses: :sun, bob: 0 } %>
-<% window = "M-4.5 -41.5 L11 -41.5 L21.8 -31.5 L-4.5 -31.5 Z" %>
+<% driver = { head: [ 6.5, -35.9, 3.6 ], skin: "#e2b08a", hair: "#2a1d18", top: "#f1ece0", long: true, glasses: :sun, bob: 0 } %>
+<% windows = "M1.5 -42.6 L11.6 -42.6 L22.6 -31.5 L1.5 -31.5 Z M-12.2 -42.6 L-1.5 -42.6 L-1.5 -31.5 L-13 -31.5 Z" %>
 <div id="strada" data-turbo-permanent data-controller="ride" <%= tag.attributes(data: {
-  ride_on_its_own_value: !trier, ride_drive_value: 18, ride_scale_value: 1.25, ride_signs_value: %w[♪ ♫ ♬].to_json,
-  ride_notes_value: [ -6, 26 ].to_json, ride_dust_value: true
+  ride_on_its_own_value: !trier, ride_drive_value: 18, ride_scale_value: 1, ride_signs_value: %w[♪ ♫ ♬].to_json,
+  ride_notes_value: [ -10, 30 ].to_json, ride_dust_value: true
 }) %>>
   <svg class="ride-layer" data-ride-target="layer" viewBox="0 0 1600 140" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <defs><clipPath id="strada-window"><path d="<%= window %>"/></clipPath></defs>
+    <defs><clipPath id="strada-windows"><path d="<%= windows %>"/></clipPath></defs>
     <path class="ride-track" data-ride-target="road" d="<%= track %>"/>
-    <%# A Fiat Strada from its left side, facing right with its wheels' foot at 0: a small pickup, the cab with one
-        window and a raked windscreen, a sloping bonnet with a slim headlight, the open bed behind with its sport bar,
-        round wheel arches in black cladding. Back to front: the wheel wells and wheels, the body, the glass with her
-        behind it, then the details. The controller moves it along the ridge. %>
+    <%# A double-cab Fiat Strada from its left side, facing right with its wheels' foot at 0: a small pickup, the
+        cab with two doors and their windows under a roof with rails, a steeply raked windscreen, a long sloping bonnet
+        with a wide headlight sweeping back, the short open bed behind, its tall tail lights, round wheel arches in
+        black cladding. Back to front: the wheel wells and wheels, the body, the glass with her behind it, then the
+        details. The controller moves it along the ridge. %>
     <g class="ride-car" data-ride-target="car">
       <% [ -31, 29 ].each do |x| %>
         <path class="ride-well" d="M<%= x + 13 %> -12 A13 13 0 0 0 <%= x - 13 %> -12 Z"/>
@@ -36,23 +37,26 @@
         </g>
       <% end %>
       <g data-ride-target="body">
-        <path class="ride-paint" d="M-50 -14 L-50 -28 L-48.5 -29.5 L-9 -29.5 L-7.5 -42.5 Q-7 -44 -5 -44 L10 -44 Q13 -44 15 -42 L26 -31.5 L44 -28.5 Q50 -27.5 51 -23.5 L51.5 -15 Q51.5 -12 49 -12 L42 -12 A13 13 0 0 0 16 -12 L-18 -12 A13 13 0 0 0 -44 -12 L-48 -12 Q-50 -12 -50 -14 Z"/>
-        <path class="ride-shine" d="M-49 -26 L47 -25"/>
-        <path class="ride-rails" d="M-49 -29.5 L-9 -29.5 M-12 -29.5 L-13 -37.5 L-26 -37.5 L-27.5 -29.5 M-19.5 -37.5 L-19.5 -29.5"/>
-        <path class="ride-glass" d="<%= window %>"/>
-        <g clip-path="url(#strada-window)">
+        <path class="ride-paint" d="M-50 -14 L-50 -29 L-49 -30 L-15.5 -30 L-14.5 -42.5 Q-14 -44.6 -11.5 -44.6 L9.5 -44.8 Q12.6 -44.8 14.6 -42.8 L27 -31.5 L43.5 -28.3 Q50 -27 51 -23 L51.5 -15 Q51.5 -12 49 -12 L42 -12 A13 13 0 0 0 16 -12 L-18 -12 A13 13 0 0 0 -44 -12 L-48 -12 Q-50 -12 -50 -14 Z"/>
+        <path class="ride-shine" d="M-49 -26.5 L46 -26.5"/>
+        <path class="ride-crease" d="M-15 -18.5 L13 -18.5"/>
+        <path class="ride-rails" d="M-49.5 -30 L-15.5 -30 M-11 -46.2 L8 -46.4 M-9.5 -46.2 L-9.5 -44.6 M6.5 -46.4 L6.5 -44.8"/>
+        <path class="ride-glass" d="<%= windows %>"/>
+        <g clip-path="url(#strada-windows)">
           <%= render "shared/rider", person: driver %>
-          <path class="ride-glare" d="M5 -31.5 L12 -41.5 L15 -41.5 L8 -31.5 Z"/>
+          <path class="ride-glare" d="M-9 -31.5 L-3 -42.6 L-1.5 -42.6 L-1.5 -39 L-5.5 -31.5 Z M7 -31.5 L14 -42.6 L16.5 -42.6 L9.5 -31.5 Z"/>
         </g>
-        <path class="ride-frames" d="<%= window %>"/>
-        <path class="ride-lines" d="M-6.5 -31 L-6.5 -13.5 M-48 -27 L-48 -14.5 M2 -28 L6 -28"/>
+        <path class="ride-frames" d="<%= windows %>"/>
+        <path class="ride-lines" d="M1.5 -31 L1.5 -13.5 M-48 -28 L-48 -14.5 M-9 -28.4 L-5.5 -28.4 M5 -28.4 L8.5 -28.4"/>
         <% [ -31, 29 ].each do |x| %>
           <path class="ride-arches" d="M<%= x + 14.4 %> -12 A14.4 14.4 0 0 0 <%= x - 14.4 %> -12"/>
         <% end %>
-        <path class="ride-trim" d="M-18 -15 L16 -15 L16 -12 L-18 -12 Z M-50.6 -16.5 L-45.5 -16.5 L-45.5 -12 L-48 -12 Q-50.6 -12 -50.6 -14.5 Z M45 -18 L51.9 -18 L51.9 -14.5 Q51.9 -12 49.4 -12 L45 -12 Z M21.2 -31.5 L25.6 -33 L26.5 -29.2 L21.8 -29.2 Z"/>
-        <rect class="ride-taillight" x="-50.9" y="-28" width="2.4" height="7" rx="0.5"/>
-        <path class="ride-headlight" d="M43 -28.2 L50 -26.4 Q50.8 -25.6 50.2 -25 L44.5 -25.6 Z"/>
-        <rect class="ride-blinker" x="49.6" y="-22" width="2" height="1.2" rx="0.4"/>
+        <path class="ride-trim" d="M-1.5 -43 L1.5 -43 L1.5 -31 L-1.5 -31 Z M-18 -15.5 L16 -15.5 L16 -12 L-18 -12 Z M-50.6 -17 L-45.5 -17 L-45.5 -12 L-48 -12 Q-50.6 -12 -50.6 -14.5 Z M44.5 -18.5 L51.9 -18.5 L51.9 -14.5 Q51.9 -12 49.4 -12 L44.5 -12 Z M21.8 -31.6 L26.2 -33.2 L27.1 -29.4 L22.4 -29.4 Z"/>
+        <rect class="ride-taillight" x="-51" y="-29.5" width="2.6" height="10" rx="0.6"/>
+        <path class="ride-headlight" d="M40.5 -29.6 L49.4 -27.6 Q51 -27 50.6 -25.3 L43 -26.6 Z"/>
+        <path class="ride-drl" d="M42.6 -28.7 L49.4 -27.1"/>
+        <circle class="ride-headlight-bulb" cx="49.6" cy="-15.8" r="0.9"/>
+        <rect class="ride-blinker" x="49.6" y="-24" width="1.8" height="1" rx="0.4"/>
       </g>
     </g>
   </svg>

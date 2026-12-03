@@ -340,7 +340,7 @@ body:has(.landscape[data-sky="night"]) .greeting:not(.faq-sky *) { color: #eef1f
   to { transform: translate(var(--dx), -120px) scale(1.7); opacity: 0; }
 }
 /* The cars (the ride controller): Natalia's family in the blue Jeep on a winding road over the near range, everyone
-   laughing, heads bobbing, the children waving, notes and hearts rising from the windows; Cristina in her red Strada
+   laughing, heads bobbing, the children waving, notes and hearts rising from the windows; Cristina in her grey Strada
    over the mountains, singing in sunglasses, music coming out and dust behind. In the landscape's own drawing. */
 .ride-layer { display: none; position: fixed; z-index: -1; left: 0; bottom: 0; width: 100%; height: 150px; overflow: visible; pointer-events: none; }
 .ride-layer.is-driving { display: block; }
@@ -357,9 +357,10 @@ body:has(.landscape[data-sky="night"]) .greeting:not(.faq-sky *) { color: #eef1f
 .ride-spokes { stroke: #7d8592; stroke-width: 1.1; stroke-linecap: round; }
 .ride-hub { fill: #7d8592; }
 .ride-paint { fill: #2f63b5; }
-#strada .ride-paint { fill: #c8322f; }
-#strada .ride-shine { stroke: #e66a63; }
-#strada .ride-lines { stroke: #8e1f1d; }
+#strada .ride-paint { fill: #8d949d; }
+#strada .ride-shine { stroke: #b9bfc6; }
+#strada .ride-crease, #strada .ride-lines { stroke: #5f666f; }
+.ride-drl { stroke: #fff; stroke-width: .5; stroke-linecap: round; }
 #strada .ride-note { fill: #7b4bb3; }
 .ride-shine { stroke: #6f9ee0; stroke-width: .8; opacity: .8; }
 .ride-crease { stroke: #24508f; stroke-width: .5; }

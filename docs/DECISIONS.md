@@ -2287,11 +2287,12 @@ The look was picked from 10 proposals and then 3 on an options page: "Se abre + 
   and notes and hearts rise from the windows, just over the roof, going along with it: the father at the wheel,
   short dark hair and glasses, the mother beside him with light brown hair to her shoulders, and three children in
   the back, about 12 and 8, and the youngest, 3, in a car seat.
-- **Cristina's Strada over the mountains**: every 3 to 7 minutes a red Fiat Strada drives from left to right in 18
-  seconds with no road, up and down the near range's own edge, its peaks and valleys rounded off, raising dust
-  behind. A small pickup from its side: the cab with one window, a slim headlight, the open bed with a sport bar,
-  round wheel arches in black cladding. She drives alone, dark hair to her shoulders and sunglasses, laughing, head
-  bobbing, and notes rise from the cab. Red was picked since the request named no colour.
+- **Cristina's Strada over the mountains**: every 3 to 7 minutes a grey double-cab Fiat Strada, smaller than the
+  Jeep, drives from left to right in 18 seconds with no road, up and down the near range's own edge, its peaks and
+  valleys rounded off, raising dust behind. From its side: two doors and their windows under a roof with rails, a
+  steeply raked windscreen, a long sloping bonnet with a wide headlight sweeping back, the short open bed, tall tail
+  lights, round wheel arches in black cladding. She drives alone, dark hair to her shoulders and sunglasses,
+  laughing, head bobbing, and notes rise from the cab.
 - **All go on from one page to the next** (their flight or trip lives on the permanent element) and **"reducir
   movimiento" turns them off**, as the rest of the landscape.
 - **Mariano tries them out** (`ApplicationHelper::LANDSCAPE_TRIER`): he gets them all, but they never come on their
