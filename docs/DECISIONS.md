@@ -2368,7 +2368,7 @@ exists in development, so the PIN (77) only got in the way there.
   "Affari Ferrari, copia de seguridad del <date>.tar", archived once for everyone. Not the R2 copy: rclone encrypts
   that one file by file, so there's no single file to send. Sent with Drive's resumable upload over `Net::HTTP`, no
   gem.
-- **Provisional, until Mariano confirms them** (the ticket's open questions, each answered the narrowest way):
+- **The ticket's open questions**, each answered the narrowest way and confirmed by Mariano:
   - **Once a week**, Sundays at 4 a.m., an hour after that night's backup (`DriveBackupJob`, `config/recurring.yml`),
     as the ticket leaned. The first copy waits for the next Sunday.
   - **Only the latest in each Drive**: the new one goes up, then the previous one is deleted. One already deleted by
