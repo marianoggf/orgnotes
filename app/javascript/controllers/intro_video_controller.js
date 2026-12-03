@@ -14,11 +14,12 @@ import { Controller } from "@hotwired/stimulus"
 // and on its way to the next one in the moments before.
 //
 // A card's video (decision 92) plays the same way, with its music apart (the music target): it plays softly, over and
-// over, while the voice does.
+// over, while the voice does. It has subtitles too (decision 98): the piece of what the voice says that is on at that
+// second shows, once the video has been played, unless they were turned off.
 const TRAVEL = 0.6, PRESS = 0.45, MUSIC = 0.12
 
 export default class extends Controller {
-  static targets = [ "stage", "scene", "audio", "play", "track", "time", "cursor", "music" ]
+  static targets = [ "stage", "scene", "audio", "play", "track", "time", "cursor", "music", "subtitle" ]
   static values = { length: Number, audio: String }
 
   connect() {
@@ -165,6 +166,9 @@ export default class extends Controller {
       else animation.currentTime = Math.min(since, this.lengthOf(index)) * 1000
     })
     this.point(pictured)
+    this.subtitleTargets.forEach(line => {
+      line.classList.toggle("on", this.state !== "idle" && pictured >= Number(line.dataset.from) && pictured < Number(line.dataset.to))
+    })
 
     this.trackTarget.style.setProperty("--played", this.at / this.lengthValue)
     this.trackTarget.setAttribute("aria-valuenow", Math.round(this.at))
@@ -237,6 +241,12 @@ export default class extends Controller {
       x: scene.offsetLeft + still.left - whole.left + box.left - slid.left + box.width * Number(element.dataset.cursorX ?? 0.5),
       y: scene.offsetTop + still.top - whole.top + box.top - slid.top + box.height * 0.55
     }
+  }
+
+  subtitle(event) {
+    const on = this.element.dataset.subtitles !== "on"
+    this.element.dataset.subtitles = on ? "on" : "off"
+    event.currentTarget.setAttribute("aria-pressed", on)
   }
 
   clock(seconds) {

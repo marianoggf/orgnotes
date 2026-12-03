@@ -3160,6 +3160,24 @@ div.card-video-photo p { font-size: calc(16 * var(--u)); color: var(--muted); te
 .card-video-closing { display: grid; justify-items: center; gap: calc(14 * var(--u)); text-align: center; }
 .card-video-closing p { font-size: calc(28 * var(--u)); font-weight: 500; }
 .card-video-closing span { font-size: calc(13 * var(--u)); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+/* Its subtitles (decision 98): the piece being said, white on a dark band that lets the scene show through, low over
+   the scene. CC in the bar turns them off and on; they're on to begin with. */
+.card-video-subtitles {
+  --u: calc(100cqw / 640); position: absolute; left: calc(40 * var(--u)); right: calc(40 * var(--u)); bottom: calc(18 * var(--u));
+  z-index: 2; margin: 0; text-align: center; pointer-events: none;
+}
+.card-video-subtitles span { display: none; }
+.card-video-subtitles span.on {
+  display: inline-block; max-width: 100%; padding: calc(6 * var(--u)) calc(12 * var(--u)); border-radius: calc(8 * var(--u));
+  background: rgba(29,29,27,.55); color: #fff; font-size: max(12px, calc(17 * var(--u))); font-weight: 500; line-height: 1.35;
+}
+.card-video[data-subtitles="off"] .card-video-subtitles { display: none; }
+.card-video-cc {
+  flex: none; height: 24px; padding: 0 7px; border: 1.5px solid var(--muted); border-radius: 6px; background: transparent;
+  color: var(--muted); font-family: inherit; font-size: 11px; font-weight: 700; line-height: 1; letter-spacing: .04em; cursor: pointer;
+}
+.card-video-cc[aria-pressed="true"] { border-color: var(--text); background: var(--text); color: #fff; }
+.card-video-cc:focus-visible { outline: 3px solid var(--h-bg); outline-offset: 1px; }
 @keyframes card-video-count { from { --card-video-n: 0; } to { --card-video-n: var(--to); } }
 @keyframes card-video-out { to { opacity: 0; } }
 @keyframes card-video-near { from { scale: .92; } }

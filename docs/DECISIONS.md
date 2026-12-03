@@ -2636,6 +2636,23 @@ and on a phone. What was picked where the ticket left a choice:
   [MAR-81](https://linear.app/marianoggf/issue/MAR-81)), letting older browsers in (`allow_browser` stays
   `:modern`), and making the zip of "Descargar todo" outside the request.
 
+## 98. A card's video has subtitles, on to begin with, turned off from CC
+
+> "Que los videos generados en esa sección por los usuarios tengan subtítulos." Then, of ten proposals: "1 con 6 y 7
+> (default on). Pero que el fondo de los subtitulos sea más transparente." ([MAR-77](https://linear.app/marianoggf/issue/MAR-77))
+
+- **What the voice says, over the scene, low and in the middle**: white on a dark band that lets the scene show
+  through (`rgba(29,29,27,.55)`, lighter than the first proposal's .78), in pieces of two lines at most. Picked from
+  10 proposals; the others put it under the picture, in the bar, in a light pill, in outlined letters, or kept a band
+  of the picture for it.
+- **Timed by the sentence, not the word.** Piper doesn't say when each word is said (92), but each scene's sentence
+  is said on its own between known silences (`Voice::BEFORE`, `Voice::AFTER`), so a sentence's pieces share the time
+  it's said by how long each is (`Topic::Animation::Subtitles`). A piece is cut at a comma or a stop when it can.
+  No transcription: the text is the script's, so the videos made before have subtitles too.
+- **CC in the bar turns them off and on; they're on to begin with**, and come back on with each page. They help with a
+  voice that is a computer's and can get things wrong, and with the sound off.
+- **Only the cards' videos.** The frequent questions' videos stay without subtitles, as decision 71 asked.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

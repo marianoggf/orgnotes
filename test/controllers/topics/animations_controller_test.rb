@@ -195,6 +195,19 @@ class Topics::AnimationsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".card-part .card-video"
   end
 
+  test "the video has what the voice says as subtitles, on to begin with, in the modal and on the card" do
+    video_on_card
+
+    get topic_url(topics(:papers))
+
+    [ ".animation-body", ".card-part" ].each do |where|
+      assert_select "#{where} .card-video[data-subtitles=on]" do
+        assert_select ".card-video-subtitles span[data-from='0.0'][data-to='2.0']", "Hola."
+        assert_select ".intro-video-bar button.card-video-cc[aria-pressed=true][aria-label=Subtítulos]", "CC"
+      end
+    end
+  end
+
   test "Descartar puts the video aside, and the modal asks again" do
     video = ready_video
 

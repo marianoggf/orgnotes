@@ -1,10 +1,11 @@
 <%# A card's video (decision 92): its scenes, each the partial of its technique (animations/techniques), on a stage
     played by the intro-video controller as the frequent questions' videos are, to the voice's audio; the music plays
-    apart, softly, in the browser. `script` is what Topic::Animation::Script#kept wrote, `audio` the voice's file and
-    `title` the card's title. %>
+    apart, softly, in the browser. Over the scenes, what the voice says as subtitles, turned off and on from the bar
+    (decision 98). `script` is what Topic::Animation::Script#kept wrote, `audio` the voice's file and `title` the
+    card's title. %>
 <% pictures = ActiveStorage::Blob.where(id: script["scenes"].filter_map { |scene| scene["picture"] }).index_by(&:id) %>
 <% length = script["length"].to_f %>
-<figure class="intro-video card-video" data-controller="intro-video" data-state="idle" aria-label="<%= t("animations.player.label", title: title) %>"
+<figure class="intro-video card-video" data-controller="intro-video" data-state="idle" data-subtitles="on" aria-label="<%= t("animations.player.label", title: title) %>"
         data-intro-video-length-value="<%= length %>" data-intro-video-audio-value="<%= rails_blob_path(audio) %>">
   <div class="intro-video-stage" data-intro-video-target="stage" data-action="click->intro-video#toggle" aria-hidden="true">
     <% script["scenes"].each do |scene| %>
@@ -13,6 +14,11 @@
         <%= render "animations/techniques/#{scene["technique"]}", scene: scene, pictures: pictures, title: title %>
       </section>
     <% end %>
+    <p class="card-video-subtitles">
+      <% Topic::Animation::Subtitles.new(script).lines.each do |line| %>
+        <span data-intro-video-target="subtitle" data-from="<%= line.from %>" data-to="<%= line.to %>"><%= line.text %></span>
+      <% end %>
+    </p>
     <span class="intro-video-cursor" data-intro-video-target="cursor" hidden></span>
     <span class="intro-video-poster"><%= icon(:play) %></span>
   </div>
@@ -27,6 +33,8 @@
       <% script["scenes"].drop(1).each do |scene| %><u style="left: <%= (scene["start"].to_f / length * 100).round(2) %>%"></u><% end %>
     </div>
     <span class="intro-video-time" data-intro-video-target="time"></span>
+    <button type="button" class="card-video-cc" data-action="intro-video#subtitle" aria-pressed="true"
+            aria-label="<%= t("animations.player.subtitles") %>"><%= t("animations.player.cc") %></button>
   </div>
   <audio data-intro-video-target="audio" data-action="play->intro-video#playing pause->intro-video#paused ended->intro-video#ended"></audio>
   <audio data-intro-video-target="music" src="<%= audio_path("card_video_music.mp3") %>" loop preload="none"></audio>
