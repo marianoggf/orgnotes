@@ -2693,7 +2693,7 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
   quizás algo entiendas 😃".
 - **Before it, a thought for Mauricio**: once the sun has tilted its head and straightened it, "¡Mamita! ¡Qué cara de
   pelotudo!" in a thought cloud (rounder, in italics, joined to the sun by two little puffs), for 3 seconds, then the
-  question.
+  question. Changed by 103: the cloud is at the sun's left, and it stays beside the question a while before fading.
 - **Punctuation and accents, as the owner asked**: "ingresás", "que la tecnología" (it was "qué tecnología"), "¡Andá
   a tomar la chechona!" and "¡Tomátelas! 🖕", besides the ¡ and ¿ of 99.
 - **The bug**: a click on the sun's bubbles while it holds your menu open (its pointing, its answers, the text of any
@@ -2723,6 +2723,17 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
 - **Mauricio's insults last 3.6 seconds each** instead of 2.8.
 - **With the second one, the hand it had put away comes back out**, raised beside the other, its middle finger up
   too, shaking a little out of step. Both go away together as it nears home.
+
+## 103. Mauricio's thought floats at the sun's left and lingers beside the question
+
+> "Que el 'Mamita [...]' aparezca en el costado izquierdo. Y que se demore más en irse. Pero que eso no frene al resto
+> de la animación. Qué por unos instantes, ese y [la pregunta] esten al mismo tiempo y lo de 'Mamita' desaparezca
+> despacio, pero no tan despacio."
+
+- **The thought cloud sits at the sun's left**, at its height, its two puffs going up to the sun, instead of under it
+  where the question comes.
+- **The question comes when it did**, 3 seconds after the thought; the thought stays 1.8 seconds more beside it, then
+  fades out over 0.9 seconds. Nothing else waits for it.
 
 ## Standing rules that came out of all this
 

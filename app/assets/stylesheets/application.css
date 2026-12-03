@@ -246,19 +246,25 @@ body:has(.landscape[data-sky="night"]) .greeting:not(.faq-sky *) { color: #eef1f
   transform: rotate(45deg); box-shadow: -1px -1px 0 var(--line);
 }
 .welcome[data-bubble="ask"], [data-showing="ask"] .welcome[data-bubble="ask"], [data-showing="tease"] .welcome[data-bubble="tease"],
-[data-showing="point"] .welcome[data-bubble="point"], [data-showing="say"] .welcome[data-bubble="say"],
-[data-showing="think"] .welcome[data-bubble="think"] { display: block; }
+[data-showing="point"] .welcome[data-bubble="point"], [data-showing="say"] .welcome[data-bubble="say"] { display: block; }
 [data-showing]:not([data-showing="ask"]) .welcome[data-bubble="ask"] { display: none; }
 .welcome[data-bubble="tease"] { width: auto; }
 .welcome[data-bubble="point"] { width: 300px; }
 .welcome[data-bubble="say"] { width: max-content; max-width: 300px; }
-/* What the sun thinks (decision 100): a rounder cloud, in italics, joined to the sun by two little puffs instead of a tip. */
-.welcome[data-bubble="think"] { width: max-content; padding: 12px 22px; border-radius: 999px; font-style: italic; }
+/* What the sun thinks (decision 100): a rounder cloud, in italics, joined to the sun by two little puffs instead of a tip.
+   It floats at the sun's left, apart from the other bubbles, and stays a while beside the question before it fades
+   (decision 103). */
+.welcome[data-bubble="think"] {
+  top: 8px; right: 168px; width: max-content; max-width: calc(100% - 184px); padding: 12px 22px; border-radius: 999px;
+  font-style: italic; transform-origin: 100% 30%; pointer-events: none;
+}
+.is-thinking .welcome[data-bubble="think"] { display: block; }
+.is-thought .welcome[data-bubble="think"] { opacity: 0; transition: opacity .9s ease-in; }
 .welcome[data-bubble="think"]::before, .welcome[data-bubble="think"]::after {
   content: ""; position: absolute; border-radius: 50%; background: var(--surface); box-shadow: 0 0 0 1px var(--line); transform: none;
 }
-.welcome[data-bubble="think"]::before { top: -17px; right: 92px; width: 13px; height: 13px; }
-.welcome[data-bubble="think"]::after { top: -31px; right: 84px; width: 8px; height: 8px; }
+.welcome[data-bubble="think"]::before { top: 4px; right: -16px; width: 12px; height: 12px; }
+.welcome[data-bubble="think"]::after { top: -6px; right: -28px; width: 8px; height: 8px; }
 /* Only the words of the path the sun is on (decision 99): "later" until you pick the hunter's "no". */
 [data-controller~="welcome"]:not([data-path="no"]) .welcome [data-path="no"],
 [data-controller~="welcome"][data-path="no"] .welcome [data-path="later"] { display: none; }

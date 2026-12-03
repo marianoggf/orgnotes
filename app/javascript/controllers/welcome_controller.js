@@ -44,9 +44,15 @@ export default class extends Controller {
       [ 1800, () => this.add("is-tilted") ],
       [ 1600, () => this.remove("is-tilted") ],
       // Once it has sized the hunter up, it thinks something of him first (decision 100).
-      ...(this.hasThinkTarget ? [ [ 700, () => this.show("think") ], [ 3000, () => this.show("ask") ] ] : [ [ 1300, () => this.show("ask") ] ]),
+      ...(this.hasThinkTarget ? [ [ 700, () => this.think() ], [ 3000, () => this.show("ask") ] ] : [ [ 1300, () => this.show("ask") ] ]),
       [ 3000, () => this.add("is-smiling") ]
     ])
+  }
+
+  // The thought stays beside the question for a while, then fades, without holding the rest up (decision 103).
+  think() {
+    this.add("is-thinking")
+    this.play([ [ 4800, () => this.add("is-thought") ], [ 900, () => this.remove("is-thinking", "is-thought") ] ])
   }
 
   disconnect() {
