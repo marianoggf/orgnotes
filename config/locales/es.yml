@@ -1105,13 +1105,6 @@ es:
       initials: Iniciales
       image: Foto
       save: Guardar
-  shared:
-    glider:
-      send: Mandar el planeador
-    jeep:
-      send: Mandar la Jeep
-    strada:
-      send: Mandar la Strada
   layouts:
     application:
       condor_shots:

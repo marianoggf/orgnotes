@@ -2297,9 +2297,6 @@ The look was picked from 10 proposals and then 3 on an options page: "Se abre + 
   minutes. The wait starts again when the page is loaded anew (not on Turbo's visits).
 - **All go on from one page to the next** (their flight or trip lives on the permanent element) and **"reducir
   movimiento" turns them off**, as the rest of the landscape.
-- **Mariano tries them out** (`ApplicationHelper::LANDSCAPE_TRIER`): he gets them all, but they never come on their
-  own for him, only from a button to send each at once, bottom left, "Mandar el planeador", "Mandar la Jeep" and
-  "Mandar la Strada". Nobody else has the buttons. To be removed.
 - **Not in the FAQ for now**, as the hunt (69).
 
 ## Standing rules that came out of all this

@@ -15,7 +15,7 @@ const WHEEL = 10, NOTE_EVERY = 350, DUST_EVERY = 90
 export default class extends Controller {
   static targets = [ "layer", "trace", "road", "car", "body", "wheel" ]
   static values = {
-    onItsOwn: Boolean, draw: Number, drive: Number, fade: Number, scale: Number, signs: Array, notes: Array,
+    draw: Number, drive: Number, fade: Number, scale: Number, signs: Array, notes: Array,
     dust: Boolean
   }
 
@@ -24,20 +24,12 @@ export default class extends Controller {
     if (this.still) return
 
     if (this.trip.started) this.ride()
-    else if (this.onItsOwnValue) this.schedule(this.trip.due && this.trip.due - Date.now())
+    else this.schedule(this.trip.due && this.trip.due - Date.now())
   }
 
   disconnect() {
     clearTimeout(this.timer)
     cancelAnimationFrame(this.frame)
-  }
-
-  // The button, there only for the trier and only for now, sends it at once; it's the only way his comes.
-  send() {
-    if (this.still || this.trip.started) return
-
-    clearTimeout(this.timer)
-    this.start()
   }
 
   get still() {
@@ -127,6 +119,6 @@ export default class extends Controller {
     this.trip.started = null
     this.layerTarget.classList.remove("is-driving")
     this.layerTarget.style.opacity = ""
-    if (this.onItsOwnValue) this.schedule()
+    this.schedule()
   }
 }

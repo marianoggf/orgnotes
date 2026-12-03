@@ -22,9 +22,7 @@
 
   <body <%= tag.attributes(data: { depth: yield(:depth).presence, condor_shots: condor_shots }) %>>
     <%= render "shared/landscape" %>
-    <% landscape_guests.each do |guest| %>
-      <%= render "shared/#{guest}", trier: landscape_trier? %>
-    <% end %>
+    <%= render "shared/#{landscape_guest}" if landscape_guest %>
     <main class="wrap">
       <%= yield %>
     </main>

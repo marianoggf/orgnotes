@@ -92,11 +92,10 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "only Mauricio gets the glider, only Natalia the road with the Jeep and the family in it, only Cristina the Strada" do
-    sign_in_as users(:ana)
+    sign_in_as users(:mariano)
     get root_url
 
-    assert_select "#glider", false
-    assert_select "#jeep", false
+    assert_select "#glider, #jeep, #strada", false
 
     sign_in_as User.create!(email: "mauricio_201@gmail.com", name: "Mauricio", pin: "7391")
     get root_url
@@ -104,8 +103,6 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#glider[data-turbo-permanent][data-controller=glider]" do
       assert_select ".glider-sky[aria-hidden=true] svg.glider[data-glider-target=plane]"
     end
-    assert_select "#glider[data-glider-on-its-own-value=true]"
-    assert_select ".guest-send", false
     assert_select "#jeep", false
 
     sign_in_as User.create!(email: "nataliagonzalezferrari@gmail.com", name: "Natalia", pin: "7391")
@@ -120,32 +117,20 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
       assert_select ".ride-car [clip-path] .ride-arm", 4
       assert_select ".ride-car [clip-path] .ride-seat", 1
     end
-    assert_select "#jeep[data-ride-on-its-own-value=true][data-ride-draw-value='3']"
-    assert_select ".guest-send", false
+    assert_select "#jeep[data-ride-draw-value='3']"
     assert_select "#glider", false
     assert_select "#strada", false
 
     sign_in_as User.create!(email: "crisnamama@gmail.com", name: "Cristina", pin: "7391")
     get root_url
 
-    assert_select "#strada[data-turbo-permanent][data-controller=ride][data-ride-on-its-own-value=true]" \
-      "[data-ride-dust-value=true]" do
+    assert_select "#strada[data-turbo-permanent][data-controller=ride][data-ride-dust-value=true]" do
       assert_select "svg.ride-layer .ride-track[data-ride-target=road]"
       assert_select ".ride-road-trace", false
       assert_select ".ride-car [clip-path] .ride-rider", 1
       assert_select ".ride-car [clip-path] circle.ride-sunglasses", 2
     end
-    assert_select ".guest-send", false
     assert_select "#glider, #jeep", false
-  end
-
-  test "Mariano gets them all to try them out, sent only from their buttons" do
-    sign_in_as users(:mariano)
-    get root_url
-
-    assert_select "#glider[data-glider-on-its-own-value=false] button.guest-send[data-action='glider#send']", "Mandar el planeador"
-    assert_select "#jeep[data-ride-on-its-own-value=false] button.guest-send[data-action='ride#send']", "Mandar la Jeep"
-    assert_select "#strada[data-ride-on-its-own-value=false] button.guest-send[data-action='ride#send']", "Mandar la Strada"
   end
 
   test "the sky follows the sun in Mendoza: dawn, day, dusk" do
