@@ -9,14 +9,19 @@ module ApplicationHelper
   end
 
   # Who sees something of their own in the landscape, and what (decision 87): a glider for Mauricio, the family's Jeep
-  # on a mountain road for Natalia, her Strada over the mountains for Cristina. Each is a partial in shared/, rendered
-  # only on that user's pages.
+  # on a mountain road for Natalia, her Strada over the mountains for Cristina. Each is a partial in shared/, rendered only on that user's pages, and on the
+  # trier's: Mariano gets them all, to try them out, sent only from their buttons, which nobody else has.
   LANDSCAPE_GUESTS = {
     "mauricio_201@gmail.com" => "glider", "nataliagonzalezferrari@gmail.com" => "jeep", "crisnamama@gmail.com" => "strada"
   }.freeze
+  LANDSCAPE_TRIER = "marianoggf@gmail.com".freeze
 
-  def landscape_guest
-    LANDSCAPE_GUESTS[Current.user&.email]
+  def landscape_guests
+    landscape_trier? ? LANDSCAPE_GUESTS.values : Array(LANDSCAPE_GUESTS[Current.user&.email])
+  end
+
+  def landscape_trier?
+    Current.user&.email == LANDSCAPE_TRIER
   end
 
   # The colours a logo or a cover can take (Organization::HUES of them): background, foreground and tint. Blue,
