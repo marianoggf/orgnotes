@@ -40,8 +40,9 @@
   <% end %>
   <%= render "card", topic: @topic, fresh: flash[:fresh] == @topic.id %>
 
-  <% if @proposal || @topic.blocks.any? %>
-    <%# Under the card, a note offers the assistant's proposal (decision 63); while one waits, it leads back to it. %>
+  <% if @proposal || (@topic.blocks.any? && !flash[:accepted]) %>
+    <%# Under the card, a note offers the assistant's proposal (decision 63); while one waits, it leads back to it. Right
+        after one is accepted it isn't offered again. %>
     <dialog class="offer" open aria-label="<%= t(@proposal ? ".offer_waiting" : ".offer") %>">
       <%= icon(:spark) %>
       <% if @proposal %>

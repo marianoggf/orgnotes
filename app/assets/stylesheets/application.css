@@ -704,6 +704,10 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .card-todo span { width: 14px; height: 14px; border-radius: 5px; box-shadow: inset 0 0 0 1.6px var(--faint); flex: none; }
 .card-todo .done { color: var(--faint); text-decoration: line-through; }
 .card-todo .done span { background: var(--h-fg); box-shadow: none; }
+.card-todo .done span { display: grid; place-items: center; }
+.card-todo .done span::after {
+  content: ""; width: 3px; height: 7px; margin-top: -2px; border: solid #fff; border-width: 0 1.6px 1.6px 0; transform: rotate(45deg);
+}
 .card-links { display: flex; flex-wrap: wrap; gap: 8px; }
 /* Wide columns, so amounts like $1.814.993,95 fit on one line. */
 .card-nums { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px 20px; }
@@ -1090,6 +1094,9 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
   font-size: 13px; color: var(--h-fg); pointer-events: none; animation: saved-note 3s ease-in forwards;
 }
 .saved-note .t-ico { width: 14px; height: 14px; }
+/* On an unpublished card the row also holds "· Borrador" and "Publicar", and beside the time it ran into the back
+   button: there it goes under the time. */
+.history:has(.unpublished) .saved-note { top: calc(100% + 4px); right: auto; left: 0; }
 @keyframes saved-note { 0% { opacity: 0; transform: translateX(4px); } 8%, 60% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .saved-note { animation: saved-note-still 3s forwards; } }
 @keyframes saved-note-still { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
@@ -1589,6 +1596,9 @@ html:has(.modal[open]) { overflow: hidden; }
   .entry { grid-template-columns: 40px minmax(0, 1fr) 14px; gap: 14px; padding: 12px 14px 12px 24px; }
   .entry-tile { width: 40px; height: 40px; border-radius: 13px; }
   .entry-when { display: none; }
+  /* The title takes whole lines and its kind goes under it when they don't fit side by side. */
+  .entry-title .entry-link { flex-wrap: wrap; row-gap: 4px; }
+  .entry-name { white-space: normal; }
   .show .section { padding: 24px 22px 28px; }
 }
 

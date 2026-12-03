@@ -209,6 +209,7 @@ es:
       subtitle: Subtítulo
       badge: Texto de la etiqueta
       save: Guardar
+      cancel: Cancelar
     image:
       logo: Logo
       cover: Portada

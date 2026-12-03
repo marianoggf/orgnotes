@@ -19,6 +19,7 @@ class Topics::ProposalsController < ApplicationController
 
   def update
     @proposal.accept
+    flash[:accepted] = true unless params[:edit]
     redirect_to params[:edit] ? edit_topic_path(@topic.edit_draft) : @topic
   end
 
