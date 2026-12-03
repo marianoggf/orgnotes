@@ -14,7 +14,7 @@ import { Controller } from "@hotwired/stimulus"
 // and on its way to the next one in the moments before.
 //
 // A card's video (decision 92) plays the same way, with its music apart (the music target): it plays softly, over and
-// over, while the voice does. It has subtitles too (decision 98): the piece of what the voice says that is on at that
+// over, while the voice does. It has subtitles too (decision 99): the piece of what the voice says that is on at that
 // second shows, once the video has been played, when they were turned on. A button beside CC opens a slider beside the
 // video that sets how dark their band is; a click anywhere else closes it.
 const TRAVEL = 0.6, PRESS = 0.45, MUSIC = 0.12

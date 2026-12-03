@@ -1,7 +1,7 @@
 <%# A card's video (decision 92): its scenes, each the partial of its technique (animations/techniques), on a stage
     played by the intro-video controller as the frequent questions' videos are, to the voice's audio; the music plays
     apart, softly, in the browser. Over the scenes, what the voice says as subtitles, turned on and off from the bar,
-    and beside CC a button that opens a slider beside the video for how dark their band is (decision 98). `script` is what Topic::Animation::Script#kept wrote, `audio` the voice's file and `title` the
+    and beside CC a button that opens a slider beside the video for how dark their band is (decision 99). `script` is what Topic::Animation::Script#kept wrote, `audio` the voice's file and `title` the
     card's title. %>
 <% pictures = ActiveStorage::Blob.where(id: script["scenes"].filter_map { |scene| scene["picture"] }).index_by(&:id) %>
 <% length = script["length"].to_f %>

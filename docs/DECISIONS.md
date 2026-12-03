@@ -429,7 +429,8 @@ to the prototype and to the sections above.
 - **The organization's colour on its cover, logo and modals** works as in the prototype. After uploading a logo
   or cover the page reloads with it, and the modal closes (the prototype kept it open on the new image).
 - **Pictures, videos and documents keep their original files**, with no thumbnails: Active Storage variants need
-  libvips, which isn't installed here (the Dockerfile has it). Fine for a handful of pictures per topic.
+  libvips, which wasn't installed here then (the Dockerfile has it). Fine for a handful of pictures per topic. Logos,
+  covers and people's pictures got their lighter copy later (98).
 - **Settings** is the prototype's stand-in minus the API key field (the key is on the server now): who you are and
   "Cerrar sesión".
 - **Dragging rows** follows the pointer on the whole window, not only on the row: moving the row in the page drops
@@ -665,8 +666,8 @@ How it works:
 
   The way the page grows is decided when there's a second section.
 - **Only this session's *Cerrar sesión***: no list of other devices.
-- The picture is kept as uploaded, like the other images (no libvips here), so a big photo is loaded whole for a
-  36px circle. Fine for a family; shrink it in the browser if it ever shows.
+- The picture is kept as uploaded; it was first shown whole, even in a 36px circle, and is now shown through a
+  lighter copy (98).
 
 ## 30. The box over a company's cards searches with AI
 
@@ -2633,10 +2634,40 @@ and on a phone. What was picked where the ticket left a choice:
 - **The company's "Actualizado" is its last change or its last published card's**, whichever is later, not only
   its details'.
 - **Not now**: smaller copies of the companies' pictures (it needs `image_processing` and libvips;
-  [MAR-81](https://linear.app/marianoggf/issue/MAR-81)), letting older browsers in (`allow_browser` stays
+  [MAR-81](https://linear.app/marianoggf/issue/MAR-81), done later in 98), letting older browsers in (`allow_browser` stays
   `:modern`), and making the zip of "Descargar todo" outside the request.
 
-## 98. A card's video has subtitles, turned on from CC, their band as dark as a slider says
+## 98. Logos, covers and people's pictures are shown through a lighter copy that the browser keeps
+
+> "Servir las fotos de las empresas achicadas, para no bajar 1 MB por foto en cada visita" (MAR-81). Of the three
+> ways weighed, a lighter copy made by the app, only these pictures, and an address that doesn't change: the
+> proposed ones.
+
+- **What weighed**: the logos are PNGs of 1024×1024 and the covers of 2400×360, about 1 MB each, drawn at 104 px and
+  130 px high. A company's page brought some 1.9 MB of pictures, and again on each visit after five minutes: the
+  page's address for a file was fixed, but it sent the browser to a disk address that changes every time and lasts
+  five minutes.
+- **Uploading lighter files instead** (no code) was the first thing weighed, and set aside: the next photo from a
+  phone would bring it back unseen. What it was meant to save, a new gem, wasn't at stake: `image_processing` came
+  with Rails in the Gemfile and libvips is in the Docker image and in CI. A Mac needs `brew install vips` to run the
+  app and the tests now.
+- **A copy made by Active Storage** (a variant named `display`), the first time it's asked for, and kept: WebP (it
+  keeps a logo's transparency), at most 400 px on a side for a logo or a person's picture and 1800 px for a cover
+  (the page's 872 px, twice, for a sharp screen). The original stays as uploaded. A picture libvips can't read (an
+  SVG) is shown as it is. On today's pictures, tried in Chrome: a logo went from about 1 MB to 2 or 3 KB and a cover
+  from 0.8 MB to 17 KB, so a company's page brings some 20 KB of pictures instead of 1.9 MB, and looks the same.
+- **Served through Rails, at an address that doesn't change** (Active Storage's proxy route, only for these
+  pictures), cached for good (Rails' `immutable`, a hundred years): the browser doesn't ask for them again. A new
+  picture is a new address, so nothing stale is ever shown. The other files (a card's pictures,
+  videos and documents) keep the redirect: a long video is better sent by the disk than streamed through Rails.
+- **What it means for MAR-36** (files only after signing in): nothing changes today, since a file's address already
+  opened without a session and never expired. But the proxy's cache is `public`, so Thruster, in front of the app,
+  keeps a copy and hands it out without asking Rails: when MAR-36 puts these files behind the session, their cache
+  has to become private.
+- **A card's pictures aren't shrunk**: today's weigh between 12 and 360 KB (scans and screenshots). When photos from
+  a phone show up there, the same variant does it: a light copy in the card, the original when opened large.
+
+## 99. A card's video has subtitles, turned on from CC, their band as dark as a slider says
 
 > "Que los videos generados en esa sección por los usuarios tengan subtítulos." Then, of ten proposals: "1 con 6 y 7
 > (default on). Pero que el fondo de los subtitulos sea más transparente." ([MAR-77](https://linear.app/marianoggf/issue/MAR-77))

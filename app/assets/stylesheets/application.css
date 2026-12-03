@@ -3160,7 +3160,7 @@ div.card-video-photo p { font-size: calc(16 * var(--u)); color: var(--muted); te
 .card-video-closing { display: grid; justify-items: center; gap: calc(14 * var(--u)); text-align: center; }
 .card-video-closing p { font-size: calc(28 * var(--u)); font-weight: 500; }
 .card-video-closing span { font-size: calc(13 * var(--u)); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-/* Its subtitles (decision 98): the piece being said, white on a dark band that lets the scene show through, low over
+/* Its subtitles (decision 99): the piece being said, white on a dark band that lets the scene show through, low over
    the scene. CC in the bar turns them on and off; they're off to begin with. While they're on, the button after CC
    opens a slider with no words, beside the video and level with CC, that sets how dark the band is, half to begin
    with. There's no room beside it on a phone, so there the button isn't shown and the band stays at half. The video doesn't clip what's around it, so the slider shows; its stage does. */
