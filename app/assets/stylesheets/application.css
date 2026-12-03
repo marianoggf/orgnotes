@@ -65,6 +65,8 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
   font-size: 12px; font-weight: 600; line-height: 1.4; letter-spacing: .16em; text-transform: uppercase; color: var(--muted);
 }
 .list-head .app-title { margin-bottom: -14px; }
+/* Over the night sky the grey is lost: it turns light, like the greeting's. */
+body:has(.landscape[data-sky="night"]) .app-title { color: rgba(238, 241, 251, .8); }
 
 /* ---------- the home page's sky: "The sky greets you", picked from 3 proposals (decision 27) ----------
    The Andes on the right of the header, and the greeting in a handwritten italic next to the sun. Day: a pale sun
