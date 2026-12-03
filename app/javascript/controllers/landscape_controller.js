@@ -14,6 +14,8 @@ const STAR_MIN = 8_000, STAR_MAX = 25_000
 const CALM = { flee: 70, far: 150, ease: 2.5 }, HUNTED = { flee: 230, far: 320, ease: 7 }
 const AIM = 200, GRAVITY = 1100, SPIN = 540, FEATHERS = 14
 const CONTROLS = "a, button, input, textarea, select, label, summary, [contenteditable]"
+// Where the sight never shows: the page's list and your menu (decision 109).
+const COVERS = ".panel, .me-menu"
 
 export default class extends Controller {
   static targets = [ "dodge", "bird", "sky" ]
@@ -66,6 +68,14 @@ export default class extends Controller {
     this.clock.due = Date.now() + wait
     clearTimeout(this.timer)
     this.timer = setTimeout(() => this.fly(), Math.max(0, wait))
+  }
+
+  // The development panel sends it at once (decision 101), unless it's already up.
+  send() {
+    if (this.clock.flight || matchMedia("(prefers-reduced-motion: reduce)").matches) return
+
+    clearTimeout(this.timer)
+    this.fly()
   }
 
   fly() {
@@ -195,8 +205,9 @@ export default class extends Controller {
   // ---------- the hunt (decision 69)
   // Only for the hunter, with a mouse: the body, which every page brings anew, carries what the toast may say. Near
   // the flying condor the pointer is a sight, a click fires (a flash), and one on the condor brings it down: it stops
-  // where it was, falls spinning behind the mountains in a shower of feathers, and a toast sends him to hell. Links
-  // and buttons under the sight work as always. The next flight comes as any other.
+  // where it was, falls spinning behind the mountains in a shower of feathers, and a toast sends him to hell, unless
+  // the page has a sun to say something instead (decision 109). Links and buttons under the sight work as always, and
+  // over the list or the menu there's no sight. The next flight comes as any other.
 
   get hunter() {
     return document.body.dataset.condorShots
@@ -205,7 +216,7 @@ export default class extends Controller {
   aim(event) {
     const box = this.birdTarget.getBoundingClientRect()
     const near = Boolean(this.hunter) && event.pointerType === "mouse" && Boolean(this.clock.flight) &&
-      !this.clock.downed && box.width > 0 &&
+      !this.clock.downed && box.width > 0 && !event.target.closest?.(COVERS) &&
       Math.hypot(box.left + box.width / 2 - event.clientX, box.top + box.height / 2 - event.clientY) < AIM
     document.documentElement.classList.toggle("is-aiming", near)
   }
@@ -228,7 +239,7 @@ export default class extends Controller {
     this.element.classList.remove("is-fleeing")
     cancelAnimationFrame(this.frame)
     this.feathers(x, y)
-    this.toast()
+    if (!this.dispatch("downed", { target: document, cancelable: true }).defaultPrevented) this.toast()
 
     this.velocity = { x: this.velocity.x * 0.4, y: -90 }
     this.spin = 0
@@ -292,8 +303,9 @@ export default class extends Controller {
     this.starTimer = setTimeout(() => { this.shoot(); this.nextStar() }, STAR_MIN + Math.random() * (STAR_MAX - STAR_MIN))
   }
 
-  shoot() {
-    if (this.element.dataset.sky !== "night") return
+  // At night only, but the development panel sends one at any hour (decision 101).
+  shoot(anyTime = false) {
+    if (!anyTime && this.element.dataset.sky !== "night") return
 
     const star = document.createElement("i")
     star.className = "landscape-shooting"

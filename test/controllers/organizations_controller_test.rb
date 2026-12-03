@@ -91,8 +91,31 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "Te vas a ir al infierno, forro.", "Sos muy mala leche", "Alejate de mis hijos, enfermo" ], shots
   end
 
+  test "on the hunter's home page the sun says it when the condor falls, once the welcome is over" do
+    sign_in_as users(:ana)
+    get root_url
+
+    assert_select ".sun-curse", false
+    assert_select ".cordillera-face", false
+
+    hunter = User.create!(email: ApplicationHelper::CONDOR_HUNTER, name: "Mauricio", pin: "7391")
+    sign_in_as hunter
+    get root_url
+
+    assert_select ".sun-curse", false
+
+    hunter.update!(welcome_closed_at: Time.current)
+    travel_to Time.zone.parse("2026-06-01 12:00") do
+      get root_url
+    end
+
+    assert_select ".list-head p.sun-curse[data-controller=curse][data-action='landscape:downed@document->curse#say']",
+      "¡Pero qué pedazo de hijo de puta!"
+    assert_select ".cordillera-face"
+  end
+
   test "only Mauricio gets the glider, only Natalia the road with the Jeep and the family in it, only Cristina the Strada" do
-    sign_in_as users(:mariano)
+    sign_in_as users(:ana)
     get root_url
 
     assert_select "#glider, #jeep, #strada", false
@@ -103,6 +126,7 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#glider[data-turbo-permanent][data-controller=glider]" do
       assert_select ".glider-sky[aria-hidden=true] svg.glider[data-glider-target=plane]"
     end
+    assert_select "#glider[data-glider-on-its-own-value=true]"
     assert_select "#jeep", false
 
     sign_in_as User.create!(email: "nataliagonzalezferrari@gmail.com", name: "Natalia", pin: "7391")
@@ -131,6 +155,15 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
       assert_select ".ride-car [clip-path] circle.ride-sunglasses", 2
     end
     assert_select "#glider, #jeep", false
+  end
+
+  test "the development panel's pages get the glider, the Jeep and the Strada, none of them coming on its own" do
+    sign_in_as users(:mariano)
+    get root_url
+
+    assert_select "#glider[data-glider-on-its-own-value=false]"
+    assert_select "#jeep[data-ride-on-its-own-value=false]"
+    assert_select "#strada[data-ride-on-its-own-value=false]"
   end
 
   test "the sky follows the sun in Mendoza: dawn, day, dusk" do

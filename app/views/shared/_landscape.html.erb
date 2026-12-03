@@ -4,7 +4,7 @@
     mountains take the hour's colours, as the home page's sky. Permanent, and the landscape controller keeps its clock,
     so the sky and the condor carry on from one page to the next instead of starting over. In development the condor
     first flies 5 seconds after a page loads, to see it without waiting minutes. %>
-<div class="landscape" id="landscape" data-turbo-permanent data-part="<%= part_of_day %>" data-sky="<%= Sky.new.part %>"
+<div class="landscape" id="landscape" data-turbo-permanent data-part="<%= part_of_day %>" data-sky="<%= Sky.new(sky_time).part %>"
   data-controller="landscape" <%= tag.attributes(data: { landscape_first_value: (5 if Rails.env.development?) }) %>
   aria-hidden="true">
 <div class="landscape-sky" data-landscape-target="sky">

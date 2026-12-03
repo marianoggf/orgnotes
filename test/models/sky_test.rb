@@ -37,4 +37,13 @@ class SkyTest < ActiveSupport::TestCase
     assert_equal "evening", Sky.new(noon.sunset + 59.minutes).time_of_day
     assert_equal "night", Sky.new(noon.sunset + 61.minutes).time_of_day
   end
+
+  test "the development panel's parts of the day are each at a moment of today in that part" do
+    now = Time.zone.parse("2026-11-27 15:00")
+
+    assert_equal %w[ dawn day dusk night ], Sky::PARTS.map { |part| Sky.new(Sky.at(part, now)).part }
+    assert_equal %w[ day day evening night ], Sky::PARTS.map { |part| Sky.new(Sky.at(part, now)).time_of_day }
+    assert_equal now.to_date, Sky.at("night", now).to_date
+    assert_nil Sky.at("noon", now)
+  end
 end

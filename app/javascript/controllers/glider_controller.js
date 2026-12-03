@@ -13,6 +13,7 @@ const SPEED = 80, SINK = 6, LIFT = 75, REACH = 180, CEILING = 24, WISP_EVERY = 1
 
 export default class extends Controller {
   static targets = [ "sky", "plane" ]
+  static values = { onItsOwn: Boolean }
 
   connect() {
     this.flight = this.element.gliderFlight ||= { due: null, x: null }
@@ -24,7 +25,7 @@ export default class extends Controller {
     document.documentElement.addEventListener("pointerleave", this.leave)
 
     if (this.flight.x !== null) this.glide()
-    else this.schedule(this.flight.due && this.flight.due - Date.now())
+    else if (this.onItsOwnValue) this.schedule(this.flight.due && this.flight.due - Date.now())
   }
 
   disconnect() {
@@ -32,6 +33,14 @@ export default class extends Controller {
     cancelAnimationFrame(this.frame)
     document.removeEventListener("pointermove", this.watch)
     document.documentElement.removeEventListener("pointerleave", this.leave)
+  }
+
+  // The development panel sends it at once (decision 101); on its pages it comes no other way.
+  send() {
+    if (this.still || this.flight.x !== null) return
+
+    clearTimeout(this.timer)
+    this.takeOff()
   }
 
   get still() {
@@ -84,7 +93,7 @@ export default class extends Controller {
   land() {
     this.flight.x = null
     this.skyTarget.classList.remove("is-flying")
-    this.schedule()
+    if (this.onItsOwnValue) this.schedule()
   }
 
   // How near the pointer, the thermal, is: nothing beyond REACH px, up to 1 right on it.

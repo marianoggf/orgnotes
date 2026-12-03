@@ -173,13 +173,28 @@ es:
 
   organizations:
     welcome:
-      ask: "Esto es nuevo para vos y sé que por ahí la tecnología no es lo tuyo. ¿Por qué no mirás una intro primero?"
-      "yes": Dale, vamos a verlo
-      "no": No se me cantan las pelotas
+      ask_html: "Hola 👋 Veo que esta es la primera vez que ingresás a %{app} ❤️<br>¿Por qué no mirás una intro primero?"
+      "yes": "¡Dale, vamos a verlo! 💪"
+      later: "¡Gracias! ❤️ Pero quizá luego."
+      later_tease: "¡No hay problema!"
+      later_point: Cuando tengas dudas sobre la app, hacé click acá.
+      "no": "🤌 ¿Bah? No se me cantan las pelotas."
       tease: "¿Sos medio cabeza de termo, ah?"
-      point: Cuando se te llene el culo de preguntas, hacé click acá en “Preguntas frecuentes”. Salame.
-      close: Cerrar
+      point: Cuando se te llene el culo de preguntas 🙄, hacé click acá en “Preguntas frecuentes”... Boludito 🤣
+      thanks: "Ok, entendido. ¡Muchas gracias! ❤️"
+      thanked: "¡De nada! ¡Ojalá la app les sea útil!"
+      rude: "¡Tomátelas! 🖕 Sol puto, sol tonto."
+      hunter:
+        thought: "¡Mamita! ¡Qué cara de pelotudo!"
+        thanks: "Ok, dale 🙂 ¡Muchas gracias por el aviso!"
+        ask_html: "Veo que es la primera vez que entrás a la app, y por la caripela me animaría a decir que la tecnología no es lo tuyo 😅<br><br>¿Por qué no mirás una intro primero? Te explica todo como con manzanitas 🍎 y quizás algo entiendas 😃"
+        insulted:
+          - "¡Andá a tomar la chechona!"
+          - Rubio cara de pichula granosa
+        leaving: Prófugo del ácido fólico
+        home: Si te veo en la calle, te volvés silla de ruedas.
     index:
+      curse: "¡Pero qué pedazo de hijo de puta!"
       greeting:
         day: "¡Buen día!"
         evening: "¡Buenas tardes!"
@@ -1224,6 +1239,26 @@ es:
       initials: Iniciales
       image: Foto
       save: Guardar
+  shared:
+    dev_panel:
+      title: Desarrollo
+      landscape: Paisaje
+      condor: Mandar el cóndor
+      hunt: Cazar el cóndor
+      star: Estrella fugaz
+      glider: Mandar el planeador
+      jeep: Mandar la Jeep
+      strada: Mandar la Strada
+      sky: Cielo
+      parts:
+        dawn: Amanecer
+        day: Día
+        dusk: Atardecer
+        night: Noche
+        now: Ahora
+      welcome_label: Bienvenida
+      welcome: Ver la intro del sol
+      welcome_hunter: Ver la de Mauricio
   layouts:
     application:
       condor_shots:

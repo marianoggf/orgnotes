@@ -41,12 +41,14 @@ Rails.application.routes.draw do
   resource :faq, only: :show
   # Every company's cards as a CSV, from the avatar menu (decision 62).
   resource :export, only: :show
-  # The welcome bubble on the home page, closed for good.
-  resource :welcome, only: :destroy
+  # The welcome bubble on the home page, closed for good; opened again from the development panel (decision 101).
+  resource :welcome, only: %i[ create destroy ]
   # An idea or a problem, from the footer of every page.
   resources :feedbacks, only: :create
   # The model's slider beside the assistant's button, to try things out on a cheaper model: never in production.
   resource :ai_model, only: :update if Rails.env.local?
+  # The sky picked on the development panel (decision 101): never in production.
+  resource :sky, only: :update if Rails.env.local?
 
   namespace :assistant do
     resources :messages, only: :create

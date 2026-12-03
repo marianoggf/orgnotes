@@ -1,14 +1,19 @@
 <% content_for :depth, 0 %>
 <% part = part_of_day %>
 <% welcome = !Current.user.welcome_closed_at? %>
+<% curse = !welcome && (condor_shots.present? || dev_panel?) %>
 <div class="list-head" data-part="<%= part %>"
   <%= tag.attributes(data: { controller: "welcome", welcome_faq_value: faq_path }) if welcome %>>
   <%= render "shared/me", faq: "bienvenida" %>
   <div class="scene">
-    <%= render "organizations/cordillera", part: part, welcome: welcome %>
+    <%= render "organizations/cordillera", part: part, welcome: welcome, curse: curse %>
     <p class="greeting"><%= t(".greeting.#{part}") %></p>
   </div>
   <%= render "organizations/welcome" if welcome %>
+  <%# When the hunter shoots the condor down here, the sun says it instead of the toast (decision 109). %>
+  <% if curse %>
+    <p class="sun-curse" role="status" data-controller="curse" data-action="landscape:downed@document->curse#say"><%= t(".curse") %></p>
+  <% end %>
   <p class="app-title"><%= t("app.name") %></p>
   <%= tag.h1 t(".questions").first, data: { controller: "pick", pick_options_value: t(".questions") } %>
 </div>

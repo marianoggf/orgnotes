@@ -5,6 +5,19 @@ class Sky
   LATITUDE = -32.89
   LONGITUDE = -68.83
   TWILIGHT = 1.hour
+  PARTS = %w[ dawn day dusk night ].freeze
+
+  # A moment of today in each part, for the development panel (decision 101): sunrise, 11 am, sunset, and two hours
+  # after it. Nil for anything else.
+  def self.at(part, now = Time.current)
+    sky = new(now)
+    case part
+    when "dawn" then sky.sunrise
+    when "day" then now.change(hour: 11)
+    when "dusk" then sky.sunset
+    when "night" then sky.sunset + 2.hours
+    end
+  end
 
   attr_reader :time
 

@@ -1209,6 +1209,11 @@ The initials are part of how the circle looks, like its colour, so they're chang
 
 ## 56. A welcome on the home page: the sun brings the frequent questions
 
+Changed by 102: the shadow stays until the sun is home, and the pointing bubble has two answers instead of its ×.
+Changed by 103: the question has no ×, and its answers are "¡Dale, vamos a verlo!" and "Gracias! Pero quizá luego.";
+"No se me cantan las pelotas", the tease and the "Salame" are only Mauricio's now. Changed by 104: the question's
+words are new, one for everyone and one for Mauricio, who first gets a thought.
+
 > "Banner de bienvenida con acceso a FAQ" (MAR-37), "En el home. Que sea bonito, sobre todo en el contexto de la
 > página", then the sun: "Cómo saliendo de las montañas con gafas de sol…"
 
@@ -1594,6 +1599,9 @@ y dispararle al cóndor. Este tiene que caer y un toaster tiene que decirle que 
   infierno, forro.", "Sos muy mala leche" and "Alejate de mis hijos, enfermo". Eleven gentler proposals were turned
   down.
 - **A secret:** not in the FAQ, nor in `docs/qa/`.
+
+Changed by 109: no sight over the list or the menu, and on the home page the sun says "¡Pero qué pedazo de hijo de
+puta!" instead of the toast.
 
 ## 70. The session closes itself after 20 minutes without use, with a warning a minute before
 
@@ -2730,6 +2738,165 @@ and on a phone. What was picked where the ticket left a choice:
 - The others were a dashed or blue pill for the word, the row faded, tinted, striped or outlined, "Solo vos la ves"
   with an eye crossed out, and "Borrador" in the date's place.
 - Only the list's rows: the card's page and the form keep "· Borrador" after the time as it was.
+
+## 103. A development panel sends the landscape's animations at once and picks the sky's part of the day
+
+> "Agregar esto en modo desarrollo [los botones para mandar el planeador, la Jeep y la Strada], entre otras cosas de
+> este estilo, como cambiar entre themes (mañana, día, tarde y noche)" (MAR-78). "Que solo se aplique para el modo de
+> desarrollo, para el usuario de desarrollo o marianoggf". "Asegurate que también se pueda reproducir la intro del
+> sol de first time."
+
+The test buttons of 87 were added and taken out twice; seeing an animation meant waiting up to two hours.
+
+- **Only on a local machine, and only for the developer strategy's session (88) or Mariano's account**
+  (`ApplicationController#dev_panel?`). Never in production, Mariano's account included: its route for the sky only
+  exists locally, and the welcome's `create` answers 404 to anyone else.
+- **Folded in the bottom-left corner**, "Desarrollo", apart from the model's slider (34), which stays bottom right.
+- **The landscape**: send the condor, hunt it (the page gets the hunter's toasts of 69 until the next page), a
+  shooting star at any hour, and the glider, the Jeep and the Strada. On the panel's pages all three of 87 are there,
+  but none comes on its own: only from the panel.
+- **The sky**: Amanecer, Día, Atardecer and Noche, each a moment of today in that part (sunrise, 11 am, sunset, two
+  hours after it, `Sky.at`), so the sky, the mountains' colours and the greeting turn together; the four parts of the
+  sky rather than the greeting's three. Kept in the session until "Ahora" brings the clock back. The page loads
+  anew, since the landscape is permanent.
+- **The welcome (56)**: "Ver la intro del sol" opens it again, so the sun's intro plays on the home page, and "Ver
+  la de Mauricio" plays it with his lines (104), until it's opened again the other way.
+- **Left out for now**: "reducir movimiento" (the browser's own setting, emulated from Chrome's DevTools), locking
+  with the PIN, seeing the app as another user, a sample toast.
+- Not in the FAQ, as 69 and 87.
+
+## 104. The sun's last bubble asks for an answer, says its line back, and the shadow stays until it's home
+
+> "Que no se saque el overlay hasta que termine la animación. [...] que esto tenga un highlight sutil. Además, sacá
+> la x pero agregá dos opciones al usuario (cómo en el paso anterior)", with what the sun answers to each, and more
+> for Mauricio.
+
+- **The shadow and the light on the sun (56) stay until the usual sun is back**, following the sun to your avatar
+  and home. Your menu stands clear over it while the sun is there. The sun's pulse is only for its start.
+- **From when it sets off for your avatar until it's home, the sun passes in front of the mountains**, both ways:
+  they fade out of its mask, and back once it's home.
+- **The sun unfolds your menu with its hands**: it opens from the avatar's corner down and to the left as the sun
+  goes down beside it, with a little give at the end.
+- **"Preguntas frecuentes" glows a little** in the menu while the sun points at it: a warm background that breathes
+  slowly. Nothing in the menu can be clicked while the sun is there, that item included.
+- **No × on the pointing bubble.** Half a second after it (not 3), two answers of yours come out of your circle, as
+  under the first question, popping in as they did: "Ok, entendido. Muchas gracias!" and "Tomatelas, sol. Gil".
+- **The sun says its line back** in a bubble under it, then goes home as before: "De nada! Ojalá la app les sea
+  útil!" to the first, "Anda a tomar la chechona!" to the second.
+- **"Ok": a hug.** Its pointing arms go, its eyes close happy (two arches, ^^), two arms open wide from its sides
+  and close round in front of it, it squeezes itself twice and three small hearts rise.
+- **"Tomatelas": it puts one hand away and raises the other with its middle finger up**, shaking it a little,
+  while it says everything and leaves, and puts it away as it's nearly home. Only Mauricio has it since 105.
+- **To Mauricio** (`ApplicationHelper#welcome_hunter?`, the hunter of 69), the second gets "Anda a tomar la
+  chechona!", then "Rubio cara de pichula granosa"; on the way back, the bubble going with the sun, "Prófugo del
+  ácido fólico"; and once home, "Si te veo en la calle, te volvés silla de ruedas." Then the usual sun takes over.
+  Only on his pages, and on the development panel's when played as his (103).
+- The lines are the owner's own, written as he wrote them. A secret, as 69: not in the FAQ.
+
+## 105. The sun's question has a kind way out, and the rude one is only Mauricio's
+
+> "Quitá la x [...] que [Dale, vamos a verlo] tenga signos de exclamación. Que haga una opción nueva que sea:
+> Gracias! Pero quizá luego. [...] Solo para mauricio: que estén las otras 2 opciones que tienen todos más [No se me
+> cantan las pelotas]".
+
+- **No × on the sun's question.** Everyone answers from bubbles of their own: "¡Dale, vamos a verlo!", which goes to
+  the frequent questions as before, and **"Gracias! Pero quizá luego."**, which closes it for good as the × did.
+- **"Quizá luego" is the kind path**: the sun says "No hay problema!", goes to your avatar and unfolds your menu as
+  in 104, and points with "Cuando tengas dudas sobre la app, hacé click acá." The only answer there is "Ok, entendido.
+  Muchas gracias!", with its hug.
+- **Mauricio also has "No se me cantan las pelotas"**, the path as it was: "¿Sos medio cabeza de termo, ah?", the
+  "Salame" pointing, and both "Ok, entendido" and "Tomatelas, sol. Gil" with his lines and the finger (104). Everyone
+  else never sees those words.
+- The page carries both paths' words; the controller marks the one it's on (`data-path`), and only that one shows.
+  Without JavaScript it's the question alone, and each answer closes it.
+- **Every line of the welcome opens its ¡ and ¿**, which the owner's keyboard can't type, and the answers carry an
+  emoji, so they now read: "¡Dale, vamos a verlo! 💪", "¡Gracias! ❤️ Pero quizá luego.", "🤌 ¿Bah? No se me cantan
+  las pelotas.", "¡No hay problema!", "Ok, entendido. ¡Muchas gracias! ❤️", "¡De nada! ¡Ojalá la app les sea útil!",
+  "¡Tomatelas! 🖕 Sol puto, sol tonto." and "¡Anda a tomar la chechona!". The quotes above keep the words as first
+  asked for.
+
+## 106. The sun's question is a hello, Mauricio's is a jab after a thought, and its bubbles never close the menu
+
+> "Solo para Mauricio: [...] cuando termina y la endereza que diga pero como con nube de pensamiento: 'Mamita! Qué
+> cara de pelotudo.'" "bug: En algunos casos, el contextual menu desaparece".
+
+- **Everyone's question**: "Hola 👋 Veo que esta es la primera vez que ingresás a Affari Ferrari ❤️", then, on a line
+  of its own, "¿Por qué no mirás una intro primero?". The app's name comes from `app.name`.
+- **Mauricio's**: "Veo que es la primera vez que entrás a la app, y por la caripela me animaría a decir que la
+  tecnología no es lo tuyo 😅", then "¿Por qué no mirás una intro primero? Te explica todo como con manzanitas 🍎 y
+  quizás algo entiendas 😃".
+- **Before it, a thought for Mauricio**: once the sun has tilted its head and straightened it, "¡Mamita! ¡Qué cara de
+  pelotudo!" in a thought cloud (rounder, in italics, joined to the sun by two little puffs), for 3 seconds, then the
+  question. Changed by 109: the cloud is at the sun's left, and it stays beside the question a while before fading.
+- **Punctuation and accents, as the owner asked**: "ingresás", "que la tecnología" (it was "qué tecnología"), "¡Andá
+  a tomar la chechona!" and "¡Tomátelas! 🖕", besides the ¡ and ¿ of 105.
+- **The bug**: a click on the sun's bubbles while it holds your menu open (its pointing, its answers, the text of any
+  of them) reached the page, and the menu took it as a click outside it and closed. Those bubbles keep their clicks
+  now. The question's own bubble doesn't, since Turbo needs the click on "¡Dale, vamos a verlo!".
+
+## 107. On Mauricio's path the sun points harder, and he thanks it his own way
+
+> "Para mauricio: 'Cuando se te llene el culo de preguntas 🙄 , hacé click acá en “Preguntas frecuentes”...
+> Boludito 🤣'. En vez de: [Ok, entendido. ¡Muchas gracias! ❤️] [...] 'Ok, dale 🙂 Muchas gracias por el aviso'".
+
+- **After "No se me cantan las pelotas"** the sun points with "Cuando se te llene el culo de preguntas 🙄, hacé
+  click acá en “Preguntas frecuentes”... Boludito 🤣" (it was "... Salame.").
+- **His thanks there are "Ok, dale 🙂 ¡Muchas gracias por el aviso!"**, with the same hug and the same "¡De nada!
+  ¡Ojalá la app les sea útil!" back; "¡Tomátelas!" stays beside it.
+- On his kind path ("Quizá luego") his thanks stay everyone's, "Ok, entendido. ¡Muchas gracias! ❤️".
+
+## 108. Every answer folds the menu away, and Mauricio's insults come with both hands
+
+> "Al hacer click en cualquier opción, sea quien sea, el contextual menu se tiene que ir, con el mismo efecto con el
+> que aparece, pero invertido." "Para Mauricio: al hacer click en ¡Tomátelas! que cada insulto dure más tiempo, no
+> mucho más though. Cuando aparece el segundo insulto, que saque la segunda mano y empiece a hacer fuck u con esa mano
+> también."
+
+- **Whatever you answer the sun's pointing**, "Ok…" or "¡Tomátelas!", whoever you are, it folds your menu away as it
+  unfolded it, backwards: up and to the right into the avatar's corner in 1.4 seconds, then the menu closes.
+- **Mauricio's insults last 3.6 seconds each** instead of 2.8.
+- **With the second one, the hand it had put away comes back out**, raised beside the other, its middle finger up
+  too, shaking a little out of step. Changed by 110: it's a new arm out of the sun's left side instead. Both go away together as it nears home.
+
+## 109. Mauricio's thought floats at the sun's left and lingers beside the question
+
+> "Que el 'Mamita [...]' aparezca en el costado izquierdo. Y que se demore más en irse. Pero que eso no frene al resto
+> de la animación. Qué por unos instantes, ese y [la pregunta] esten al mismo tiempo y lo de 'Mamita' desaparezca
+> despacio, pero no tan despacio."
+
+- **The thought cloud sits at the sun's left**, at its height, its two puffs going up to the sun, instead of under it
+  where the question comes.
+- **The question comes when it did**, 3 seconds after the thought; the thought stays 1.8 seconds more beside it, then
+  fades out over 0.9 seconds. Nothing else waits for it.
+
+## 110. Mauricio gets one middle finger each side, and his question breathes
+
+> "Que el segundo fuk u aparezca del lado izquierdo, así queda una mano en un lado y otra en la otra." "Da un br más
+> así los párrafos quedan más separados."
+
+- **The second middle finger comes out of the sun's left side**, mirroring the first, instead of the hand it had put
+  away coming back on the right. Both go away together as it nears home, as in 108.
+- **Mauricio's question has a blank line between its two paragraphs.**
+
+## 111. The sight stays off the list, and on the home page the sun curses the shot
+
+> "Que el crosshair para matar al cóndor no se ponga sobre el menú. Que cuando se mate al cóndor, en vez del toaster
+> de ahora, que el sol diga: 'Pero qué pedazo de hijo de puta!'"
+
+- **No sight over the list** of companies (any page's `.panel`) **nor over your menu**: there the pointer stays the
+  usual one, and a click there doesn't fire.
+- **On the home page, the sun says it**: when Mauricio brings the condor down, the sun frowns (angry eyes, brows and
+  mouth), shakes for a moment and says "¡Pero qué pedazo de hijo de puta!" in a bubble under it for 4 seconds, in
+  place of the toast. At night the moon has no face, only the bubble.
+- **On other pages, where there is no sun, the toast stays** as 69 has it (the owner's pick of four options).
+- While the welcome is on, the sun is the welcome's character, so the toast shows then too.
+
+## 112. At night the home page's question is white
+
+> "De noche, el '¿Dónde arrancamos hoy?' y sus variaciones deberían ser blancas, para el contraste."
+
+- Over the night sky the question over the list is white, with the greeting's soft shadow, like the app's name and
+  the greeting already were.
 
 ## Standing rules that came out of all this
 
