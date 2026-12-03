@@ -82,7 +82,9 @@ export default class extends Controller {
     audio.play()
   }
 
+  // One video plays at a time: the question about Claude has two on its page.
   playing() {
+    document.querySelectorAll("audio").forEach(audio => { if (audio !== this.audioTarget) audio.pause() })
     this.state = "playing"
     this.follow()
   }

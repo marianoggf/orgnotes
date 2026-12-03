@@ -1,0 +1,14 @@
+<%# What Claude is for here: the app's icon and Claude's mark side by side, which the video stands on before it is
+    played. The app's icon bounces as the voice says opening it is a drag, Claude's as the voice names Claude, and
+    the dots between them light up, one after the other, as the voice says they get connected. Then a request
+    written as one would say it shows under them, at "charlando". %>
+<div class="claude-hello">
+  <div class="claude-hello-pair">
+    <span class="claude-hello-app intro-video-move intro-video-press" style="--at: <%= scene.at("abrir") %>s"><%= render "faqs/app_icon" %></span>
+    <span class="claude-hello-dots">
+      <% 3.times do |index| %><i class="intro-video-move claude-hello-dot" style="--at: <%= (scene.at("conectás") + index * 0.15).round(3) %>s"></i><% end %>
+    </span>
+    <span class="claude-hello-claude intro-video-move intro-video-press" style="--at: <%= scene.at("claude") %>s"><%= claude_mark %></span>
+  </div>
+  <p class="claude-hello-ask intro-video-move intro-video-rise" style="--at: <%= scene.at("charlando") %>s"><%= t("faqs.show.claude_video.chat.asks") %></p>
+</div>

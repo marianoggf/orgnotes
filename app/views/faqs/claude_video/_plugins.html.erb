@@ -1,0 +1,27 @@
+<%# Claude's page of plugins, as Personalizar opens it: the search, the filters, Agregar and the plugins already
+    there. add: when the pointer presses Agregar. affari: Affari Ferrari among them, connected, from the second it
+    shows at. %>
+<% words = t("faqs.show.claude_video.plugins") %>
+<% add, affari = local_assigns[:add], local_assigns[:affari] %>
+<h4 class="claude-page-title"><%= words[:title] %></h4>
+<div class="claude-toolbar">
+  <span class="claude-search"><%= render "faqs/claude_video/search_icon" %><%= words[:search] %></span>
+  <%= tag.span class: [ "claude-btn", ("intro-video-move intro-video-press" if add) ], style: ("--at: #{add}s" if add), data: { cursor: add } do %>
+    <%= words[:add] %><%= icon(:down) %>
+  <% end %>
+</div>
+<p class="claude-section"><%= words[:yours] %></p>
+<% if affari %>
+  <div class="claude-row claude-grow" style="--at: <%= affari %>s" data-cursor="<%= (affari + 0.5).round(3) %>~">
+    <%= render "faqs/app_icon", class: "claude-row-icon" %>
+    <span><b><%= t("faqs.show.claude_video.marketplace.plugin") %></b><small><%= t("faqs.show.claude_video.marketplace.plugin_from") %></small></span>
+    <span class="claude-badge"><%= t("faqs.show.claude_video.ready.connected") %></span>
+  </div>
+<% end %>
+<% colors = [ "#7d2ae8", "#ea4335", "#1a73e8", "#0f9d58" ] %>
+<% words[:rows].zip(colors).each do |(name, about), color| %>
+  <div class="claude-row">
+    <span class="claude-row-icon" style="background: <%= color %>"><%= name.first %></span>
+    <span><b><%= name %></b><small><%= about %></small></span>
+  </div>
+<% end %>

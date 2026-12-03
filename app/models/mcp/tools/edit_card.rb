@@ -12,7 +12,7 @@ class MCP::Tools::EditCard < MCP::Tool
         "content of a text, list, todo, people, event, link, number or place block, keeping its type and place; send all of " \
         "it, not only what changes. remove: take a block off. move: put a block before the one in `before`, or at the end " \
         "without it. Read the card first (read_card) for its block_ids, and ask the user when it isn't clear what to change. " \
-        "Each call is one version in the card's history, which can be undone in orgnotes. Changes to a published card are " \
+        "Each call is one version in the card's history, which can be undone in Affari Ferrari. Changes to a published card are " \
         "seen by everyone at once. Returns the card as it ends up, with its link.",
       inputSchema: {
         type: "object", additionalProperties: false, required: %w[ card_id ],
@@ -35,7 +35,8 @@ class MCP::Tools::EditCard < MCP::Tool
           }
         }
       },
-      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false }
+      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false },
+      _meta: MCP::CardView.tool_meta
     }
   end
 
@@ -56,7 +57,7 @@ class MCP::Tools::EditCard < MCP::Tool
       end
     end
     done = changed ? "Changed \"#{topic.title}\", as a new version in its history." : "Nothing changed: the card already was like that."
-    "#{done} #{standing(topic)}\n#{card_json(topic.reload).to_json}"
+    with_view("#{done} #{standing(topic)}\n#{reply(topic, "actualizada")}\n#{card_json(topic.reload).to_json}", topic)
   end
 
   private

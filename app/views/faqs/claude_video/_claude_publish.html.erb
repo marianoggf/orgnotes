@@ -1,0 +1,11 @@
+<%# Publishing: the same chat, scrolled to the card. "Borrador" lights up as the voice says it's a draft, and
+    Publicar is pressed as the voice says it's published: "Borrador" goes, and the button says everyone sees it. %>
+<% words = t("faqs.show.claude_video.chat") %>
+<% organization = @organizations.first&.name %>
+<%= render layout: "faqs/claude_video/window" do %>
+  <%= render layout: "faqs/claude_video/chat", locals: { class: "claude-at-card", style: "--draft: #{scene.at("borrador")}s" } do %>
+    <p class="claude-used"><%= claude_mark %><%= words[:used] %></p>
+    <%= render "faqs/claude_video/card", organization: organization, edited: true, publish: scene.at("publicás") %>
+    <p class="claude-msg"><%= words[:created] % { title: words[:card][:title], organization: organization.to_s.delete_suffix(".") } %>. <%= words[:change] %></p>
+  <% end %>
+<% end %>

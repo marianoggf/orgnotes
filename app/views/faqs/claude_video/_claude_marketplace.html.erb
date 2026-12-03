@@ -1,0 +1,35 @@
+<%# The marketplace's address: its window over the plugins, the address typed as the voice says to write it, and
+    Sincronizar pressed. The window goes, and the marketplace shows its one plugin, Affari Ferrari, as the voice says
+    it shows. %>
+<% words = t("faqs.show.claude_video.marketplace") %>
+<% writes, written, syncs, shows = scene.at("escribí"), scene.at("acá$"), scene.at("sincronizar"), scene.at("aparece") %>
+<% letters = words[:url].chars %>
+<%= render layout: "faqs/claude_video/window" do %>
+  <div class="claude-screen claude-out" style="--till: <%= (syncs + 0.4).round(3) %>s">
+    <%= render "faqs/claude_video/plugins" %>
+    <div class="claude-veil">
+      <div class="claude-modal">
+        <h4><%= words[:title] %></h4>
+        <p class="claude-note"><%= icon(:info) %><span><%= words[:warning] %></span></p>
+        <p class="claude-field-label"><%= words[:url_label] %></p>
+        <div class="claude-input claude-mono" data-cursor="<%= (writes - 0.2).round(3) %>">
+          <% letters.each_with_index do |letter, index| %><span class="intro-video-move intro-video-word claude-letter" style="--at: <%= (writes + (written - writes) * index / letters.size).round(3) %>s"><%= letter %></span><% end %>
+        </div>
+        <p class="claude-hint"><%= words[:hint] %></p>
+        <div class="claude-toggle-row"><span><b><%= words[:sync] %></b><small><%= words[:sync_hint] %></small></span><i class="claude-toggle"></i></div>
+        <div class="claude-modal-actions">
+          <span class="claude-btn"><%= words[:cancel] %></span>
+          <span class="claude-btn dark intro-video-move intro-video-press" style="--at: <%= syncs %>s" data-cursor="<%= syncs %>"><%= words[:submit] %></span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="claude-screen claude-in" style="--at: <%= (syncs + 0.4).round(3) %>s">
+    <h4 class="claude-page-title"><%= t("faqs.show.claude_video.plugins.title") %></h4>
+    <p class="claude-back">← <%= words[:back] %></p>
+    <div class="claude-row claude-plugin-found intro-video-move intro-video-rise" style="--at: <%= shows %>s" data-cursor="<%= scene.at("ferrari$") %>~">
+      <%= render "faqs/app_icon", class: "claude-row-icon" %>
+      <span><b><%= words[:plugin] %></b><small><%= words[:plugin_about] %></small><small><%= words[:plugin_from] %></small></span>
+    </div>
+  </div>
+<% end %>

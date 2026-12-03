@@ -8,7 +8,7 @@ class ExportsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_equal "text/csv", response.media_type
-    assert_match %r{attachment; filename="orgnotes-\d{4}-\d{2}-\d{2}\.csv"}, response.headers["Content-Disposition"]
+    assert_match %r{attachment; filename="affari-ferrari-\d{4}-\d{2}-\d{2}\.csv"}, response.headers["Content-Disposition"]
     assert_includes response.body, "Aldea S.A."
   end
 

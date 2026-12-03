@@ -1,9 +1,9 @@
 <%# The card's kind, above its title: a pill in the kind's colour that opens the kinds to pick from (decision 47).
-    A card always has one. The pill, and each kind in the menu, say on hover what goes in it (decision 72). %>
+    A card always has one. Each kind in the menu says on hover what goes in it; the pill, the one picked, doesn't (decision 72). %>
 <div id="topic_kind" class="kind-picker" data-controller="menu" data-action="keydown.esc@document->menu#close click@document->menu#closeOutside">
   <button type="button" class="kind-pill kind-button" style="--kind: <%= topic.kind.color %>" aria-haspopup="menu" aria-expanded="false"
     aria-label="<%= t("topics.kind.label", kind: topic.kind.name) %>" data-menu-target="button" data-action="menu#toggle">
-    <%= topic.kind.name %><%= icon(:down) %><%= kind_tip(topic.kind, aria: { hidden: true }) %>
+    <%= topic.kind.name %><%= icon(:down) %>
   </button>
   <div class="me-menu kind-menu" role="menu" hidden data-menu-target="menu">
     <% Kind.ordered.each do |kind| %>

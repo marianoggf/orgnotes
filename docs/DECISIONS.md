@@ -1827,8 +1827,9 @@ a made-up subject, with two voices, before building it.
   (Contactos sends the employees to Personal de empresa).
 - **It shows on hover** in a dark tooltip like "Publicar"'s (decision 65), under the kind's pill: in the list, on
   the card's page and in the frequent questions' "what a card is", after a moment, so running the pointer down the
-  list doesn't flash one per row. On the form, on the pill while its menu is shut, and beside every kind in the
-  menu at once, so the description helps to pick, not just to read the one picked.
+  list doesn't flash one per row. On the form, beside every kind in the menu at once, so the description helps to
+  pick; not on the form's pill, the kind already picked, which got in the way while writing the card ("sacá el
+  tooltip del tipo seleccionado cuando se está creando o editando una tarjeta", in the app and in Claude's chat).
 - **In the list the pill is inside the row's link**, above the link's cover so it can be pointed at, so a click on
   it still opens the card.
 - **The card's page shows its kind as the list does**: the kind's icon in its colour on a tile left of the title,
@@ -2014,7 +2015,174 @@ PIN of its own.
 - **His words close the sign**, in the muted grey of "Los quiero.", 15px, at most 40 characters a line. They are
   only on the sign, so the voice was not recorded again.
 
-## 79. The app's name, Affari Ferrari, over the home page's question and the frequent questions' title
+## 79. The privacy answer is only the measures; feedback gets its own question, last
+
+MAR-69. > "Borrá esto [the plain-words paragraph, what goes to Claude, Descargar todo] y lo del feedback, agregá un
+item nuevo al final del sidebar", starting with > "Pero fuera de joda, tengan en cuenta que la app es muy nueva y
+le faltan un montón de cosas".
+
+- **"¿Quién puede ver todo esto? ¿Es seguro?" is its lead and its list of measures**, nothing after them: the
+  plain-words paragraph (only the family's accounts get in), what goes to Claude and that Anthropic doesn't keep it,
+  and Descargar todo are gone from the FAQ (decision 55 had them there). The measures still say the allowlist, the
+  scopes and the rest.
+- **"Feedback" is the last question** ("¿Cómo le hago llegar algo a Mariano?"; its texts picked from 10
+  proposals, > "Malisimo los textos" for the first ones): in Mariano's own voice, it says he made the app for the
+  family and it just started, asks for anything (what they like, don't understand, want added or taken out), then
+  plays Contanos and the assistant's thumbs as the privacy answer did, and ends "Me llega solo a mí, y lo leo todo. O mandame un WhatsApp, pero si me lo mandás por la app mejor."
+- **The two-step sign-in measure is split in two**, its email part a measure of its own: "Cuatro cuentas, ninguna
+  más." names the four Google accounts, without their @gmail.com, > "La app solo acepta 4 emails de Google". They are
+  written in es.yml, and a test fails when they and `config.x.allowed_emails` differ.
+- The intro video's security scene shows the sidebar with the new question, so the privacy one it presses is next to
+  last. Its voice doesn't change.
+
+## 80. Every version keeps who saved it, shown under the card's title and in its history
+
+[MAR-67](https://linear.app/marianoggf/issue/MAR-67): "Que se guarde el usuario que creó la tarjeta y editó la
+tarjeta." The creator was already kept (decisions 58 and 65); who edited it was not (decision 42 left it out). Of the
+ticket's open questions, the answers picked:
+
+- **Each version keeps its author**, not only the card its last editor: the history can show who made each one. The
+  card's editor is its last version's author, the one undo, redo and "Volver a esta versión" leave it on: those
+  only move the card between versions, so they make no author of their own.
+- **The assistant's and the connector's versions are in the name of whoever asked**, as the connector's cards
+  already were. A proposal accepted is the version of whoever accepted it.
+- **What came before stays blank**: versions from before this, and the card as it was when a card from before gets
+  its first version, have no author. Nothing is filled in by hand. A user who leaves leaves their versions without
+  one, as their published cards are left without a creator.
+- **Shown in two places, picked from 10 proposals**: a grey line under the card's "Actualizada", "Creada por
+  Natalia · editada por Mauricio", and each version in the history, "29/11 14:56 · Mauricio", with "Actual" moved
+  down to the end of its title's line. By first name, the first word of Google's name. The line says only "Creada
+  por" when the creator also made the card as it is now, only "Editada por" when the creator isn't known, and isn't
+  there when neither is.
+- The CSV gets an "Editada por" column after "Creada por" (decision 62), and the connector's cards an `edited_by`
+  beside `created_by`, both with the full name.
+
+## 81. What the family sees is called Affari Ferrari; the code stays orgnotes
+
+> "En el código no importa, pero en la UI, inclusive lo relacionado con lo de MCP debería decir "Affari Ferrari"."
+
+- The consent page says "Conectar Claude con Affari Ferrari", and the frequent question about Claude names the
+  connector Affari Ferrari.
+- What the MCP server tells Claude about itself is Affari Ferrari too: `serverInfo`'s title, the protected
+  resource's `resource_name`, and the instructions and tool descriptions, so Claude never calls the app orgnotes when
+  it talks to the family. `serverInfo`'s machine name is `affari-ferrari`.
+- The installed app (the PWA manifest) and the CSV download (`affari-ferrari-<date>.csv`) take the name as well.
+- Class names, the repo, the database and the docs keep orgnotes.
+
+## 82. The card shows in Claude's chat as its form in the app, where it's changed, and only its creator publishes
+
+> "Quiero que al hacer un pedido cómo el del html, se abra la app automáticamente … y aparezca la página de edit de
+> lo creado, pero distinta a la edit que tenemos ahora, sin el asistente." Then, picking from options: "Ver + editar
+> textos + Publicar", and Publicar "solo la persona".
+
+- **An MCP App, not a tab**: a connector can't open the user's browser, but an MCP App (the `io.modelcontextprotocol/ui`
+  extension) can show a page inside the chat. `create_card` and `edit_card` name the card's view
+  (`ui://affari-ferrari/card`, `MCP::CardView`), and claude.ai and Claude's desktop app show the card there right
+  after Claude writes it. No sign-in of its own: the view calls the connector's tools through the host, with the
+  token the connector already has. Hosts that don't show views (Claude Code) get the tools' text, as before.
+- **No assistant in it**: it's the user fixing what Claude wrote, and Claude is right there in the chat for anything
+  bigger.
+- **It is the card's form, the app's own** (asked next: "que se parezca todavía más a la app. Que sea igual o lo más
+  parecido posible. Inclusive lo de editar cosas"): `create_card`'s and `edit_card`'s answers carry the form as the app
+  draws it (`mcp/_builder`, from the form's own partials: the kind's pill, the title, each part's editor with its grip,
+  its × and the + above it), and the view carries the app's stylesheet inline (the host's sandbox loads nothing from
+  outside). The app is light, so the card is light in Claude's dark mode too, as Canva's view keeps Canva's look.
+- **Everything the form does that the connector can do**: the kind, the title, every part's lines (Enter adds one,
+  Backspace in an empty one removes it), parts added from the +, removed with the ×, dragged by their grip or moved
+  with the arrows. Pictures, videos and documents can't be uploaded from there, and show their names, since they live
+  behind the app's sign-in. It saves itself like the form: every 10 seconds after a change, when hidden or closed,
+  and from the disk; each save is one `edit_card`, so one version in the card's history. There's no undo or redo:
+  that's in the app, and the card's menu opens it there. A part emptied is removed when it saves.
+- **Only the user publishes** (decision 58 stands): `publish_card` is visible to the view alone (`visibility: app`), so
+  claude.ai and Claude Desktop never offer it to Claude, and it takes a key (the card's `signed_id` for `:publish`)
+  that comes only in the answers' `structuredContent`, which is meant for the view and not for Claude's context.
+  It was in `_meta` first, but Claude Desktop doesn't hand that to the view. The key is given only for the user's own
+  unpublished card.
+- **Claude is told what the user did** in the view (`ui/update-model-context`), so the chat goes on from the card as
+  it is.
+- **Claude's answer is one line**, since the card is right above it: "Tarjeta [Colmenas y miel](link) sin publicar
+  creada en …", and one follow-up question ("¿Querés que cambie algo? También podés cambiarla ahí arriba."). More only
+  for what isn't on the card or isn't obvious. > "Qué el output sea corto, al menos que hay algo que decir que no
+  esté en la tarjeta o que sea obvio." Said in the connector's instructions, Claude Desktop kept answering at length,
+  so `create_card`'s and `edit_card`'s answers say it too, with the line already written.
+- **When there are cards about it, the user picks, from the app's list** (> "que no asuma que quiere agregar algo a la
+  tarjeta. Primero que liste las tarjetas que tienen relación con lo que el usuario está diciendo. Qué ofresca
+  editarlas u ofrezca crear una nueva. Que use la interfaz del index de las tarjetas."): Claude no longer adds to the
+  card that seems to fit. It calls `show_cards` with the related cards, each with why, and the chat shows them as the
+  company's list in the app (`mcp/_cards`, from `topics/_entry`), the reason where a search shows the matching line,
+  with the way back to the company and "+ Agregar tarjeta" on top. Claude asks one question ("¿Lo sumo a una de estas
+  o hago una tarjeta nueva?") and writes nothing until the user answers. A row opens that card's form right there
+  (`open_card`, visible to the view alone, since Claude reads cards with `read_card` and shows nothing), with "←
+  Volver" back to the list. "+ Agregar tarjeta" can't create the card itself, since what goes in it is in the chat, so
+  it sends the user's message asking Claude for one (`ui/message`). Claude shows the list even before the user has said
+  what to add ("quiero agregar algo sobre el edificio"), and then also asks what.
+- **The card and the list in the chat end with the app's footer** (> "Para todos los casos, agregá que salga [¿Una
+  idea o algo que anda mal? Contanos]. Y que al hacer click vaya a la app y que se abra con el modal"). "Contanos"
+  opens the page in the app of what's shown (the card, or the company of the list) with `#feedback-modal`, and the
+  modal controller opens the dialog whose id is the anchor, then drops the anchor so a reload doesn't open it again.
+  The view can't send the feedback itself: the form lives in the app, which knows who's writing and where from.
+- **The family installs it as a plugin**, like Canva's: one install brings the connector and the command
+  `/affari-ferrari`, a skill that tells Claude to use it. > "Puede también aparecer cómo un skill tipo:
+  /affari-ferrari". An MCP prompt was tried first, but Claude Desktop doesn't list a connector's prompts under "/"; it
+  lists skills. Canva's plugin comes from Anthropic's directory; ours, private to the family, comes from a marketplace,
+  the public repo `marianoggf/affari-ferrari` (> "Me interesa 2 […] quiero seguir pudiendo cambiar el comportamiento
+  desde este repo de Rails"). It's edited here, in `claude_plugin/`, and a workflow copies that folder there on every
+  push to main. Only the skill and the connector's address live in it, never company data: how Claude reads, writes
+  and answers stays in the app's instructions and tools, changed with each deploy. Anyone can install it, and gets as
+  far as the Google sign-in. The developer installs a second plugin from the same marketplace, `affari-ferrari-local`,
+  the same way: it brings only the skill `/affari-ferrari-local`, which uses the local connector (`affari-ferrari-local`,
+  added to Claude Desktop's config, since only a connector running on the machine reaches its `localhost`), while
+  `/affari-ferrari` always uses production. > "Si escribo "Affari Ferrari" solo o "/affari-ferrari", entonces es
+  prod, Si escribo "Affari Ferrari loca[l]" solo o "/affari-ferrari-local", entonces es local". Asking on every chat
+  which one to use, or exposing the local app through a tunnel so one plugin could hold both, were set aside (> "No, es
+  un overkill"). The family sees the local plugin in the marketplace, but without the local connector it does nothing.
+- **The page is one ERB template** (`app/views/mcp/card_view.html.erb`) that talks JSON-RPC over postMessage by hand,
+  no SDK, so no Node. Its greeting is `ui/initialize` with `appInfo`, and it reports its height only after
+  `ui/notifications/initialized`: with `clientInfo`, as an early example in the spec had it, Claude Desktop showed
+  nothing. What fails in it goes to the host's log (`notifications/message`).
+- **Tried locally** with a page that plays the host (the real endpoint, a token, the view in a sandboxed iframe);
+  claude.ai itself can only reach it once it's deployed. For Claude itself, Claude Desktop reaches the app on this
+  machine through `mcp-remote` (a `claude_desktop_config.json` entry).
+- **The copy on a developer's machine says so** (`config.x.local_copy`, development only): it's "Affari Ferrari
+  (local)", and its instructions tell Claude to use it only when the message says "local" ("En Affari Ferrari local,
+  anotá…"), since production's connector can be on in the same chat with the same name and tools.
+
+## 83. The question about Claude is two narrated videos, one to install it and one to use it
+
+> "Generá un video para esta sección [...] Para el video, usá lo más parecido que puedas las interfaces, sobre todo
+> de Claude. Para la voz del narrador y el tono, inspirate en el video de la intro. Usa la voz de Cozzetti". Then:
+> "Todo el texto actual se va."
+
+- **Its names don't say "anotar"**, since Claude does more than note things down (> "no quiero que diga "anotar",
+  porque ya hace mucho más que eso"). Of twenty proposals each he took "Usar desde Claude ✻" for the sidebar and
+  "¿Puedo usar la app desde ✻ Claude?" for the question. Claude's mark (`IconsHelper::CLAUDE`, its twelve orange
+  rays) goes after the name in the sidebar and before "Claude" in the question, through `label_html` and
+  `question_html`; the plain `label` and `question` stay for the intro video's list of questions and the assistant.
+- **The answer is a one-line lead and two videos**, "Cómo instalarlo" and "Cómo usarlo", each under its title.
+  Each is a video as the welcome's is (decision 71): HTML and CSS scenes, the audio as the clock, Cozzetti's voice in
+  the intro's tone, and the pointer on what is pressed. Only one plays at a time.
+- **Installing is claude.ai in the browser, in Spanish, light, through the plugin marketplace** (> "La idea es que
+  esto funcione lo más profesionalmente posible. Y vos asumí que [...] funciona, porque va a terminar funcionando"):
+  Personalizar, the plugins, Agregar marketplace with `marianoggf/affari-ferrari`, Conectar on the plugin, the app's
+  own sign-in, Google's accounts and the app's consent page (decision 82), then the plugin connected. The app's pages
+  are its own partials; Claude's are drawn to look like Claude's.
+- **The marketplace's address copies with a press, between the two videos** (> "entre los videos agregá un campo
+  que al hacer click [lo] copi[e] al portapapeles, con muy poquito texto para que explique a que parte del video
+  hace referencia"): one line saying the video writes it at its second (taken from the scene's start), and the
+  address, which a small Stimulus controller (`copy`) puts on the clipboard, saying "Copiada" for a moment.
+- **Claude is told "Affari Ferrari", never the skill's name** (> "que no se muestre como skill (/affari-ferrari)
+  sino cómo Affari Ferrari. Que sea todo lo más natural y facil de entender posible.").
+- **Using it** shows a card made in the chat as its view in the app (decision 82), changed there and saved by
+  itself, then published; the related cards Claude lists when there are some; and a question answered from a card.
+  The chat's card keeps the app's top row; on a phone, with no room for it, the saved time goes and "Borrador" stays.
+- **The music is a pulsing electronic track** (> "Elegí algo más energico y con onda tecnológica", then > "Manejalo y
+  decidí vos"): "Technology Corporate" by The_Mountain on Pixabay (186320, under the Pixabay license), in
+  `lib/claude_video/music.mp3`, shared by both, under the voice as the intro's is.
+- **One engine, by name.** `IntroVideo.new(name)` reads `IntroVideo::VIDEOS` for its script in the locale, its music
+  and its scenes' folder; `bin/rails intro_video:record[name]` and `intro_video:mix[name]` take it (intro by default).
+  A video whose recording says something else than its script isn't shown, as the welcome's isn't.
+
+## 84. The app's name, Affari Ferrari, over the home page's question and the frequent questions' title
 
 > "para donde y cómo mostrar el título de Affari Ferrari en la página de inicio" ... "Y poné algo similar en la
 > página de faq. El resto de las páginas, dejalas sin eso." "Eyebrow", picked from 10 proposals on an options page.

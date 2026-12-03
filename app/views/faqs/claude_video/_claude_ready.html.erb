@@ -1,0 +1,14 @@
+<%# Back in Claude: Affari Ferrari among the plugins, connected, as the voice says it's there. Then, as the voice says
+    it's done once, a new chat, where it's used from then on. It stays there as the video ends
+    (IntroVideo::LINGERS). %>
+<% done = scene.at("vez$") %>
+<%= render layout: "faqs/claude_video/window" do %>
+  <div class="claude-screen claude-out" style="--till: <%= done %>s">
+    <%= render "faqs/claude_video/plugins", affari: scene.at("listo") %>
+  </div>
+  <div class="claude-screen claude-home claude-in" style="--at: <%= done %>s">
+    <p class="claude-greeting"><%= claude_mark %><%= t("faqs.show.claude_video.ready.greeting") %></p>
+    <%= render "faqs/claude_video/composer" %>
+  </div>
+<% end %>
+<i class="intro-video-rest" data-cursor="<%= scene.at("usa") %>~"></i>
