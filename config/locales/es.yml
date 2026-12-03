@@ -395,6 +395,9 @@ es:
   animations:
     player:
       label: "Video de %{title}"
+      subtitles: Subtítulos
+      cc: CC
+      shade: Fondo de los subtítulos
   blocks:
     types:
       text: Texto
@@ -901,7 +904,7 @@ es:
             <li>Cuando esté lista, tocá <span class="faq-btn">Publicar</span>: hasta entonces solo la ves vos.</li>
             </ol>
             <p>Y en una tarjeta ya guardada, en los tres puntos, <span class="faq-btn">Hacer un video</span> (en beta, todavía) le pide a
-            Claude un video corto que resume la tarjeta, con una voz y música. Para armarlo Claude mira también las fotos de la
+            Claude un video corto que resume la tarjeta, con una voz, subtítulos y música. Para armarlo Claude mira también las fotos de la
             tarjeta y lee sus documentos PDF y Word; lo que hay adentro de un video, un audio o una planilla no. Tarda
             un par de minutos: mientras tanto podés seguir con lo tuyo, que un aviso abajo, en cualquier página, te dice
             cuando está listo o si falló.

@@ -297,6 +297,7 @@ class Topic::Animation < ApplicationRecord
         - The cover's voice may say it's the summary of the card ("Este es el resumen de la tarjeta…"), in its own words.
         - The closing only thanks for watching, once the summary is over: its voice says a variation of "Gracias por ver este video", in different words each time, and its text on screen is a short thank you too. Nothing else there: no offer of help, no invitation to ask or to go over it together, no "cualquier duda…", no new fact.
         - What's on screen is short; what the voice says tells it. Don't read the screen aloud word for word.
+        - What the voice says can also be read, as subtitles, so the screen needn't repeat it. Prefer on screen what adds to it or sums it up: the key fact, name, figure or date, or the same idea in fewer, other words, rather than the sentence the voice says. Take this as a leaning, not a rule: when the clearest thing to show is close to what's said, show it.
         - Use photo only for the card's pictures, by their number in the list you're given, and only when there are any. Pick the ones worth showing, knowing what each shows, and say what's in them, not that the card has a picture.
         - Follow the user's instructions when there are some, to the letter. What they tell you there (a nickname, a fact, a detail the card doesn't have) is theirs to give: put it in the video as they say it. When they ask for something a number of times, say it that many times, in different scenes.
       PROMPT

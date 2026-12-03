@@ -2683,6 +2683,34 @@ and on a phone. What was picked where the ticket left a choice:
 - **No voice is named**: "una voz más natural, paga, como la de los videos de las preguntas frecuentes", not Piper or
   ElevenLabs. The FAQ's answer about "Hacer un video" says the same.
 
+## 100. A card's video has subtitles, turned on from CC, their band as dark as a slider says
+
+> "Que los videos generados en esa sección por los usuarios tengan subtítulos." Then, of ten proposals: "1 con 6 y 7
+> (default on). Pero que el fondo de los subtitulos sea más transparente." ([MAR-77](https://linear.app/marianoggf/issue/MAR-77))
+
+- **What the voice says, over the scene, low and in the middle**: white on a dark band that lets the scene show
+  through, in pieces of two lines at most. Picked from 10 proposals; the others put it under the picture, in the bar,
+  in a light pill, in outlined letters, or kept a band of the picture for it.
+- **How dark the band is, each viewer says**: "Que cuando CC esté on, que esta barra esté al costado del video, default
+  al 50%. No le pongas ningún label, creo que la gente lo va a entender." A vertical slider with no words beside the
+  video, level with CC, from no band to a solid one; half to begin with (the first proposal was .78, then .55). It's
+  a black pill with a lilac knob. It's closed until the button after CC opens it, an icon of two sliders (picked from
+  10 ways to open and close it, then from 10 icons), and a click anywhere else closes it. On a phone there's no room
+  beside the video, so there neither the button nor the slider shows and the band stays at half. It isn't kept:
+  each page starts at half again.
+- **Timed by the sentence, not the word.** Piper doesn't say when each word is said (92), but each scene's sentence
+  is said on its own between known silences (`Voice::BEFORE`, `Voice::AFTER`), so a sentence's pieces share the time
+  it's said by how long each is (`Topic::Animation::Subtitles`). A piece is cut at a comma or a stop when it can.
+  No transcription: the text is the script's, so the videos made before have subtitles too.
+- **CC in the bar turns them on and off; they're off to begin with**, and each page starts with them off: "Que el CC
+  esté off por defecto" (they were on at first, as option 7). They help with a voice that is a computer's and can get
+  things wrong, and with the sound off.
+- **Only the cards' videos.** The frequent questions' videos stay without subtitles, as decision 71 asked.
+- **The screen leans away from what the voice says.** "Que la generación de videos no ponga exactamente lo que dice
+  el narrador, ya que están los subtítulos. Que sea más una sugerencia que una restricción." Claude is told that the
+  voice can also be read, so the screen needn't repeat it, and to prefer showing what adds to it or sums it up: a
+  leaning, not a rule, and nothing checks it (`Script#errors` doesn't compare the two).
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like
