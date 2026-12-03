@@ -92,7 +92,7 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "only Mauricio gets the glider, only Natalia the road with the Jeep and the family in it, only Cristina the Strada" do
-    sign_in_as users(:mariano)
+    sign_in_as users(:ana)
     get root_url
 
     assert_select "#glider, #jeep, #strada", false
@@ -103,6 +103,7 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#glider[data-turbo-permanent][data-controller=glider]" do
       assert_select ".glider-sky[aria-hidden=true] svg.glider[data-glider-target=plane]"
     end
+    assert_select "#glider[data-glider-on-its-own-value=true]"
     assert_select "#jeep", false
 
     sign_in_as User.create!(email: "nataliagonzalezferrari@gmail.com", name: "Natalia", pin: "7391")
@@ -131,6 +132,15 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
       assert_select ".ride-car [clip-path] circle.ride-sunglasses", 2
     end
     assert_select "#glider, #jeep", false
+  end
+
+  test "the development panel's pages get the glider, the Jeep and the Strada, none of them coming on its own" do
+    sign_in_as users(:mariano)
+    get root_url
+
+    assert_select "#glider[data-glider-on-its-own-value=false]"
+    assert_select "#jeep[data-ride-on-its-own-value=false]"
+    assert_select "#strada[data-ride-on-its-own-value=false]"
   end
 
   test "the sky follows the sun in Mendoza: dawn, day, dusk" do

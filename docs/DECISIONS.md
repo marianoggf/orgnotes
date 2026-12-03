@@ -2600,6 +2600,31 @@ the month's five and no other could be asked for on that card.
   video (Haiku, half a minute to make) told what each says, the tournament's rules and its date from the PDF and
   the treasurer and the new fee from the Word file, and showed them in its scenes.
 
+## 97. A development panel sends the landscape's animations at once and picks the sky's part of the day
+
+> "Agregar esto en modo desarrollo [los botones para mandar el planeador, la Jeep y la Strada], entre otras cosas de
+> este estilo, como cambiar entre themes (mañana, día, tarde y noche)" (MAR-78). "Que solo se aplique para el modo de
+> desarrollo, para el usuario de desarrollo o marianoggf". "Asegurate que también se pueda reproducir la intro del
+> sol de first time."
+
+The test buttons of 87 were added and taken out twice; seeing an animation meant waiting up to two hours.
+
+- **Only on a local machine, and only for the developer strategy's session (88) or Mariano's account**
+  (`ApplicationController#dev_panel?`). Never in production, Mariano's account included: its route for the sky only
+  exists locally, and the welcome's `create` answers 404 to anyone else.
+- **Folded in the bottom-left corner**, "Desarrollo", apart from the model's slider (34), which stays bottom right.
+- **The landscape**: send the condor, hunt it (the page gets the hunter's toasts of 69 until the next page), a
+  shooting star at any hour, and the glider, the Jeep and the Strada. On the panel's pages all three of 87 are there,
+  but none comes on its own: only from the panel.
+- **The sky**: Amanecer, Día, Atardecer and Noche, each a moment of today in that part (sunrise, 11 am, sunset, two
+  hours after it, `Sky.at`), so the sky, the mountains' colours and the greeting turn together; the four parts of the
+  sky rather than the greeting's three. Kept in the session until "Ahora" brings the clock back. The page loads
+  anew, since the landscape is permanent.
+- **The welcome (56)**: "Ver la intro del sol" opens it again, so the sun's intro plays on the home page.
+- **Left out for now**: "reducir movimiento" (the browser's own setting, emulated from Chrome's DevTools), locking
+  with the PIN, seeing the app as another user, a sample toast.
+- Not in the FAQ, as 69 and 87.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

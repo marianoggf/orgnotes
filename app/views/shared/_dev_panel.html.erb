@@ -1,0 +1,31 @@
+<%# The development panel (decision 97), folded in the bottom-left corner, only on a local machine and only for the
+    developer strategy's session or Mariano's (ApplicationController#dev_panel?): it sends at once what the landscape
+    shows by chance, picks the sky's part of the day, and opens the sun's welcome again. The sky's buttons load the
+    page anew, since the landscape is permanent and would keep the old sky. %>
+<details class="dev-panel" data-controller="dev-panel" data-dev-panel-landscape-outlet="#landscape"
+  data-dev-panel-glider-outlet="#glider" data-dev-panel-ride-outlet="#jeep, #strada"
+  <%= tag.attributes(data: { dev_panel_shots_value: t("layouts.application.condor_shots") }) %>>
+  <summary class="dev-panel-toggle"><%= t(".title") %></summary>
+  <div class="dev-panel-body">
+    <p class="dev-panel-label"><%= t(".landscape") %></p>
+    <div class="dev-panel-row">
+      <button type="button" class="dev-panel-button" data-action="dev-panel#condor"><%= t(".condor") %></button>
+      <button type="button" class="dev-panel-button" data-action="dev-panel#hunt"><%= t(".hunt") %></button>
+      <button type="button" class="dev-panel-button" data-action="dev-panel#star"><%= t(".star") %></button>
+      <button type="button" class="dev-panel-button" data-action="dev-panel#glider"><%= t(".glider") %></button>
+      <button type="button" class="dev-panel-button" data-action="dev-panel#ride" data-dev-panel-car-param="jeep"><%= t(".jeep") %></button>
+      <button type="button" class="dev-panel-button" data-action="dev-panel#ride" data-dev-panel-car-param="strada"><%= t(".strada") %></button>
+    </div>
+    <p class="dev-panel-label"><%= t(".sky") %></p>
+    <div class="dev-panel-row">
+      <% [ *Sky::PARTS, nil ].each do |part| %>
+        <%= button_to t(".parts.#{part || "now"}"), sky_path, method: :patch, params: { part: part }.compact,
+              class: [ "dev-panel-button", ("is-on" if session[:sky] == part) ], form: { data: { turbo: false } } %>
+      <% end %>
+    </div>
+    <p class="dev-panel-label"><%= t(".welcome_label") %></p>
+    <div class="dev-panel-row">
+      <%= button_to t(".welcome"), welcome_path, class: "dev-panel-button" %>
+    </div>
+  </div>
+</details>

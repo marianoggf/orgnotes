@@ -68,6 +68,14 @@ export default class extends Controller {
     this.timer = setTimeout(() => this.fly(), Math.max(0, wait))
   }
 
+  // The development panel sends it at once (decision 97), unless it's already up.
+  send() {
+    if (this.clock.flight || matchMedia("(prefers-reduced-motion: reduce)").matches) return
+
+    clearTimeout(this.timer)
+    this.fly()
+  }
+
   fly() {
     this.clock.due = null
     this.clock.flight = Date.now()
@@ -292,8 +300,9 @@ export default class extends Controller {
     this.starTimer = setTimeout(() => { this.shoot(); this.nextStar() }, STAR_MIN + Math.random() * (STAR_MAX - STAR_MIN))
   }
 
-  shoot() {
-    if (this.element.dataset.sky !== "night") return
+  // At night only, but the development panel sends one at any hour (decision 97).
+  shoot(anyTime = false) {
+    if (!anyTime && this.element.dataset.sky !== "night") return
 
     const star = document.createElement("i")
     star.className = "landscape-shooting"

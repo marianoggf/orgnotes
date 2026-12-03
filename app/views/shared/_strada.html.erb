@@ -1,7 +1,8 @@
 <%# Cristina's Strada (decision 87): now and then her grey double-cab Fiat Strada drives over the mountains from left to right,
     up and down the near range's own edge, raising dust, with her alone at the wheel, dark hair and sunglasses,
     singing, and music coming out of it. Its drawing is the landscape's own (viewBox 1600 by 140, sliced to cover),
-    so it rides the mountains. Permanent, so a trip carries on from one page to the next. %>
+    so it rides the mountains. Permanent, so a trip carries on from one page to the next.
+    Its owner's comes on its own; on the development panel's pages, only from the panel (decision 97). %>
 <%# Its track: the near range's ridge in shared/_landscape, flat beyond both edges, every peak and valley rounded off
     so the car rolls over them. %>
 <% ridge = [ [ -220, 116 ], [ 0, 116 ], [ 160, 92 ], [ 300, 118 ], [ 470, 88 ], [ 640, 120 ], [ 800, 96 ], [ 980, 122 ],
@@ -13,7 +14,7 @@
 <% driver = { head: [ 6.5, -35.9, 3.6 ], skin: "#e2b08a", hair: "#2a1d18", top: "#f1ece0", long: true, glasses: :sun, bob: 0 } %>
 <% windows = "M1.5 -42.6 L11.6 -42.6 L22.6 -31.5 L1.5 -31.5 Z M-12.2 -42.6 L-1.5 -42.6 L-1.5 -31.5 L-13 -31.5 Z" %>
 <div id="strada" data-turbo-permanent data-controller="ride" <%= tag.attributes(data: {
-  ride_drive_value: 18, ride_scale_value: 0.75, ride_signs_value: %w[♪ ♫ ♬].to_json,
+  ride_on_its_own_value: on_its_own, ride_drive_value: 18, ride_scale_value: 0.75, ride_signs_value: %w[♪ ♫ ♬].to_json,
   ride_notes_value: [ -10, 30 ].to_json, ride_dust_value: true
 }) %>>
   <svg class="ride-layer" data-ride-target="layer" viewBox="0 0 1600 140" preserveAspectRatio="xMidYMax slice" aria-hidden="true">

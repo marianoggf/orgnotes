@@ -61,4 +61,18 @@ class WelcomesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to faq_url
     assert users(:mariano).reload.welcome_closed_at?
   end
+
+  test "the development panel opens the welcome again, to watch the sun's intro once more; nobody else can" do
+    users(:mariano).update!(welcome_closed_at: Time.current)
+
+    post welcome_url
+    assert_redirected_to root_url
+    assert_nil users(:mariano).reload.welcome_closed_at
+    get root_url
+    assert_select ".list-head[data-controller=welcome]"
+
+    sign_in_as users(:ana)
+    post welcome_url
+    assert_response :not_found
+  end
 end

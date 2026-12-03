@@ -1353,6 +1353,23 @@ body:has(.proposal-page) .wrap { max-width: 1240px; }
   position: fixed; right: 24px; bottom: 24px; z-index: 61;
   --h-fg: var(--ai-violet); --h-bg: #e6e1fb; --h-tint: #f3f0fe;
 }
+/* The development panel (decision 97), folded in the bottom-left corner on a local machine, over the page. */
+.dev-panel {
+  position: fixed; left: 12px; bottom: 12px; z-index: 40; max-width: 300px; font-size: 12px; color: var(--muted);
+  background: var(--surface); border-radius: 14px; box-shadow: var(--shadow), 0 0 0 1px var(--line);
+}
+.dev-panel-toggle { padding: 6px 12px; cursor: pointer; user-select: none; }
+.dev-panel[open] .dev-panel-toggle { color: var(--text); font-weight: 600; }
+.dev-panel-body { padding: 0 12px 10px; }
+.dev-panel-label { margin: 8px 0 4px; color: var(--faint); font-size: 11px; }
+.dev-panel-row { display: flex; flex-wrap: wrap; gap: 4px; }
+.dev-panel-row form { display: contents; }
+.dev-panel-button {
+  padding: 4px 9px; border: 1px solid var(--line); border-radius: 999px; background: none; color: inherit; font: inherit;
+  cursor: pointer;
+}
+.dev-panel-button:hover { background: var(--hover); color: var(--text); }
+.dev-panel-button.is-on { background: var(--text); border-color: var(--text); color: var(--surface); }
 /* The model's slider, on every page on a local machine, in the bottom-right corner: left of the assistant's button and
    as tall as it where there is one ("Slider", picked from 10 proposals, `~/general/model-picker-alternatives`,
    decision 34): the names over three notches, the knob in the AI's gradient on the picked one. It follows the

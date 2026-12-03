@@ -1203,6 +1203,25 @@ es:
       initials: Iniciales
       image: Foto
       save: Guardar
+  shared:
+    dev_panel:
+      title: Desarrollo
+      landscape: Paisaje
+      condor: Mandar el cóndor
+      hunt: Cazar el cóndor
+      star: Estrella fugaz
+      glider: Mandar el planeador
+      jeep: Mandar la Jeep
+      strada: Mandar la Strada
+      sky: Cielo
+      parts:
+        dawn: Amanecer
+        day: Día
+        dusk: Atardecer
+        night: Noche
+        now: Ahora
+      welcome_label: Bienvenida
+      welcome: Ver la intro del sol
   layouts:
     application:
       condor_shots:

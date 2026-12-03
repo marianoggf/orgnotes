@@ -15,7 +15,7 @@ const WHEEL = 10, NOTE_EVERY = 350, DUST_EVERY = 90
 export default class extends Controller {
   static targets = [ "layer", "trace", "road", "car", "body", "wheel" ]
   static values = {
-    draw: Number, drive: Number, fade: Number, scale: Number, signs: Array, notes: Array,
+    onItsOwn: Boolean, draw: Number, drive: Number, fade: Number, scale: Number, signs: Array, notes: Array,
     dust: Boolean
   }
 
@@ -24,12 +24,20 @@ export default class extends Controller {
     if (this.still) return
 
     if (this.trip.started) this.ride()
-    else this.schedule(this.trip.due && this.trip.due - Date.now())
+    else if (this.onItsOwnValue) this.schedule(this.trip.due && this.trip.due - Date.now())
   }
 
   disconnect() {
     clearTimeout(this.timer)
     cancelAnimationFrame(this.frame)
+  }
+
+  // The development panel sends it at once (decision 97); on its pages it comes no other way.
+  send() {
+    if (this.still || this.trip.started) return
+
+    clearTimeout(this.timer)
+    this.start()
   }
 
   get still() {
@@ -119,6 +127,6 @@ export default class extends Controller {
     this.trip.started = null
     this.layerTarget.classList.remove("is-driving")
     this.layerTarget.style.opacity = ""
-    this.schedule()
+    if (this.onItsOwnValue) this.schedule()
   }
 }

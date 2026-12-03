@@ -10,13 +10,18 @@ module ApplicationHelper
 
   # Who sees something of their own in the landscape, and what (decision 87): a glider for Mauricio, the family's Jeep
   # on a mountain road for Natalia, her Strada over the mountains for Cristina. Each is a partial in shared/, rendered
-  # only on that user's pages.
+  # only on that user's pages, and on the development panel's, which gets them all (decision 97).
   LANDSCAPE_GUESTS = {
     "mauricio_201@gmail.com" => "glider", "nataliagonzalezferrari@gmail.com" => "jeep", "crisnamama@gmail.com" => "strada"
   }.freeze
 
-  def landscape_guest
-    LANDSCAPE_GUESTS[Current.user&.email]
+  def landscape_guests
+    dev_panel? ? LANDSCAPE_GUESTS.values : Array(LANDSCAPE_GUESTS[Current.user&.email])
+  end
+
+  # The time the sky shows: now, or the part of the day picked on the development panel (decision 97).
+  def sky_time
+    (Sky.at(session[:sky]) if dev_panel?) || Time.current
   end
 
   # The colours a logo or a cover can take (Organization::HUES of them): background, foreground and tint. Blue,
@@ -73,7 +78,7 @@ module ApplicationHelper
   end
 
   # The part of the day for the home page's greeting and the mountains' colours, on the sky's clock (Sky#time_of_day).
-  def part_of_day(time = Time.current)
+  def part_of_day(time = sky_time)
     Sky.new(time).time_of_day
   end
 

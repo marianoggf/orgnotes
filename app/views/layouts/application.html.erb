@@ -22,7 +22,9 @@
 
   <body <%= tag.attributes(data: { depth: yield(:depth).presence, condor_shots: condor_shots }) %>>
     <%= render "shared/landscape" %>
-    <%= render "shared/#{landscape_guest}" if landscape_guest %>
+    <% landscape_guests.each do |guest| %>
+      <%= render "shared/#{guest}", on_its_own: !dev_panel? %>
+    <% end %>
     <main class="wrap">
       <%= yield %>
     </main>
@@ -41,5 +43,6 @@
       <p class="toast" role="status"><%= icon(:check) %><%= notice %></p>
     <% end %>
     <%= render "ai_models/slider" if Rails.env.local? && authenticated? %>
+    <%= render "shared/dev_panel" if dev_panel? %>
   </body>
 </html>
