@@ -49,7 +49,7 @@ class TopicTest < ActiveSupport::TestCase
     assert_equal [ true, false, users(:ana) ], [ draft.draft?, draft.published?, draft.creator ]
   end
 
-  test "saving a new draft makes its card, last, without what's empty, and the draft stays to go on editing" do
+  test "saving a new draft makes its card, first, without what's empty, and the draft stays to go on editing" do
     draft = topics(:new_draft)
     draft.update!(title: "Vacas")
     draft.blocks.create!(type: "Block::Text", content: "Hay 120.")
@@ -61,7 +61,9 @@ class TopicTest < ActiveSupport::TestCase
     assert_equal card, draft.reload.original
     assert draft.draft?
     assert_equal 3, draft.blocks.count, "the draft keeps its empty block while it's edited"
-    assert_equal [ "Vacas", 4, false ], [ card.title, card.position, card.draft ]
+    assert_equal [ "Vacas", 1, false ], [ card.title, card.position, card.draft ]
+    assert_equal [ card, topics(:about), topics(:people), topics(:papers) ], organizations(:aldea).topics.saved.ordered.to_a, "the others move down one, and they aren't edited"
+    assert_equal topics(:about).updated_at, topics(:about).reload.updated_at
     assert_equal [ false, users(:mariano) ], [ card.published?, card.creator ], "a new card starts unpublished, its creator's"
     assert_not card.visible_to?(users(:ana))
     assert_equal [ "Hay 120.", [ "Comprar" ] ], card.blocks.map(&:content)
