@@ -33,6 +33,19 @@ class Feedback::IssueTest < ActiveSupport::TestCase
     end
   end
 
+  test "Claude is asked once and briefly, and when it doesn't answer in time it's a Bug titled with the comment" do
+    options = nil
+    Anthropic::Client.define_singleton_method(:new) do |**given|
+      options = given
+      Object.new.tap { |client| client.define_singleton_method(:messages) { raise Anthropic::Errors::APITimeoutError.new(url: nil, request: nil) } }
+    end
+
+    assert_equal({ "type" => "Bug", "title" => "Estaría bueno ordenar las tarjetas por fecha" }, @issue.draft)
+    assert_equal [ 10, 0 ], options.values_at(:timeout, :max_retries)
+  ensure
+    Anthropic::Client.singleton_class.remove_method(:new)
+  end
+
   # --- Sent from a card's video modal (decision 95) ---
 
   SCRIPT = { "scenes" => [ { "technique" => "phrase", "says" => "Hola.", "text" => "Hola", "start" => 0.0, "length" => 2.0 } ], "length" => 2.0 }.freeze

@@ -7,7 +7,7 @@
       <% if kind == "picture" %>
         <%= image_tag rails_blob_path(blob), alt: label, title: label.presence %>
       <% else %>
-        <video src="<%= rails_blob_path(blob) %>#t=0.1" controls playsinline preload="metadata"></video>
+        <video src="<%= rails_blob_path(blob) %>#t=0.1" controls playsinline preload="metadata" data-controller="media"></video>
       <% end %>
     <% end %>
   </div>

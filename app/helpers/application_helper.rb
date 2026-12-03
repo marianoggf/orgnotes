@@ -8,7 +8,7 @@ module ApplicationHelper
     t("layouts.application.condor_shots") if Current.user&.email == CONDOR_HUNTER
   end
 
-  # Whether the sun's welcome answers "Tomatelas, sol. Gil" with the hunter's own lines (decision 98): for him, and on
+  # Whether the sun's welcome answers "Tomatelas, sol. Gil" with the hunter's own lines (decision 102): for him, and on
   # the development panel's pages when it's played as his.
   def welcome_hunter?
     Current.user&.email == CONDOR_HUNTER || (dev_panel? && session[:welcome_as] == "hunter")
@@ -16,7 +16,7 @@ module ApplicationHelper
 
   # Who sees something of their own in the landscape, and what (decision 87): a glider for Mauricio, the family's Jeep
   # on a mountain road for Natalia, her Strada over the mountains for Cristina. Each is a partial in shared/, rendered
-  # only on that user's pages, and on the development panel's, which gets them all (decision 97).
+  # only on that user's pages, and on the development panel's, which gets them all (decision 101).
   LANDSCAPE_GUESTS = {
     "mauricio_201@gmail.com" => "glider", "nataliagonzalezferrari@gmail.com" => "jeep", "crisnamama@gmail.com" => "strada"
   }.freeze
@@ -25,7 +25,7 @@ module ApplicationHelper
     dev_panel? ? LANDSCAPE_GUESTS.values : Array(LANDSCAPE_GUESTS[Current.user&.email])
   end
 
-  # The time the sky shows: now, or the part of the day picked on the development panel (decision 97).
+  # The time the sky shows: now, or the part of the day picked on the development panel (decision 101).
   def sky_time
     (Sky.at(session[:sky]) if dev_panel?) || Time.current
   end
@@ -83,13 +83,28 @@ module ApplicationHelper
     "#{day} #{l(time, format: "%H:%M")}"
   end
 
+  # What a version changed (Topic::Version#changes_since), in one line: "Cambió el nombre · Cambió: Texto, Fechas".
+  def version_changes(changes)
+    return t("topics.versions.changes.none") if changes.empty?
+
+    changes.group_by(&:first).map do |change, all|
+      types = all.filter_map(&:second).uniq.map { |type| t("blocks.types.#{type}") }
+      types.any? ? t("topics.versions.changes.#{change}", types: types.join(", ")) : t("topics.versions.changes.#{change}")
+    end.join(" · ")
+  end
+
   # The part of the day for the home page's greeting and the mountains' colours, on the sky's clock (Sky#time_of_day).
   def part_of_day(time = sky_time)
     Sky.new(time).time_of_day
   end
 
-  # An image shown on an element as its background (a logo in a monogram, a cover), the prototype's way.
+  # An image shown on an element as its background (a logo in a monogram, a cover), the prototype's way: its lighter
+  # copy, at an address that doesn't change, so the browser keeps it (decision 98). An image libvips can't read
+  # (an SVG) is shown as it is.
   def image_style(attachment)
-    "--img: url('#{url_for(attachment)}')" if attachment.attached?
+    return unless attachment.attached?
+
+    image = attachment.variable? ? attachment.variant(:display) : attachment
+    "--img: url('#{rails_storage_proxy_path(image)}')"
   end
 end

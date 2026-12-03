@@ -1,12 +1,12 @@
-<%# The welcome (decision 56), until it's closed. The sun asks, and you answer from bubbles of your own (decision 99):
+<%# The welcome (decision 56), until it's closed. The sun asks, and you answer from bubbles of your own (decision 103):
     "¡Dale, vamos a verlo!" goes to the frequent questions; "Gracias! Pero quizá luego." closes it, and the sun, fine
     with that, unfolds your menu and points at the frequent questions in it. The hunter alone also has "No se me
     cantan las pelotas", which closes it too, and the sun teases and points with harsher words. Half a second after it
     points, your answers to that: "Ok, entendido" on either path, and on the hunter's "Tomatelas, sol. Gil" too
-    (decision 98); the sun answers before going back. The controller marks which path it's on (data-path), and only
+    (decision 102); the sun answers before going back. The controller marks which path it's on (data-path), and only
     that path's words show. Without JavaScript it's only the first bubble, and each answer closes it. %>
 <% hunter = welcome_hunter? %>
-<%# What the sun thinks of the hunter, in a thought cloud, once it has sized him up (decision 100). %>
+<%# What the sun thinks of the hunter, in a thought cloud, once it has sized him up (decision 104). %>
 <% if hunter %>
   <div class="welcome" data-bubble="think" data-welcome-target="think"><p><%= t(".hunter.thought") %></p></div>
 <% end %>
@@ -42,7 +42,7 @@
   <%# What the sun says back to each: its lines where it is, then, the hunter's, one on the way back and one home; and
       what it does (its mood): a hug, or its middle finger up. %>
   <div class="welcome-replies">
-    <%# On the hunter's path his thanks are his own (decision 101). %>
+    <%# On the hunter's path his thanks are his own (decision 105). %>
     <% { "later" => t(".thanks"), "no" => (t(".hunter.thanks") if hunter) }.compact.each do |path, thanks| %>
       <div class="welcome-reply" <%= tag.attributes(data: { path: (path if hunter) }) %>>
         <%= avatar_for(Current.user) %>

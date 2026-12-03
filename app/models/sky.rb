@@ -7,7 +7,7 @@ class Sky
   TWILIGHT = 1.hour
   PARTS = %w[ dawn day dusk night ].freeze
 
-  # A moment of today in each part, for the development panel (decision 97): sunrise, 11 am, sunset, and two hours
+  # A moment of today in each part, for the development panel (decision 101): sunrise, 11 am, sunset, and two hours
   # after it. Nil for anything else.
   def self.at(part, now = Time.current)
     sky = new(now)

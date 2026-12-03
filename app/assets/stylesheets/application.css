@@ -59,7 +59,7 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
 .list-head h1 { position: relative; z-index: 1; font-size: 30px; letter-spacing: -.02em; }
 /* The question is one of several, picked in the browser on each visit: hidden until picked, so the first never flashes. */
 .list-head h1[data-controller~=pick]:not(.picked) { visibility: hidden; }
-/* Over the night sky the question is white, like the greeting (decision 106). */
+/* Over the night sky the question is white, like the greeting (decision 110). */
 body:has(.landscape[data-sky="night"]) .list-head h1 { color: #fff; text-shadow: 0 1px 8px rgba(25, 35, 80, .35); }
 /* The app's name over the question, and over the frequent questions' title: "Eyebrow", picked from 10 proposals
    (decision 84). Small, grey and spaced, so the question stays the page's title. No other page has it. */
@@ -121,7 +121,7 @@ body:has(.landscape[data-sky="night"]) .greeting:not(.faq-sky *) { color: #eef1f
 [data-controller~="welcome"] :is(h1, .app-title, .me), [data-controller~="welcome"] + .panel { transition: opacity .8s, filter .8s; }
 .is-dimmed :is(h1, .app-title, .me), .is-dimmed + .panel { opacity: .35; filter: blur(1.5px) saturate(.6); }
 /* Once the sun goes to your avatar, your menu stands clear over the shadow, but nothing in it can be clicked; the
-   frequent questions glow a little while the sun points at them (decision 98). The sun unfolds it with its hands:
+   frequent questions glow a little while the sun points at them (decision 102). The sun unfolds it with its hands:
    it opens from the avatar's corner down and to the left as the sun goes down beside it, giving a little at the end. */
 .is-away .me { z-index: 71; pointer-events: none; }
 .is-dimmed.is-away .me { opacity: 1; filter: none; }
@@ -131,7 +131,7 @@ body:has(.landscape[data-sky="night"]) .greeting:not(.faq-sky *) { color: #eef1f
   65% { transform: scale(1.015) rotate(.4deg); }
   to { clip-path: inset(-48px round 16px); transform: none; }
 }
-/* Whatever you answer the sun, it folds your menu away the same way, backwards (decision 102). */
+/* Whatever you answer the sun, it folds your menu away the same way, backwards (decision 106). */
 [data-controller~="welcome"].is-away.is-folding .me-menu { animation: welcome-fold 1.4s cubic-bezier(.7, 0, .55, 1) both; }
 @keyframes welcome-fold {
   from { clip-path: inset(-48px round 16px); transform: none; }
@@ -189,7 +189,7 @@ body:has(.landscape[data-sky="night"]) .greeting:not(.faq-sky *) { color: #eef1f
 /* From when it sets off for your menu until it's home, it passes in front of the mountains: they fade out of its mask. */
 .sun-buddy-mountain { transition: fill-opacity .6s; }
 .is-front .sun-buddy-mountain { fill-opacity: 0; }
-/* Its answers (decision 98). "Ok, entendido": its eyes close happy, the pointing arms go, and two others open wide
+/* Its answers (decision 102). "Ok, entendido": its eyes close happy, the pointing arms go, and two others open wide
    from its sides and close round in front of it, a hug, as it squeezes itself a little and hearts rise. */
 .sun-buddy-happy { fill: none; stroke: #5b3a1e; stroke-width: 3.5; stroke-linecap: round; opacity: 0; transition: opacity .2s; }
 .is-happy .sun-buddy-happy { opacity: 1; }
@@ -219,7 +219,7 @@ body:has(.landscape[data-sky="night"]) .greeting:not(.faq-sky *) { color: #eef1f
 .sun-buddy-arm-top { transform-box: fill-box; transform-origin: left center; transition: transform .6s ease-in, opacity .3s .3s; }
 .is-one-handed .sun-buddy-arm-top { transform: scaleX(0); opacity: 0; }
 /* From the hunter's second insult an arm comes out of its other side, raised, its middle finger up too, shaking out
-   of step with the first: one hand each side (decisions 102 and 104). */
+   of step with the first: one hand each side (decisions 106 and 108). */
 .sun-buddy-arm-left {
   fill: #ecb862; stroke: #ecb862; stroke-width: 6; stroke-linecap: round; opacity: 0;
   transform-box: view-box; transform-origin: 658px 50px; transform: rotate(20deg) scale(0);
@@ -248,7 +248,7 @@ body:has(.landscape[data-sky="night"]) .greeting:not(.faq-sky *) { color: #eef1f
   font-size: 14px; line-height: 1.45; transform-origin: 70% 0; animation: welcome-pop .35s cubic-bezier(.3, 1.4, .5, 1);
 }
 /* When the hunter shoots the condor down on the home page, the sun frowns, shakes and says it in a bubble under it,
-   instead of the toast (decision 105). */
+   instead of the toast (decision 109). */
 .cordillera-face { fill: #5b3a1e; stroke: #5b3a1e; stroke-width: 2.6; stroke-linecap: round; opacity: 0; transition: opacity .3s; }
 .cordillera-face path { fill: none; }
 .list-head:has(.sun-curse.is-on) .cordillera-face { opacity: 1; }
@@ -276,9 +276,9 @@ body:has(.landscape[data-sky="night"]) .greeting:not(.faq-sky *) { color: #eef1f
 .welcome[data-bubble="tease"] { width: auto; }
 .welcome[data-bubble="point"] { width: 300px; }
 .welcome[data-bubble="say"] { width: max-content; max-width: 300px; }
-/* What the sun thinks (decision 100): a rounder cloud, in italics, joined to the sun by two little puffs instead of a tip.
+/* What the sun thinks (decision 104): a rounder cloud, in italics, joined to the sun by two little puffs instead of a tip.
    It floats at the sun's left, apart from the other bubbles, and stays a while beside the question before it fades
-   (decision 103). */
+   (decision 107). */
 .welcome[data-bubble="think"] {
   top: 8px; right: 168px; width: max-content; max-width: calc(100% - 184px); padding: 12px 22px; border-radius: 999px;
   font-style: italic; transform-origin: 100% 30%; pointer-events: none;
@@ -290,7 +290,7 @@ body:has(.landscape[data-sky="night"]) .greeting:not(.faq-sky *) { color: #eef1f
 }
 .welcome[data-bubble="think"]::before { top: 4px; right: -16px; width: 12px; height: 12px; }
 .welcome[data-bubble="think"]::after { top: -6px; right: -28px; width: 8px; height: 8px; }
-/* Only the words of the path the sun is on (decision 99): "later" until you pick the hunter's "no". */
+/* Only the words of the path the sun is on (decision 103): "later" until you pick the hunter's "no". */
 [data-controller~="welcome"]:not([data-path="no"]) .welcome [data-path="no"],
 [data-controller~="welcome"][data-path="no"] .welcome [data-path="later"] { display: none; }
 .welcome p { margin: 0; }
@@ -397,7 +397,7 @@ body:has(.landscape[data-sky="night"]) .greeting:not(.faq-sky *) { color: #eef1f
 /* The condor and its flight are in condor.css, generated by script/condor.py. */
 /* The hunt, a secret for one user (decision 69, the landscape controller): near the flying condor the pointer is a red
    sight, a click fires a flash, and a condor shot down falls in a shower of grey and pale feathers. */
-/* Never over the list or your menu: there the pointer stays the usual one (decision 105). */
+/* Never over the list or your menu: there the pointer stays the usual one (decision 109). */
 .is-aiming { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cg stroke='%23fff' stroke-width='3.6'%3E%3Ccircle cx='16' cy='16' r='10'/%3E%3Cpath d='M16 2v8M16 22v8M2 16h8M22 16h8'/%3E%3C/g%3E%3Cg stroke='%23c62828' stroke-width='1.6'%3E%3Ccircle cx='16' cy='16' r='10'/%3E%3Cpath d='M16 2v8M16 22v8M2 16h8M22 16h8'/%3E%3C/g%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='1.8' fill='%23c62828'/%3E%3C/svg%3E") 16 16, crosshair; }
 .landscape-flash {
   position: fixed; z-index: 90; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; pointer-events: none;
@@ -783,8 +783,8 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .line input:not([type=checkbox]) { all: unset; box-sizing: border-box; flex: 1; min-width: 0; color: var(--text); line-height: 1.6; }
 .line-av + input { flex: 0 1 auto !important; field-sizing: content; min-width: 7ch; }
 .line input.line-role { color: var(--muted); font-size: 14px; }
-.line input.line-when { flex: none; width: 110px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.line input.line-num { flex: none; width: 84px; font-size: 20px; font-weight: 600; }
+.line input.line-when { flex: none; width: 110px; max-width: 60%; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.line input.line-num { flex: none; width: 84px; max-width: 60%; font-size: 20px; font-weight: 600; }
 .line input[type=checkbox] { margin: 0; width: 16px; height: 16px; accent-color: var(--h-fg); flex: none; }
 .line .t-ico { width: 16px; height: 16px; }
 .line-dot { width: 5px; height: 5px; margin: 0 5px; border-radius: 99px; background: var(--muted); flex: none; }
@@ -811,6 +811,10 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .card-todo span { width: 14px; height: 14px; border-radius: 5px; box-shadow: inset 0 0 0 1.6px var(--faint); flex: none; }
 .card-todo .done { color: var(--faint); text-decoration: line-through; }
 .card-todo .done span { background: var(--h-fg); box-shadow: none; }
+.card-todo .done span { display: grid; place-items: center; }
+.card-todo .done span::after {
+  content: ""; width: 3px; height: 7px; margin-top: -2px; border: solid #fff; border-width: 0 1.6px 1.6px 0; transform: rotate(45deg);
+}
 .card-links { display: flex; flex-wrap: wrap; gap: 8px; }
 /* Wide columns, so amounts like $1.814.993,95 fit on one line. */
 .card-nums { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px 20px; }
@@ -1049,7 +1053,7 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .kind-option .kind-tip::after { left: auto; right: 100%; bottom: auto; top: 50%; margin: -6px 0 0; border-color: transparent;
   border-right-color: var(--text); }
 .kind-option:is(:hover, :focus-visible) > .kind-tip { visibility: visible; opacity: 1; }
-@media (max-width: 640px) { .kind-option .kind-tip { display: none; } }
+@media (max-width: 640px) { .kind-tip { display: none; } }
 .entry-peek { color: var(--muted); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .entry-when { font-size: 13px; color: var(--faint); white-space: nowrap; }
 .entry .chev { font-size: 20px; line-height: 1; }
@@ -1094,7 +1098,10 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .add-card.publish:hover { color: var(--h-fg); filter: brightness(.97); }
 /* A card's history, from the clock before "Editar": its versions on the left, the one picked as it was on the right. */
 .page-top .card-more .t-ico { width: 18px; height: 18px; }
-.versions { display: grid; grid-template-columns: 220px 1fr; gap: 20px; padding: 16px; max-height: min(560px, 100dvh - 200px); }
+.versions {
+  display: grid; grid-template-columns: 220px 1fr; grid-template-rows: minmax(0, 1fr); gap: 20px; padding: 16px;
+  max-height: min(560px, 100dvh - 200px);
+}
 .version-list { list-style: none; margin: 0; padding: 0; overflow: auto; }
 .version-row {
   all: unset; box-sizing: border-box; display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; width: 100%;
@@ -1118,7 +1125,7 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .version-pane p { margin: 0; line-height: 1.6; }
 .version-pane .notes { color: var(--text); }
 @media (max-width: 560px) {
-  .versions { grid-template-columns: 1fr; max-height: none; }
+  .versions { grid-template-columns: 1fr; grid-template-rows: none; max-height: none; }
   .version-list { max-height: 180px; }
 }
 /* The form's history, before its menu: when the card was last saved, undo and redo in one pill, and the floppy disk. */
@@ -1194,6 +1201,9 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
   font-size: 13px; color: var(--h-fg); pointer-events: none; animation: saved-note 3s ease-in forwards;
 }
 .saved-note .t-ico { width: 14px; height: 14px; }
+/* On an unpublished card the row also holds "· Borrador" and "Publicar", and beside the time it ran into the back
+   button: there it goes under the time. */
+.history:has(.unpublished) .saved-note { top: calc(100% + 4px); right: auto; left: 0; }
 @keyframes saved-note { 0% { opacity: 0; transform: translateX(4px); } 8%, 60% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .saved-note { animation: saved-note-still 3s forwards; } }
 @keyframes saved-note-still { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
@@ -1460,7 +1470,7 @@ body:has(.proposal-page) .wrap { max-width: 1240px; }
   position: fixed; right: 24px; bottom: 24px; z-index: 61;
   --h-fg: var(--ai-violet); --h-bg: #e6e1fb; --h-tint: #f3f0fe;
 }
-/* The development panel (decision 97), folded in the bottom-left corner on a local machine, over the page. */
+/* The development panel (decision 101), folded in the bottom-left corner on a local machine, over the page. */
 .dev-panel {
   position: fixed; left: 12px; bottom: 12px; z-index: 40; max-width: 300px; font-size: 12px; color: var(--muted);
   background: var(--surface); border-radius: 14px; box-shadow: var(--shadow), 0 0 0 1px var(--line);
@@ -1698,7 +1708,7 @@ html:has(.modal[open]) { overflow: hidden; }
 @media (max-width: 420px) {
   .row { grid-template-columns: 48px 1fr 16px; gap: 14px; padding: 14px; }
   .row .monogram { width: 48px; height: 48px; border-radius: 16px; }
-  .row .pill { display: none; }
+  .row .row-kind { display: none; }
   .profile-body { padding: 0 20px 22px; }
   .settings .section { padding: 22px 20px 24px; }
   .section { padding: 20px; }
@@ -1710,6 +1720,9 @@ html:has(.modal[open]) { overflow: hidden; }
   .entry { grid-template-columns: 40px minmax(0, 1fr) 14px; gap: 14px; padding: 12px 14px 12px 24px; }
   .entry-tile { width: 40px; height: 40px; border-radius: 13px; }
   .entry-when { display: none; }
+  /* The title takes whole lines and its kind goes under it when they don't fit side by side. */
+  .entry-title .entry-link { flex-wrap: wrap; row-gap: 4px; }
+  .entry-name { white-space: normal; }
   .show .section { padding: 24px 22px 28px; }
 }
 
@@ -3082,9 +3095,14 @@ svg.claude-row-icon { padding: 0; border-radius: 8px; box-shadow: 0 1px 3px rgba
    next and, last, that it's a beta. */
 .animation-about { margin-bottom: 20px; font-size: 14px; }
 .modal-body .animation-about p { margin: 0; }
-.modal-body .animation-about p + p { margin-top: 12px; }
+.modal-body .animation-about > :not(:first-child) { margin-top: 12px; }
 .modal-body .animation-what { font-size: 15px; }
 .animation-beta .beta-badge { margin-right: 4px; font-size: 10px; vertical-align: 1px; }
+.animation-beta summary { list-style: none; cursor: pointer; }
+.animation-beta summary::-webkit-details-marker { display: none; }
+.animation-beta summary:hover .site-foot-link { text-decoration: underline; }
+.animation-beta ul { margin: 8px 0 0; padding-left: 18px; color: var(--muted); }
+.animation-beta li + li { margin-top: 4px; }
 .modal-body .animation-has { margin: 0 0 14px; font-size: 14px; color: var(--muted); }
 /* The line to tell Mariano how the video came out, as the page's footer: a field opens under it. */
 .animation-feedback { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
@@ -3271,6 +3289,45 @@ div.card-video-photo p { font-size: calc(16 * var(--u)); color: var(--muted); te
 .card-video-closing { display: grid; justify-items: center; gap: calc(14 * var(--u)); text-align: center; }
 .card-video-closing p { font-size: calc(28 * var(--u)); font-weight: 500; }
 .card-video-closing span { font-size: calc(13 * var(--u)); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+/* Its subtitles (decision 100): the piece being said, white on a dark band that lets the scene show through, low over
+   the scene. CC in the bar turns them on and off; they're off to begin with. While they're on, the button after CC
+   opens a slider with no words, beside the video and level with CC, that sets how dark the band is, half to begin
+   with. There's no room beside it on a phone, so there the button isn't shown and the band stays at half. The video doesn't clip what's around it, so the slider shows; its stage does. */
+.card-video-subtitles {
+  --u: calc(100cqw / 640); position: absolute; left: calc(40 * var(--u)); right: calc(40 * var(--u)); bottom: calc(18 * var(--u));
+  z-index: 2; margin: 0; text-align: center; pointer-events: none;
+}
+.card-video-subtitles span { display: none; }
+.card-video-subtitles span.on {
+  display: inline-block; max-width: 100%; padding: calc(6 * var(--u)) calc(12 * var(--u)); border-radius: calc(8 * var(--u));
+  background: rgba(29,29,27,var(--card-video-shade, .5)); color: #fff; font-size: max(12px, calc(17 * var(--u))); font-weight: 500; line-height: 1.35;
+}
+.card-video[data-subtitles="off"] :is(.card-video-subtitles, .card-video-shade, .card-video-tune) { display: none; }
+.card-video:has(.card-video-tune[aria-expanded="false"]) .card-video-shade { display: none; }
+.card-video { position: relative; overflow: visible; }
+.card-video .intro-video-stage { border-radius: 20px 20px 0 0; }
+.card-video-shade {
+  position: absolute; left: calc(100% + 8px); bottom: 8px; display: grid; padding: 10px 4px; border-radius: 999px;
+  background: #1d1d1b; box-shadow: 0 8px 28px rgba(0,0,0,.25);
+}
+.card-video-shade input {
+  width: 18px; height: 96px; margin: 0; writing-mode: vertical-lr; direction: rtl; accent-color: var(--ai-lilac); cursor: pointer;
+}
+.card-video-tune {
+  display: grid; flex: none; place-items: center; width: 24px; height: 24px; margin-left: -6px; padding: 0; border: 0;
+  border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer;
+}
+.card-video-tune .t-ico { width: 16px; height: 16px; }
+.card-video-tune:hover { color: var(--text); }
+.card-video-tune[aria-expanded="true"] { background: var(--text); color: #fff; }
+.card-video-tune:focus-visible { outline: 3px solid var(--h-bg); outline-offset: 1px; }
+@media (max-width: 760px) { .card-video .card-video-tune, .card-video .card-video-shade { display: none; } }
+.card-video-cc {
+  flex: none; height: 24px; padding: 0 7px; border: 1.5px solid var(--muted); border-radius: 6px; background: transparent;
+  color: var(--muted); font-family: inherit; font-size: 11px; font-weight: 700; line-height: 1; letter-spacing: .04em; cursor: pointer;
+}
+.card-video-cc[aria-pressed="true"] { border-color: var(--text); background: var(--text); color: #fff; }
+.card-video-cc:focus-visible { outline: 3px solid var(--h-bg); outline-offset: 1px; }
 @keyframes card-video-count { from { --card-video-n: 0; } to { --card-video-n: var(--to); } }
 @keyframes card-video-out { to { opacity: 0; } }
 @keyframes card-video-near { from { scale: .92; } }

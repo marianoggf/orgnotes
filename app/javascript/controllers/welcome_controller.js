@@ -4,10 +4,10 @@ import { Controller } from "@hotwired/stimulus"
 // The sun starts as the usual one, seen from behind; it turns round (sunglasses on), rises and grows, takes the
 // glasses off, tilts its head looking at you, straightens up and asks, and a while later smiles. From the first moment
 // until the usual sun is back, the page is dimmed under a light on the sun, so it never looks stuck.
-// "Quizá luego" (or the hunter's "No se me cantan", decision 99): the welcome is saved as closed, the sun says it's
+// "Quizá luego" (or the hunter's "No se me cantan", decision 103): the welcome is saved as closed, the sun says it's
 // fine (or teases), goes to your avatar in front of the mountains, presses it, unfolds the menu with its hands and
 // points at the frequent questions, which glow a little but can't be clicked. Half a second later your answers come
-// out (decision 98). "Ok": it hugs you, eyes closed happy. The hunter's "Tomatelas": it puts one hand away and raises
+// out (decision 102). "Ok": it hugs you, eyes closed happy. The hunter's "Tomatelas": it puts one hand away and raises
 // its middle finger with the other until it's nearly home. It says its lines back,
 // under it, then goes back the way it came, in front of the mountains, saying the hunter's last two on the way and
 // once home; then the usual sun takes over. Until then a shield over the page leaves only the bubbles to click.
@@ -25,7 +25,7 @@ export default class extends Controller {
     // A click on it never reaches the page: the menu would take it as a click outside and close.
     this.shield.addEventListener("click", (event) => event.stopPropagation())
     this.element.append(this.shield)
-    // Nor does a click on the bubbles that come once the sun holds your menu open (decision 100). The question's own
+    // Nor does a click on the bubbles that come once the sun holds your menu open (decision 104). The question's own
     // answers go on to the page, as Turbo needs its link's click.
     this.element.querySelectorAll(".welcome:not([data-bubble=ask])").forEach((bubble) => {
       bubble.addEventListener("click", (event) => event.stopPropagation())
@@ -43,13 +43,13 @@ export default class extends Controller {
       [ 2400, () => this.add("is-unglassed") ],
       [ 1800, () => this.add("is-tilted") ],
       [ 1600, () => this.remove("is-tilted") ],
-      // Once it has sized the hunter up, it thinks something of him first (decision 100).
+      // Once it has sized the hunter up, it thinks something of him first (decision 104).
       ...(this.hasThinkTarget ? [ [ 700, () => this.think() ], [ 3000, () => this.show("ask") ] ] : [ [ 1300, () => this.show("ask") ] ]),
       [ 3000, () => this.add("is-smiling") ]
     ])
   }
 
-  // The thought stays beside the question for a while, then fades, without holding the rest up (decision 103).
+  // The thought stays beside the question for a while, then fades, without holding the rest up (decision 107).
   think() {
     this.add("is-thinking")
     this.play([ [ 4800, () => this.add("is-thought") ], [ 900, () => this.remove("is-thinking", "is-thought") ] ])
@@ -63,7 +63,7 @@ export default class extends Controller {
   }
 
   // "Quizá luego", or the hunter's "No se me cantan": saved in the background, and the sun goes on by itself, on that
-  // answer's path (decision 99).
+  // answer's path (decision 103).
   close(event) {
     event.preventDefault()
     this.element.dataset.path = event.params.path
@@ -160,7 +160,7 @@ export default class extends Controller {
   // Your answer to its pointing, with what it does: a hug, its hands put away, or its middle finger up. It says its
   // lines back, one at a time, then goes back, saying one more on the way and one once home, if it has them.
   // Whatever the answer, it folds the menu away. The hunter's insults last a little longer, and from the second one
-  // both its hands are up (decision 102).
+  // both its hands are up (decision 106).
   answer({ params: { lines, leaving, home, mood } }) {
     this.remove("is-armed")
     this.foldMenu()

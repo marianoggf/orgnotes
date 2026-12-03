@@ -10,7 +10,7 @@
     <p class="greeting"><%= t(".greeting.#{part}") %></p>
   </div>
   <%= render "organizations/welcome" if welcome %>
-  <%# When the hunter shoots the condor down here, the sun says it instead of the toast (decision 105). %>
+  <%# When the hunter shoots the condor down here, the sun says it instead of the toast (decision 109). %>
   <% if curse %>
     <p class="sun-curse" role="status" data-controller="curse" data-action="landscape:downed@document->curse#say"><%= t(".curse") %></p>
   <% end %>
@@ -28,7 +28,7 @@
             <div class="row-name"><%= organization.name %></div>
             <div class="row-sub"><%= organization.tagline %></div>
           </span>
-          <span><% if organization.industry.present? %><span class="pill"><%= organization.industry %></span><% end %></span>
+          <span class="row-kind"><% if organization.industry.present? %><span class="pill"><%= organization.industry %></span><% end %></span>
           <span class="chev">›</span>
         <% end %>
       </li>

@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// The development panel (decision 97): sends at once what the landscape shows by chance, through the controllers that
+// The development panel (decision 101): sends at once what the landscape shows by chance, through the controllers that
 // show it. The hunt lends this page the hunter's toasts (decision 69) and sends the condor; the next page has none.
 export default class extends Controller {
   static outlets = [ "landscape", "glider", "ride" ]

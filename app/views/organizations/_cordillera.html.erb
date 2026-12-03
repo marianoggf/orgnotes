@@ -2,7 +2,7 @@
     greets you", decision 27). The colours for each part of the day are in the stylesheet. While the welcome is on
     (decision 56) the sun is a character, at any hour: it starts as the usual sun, seen from behind, turns round, rises
     and grows. The mask keeps it behind the mountains (and under the ground, unless it's down by your menu), until it
-    sets off for your menu: from then until it's home again it passes in front of them (decision 98). The clip keeps
+    sets off for your menu: from then until it's home again it passes in front of them (decision 102). The clip keeps
     its face on it while it turns. The usual sun or moon comes back when it's over. %>
 <% far = "M380 160 L520 52 L575 92 L640 30 L720 96 L780 62 L900 140 L900 160Z" %>
 <% near = "M300 160 L450 90 L520 120 L610 70 L700 128 L790 100 L900 160Z" %>
@@ -11,7 +11,7 @@
     <mask id="cordillera-moon"><rect width="900" height="160" fill="#fff"/><circle class="cordillera-moon-cut" cx="712" cy="50" r="22"/></mask>
   <% end %>
   <circle class="cordillera-sun" cx="700" cy="<%= part == "evening" ? 82 : 58 %>" r="26" <%= tag.attributes(mask: ("url(#cordillera-moon)" if part == "night")) %>/>
-  <%# For the hunter, an angry face the sun puts on when he shoots the condor down (decision 105). Not on the moon. %>
+  <%# For the hunter, an angry face the sun puts on when he shoots the condor down (decision 109). Not on the moon. %>
   <% if local_assigns[:curse] && part != "night" %>
     <g class="cordillera-face" transform="translate(0 <%= part == "evening" ? 24 : 0 %>)">
       <circle cx="691" cy="55" r="3.2"/><circle cx="709" cy="55" r="3.2"/>
@@ -40,7 +40,7 @@
             <g clip-path="url(#welcome-face)"><g class="sun-buddy-features">
               <g class="sun-buddy-look">
                 <g class="sun-buddy-eyes"><circle cx="684" cy="34" r="5"/><circle cx="716" cy="34" r="5"/></g>
-                <%# Happy, closed eyes, two arches, for "Ok, entendido" (decision 98). %>
+                <%# Happy, closed eyes, two arches, for "Ok, entendido" (decision 102). %>
                 <path class="sun-buddy-happy" d="M677 37 Q684 27 691 37 M709 37 Q716 27 723 37"/>
                 <path class="sun-buddy-smile" d="M684 51 Q700 66 716 51"/>
               </g>
@@ -50,7 +50,7 @@
               </g>
             </g></g>
           </g>
-          <%# Its arms, pointing. The lower one can raise a fist with its middle finger up, for the hunter (decision 98). %>
+          <%# Its arms, pointing. The lower one can raise a fist with its middle finger up, for the hunter (decision 102). %>
           <g class="sun-buddy-arms">
             <g class="sun-buddy-arm-top"><path d="M744 34 Q770 26 796 30"/><circle cx="800" cy="30" r="6"/></g>
             <g class="sun-buddy-arm-low">
@@ -63,7 +63,7 @@
             </g>
           </g>
           <%# From the hunter's second insult, an arm out of its other side, its middle finger up too: one hand each side
-              (decisions 102 and 104). %>
+              (decisions 106 and 108). %>
           <g class="sun-buddy-arm-left">
             <path d="M658 50 Q632 52 606 48"/>
             <g class="sun-buddy-finger"><g transform="rotate(-62 602 48) translate(602 48) scale(1.4) translate(-602 -48)">
@@ -72,7 +72,7 @@
               <path class="sun-buddy-knuckles" d="M605.5 44 L605.5 47 M598.5 44 L598.5 47"/>
             </g></g>
           </g>
-          <%# Its arms for a hug, from both sides: they open wide, then close round in front of it (decision 98). %>
+          <%# Its arms for a hug, from both sides: they open wide, then close round in front of it (decision 102). %>
           <g class="sun-buddy-hug">
             <g class="sun-buddy-hug-right"><path d="M742 52 Q762 57 780 51"/><circle cx="784" cy="50" r="6.5"/></g>
             <g class="sun-buddy-hug-left"><path d="M658 52 Q638 57 620 51"/><circle cx="616" cy="50" r="6.5"/></g>

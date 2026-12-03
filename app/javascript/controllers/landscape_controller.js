@@ -14,7 +14,7 @@ const STAR_MIN = 8_000, STAR_MAX = 25_000
 const CALM = { flee: 70, far: 150, ease: 2.5 }, HUNTED = { flee: 230, far: 320, ease: 7 }
 const AIM = 200, GRAVITY = 1100, SPIN = 540, FEATHERS = 14
 const CONTROLS = "a, button, input, textarea, select, label, summary, [contenteditable]"
-// Where the sight never shows: the page's list and your menu (decision 105).
+// Where the sight never shows: the page's list and your menu (decision 109).
 const COVERS = ".panel, .me-menu"
 
 export default class extends Controller {
@@ -70,7 +70,7 @@ export default class extends Controller {
     this.timer = setTimeout(() => this.fly(), Math.max(0, wait))
   }
 
-  // The development panel sends it at once (decision 97), unless it's already up.
+  // The development panel sends it at once (decision 101), unless it's already up.
   send() {
     if (this.clock.flight || matchMedia("(prefers-reduced-motion: reduce)").matches) return
 
@@ -206,7 +206,7 @@ export default class extends Controller {
   // Only for the hunter, with a mouse: the body, which every page brings anew, carries what the toast may say. Near
   // the flying condor the pointer is a sight, a click fires (a flash), and one on the condor brings it down: it stops
   // where it was, falls spinning behind the mountains in a shower of feathers, and a toast sends him to hell, unless
-  // the page has a sun to say something instead (decision 105). Links and buttons under the sight work as always, and
+  // the page has a sun to say something instead (decision 109). Links and buttons under the sight work as always, and
   // over the list or the menu there's no sight. The next flight comes as any other.
 
   get hunter() {
@@ -303,7 +303,7 @@ export default class extends Controller {
     this.starTimer = setTimeout(() => { this.shoot(); this.nextStar() }, STAR_MIN + Math.random() * (STAR_MAX - STAR_MIN))
   }
 
-  // At night only, but the development panel sends one at any hour (decision 97).
+  // At night only, but the development panel sends one at any hour (decision 101).
   shoot(anyTime = false) {
     if (!anyTime && this.element.dataset.sky !== "night") return
 

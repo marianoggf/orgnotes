@@ -20,7 +20,7 @@
           aria-label="<%= t(".change_logo") %>" data-action="modal#open" data-modal-id-param="logo-modal"><%= @organization.initials %><span class="edit-badge"><%= edit_icon %></span></button>
         <div>
           <h1><%= @organization.name %></h1>
-          <p class="updated"><%= t(".updated", ago: ago(@organization.updated_at)) %></p>
+          <p class="updated"><%= t(".updated", ago: ago(@organization.changed_at)) %></p>
         </div>
       </div>
       <% if @organization.tagline.present? %><p class="tagline"><%= @organization.tagline %></p><% end %>

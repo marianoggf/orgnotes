@@ -32,7 +32,7 @@ export default class extends Controller {
     cancelAnimationFrame(this.frame)
   }
 
-  // The development panel sends it at once (decision 97); on its pages it comes no other way.
+  // The development panel sends it at once (decision 101); on its pages it comes no other way.
   send() {
     if (this.still || this.trip.started) return
 

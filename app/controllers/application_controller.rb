@@ -7,7 +7,7 @@ class ApplicationController < ActionController::Base
   # Changes to the importmap will invalidate the etag for HTML responses
   stale_when_importmap_changes
 
-  # Who sees the development panel (decision 97): only on a local machine, and only the developer strategy's session
+  # Who sees the development panel (decision 101): only on a local machine, and only the developer strategy's session
   # or Mariano's own.
   DEV_PANEL_USER = "marianoggf@gmail.com".freeze
 

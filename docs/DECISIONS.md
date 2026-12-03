@@ -429,7 +429,8 @@ to the prototype and to the sections above.
 - **The organization's colour on its cover, logo and modals** works as in the prototype. After uploading a logo
   or cover the page reloads with it, and the modal closes (the prototype kept it open on the new image).
 - **Pictures, videos and documents keep their original files**, with no thumbnails: Active Storage variants need
-  libvips, which isn't installed here (the Dockerfile has it). Fine for a handful of pictures per topic.
+  libvips, which wasn't installed here then (the Dockerfile has it). Fine for a handful of pictures per topic. Logos,
+  covers and people's pictures got their lighter copy later (98).
 - **Settings** is the prototype's stand-in minus the API key field (the key is on the server now): who you are and
   "Cerrar sesión".
 - **Dragging rows** follows the pointer on the whole window, not only on the row: moving the row in the page drops
@@ -665,8 +666,8 @@ How it works:
 
   The way the page grows is decided when there's a second section.
 - **Only this session's *Cerrar sesión***: no list of other devices.
-- The picture is kept as uploaded, like the other images (no libvips here), so a big photo is loaded whole for a
-  36px circle. Fine for a family; shrink it in the browser if it ever shows.
+- The picture is kept as uploaded; it was first shown whole, even in a 36px circle, and is now shown through a
+  lighter copy (98).
 
 ## 30. The box over a company's cards searches with AI
 
@@ -1208,9 +1209,9 @@ The initials are part of how the circle looks, like its colour, so they're chang
 
 ## 56. A welcome on the home page: the sun brings the frequent questions
 
-Changed by 98: the shadow stays until the sun is home, and the pointing bubble has two answers instead of its ×.
-Changed by 99: the question has no ×, and its answers are "¡Dale, vamos a verlo!" and "Gracias! Pero quizá luego.";
-"No se me cantan las pelotas", the tease and the "Salame" are only Mauricio's now. Changed by 100: the question's
+Changed by 102: the shadow stays until the sun is home, and the pointing bubble has two answers instead of its ×.
+Changed by 103: the question has no ×, and its answers are "¡Dale, vamos a verlo!" and "Gracias! Pero quizá luego.";
+"No se me cantan las pelotas", the tease and the "Salame" are only Mauricio's now. Changed by 104: the question's
 words are new, one for everyone and one for Mauricio, who first gets a thought.
 
 > "Banner de bienvenida con acceso a FAQ" (MAR-37), "En el home. Que sea bonito, sobre todo en el contexto de la
@@ -1599,7 +1600,7 @@ y dispararle al cóndor. Este tiene que caer y un toaster tiene que decirle que 
   down.
 - **A secret:** not in the FAQ, nor in `docs/qa/`.
 
-Changed by 105: no sight over the list or the menu, and on the home page the sun says "¡Pero qué pedazo de hijo de
+Changed by 109: no sight over the list or the menu, and on the home page the sun says "¡Pero qué pedazo de hijo de
 puta!" instead of the toast.
 
 ## 70. The session closes itself after 20 minutes without use, with a warning a minute before
@@ -2608,7 +2609,117 @@ the month's five and no other could be asked for on that card.
   video (Haiku, half a minute to make) told what each says, the tournament's rules and its date from the PDF and
   the treasurer and the new fee from the Word file, and showed them in its scenes.
 
-## 97. A development panel sends the landscape's animations at once and picks the sky's part of the day
+## 97. What going through production on December 3rd changed
+
+[MAR-80](https://linear.app/marianoggf/issue/MAR-80), the bugs found trying every screen of production on desktop
+and on a phone. What was picked where the ticket left a choice:
+
+- **The app's address is `config.x.host`**, not read from `config/deploy.yml`: that file stays out of the image
+  (`.dockerignore`), so reading it made every visit to the frequent questions a 500. A test keeps the two the same,
+  and keeps the app from reading `deploy.yml` again.
+- **The history says what each version changed** ("Cambió el nombre · Cambió: Texto, Fechas · Agregó: Videos"),
+  compared with the version before it; the oldest one kept shows its title. Of the two answers the ticket offered,
+  this one keeps decision 80 as it is: a proposal accepted stays the version of whoever accepted it. Marking the
+  assistant's versions would need each version to keep where it came from, and is left for later.
+- **On a phone, the kind's tooltip is gone everywhere**, as it already was in the kind menu: there's no hover to
+  show it, and hidden it still made the page wider than the screen. The list of companies keeps hiding its kind on
+  a phone, as the prototype does; what was wrong was only the "›" falling to a line of its own.
+- **On a phone, a card's title in the list takes whole lines**, and its kind goes under it when both don't fit, so
+  the title is never cut.
+- **The note "Guardado automáticamente" goes under the time on an unpublished card**, where "· Borrador" and
+  "Publicar" leave no room beside it (64); on the others it stays beside the time.
+- **Right after Aceptar, the card doesn't offer another proposal** (63); the next visit does again.
+- **"Documentos" opens the file picker**, as Imágenes and Videos do, and the files picked come in together, in one
+  part, since a Documents part holds many.
+- **A date or a number in the form is as wide as what's written in it**, the widest of its part, so the column
+  after them stays straight.
+- **The error pages are in Spanish**, plain pages with the app's icon and "Volver al inicio", still static files: a
+  page made by the app wouldn't show when the app itself is what failed.
+- **"Contanos" still files the issue while the user waits** (the modal says thanks only once it's there), but
+  Claude gets 10 seconds and no retries, and each call to Linear 3 to connect and 8 to answer, so it ends before
+  kamal-proxy's 30. When Claude doesn't answer in time, the issue goes as a Bug titled with the comment.
+- **The narrated video writes a date the way the card does** ("12 mar 2026"), not "12/03/2026".
+- **The company's "Actualizado" is its last change or its last published card's**, whichever is later, not only
+  its details'.
+- **Not now**: smaller copies of the companies' pictures (it needs `image_processing` and libvips;
+  [MAR-81](https://linear.app/marianoggf/issue/MAR-81), done later in 98), letting older browsers in (`allow_browser` stays
+  `:modern`), and making the zip of "Descargar todo" outside the request.
+
+## 98. Logos, covers and people's pictures are shown through a lighter copy that the browser keeps
+
+> "Servir las fotos de las empresas achicadas, para no bajar 1 MB por foto en cada visita" (MAR-81). Of the three
+> ways weighed, a lighter copy made by the app, only these pictures, and an address that doesn't change: the
+> proposed ones.
+
+- **What weighed**: the logos are PNGs of 1024×1024 and the covers of 2400×360, about 1 MB each, drawn at 104 px and
+  130 px high. A company's page brought some 1.9 MB of pictures, and again on each visit after five minutes: the
+  page's address for a file was fixed, but it sent the browser to a disk address that changes every time and lasts
+  five minutes.
+- **Uploading lighter files instead** (no code) was the first thing weighed, and set aside: the next photo from a
+  phone would bring it back unseen. What it was meant to save, a new gem, wasn't at stake: `image_processing` came
+  with Rails in the Gemfile and libvips is in the Docker image and in CI. A Mac needs `brew install vips` to run the
+  app and the tests now.
+- **A copy made by Active Storage** (a variant named `display`), the first time it's asked for, and kept: WebP (it
+  keeps a logo's transparency), at most 400 px on a side for a logo or a person's picture and 1800 px for a cover
+  (the page's 872 px, twice, for a sharp screen). The original stays as uploaded. A picture libvips can't read (an
+  SVG) is shown as it is. On today's pictures, tried in Chrome: a logo went from about 1 MB to 2 or 3 KB and a cover
+  from 0.8 MB to 17 KB, so a company's page brings some 20 KB of pictures instead of 1.9 MB, and looks the same.
+- **Served through Rails, at an address that doesn't change** (Active Storage's proxy route, only for these
+  pictures), cached for good (Rails' `immutable`, a hundred years): the browser doesn't ask for them again. A new
+  picture is a new address, so nothing stale is ever shown. The other files (a card's pictures,
+  videos and documents) keep the redirect: a long video is better sent by the disk than streamed through Rails.
+- **What it means for MAR-36** (files only after signing in): nothing changes today, since a file's address already
+  opened without a session and never expired. But the proxy's cache is `public`, so Thruster, in front of the app,
+  keeps a copy and hands it out without asking Rails: when MAR-36 puts these files behind the session, their cache
+  has to become private.
+- **A card's pictures aren't shrunk**: today's weigh between 12 and 360 KB (scans and screenshots). When photos from
+  a phone show up there, the same variant does it: a light copy in the card, the original when opened large.
+
+## 99. The video modal says what to keep in mind, folded under its Beta tag
+
+> "Mejorar el modal de generación de video. Poner cosas para que el usuario tenga en cuenta, como que la voz es una
+> gratuita, pero que si sirve el feature, se puede mejorar a una paga, etc." (MAR-82)
+
+- **The beta line becomes a fold**: the Beta tag and "Qué tener en cuenta", closed, where the line of limits was.
+  The modal already says what it does, what comes next, the credits and the field: a list always open would compete
+  with them.
+- **Five points**, the voice first: it's free and sounds like a computer, and if the video is useful, telling
+  Mariano is what can move it to a more natural, paid one (decision 92: a paid voice costs per video). Then that it
+  lasts under a minute, that it only looks at this card (its text, pictures, PDFs and Word files, decision 96), that
+  it can get things wrong and is seen before it goes on the card, and that the music isn't chosen and there are no
+  subtitles yet (MAR-77).
+- **No voice is named**: "una voz más natural, paga, como la de los videos de las preguntas frecuentes", not Piper or
+  ElevenLabs. The FAQ's answer about "Hacer un video" says the same.
+
+## 100. A card's video has subtitles, turned on from CC, their band as dark as a slider says
+
+> "Que los videos generados en esa sección por los usuarios tengan subtítulos." Then, of ten proposals: "1 con 6 y 7
+> (default on). Pero que el fondo de los subtitulos sea más transparente." ([MAR-77](https://linear.app/marianoggf/issue/MAR-77))
+
+- **What the voice says, over the scene, low and in the middle**: white on a dark band that lets the scene show
+  through, in pieces of two lines at most. Picked from 10 proposals; the others put it under the picture, in the bar,
+  in a light pill, in outlined letters, or kept a band of the picture for it.
+- **How dark the band is, each viewer says**: "Que cuando CC esté on, que esta barra esté al costado del video, default
+  al 50%. No le pongas ningún label, creo que la gente lo va a entender." A vertical slider with no words beside the
+  video, level with CC, from no band to a solid one; half to begin with (the first proposal was .78, then .55). It's
+  a black pill with a lilac knob. It's closed until the button after CC opens it, an icon of two sliders (picked from
+  10 ways to open and close it, then from 10 icons), and a click anywhere else closes it. On a phone there's no room
+  beside the video, so there neither the button nor the slider shows and the band stays at half. It isn't kept:
+  each page starts at half again.
+- **Timed by the sentence, not the word.** Piper doesn't say when each word is said (92), but each scene's sentence
+  is said on its own between known silences (`Voice::BEFORE`, `Voice::AFTER`), so a sentence's pieces share the time
+  it's said by how long each is (`Topic::Animation::Subtitles`). A piece is cut at a comma or a stop when it can.
+  No transcription: the text is the script's, so the videos made before have subtitles too.
+- **CC in the bar turns them on and off; they're off to begin with**, and each page starts with them off: "Que el CC
+  esté off por defecto" (they were on at first, as option 7). They help with a voice that is a computer's and can get
+  things wrong, and with the sound off.
+- **Only the cards' videos.** The frequent questions' videos stay without subtitles, as decision 71 asked.
+- **The screen leans away from what the voice says.** "Que la generación de videos no ponga exactamente lo que dice
+  el narrador, ya que están los subtítulos. Que sea más una sugerencia que una restricción." Claude is told that the
+  voice can also be read, so the screen needn't repeat it, and to prefer showing what adds to it or sums it up: a
+  leaning, not a rule, and nothing checks it (`Script#errors` doesn't compare the two).
+
+## 101. A development panel sends the landscape's animations at once and picks the sky's part of the day
 
 > "Agregar esto en modo desarrollo [los botones para mandar el planeador, la Jeep y la Strada], entre otras cosas de
 > este estilo, como cambiar entre themes (mañana, día, tarde y noche)" (MAR-78). "Que solo se aplique para el modo de
@@ -2629,12 +2740,12 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
   sky rather than the greeting's three. Kept in the session until "Ahora" brings the clock back. The page loads
   anew, since the landscape is permanent.
 - **The welcome (56)**: "Ver la intro del sol" opens it again, so the sun's intro plays on the home page, and "Ver
-  la de Mauricio" plays it with his lines (98), until it's opened again the other way.
+  la de Mauricio" plays it with his lines (102), until it's opened again the other way.
 - **Left out for now**: "reducir movimiento" (the browser's own setting, emulated from Chrome's DevTools), locking
   with the PIN, seeing the app as another user, a sample toast.
 - Not in the FAQ, as 69 and 87.
 
-## 98. The sun's last bubble asks for an answer, says its line back, and the shadow stays until it's home
+## 102. The sun's last bubble asks for an answer, says its line back, and the shadow stays until it's home
 
 > "Que no se saque el overlay hasta que termine la animación. [...] que esto tenga un highlight sutil. Además, sacá
 > la x pero agregá dos opciones al usuario (cómo en el paso anterior)", with what the sun answers to each, and more
@@ -2655,14 +2766,14 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
 - **"Ok": a hug.** Its pointing arms go, its eyes close happy (two arches, ^^), two arms open wide from its sides
   and close round in front of it, it squeezes itself twice and three small hearts rise.
 - **"Tomatelas": it puts one hand away and raises the other with its middle finger up**, shaking it a little,
-  while it says everything and leaves, and puts it away as it's nearly home. Only Mauricio has it since 99.
+  while it says everything and leaves, and puts it away as it's nearly home. Only Mauricio has it since 103.
 - **To Mauricio** (`ApplicationHelper#welcome_hunter?`, the hunter of 69), the second gets "Anda a tomar la
   chechona!", then "Rubio cara de pichula granosa"; on the way back, the bubble going with the sun, "Prófugo del
   ácido fólico"; and once home, "Si te veo en la calle, te volvés silla de ruedas." Then the usual sun takes over.
-  Only on his pages, and on the development panel's when played as his (97).
+  Only on his pages, and on the development panel's when played as his (101).
 - The lines are the owner's own, written as he wrote them. A secret, as 69: not in the FAQ.
 
-## 99. The sun's question has a kind way out, and the rude one is only Mauricio's
+## 103. The sun's question has a kind way out, and the rude one is only Mauricio's
 
 > "Quitá la x [...] que [Dale, vamos a verlo] tenga signos de exclamación. Que haga una opción nueva que sea:
 > Gracias! Pero quizá luego. [...] Solo para mauricio: que estén las otras 2 opciones que tienen todos más [No se me
@@ -2671,10 +2782,10 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
 - **No × on the sun's question.** Everyone answers from bubbles of their own: "¡Dale, vamos a verlo!", which goes to
   the frequent questions as before, and **"Gracias! Pero quizá luego."**, which closes it for good as the × did.
 - **"Quizá luego" is the kind path**: the sun says "No hay problema!", goes to your avatar and unfolds your menu as
-  in 98, and points with "Cuando tengas dudas sobre la app, hacé click acá." The only answer there is "Ok, entendido.
+  in 102, and points with "Cuando tengas dudas sobre la app, hacé click acá." The only answer there is "Ok, entendido.
   Muchas gracias!", with its hug.
 - **Mauricio also has "No se me cantan las pelotas"**, the path as it was: "¿Sos medio cabeza de termo, ah?", the
-  "Salame" pointing, and both "Ok, entendido" and "Tomatelas, sol. Gil" with his lines and the finger (98). Everyone
+  "Salame" pointing, and both "Ok, entendido" and "Tomatelas, sol. Gil" with his lines and the finger (102). Everyone
   else never sees those words.
 - The page carries both paths' words; the controller marks the one it's on (`data-path`), and only that one shows.
   Without JavaScript it's the question alone, and each answer closes it.
@@ -2684,7 +2795,7 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
   "¡Tomatelas! 🖕 Sol puto, sol tonto." and "¡Anda a tomar la chechona!". The quotes above keep the words as first
   asked for.
 
-## 100. The sun's question is a hello, Mauricio's is a jab after a thought, and its bubbles never close the menu
+## 104. The sun's question is a hello, Mauricio's is a jab after a thought, and its bubbles never close the menu
 
 > "Solo para Mauricio: [...] cuando termina y la endereza que diga pero como con nube de pensamiento: 'Mamita! Qué
 > cara de pelotudo.'" "bug: En algunos casos, el contextual menu desaparece".
@@ -2696,14 +2807,14 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
   quizás algo entiendas 😃".
 - **Before it, a thought for Mauricio**: once the sun has tilted its head and straightened it, "¡Mamita! ¡Qué cara de
   pelotudo!" in a thought cloud (rounder, in italics, joined to the sun by two little puffs), for 3 seconds, then the
-  question. Changed by 103: the cloud is at the sun's left, and it stays beside the question a while before fading.
+  question. Changed by 107: the cloud is at the sun's left, and it stays beside the question a while before fading.
 - **Punctuation and accents, as the owner asked**: "ingresás", "que la tecnología" (it was "qué tecnología"), "¡Andá
-  a tomar la chechona!" and "¡Tomátelas! 🖕", besides the ¡ and ¿ of 99.
+  a tomar la chechona!" and "¡Tomátelas! 🖕", besides the ¡ and ¿ of 103.
 - **The bug**: a click on the sun's bubbles while it holds your menu open (its pointing, its answers, the text of any
   of them) reached the page, and the menu took it as a click outside it and closed. Those bubbles keep their clicks
   now. The question's own bubble doesn't, since Turbo needs the click on "¡Dale, vamos a verlo!".
 
-## 101. On Mauricio's path the sun points harder, and he thanks it his own way
+## 105. On Mauricio's path the sun points harder, and he thanks it his own way
 
 > "Para mauricio: 'Cuando se te llene el culo de preguntas 🙄 , hacé click acá en “Preguntas frecuentes”...
 > Boludito 🤣'. En vez de: [Ok, entendido. ¡Muchas gracias! ❤️] [...] 'Ok, dale 🙂 Muchas gracias por el aviso'".
@@ -2714,7 +2825,7 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
   ¡Ojalá la app les sea útil!" back; "¡Tomátelas!" stays beside it.
 - On his kind path ("Quizá luego") his thanks stay everyone's, "Ok, entendido. ¡Muchas gracias! ❤️".
 
-## 102. Every answer folds the menu away, and Mauricio's insults come with both hands
+## 106. Every answer folds the menu away, and Mauricio's insults come with both hands
 
 > "Al hacer click en cualquier opción, sea quien sea, el contextual menu se tiene que ir, con el mismo efecto con el
 > que aparece, pero invertido." "Para Mauricio: al hacer click en ¡Tomátelas! que cada insulto dure más tiempo, no
@@ -2725,9 +2836,9 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
   unfolded it, backwards: up and to the right into the avatar's corner in 1.4 seconds, then the menu closes.
 - **Mauricio's insults last 3.6 seconds each** instead of 2.8.
 - **With the second one, the hand it had put away comes back out**, raised beside the other, its middle finger up
-  too, shaking a little out of step. Changed by 104: it's a new arm out of the sun's left side instead. Both go away together as it nears home.
+  too, shaking a little out of step. Changed by 108: it's a new arm out of the sun's left side instead. Both go away together as it nears home.
 
-## 103. Mauricio's thought floats at the sun's left and lingers beside the question
+## 107. Mauricio's thought floats at the sun's left and lingers beside the question
 
 > "Que el 'Mamita [...]' aparezca en el costado izquierdo. Y que se demore más en irse. Pero que eso no frene al resto
 > de la animación. Qué por unos instantes, ese y [la pregunta] esten al mismo tiempo y lo de 'Mamita' desaparezca
@@ -2738,16 +2849,16 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
 - **The question comes when it did**, 3 seconds after the thought; the thought stays 1.8 seconds more beside it, then
   fades out over 0.9 seconds. Nothing else waits for it.
 
-## 104. Mauricio gets one middle finger each side, and his question breathes
+## 108. Mauricio gets one middle finger each side, and his question breathes
 
 > "Que el segundo fuk u aparezca del lado izquierdo, así queda una mano en un lado y otra en la otra." "Da un br más
 > así los párrafos quedan más separados."
 
 - **The second middle finger comes out of the sun's left side**, mirroring the first, instead of the hand it had put
-  away coming back on the right. Both go away together as it nears home, as in 102.
+  away coming back on the right. Both go away together as it nears home, as in 106.
 - **Mauricio's question has a blank line between its two paragraphs.**
 
-## 105. The sight stays off the list, and on the home page the sun curses the shot
+## 109. The sight stays off the list, and on the home page the sun curses the shot
 
 > "Que el crosshair para matar al cóndor no se ponga sobre el menú. Que cuando se mate al cóndor, en vez del toaster
 > de ahora, que el sol diga: 'Pero qué pedazo de hijo de puta!'"
@@ -2760,7 +2871,7 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
 - **On other pages, where there is no sun, the toast stays** as 69 has it (the owner's pick of four options).
 - While the welcome is on, the sun is the welcome's character, so the toast shows then too.
 
-## 106. At night the home page's question is white
+## 110. At night the home page's question is white
 
 > "De noche, el '¿Dónde arrancamos hoy?' y sus variaciones deberían ser blancas, para el contraste."
 

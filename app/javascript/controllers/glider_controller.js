@@ -35,7 +35,7 @@ export default class extends Controller {
     document.documentElement.removeEventListener("pointerleave", this.leave)
   }
 
-  // The development panel sends it at once (decision 97); on its pages it comes no other way.
+  // The development panel sends it at once (decision 101); on its pages it comes no other way.
   send() {
     if (this.still || this.flight.x !== null) return
 

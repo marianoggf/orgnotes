@@ -33,12 +33,15 @@ class Feedback::Issue
     linear.file(title: draft["title"], description: body(linear), user: @feedback.user, type: draft["type"])
   end
 
-  # What Claude makes of it; when it drafts nothing, a Bug titled with the comment.
+  # What Claude makes of it; when it drafts nothing, or doesn't answer in time, a Bug titled with the comment.
   def draft
     response = client.messages.create(model: AiModel.id, max_tokens: 1_000, system_: PROMPT,
       tools: [ TOOL ], messages: [ { role: :user, content: story } ])
     call = response.content.map { |block| block.deep_to_h.deep_stringify_keys }.find { |block| block["type"].to_s == "tool_use" }
-    call&.dig("input")&.slice("type", "title").presence || { "type" => "Bug", "title" => @feedback.comment.truncate(80) }
+    call&.dig("input")&.slice("type", "title").presence || untitled
+  rescue Anthropic::Errors::APIError => error
+    Rails.error.report(error)
+    untitled
   end
 
   def story
@@ -50,6 +53,10 @@ class Feedback::Issue
   end
 
   private
+    def untitled
+      { "type" => "Bug", "title" => @feedback.comment.truncate(80) }
+    end
+
     # A page that is a whole address goes bare, for Linear to link it.
     def body(linear)
       page = @feedback.page
@@ -90,7 +97,8 @@ class Feedback::Issue
       I18n.t("feedbacks.issue.#{key}", **options)
     end
 
+    # Once and briefly: it's filed while the user waits, under kamal-proxy's 30 seconds, and a title isn't worth more.
     def client
-      Anthropic::Client.new(api_key: Rails.application.credentials.dig(:anthropic, :api_key))
+      Anthropic::Client.new(api_key: Rails.application.credentials.dig(:anthropic, :api_key), timeout: 10, max_retries: 0)
     end
 end

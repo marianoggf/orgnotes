@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 // When the hunter shoots the condor down on the home page, the sun says it in a bubble under it, for a few seconds,
-// instead of the landscape's toast (decision 105).
+// instead of the landscape's toast (decision 109).
 const FOR = 4000
 
 export default class extends Controller {

@@ -276,6 +276,17 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#logo-modal .preview-logo.has-image", "AL"
   end
 
+  test "a cover is served as a lighter copy that the browser keeps" do
+    organizations(:aldea).cover.attach(io: file_fixture("photo.jpg").open, filename: "photo.jpg")
+    get organization_url(organizations(:aldea))
+    path = css_select(".cover").first["style"][%r{url\('([^']+)'\)}, 1]
+
+    get path
+    assert_response :success
+    assert_equal "image/webp", response.media_type
+    assert_equal "max-age=#{100.years.to_i}, public, immutable", response.headers["Cache-Control"]
+  end
+
   test "the list and a company's page say how deep they are, for the slide between pages" do
     get root_url
     assert_select "meta[name=view-transition][content=same-origin]"
