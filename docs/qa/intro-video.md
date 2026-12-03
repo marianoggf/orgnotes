@@ -24,6 +24,8 @@ for recording the voice again.
    "¿Qué era el edificio de Construcenter?", her mouth moving for a moment. Three dots show on the right, and as
    the voice says "contesta" they give way to the answer in a blue-violet bubble, "El de Colón y Brown, en Bahía
    Blanca…", which stays some five seconds before the next scene. No arrow yet.
+   TODO: try the first scene in Chrome — would change "with no name under it" above: "Affari Ferrari" now shows
+   under the square, small and grey, and goes up with it.
    → The picture fades to the home page's companies, with their logos, each row as wide as the frame, and the voice
    says "La página principal…" right after them. An arrow moves over the picture as a mouse would: when that sentence ends it goes
    to the first company, which turns grey under it, and presses it, with a ring around its tip. The companies
