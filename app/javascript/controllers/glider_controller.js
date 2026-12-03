@@ -1,14 +1,15 @@
 import { Controller } from "@hotwired/stimulus"
 
 // Mauricio's glider (decision 87). Every 3 to 7 minutes it crosses the sky from right to left, just above the
-// mountains, slowly, sinking a little and rocking gently. The pointer near it is a thermal: warm air rises from it,
-// and the glider climbs and slows down, as one circling in a thermal makes little way, for as long as the pointer
-// stays near. Once it leaves, the glider glides on and sinks again. "Reducir movimiento" keeps it on the ground.
+// mountains, in about 20 seconds, sinking a little and rocking gently. The pointer near it is a thermal: warm air
+// rises from it, and the glider climbs and slows down, as one circling in a thermal makes little way, for as long as
+// the pointer stays near. The higher it is the less a thermal lifts it, and near the top of the window hardly at
+// all. Once the pointer leaves, the glider glides on and sinks again. "Reducir movimiento" keeps it on the ground.
 //
 // The element is permanent, so Turbo carries it from page to page; the flight lives on it and goes on from where it
 // was.
 const MIN_WAIT = 3 * 60_000, MAX_WAIT = 7 * 60_000
-const SPEED = 38, SINK = 6, LIFT = 75, REACH = 180, CEILING = 24, WISP_EVERY = 120
+const SPEED = 80, SINK = 6, LIFT = 75, REACH = 180, CEILING = 24, WISP_EVERY = 120
 
 export default class extends Controller {
   static targets = [ "sky", "plane" ]
@@ -75,11 +76,11 @@ export default class extends Controller {
     this.last = now
     flight.time += dt
 
-    const lift = this.lift()
+    const near = this.near(), lift = near * this.thin(flight.y)
     flight.climb += (LIFT * lift - SINK - flight.climb) * (1 - Math.exp(-dt * 1.4))
     flight.x -= SPEED * (1 - 0.6 * lift) * dt
     flight.y = Math.max(CEILING, flight.y - flight.climb * dt)
-    if (lift && now - this.wispAt > WISP_EVERY) this.wisp(now)
+    if (near && now - this.wispAt > WISP_EVERY) this.wisp(now)
     if (flight.x < -this.planeTarget.getBoundingClientRect().width - 40) return this.land()
 
     const rock = Math.sin(flight.time * 0.7) * 1.2
@@ -95,13 +96,21 @@ export default class extends Controller {
     if (this.onItsOwnValue) this.schedule()
   }
 
-  // How much the thermal lifts it: nothing beyond REACH px from the pointer, more the closer it is.
-  lift() {
+  // How near the pointer, the thermal, is: nothing beyond REACH px, up to 1 right on it.
+  near() {
     if (!this.pointer) return 0
 
     const box = this.planeTarget.getBoundingClientRect()
     const distance = Math.hypot(box.left + box.width / 2 - this.pointer.x, box.top + box.height / 2 - this.pointer.y)
     return distance < REACH ? Math.sqrt(1 - distance / REACH) : 0
+  }
+
+  // How much a thermal can lift it at that height: fully just over the mountains, less the higher it is, as the
+  // square of what's left above it, so that near the top of the window it hardly does.
+  thin(y) {
+    const ground = innerHeight - 150 - this.planeTarget.getBoundingClientRect().height
+    const height = (ground - y) / (ground - CEILING)
+    return Math.max(0, Math.min(1, 1 - height)) ** 2
   }
 
   // A wisp of warm air rising from the pointer, so the thermal shows.

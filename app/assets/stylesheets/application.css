@@ -317,7 +317,7 @@ body:has(.landscape[data-sky="night"]) .greeting:not(.faq-sky *) { color: #eef1f
 #jeep .guest-send { bottom: 48px; }
 /* Mauricio's glider, white, crossing the sky from right to left; warm wisps rise from the pointer, its thermal. */
 .glider-sky { position: fixed; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; }
-.glider { display: none; position: absolute; left: 0; top: 0; width: 210px; overflow: visible; filter: drop-shadow(0 3px 4px rgba(40, 55, 90, .16)); }
+.glider { display: none; position: absolute; left: 0; top: 0; width: 160px; overflow: visible; filter: drop-shadow(0 3px 4px rgba(40, 55, 90, .16)); }
 .glider-sky.is-flying .glider { display: block; }
 .glider-far { fill: #e9edf3; }
 .glider-fin, .glider-tailplane, .glider-body, .glider-near { fill: #fdfdfd; stroke: #c9d0da; stroke-width: .7; }
@@ -359,7 +359,7 @@ body:has(.landscape[data-sky="night"]) .greeting:not(.faq-sky *) { color: #eef1f
 .jeep-lines { fill: none; stroke: #234e94; stroke-width: .5; }
 .jeep-taillight { fill: #c43a3a; }
 .jeep-headlight { fill: #fff4cf; stroke: #1d2330; stroke-width: .6; }
-@media (max-width: 560px) { .landscape-hills, .jeep-road { height: 110px; } .glider { width: 140px; } }
+@media (max-width: 560px) { .landscape-hills, .jeep-road { height: 110px; } .glider { width: 110px; } }
 @media (prefers-reduced-motion: reduce) { .landscape-sky, .landscape-stars i, .landscape-mist { animation: none; } }
 
 .panel { background: var(--surface); border-radius: 24px; padding: 10px; box-shadow: var(--shadow); }

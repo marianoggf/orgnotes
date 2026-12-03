@@ -2270,10 +2270,12 @@ The look was picked from 10 proposals and then 3 on an options page: "Se abre + 
   rendered for them alone, so nobody else's page carries its drawing. Its controller (`glider`, `jeep`) is as small
   as the landscape's and loads for all, as every controller does. Each is its own permanent element beside the
   landscape, not inside it: the landscape is permanent and would keep the last user's.
-- **Mauricio's glider**: a white sailplane with a long, slender wing and a T-tail, seen from a little below, nose to
-  the left. Every 3 to 7 minutes, as the condor, it crosses the window from right to left in about 40 seconds, at a
+- **Mauricio's glider**: a small white sailplane, 160 px wide (110 on a phone), with a long, slender wing and a
+  T-tail, seen from a little below, nose to the left. Every 3 to 7 minutes, as the condor, it crosses the window from right to left in about 20 seconds, at a
   random height above the mountains, sinking slowly and rocking a little. **The pointer near it is a thermal**:
   within 180 px it climbs, up to about 70 px a second, and makes less way, and warm wisps rise from the pointer.
+  **The higher it is, the less a thermal lifts it**: fully just over the mountains, then as the square of the height
+  left above it, so near the top of the window it hardly moves it.
 - **Natalia's family on the road**: every 3 to 7 minutes a winding road draws itself over the near range in 3
   seconds, a blue Jeep Renegade with a black roof drives it from left to right in 32, leaning with the slopes, and
   the road fades away. Seen from the driver's side: the father at the wheel, short dark hair and glasses, the mother
