@@ -17,7 +17,6 @@
       <%= button_to session_path, method: :delete, class: "btn" do %><%= icon(:logout) %><%= t("me.sign_out") %><% end %>
     </div>
   </section>
-  <%= render "settings/drive_backup", drive_backup: Current.user.drive_backup %>
 
   <%= render "settings/avatar", user: Current.user %>
 </div>

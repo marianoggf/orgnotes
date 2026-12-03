@@ -22,9 +22,3 @@ Before: `rclone` installed (`brew install rclone`), and at least one night uploa
 
 TODO: try restoring on a new VM (`pg_restore` into the `db` accessory, the files into the `orgnotes_storage` volume,
 then deploy) — would add the steps for losing the server, which this checklist doesn't cover yet.
-
-TODO: try "Activar" under "Una copia de todo en tu Google Drive" in Configuración with a real Google account, run
-`DriveBackupJob.perform_now` from the console, restore the `.tar` it leaves in that Drive (`tar -xf`, then steps 2
-to 5 with its `database.dump` and `storage/`), and "Desactivar" (decision 91) — would add a checklist for the Drive
-copy: Google's consent page asking only for files the app creates, the file in the Drive, the date in Configuración,
-the app gone from the Google account's third-party access once turned off.

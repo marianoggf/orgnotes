@@ -4,8 +4,6 @@ class User < ApplicationRecord
   has_many :sessions, dependent: :destroy
   has_many :feedbacks, dependent: :destroy
   has_many :conversations, class_name: "Assistant::Conversation", dependent: :destroy
-  # A copy of the backup in their own Google Drive, once a week, while they have it turned on (decision 91).
-  has_one :drive_backup, dependent: :destroy
   # The cards they made, in the app or from the connector. The unpublished ones go with them, since nobody else could ever see them;
   # the published ones stay, without a creator.
   before_destroy { created_topics.where(published: false).destroy_all }

@@ -18,11 +18,6 @@ class Backup
     folder.exist? ? folder.children.select(&:directory?).sort : []
   end
 
-  # The last one made, or nil before the first.
-  def self.latest
-    all.last&.then { |path| new(path) }
-  end
-
   def self.create(at: Time.current)
     new(folder.join(at.strftime("%Y-%m-%d-%H%M%S"))).tap(&:create)
   end
@@ -37,12 +32,6 @@ class Backup
     dump_database
     copy_storage(previous&.join("storage"))
     prune
-  end
-
-  # The whole backup as one .tar file at file, for where a folder can't go: a user's Google Drive (decision 91).
-  def archive(file)
-    system("tar", "-cf", file.to_s, "-C", path.to_s, ".") or raise Failed, "tar failed for #{path}"
-    Pathname(file)
   end
 
   private

@@ -1044,7 +1044,7 @@ es:
             - title: Cuatro cuentas, ninguna más.
               text: "La app solo acepta 4 emails de Google: marianoggf, crisnamama, nataliagonzalezferrari y mauricio_201."
             - title: Principio de mínimo privilegio en los scopes de OAuth.
-              text: Para entrar solo se piden nombre y email (scopes profile y email). Nada de tu correo, tus archivos ni tus contactos. Si activás la copia en tu Google Drive, se pide además drive.file, que solo deja tocar los archivos que crea la app, nunca los tuyos.
+              text: Solo se piden nombre y email (scopes profile y email). Nada de tu correo, tus archivos ni tus contactos.
             - title: Control de acceso por allowlist.
               text: Solo entran los emails declarados en la configuración de la app.
             - title: Autenticación obligatoria en cada endpoint.
@@ -1082,7 +1082,7 @@ es:
             - title: Análisis de seguridad automático en cada cambio (CI).
               text: Brakeman hace análisis estático (SAST) del código, bundler-audit e importmap audit buscan dependencias con CVE conocidos, y Dependabot propone actualizarlas cada semana.
             - title: Backups automáticos cada noche, también fuera del servidor.
-              text: De la base de datos y de todos los archivos. Una copia sale cifrada a otro servicio (Cloudflare), donde se guardan las de cada noche del último mes y una por mes del último año. Y si la activás en Configuración, cada domingo te llega la última a tu propio Google Drive; el permiso que le das a la app para eso se guarda cifrado en la base de datos.
+              text: De la base de datos y de todos los archivos. Una copia sale cifrada a otro servicio (Cloudflare), donde se guardan las de cada noche del último mes y una por mes del último año.
         feedback:
           question: ¿Cómo le hago llegar algo a Mariano?
           label: Feedback
@@ -1114,23 +1114,6 @@ es:
       initials: Iniciales
       image: Foto
       save: Guardar
-    drive_backup:
-      title: Una copia de todo en tu Google Drive
-      offer: Si la activás, cada domingo te llega a tu Drive una copia de seguridad de todas las empresas, con sus tarjetas y sus archivos. Se guarda solo la última.
-      active: Activada. Cada domingo te llega a tu Drive una copia de seguridad de todo, y se borra la de la semana anterior.
-      first: La primera llega el domingo.
-      uploaded: La última llegó el %{date}.
-      failed: La del %{date} no llegó. Puede que le hayas sacado el permiso en Google o que tu Drive esté lleno. Desactivala y volvé a activarla.
-      note: No se abre como un documento, sirve para recuperar todo si algo se pierde. Para leer las tarjetas está Descargar todo, en tu menú.
-      turn_on: Activar
-      turn_off: Desactivar
-  drive_backups:
-    file_name: Affari Ferrari, copia de seguridad del %{date}.tar
-    create:
-      turned_on: Listo, la copia semanal está activada
-      no_permission: No se activó. En la página de Google hace falta tildar el permiso para tu Drive.
-    destroy:
-      turned_off: Desactivada. La copia que ya está en tu Drive queda ahí
   layouts:
     application:
       condor_shots:
