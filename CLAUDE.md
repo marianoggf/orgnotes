@@ -58,7 +58,8 @@ screens.
   `/merge-and-close` runs, before merging, read `faqs.show.video.scenes` against the diff as the FAQ is read.
 - The CSV download of a company (decision 62) follows the database. A change to organizations, topics, kinds or
   blocks (a new block type, a new or renamed key in a block's `content`) updates the CSV's columns or how that block
-  turns into text, and its tests, in the same branch, so the download never drops or garbles data.
+  turns into text, and its tests, in the same branch, so the download never drops or garbles data. A block type
+  that holds files also goes into the zip (decision 91).
 - `bin/ci` must pass before a commit: RuboCop (omakase), Brakeman, bundler-audit, tests, seeds.
 - Once `bin/ci` passes, commit and push without asking, on any branch (plain pushes, no force-push or rebase).
   Opening, merging or closing a pull request still needs an explicit ask.

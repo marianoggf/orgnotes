@@ -1390,7 +1390,7 @@ closed button and a line under the field.
 - **Content is the entry's sections in order, as plain text**, one after another in the same cell: text as is,
   lists and todos as bullets (`☐`/`☑`), a person as "name, phone, email", events with their date, links as their URL,
   numbers and places as they read.
-- **Pictures, videos and documents stay out** in this first version.
+- **Pictures, videos and documents stay out** of the CSV. Since decision 91 they can come with it, in a zip.
 - **The CSV follows the database.** A change to companies, entries, kinds or sections (a new section type, a renamed
   or new field in a section's content) updates the CSV in the same branch, so nothing gets lost from the download
   or comes out wrong. A test fails when a block type is neither turned into text nor left out on purpose.
@@ -2345,8 +2345,39 @@ exists in development, so the PIN (77) only got in the way there.
 - **Restoring** starts with `bin/rails "backup:download[folder]"`, which brings back the latest night (or the one
   named) decrypted: `database.dump` and `storage/`. `docs/qa/restore.md` has the steps; on 2026-12-03 a copy went up
   to R2 and came back identical, and the app opened on it with its pictures.
-- Sending a copy to each user's own Google Drive is its own ticket ([MAR-72](https://linear.app/marianoggf/issue/MAR-72)).
+- A copy for each user to keep is decision 91.
 - The FAQ's security list and "Recuperar cambios" say the copy also lives off the server.
+
+## 91. "Descargar todo" can bring the files too, in a zip; the copy in each user's Google Drive was dropped
+
+> "Qué en vez de esto, el botón de descargar todo […] Puede ser todo en un zip y que el usuario después haga lo que
+> quiera." "Agregá un checkbox para que elija agregar los videos, fotos o cualquier otro archivo, mencionando el
+> problema del peso." "Si elige csv, que descargue un csv, pero si no un zip." (MAR-72)
+
+- **Why:** so the family has its own copy, outside the server and Mariano's accounts. The first answer, a weekly
+  copy of the backup sent to each user's own Google Drive, was built and tried against a real Drive on 2026-12-03,
+  and then dropped: Google only lets test users through, and cancels their permission after 7 days, until the
+  consent screen is published, which asks for a public privacy policy page the app doesn't have. It also meant a
+  token per user to keep, a weekly job and more of Google to depend on. A button that already existed does the job,
+  for whoever remembers to press it.
+- **What:** the modal of "Descargar todo" (decision 62) has one checkbox, unticked: "Sumar las fotos, los videos y
+  los documentos". Unticked, the download is the CSV, as before. Ticked, it's a zip: `Tarjetas.csv`, and each
+  card's files in a folder per company and, inside, one per card (`Aldea S.A/Papeles/acta.pdf`). The modal says it
+  can be heavy and slow, better on wifi.
+- **Not the backup.** The backup holds the whole database: open sessions, Claude's tokens, everyone's PIN digest.
+  The zip holds only what that user sees in the app, the same cards as the CSV, so it is theirs to take. Bringing
+  the app back is still the encrypted copy in R2 (decision 90).
+- **Names:** files keep the name they were uploaded with; a card with no title is "Sin título"; two with one name get
+  "(2)"; characters a folder can't have become "-", and a dot at the end is dropped, since Windows refuses it. A
+  file that is gone from storage is left out, so the rest still downloads.
+- **How:** `Organization::Export` writes the zip with the `rubyzip` gem, which the owner approved ("Te mando mi ok").
+  The `zip` command was tried first and dropped: in the image, which has no locale, it doesn't mark names as UTF-8,
+  so a folder with an accent reads wrong on Windows. Files go in as they are, since pictures and videos are
+  compressed already. The whole zip is built in memory before it is sent, which is fine at today's 70 MB and would
+  need streaming if the videos grow a lot.
+- **The modal's design** is waiting for the owner to pick one of 10 proposals
+  (`~/general/export-modal-alternatives`); until then it is the plainest: the sentence in bold, the paragraph about
+  the CSV, and the checkbox in a box with the note about its weight.
 
 ## Standing rules that came out of all this
 
