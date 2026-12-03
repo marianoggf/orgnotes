@@ -153,18 +153,28 @@ export default class extends Controller {
 
   // Your answer to its pointing, with what it does: a hug, its hands put away, or its middle finger up. It says its
   // lines back, one at a time, then goes back, saying one more on the way and one once home, if it has them.
+  // Whatever the answer, it folds the menu away. The hunter's insults last a little longer, and from the second one
+  // both its hands are up (decision 102).
   answer({ params: { lines, leaving, home, mood } }) {
     this.remove("is-armed")
+    this.foldMenu()
     if (mood === "finger") this.add("is-one-handed", "is-flipping")
     else this.remove("is-reaching")
     if (mood === "hug") {
       this.add("is-happy")
       this.play([ [ 450, () => this.add("is-hug-open") ], [ 650, () => this.add("is-hugging") ] ])
     }
+    const hold = mood === "finger" ? 3600 : 2800
     this.play([
-      ...lines.map((line, i) => [ i ? 2800 : 0, () => this.say(line) ]),
-      [ mood === "hug" ? 3800 : 2800, () => this.goBack(leaving, home) ]
+      ...lines.map((line, i) => [ i ? hold : 0, () => { this.say(line); if (i && mood === "finger") this.add("is-double") } ]),
+      [ mood === "hug" ? 3800 : hold, () => this.goBack(leaving, home) ]
     ])
+  }
+
+  // The unfolding played backwards, then the menu is closed.
+  foldMenu() {
+    this.add("is-folding")
+    this.play([ [ 1400, () => { this.closeMenu(); this.remove("is-folding") } ] ])
   }
 
   // The start played backwards: glasses on, back between the mountains while it shrinks, and it turns its back.
@@ -177,7 +187,7 @@ export default class extends Controller {
     if (!this.element.classList.contains("is-flipping")) this.remove("is-reaching")
     this.play([
       [ 1500, () => { this.add("is-returning"); this.sunTarget.style.transform = ""; this.remove("is-up"); if (leaving) this.say(leaving) } ],
-      [ 1700, () => this.remove("is-reaching", "is-flipping", "is-one-handed") ],
+      [ 1700, () => this.remove("is-reaching", "is-flipping", "is-one-handed", "is-double") ],
       [ 600, () => { this.remove("is-down", "is-away", "is-turned", "is-front"); if (home) this.say(home) } ],
       [ home ? 3800 : 2800, () => { this.show("none"); this.add("is-done"); this.undim(); this.shield.remove() } ]
     ])

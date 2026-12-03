@@ -43,6 +43,7 @@ class WelcomesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".welcome[data-bubble=say][data-welcome-target=say] p"
     assert_select ".sun-buddy-eyes + .sun-buddy-happy"
     assert_select ".sun-buddy-arms .sun-buddy-arm-low .sun-buddy-finger"
+    assert_select ".sun-buddy-arms .sun-buddy-arm-top .sun-buddy-arm-top-raise .sun-buddy-finger"
     assert_select ".sun-buddy-hug .sun-buddy-hug-right + .sun-buddy-hug-left"
     assert_select "#welcome-sky .sun-buddy-mountain", 2
   end

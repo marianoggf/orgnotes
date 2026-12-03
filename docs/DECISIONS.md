@@ -2711,6 +2711,19 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
   ¡Ojalá la app les sea útil!" back; "¡Tomátelas!" stays beside it.
 - On his kind path ("Quizá luego") his thanks stay everyone's, "Ok, entendido. ¡Muchas gracias! ❤️".
 
+## 102. Every answer folds the menu away, and Mauricio's insults come with both hands
+
+> "Al hacer click en cualquier opción, sea quien sea, el contextual menu se tiene que ir, con el mismo efecto con el
+> que aparece, pero invertido." "Para Mauricio: al hacer click en ¡Tomátelas! que cada insulto dure más tiempo, no
+> mucho más though. Cuando aparece el segundo insulto, que saque la segunda mano y empiece a hacer fuck u con esa mano
+> también."
+
+- **Whatever you answer the sun's pointing**, "Ok…" or "¡Tomátelas!", whoever you are, it folds your menu away as it
+  unfolded it, backwards: up and to the right into the avatar's corner in 1.4 seconds, then the menu closes.
+- **Mauricio's insults last 3.6 seconds each** instead of 2.8.
+- **With the second one, the hand it had put away comes back out**, raised beside the other, its middle finger up
+  too, shaking a little out of step. Both go away together as it nears home.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like
