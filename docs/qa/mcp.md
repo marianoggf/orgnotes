@@ -47,10 +47,32 @@ destroy it after.
 6. Press Publicar.
    → The page comes back without "Publicar" and without "Borrador"; the card is everyone's now.
 
-TODO: try the card's view in claude.ai once this is deployed (decision 82): ask it to create a card, change its kind,
-title and a list item in the card shown in the chat, add a part from the +, wait for "Guardado automáticamente",
-then press Publicar — would add a step saying the card shows in the chat as its form in the app with "Borrador",
-each save leaves a version in its history, and Publicar takes "Borrador" away and Claude knows.
+7. In claude.ai, on the account with the affari-ferrari plugin installed, a new chat:
+   "/affari-ferrari Anotá en <company> una tarjeta "PRUEBA (borrar)" con un texto". This is production: delete the
+   card from its ⋮ in the app afterwards.
+   → It searches first, then the card shows in the chat as its form in the app: "← <company>", "Guardada <time> ·
+   Borrador", Publicar. Under it, the link to the card on affariferrari.family and that only you see it.
+   Ask it to add a date to the card.
+   → A new form shows with the date as its own part.
+   Change the title in that form and wait about 10 seconds.
+   → "Guardada <time>" moves to the current minute. Asked what the card is called now, Claude reads the form ("Check
+   the app on screen") and says the new title.
+   In a new chat, "/affari-ferrari quiero agregar algo sobre <that card>".
+   → The company's list shows in the chat with that card, its pill, "Borrador" and why it's there, and Claude asks
+   whether to add to it or make a new one.
+8. Still in claude.ai, "/affari-ferrari-local ¿Qué empresas hay?", with Claude Desktop open on this Mac and nothing
+   on the port its config gives the local connector (3007).
+   → The call fails ("fetch failed") and Claude says the local connector doesn't answer; it doesn't use production.
+   Start the app on that port (`bin/dev -p 3007 -P tmp/pids/mcp-3007.pid`) and ask again, then ask it to create a card
+   in the made-up company and add a date.
+   → The tools run "Linked to <this Mac>", the companies are the local ones, and the card's link goes to
+   localhost:3007. No form shows in the chat: only text.
+   In the same chat, a question about "Affari Ferrari" without "local".
+   → It uses affari-ferrari, production.
+
+TODO: try the rest of the card's view in claude.ai (decision 82): change its kind and a list item, add a part from
+the +, then press Publicar on a made-up company's card — would add to step 7 that each save leaves a version in its
+history and Publicar takes "Borrador" away and Claude knows.
 TODO: try "/affari-ferrari-local quiero agregar algo sobre …" in Claude Desktop with cards about it, open one from the
 list, change it, press "← Volver" and "+ Agregar tarjeta" — would add a step saying the related cards show as the
 company's list with why each one, Claude asks and writes nothing, a row opens its form, and "+ Agregar tarjeta" asks
