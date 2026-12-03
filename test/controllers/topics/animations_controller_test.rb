@@ -201,17 +201,22 @@ class Topics::AnimationsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".card-part .card-video"
   end
 
-  test "the video has what the voice says as subtitles, off to begin with, with a button for their band's slider, in the modal and on the card" do
+  test "the video has what the voice says as subtitles, off to begin with, with a button for how they look, in the modal and on the card" do
     video_on_card
 
     get topic_url(topics(:papers))
 
     [ ".animation-body", ".card-part" ].each do |where|
-      assert_select "#{where} .card-video[data-subtitles=off]" do
+      assert_select "#{where} .card-video[data-subtitles=off][data-subtitle-look=white_on_black_50]" do
         assert_select ".card-video-subtitles span[data-from='0.0'][data-to='2.0']", "Hola."
         assert_select ".intro-video-bar button.card-video-cc[aria-pressed=false][aria-label=Subtítulos]", "CC"
-        assert_select ".intro-video-bar .card-video-cc + button.card-video-tune[aria-expanded=false][aria-label='Fondo de los subtítulos'] svg"
-        assert_select ".card-video-shade input[type=range][value='0.5'][aria-label='Fondo de los subtítulos']"
+        assert_select ".intro-video-bar .card-video-cc + button.card-video-look[aria-label='Subtítulos: texto blanco sobre negro al 50%'] span", "Aa"
+        assert_select ".card-video-look" do |buttons|
+          buttons.each do |button|
+            assert_equal %w[ white_on_black_75 white_on_black_50 white_on_grey white_on_black_25 white_outlined white black_on_white black_outlined black ],
+              JSON.parse(button["data-looks"]).keys
+          end
+        end
       end
     end
   end

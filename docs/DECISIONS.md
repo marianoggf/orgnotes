@@ -2683,7 +2683,7 @@ and on a phone. What was picked where the ticket left a choice:
 - **No voice is named**: "una voz más natural, paga, como la de los videos de las preguntas frecuentes", not Piper or
   ElevenLabs. The FAQ's answer about "Hacer un video" says the same.
 
-## 100. A card's video has subtitles, turned on from CC, their band as dark as a slider says
+## 100. A card's video has subtitles, turned on from CC, in the look a button next to it goes through
 
 > "Que los videos generados en esa sección por los usuarios tengan subtítulos." Then, of ten proposals: "1 con 6 y 7
 > (default on). Pero que el fondo de los subtitulos sea más transparente." ([MAR-77](https://linear.app/marianoggf/issue/MAR-77))
@@ -2691,13 +2691,15 @@ and on a phone. What was picked where the ticket left a choice:
 - **What the voice says, over the scene, low and in the middle**: white on a dark band that lets the scene show
   through, in pieces of two lines at most. Picked from 10 proposals; the others put it under the picture, in the bar,
   in a light pill, in outlined letters, or kept a band of the picture for it.
-- **How dark the band is, each viewer says**: "Que cuando CC esté on, que esta barra esté al costado del video, default
-  al 50%. No le pongas ningún label, creo que la gente lo va a entender." A vertical slider with no words beside the
-  video, level with CC, from no band to a solid one; half to begin with (the first proposal was .78, then .55). It's
-  a black pill with a lilac knob. It's closed until the button after CC opens it, an icon of two sliders (picked from
-  10 ways to open and close it, then from 10 icons), and a click anywhere else closes it. On a phone there's no room
-  beside the video, so there neither the button nor the slider shows and the band stays at half. It isn't kept:
-  each page starts at half again.
+- **How they look, each viewer says, from a button after CC.** First a vertical slider beside the video for how dark
+  the band is ("Que cuando CC esté on, que esta barra esté al costado del video, default al 50%"), a black pill with a
+  lilac knob opened from an icon of two sliders. It read as the volume ("esto parece cómo para subir o bajar el
+  volumen"), so of 10 proposals the one picked has no slider: the button is an "Aa" that looks like the subtitles do,
+  over a grey that stands in for the scene, and each press moves them on to the next look. Of nine looks, asked for
+  by name, put in order from the strongest band to none, the light text first and then the dark: white on black at
+  75%, at 50%, on grey, on black at 25%, white outlined in black, white alone, black on white, black outlined in white,
+  black alone. They start at white on black at 50%, as the band did, and the order goes on from there and round. It
+  shows on a phone too, now that it's in the bar. It isn't kept: each page starts at 50% again.
 - **Timed by the sentence, not the word.** Piper doesn't say when each word is said (92), but each scene's sentence
   is said on its own between known silences (`Voice::BEFORE`, `Voice::AFTER`), so a sentence's pieces share the time
   it's said by how long each is (`Topic::Animation::Subtitles`). A piece is cut at a comma or a stop when it can.

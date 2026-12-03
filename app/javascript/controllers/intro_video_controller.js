@@ -15,12 +15,12 @@ import { Controller } from "@hotwired/stimulus"
 //
 // A card's video (decision 92) plays the same way, with its music apart (the music target): it plays softly, over and
 // over, while the voice does. It has subtitles too (decision 100): the piece of what the voice says that is on at that
-// second shows, once the video has been played, when they were turned on. A button beside CC opens a slider beside the
-// video that sets how dark their band is; a click anywhere else closes it.
+// second shows, once the video has been played, when they were turned on. A button beside CC shows how they look, and
+// each press moves them on to the next look of its list, back to the first after the last.
 const TRAVEL = 0.6, PRESS = 0.45, MUSIC = 0.12
 
 export default class extends Controller {
-  static targets = [ "stage", "scene", "audio", "play", "track", "time", "cursor", "music", "subtitle", "tune", "shade" ]
+  static targets = [ "stage", "scene", "audio", "play", "track", "time", "cursor", "music", "subtitle" ]
   static values = { length: Number, audio: String }
 
   connect() {
@@ -248,27 +248,15 @@ export default class extends Controller {
     const on = this.element.dataset.subtitles !== "on"
     this.element.dataset.subtitles = on ? "on" : "off"
     event.currentTarget.setAttribute("aria-pressed", on)
-    if (!on) this.tuning = false
   }
 
-  tune() {
-    this.tuning = !this.tuning
-  }
-
-  untune(event) {
-    if (this.tuning && !this.tuneTarget.contains(event.target) && !this.shadeTarget.contains(event.target)) this.tuning = false
-  }
-
-  get tuning() {
-    return this.tuneTarget.getAttribute("aria-expanded") === "true"
-  }
-
-  set tuning(open) {
-    this.tuneTarget.setAttribute("aria-expanded", open)
-  }
-
-  shade(event) {
-    this.element.style.setProperty("--card-video-shade", event.currentTarget.value)
+  relook(event) {
+    const button = event.currentTarget
+    const looks = Object.entries(JSON.parse(button.dataset.looks))
+    const at = looks.findIndex(([ look ]) => look === this.element.dataset.subtitleLook)
+    const [ look, label ] = looks[(at + 1) % looks.length]
+    this.element.dataset.subtitleLook = look
+    button.setAttribute("aria-label", label)
   }
 
   clock(seconds) {
