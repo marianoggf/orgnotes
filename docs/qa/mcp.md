@@ -38,13 +38,15 @@ destroy it after.
    - "Dale, sugerime mejoras".
      → A numbered list, friendly and short, and "No cambio nada hasta que me digas cuáles querés".
 4. Open the made-up company.
-   → The card is last in the list, with its kind's pill and a quiet grey "Borrador" after it.
-   TODO: try it after decisions 101 and 102 — would change "last" to "first", the others moved down one, and the grey
-   "Borrador" to a blue one, its tile dashed with a pencil on its corner.
+   → The card is first in the list, the others moved down one, with its kind's pill and a blue "Borrador" after it,
+   its tile dashed with a pencil on its corner.
 5. Open the card.
    → Under the title, "Actualizada hoy · Borrador". In the top row: the history clock (creating it and editing it
-   left two versions), "Editar", and "Publicar" in the page's soft blue, before your avatar.
-6. Press Publicar.
+   left two versions), "Editar", "Publicar" in the page's soft blue, and the three dots (⋮), whose menu has
+   "Eliminar tarjeta" in red, before your avatar.
+6. Ask Claude to delete the card.
+   → It answers that it can't delete cards and that you can, from the ⋮ on the card's page, with its link.
+7. Press Publicar.
    → The page comes back without "Publicar" and without "Borrador"; the card is everyone's now.
 
 TODO: try the card's view in claude.ai once this is deployed (decision 82): ask it to create a card, change its kind,
@@ -58,9 +60,5 @@ Claude for a new one.
 TODO: try installing the plugin from Claude (Plugins → + → Add marketplace → marianoggf/affari-ferrari → Install →
 Connect) once this is deployed — would add the steps that install it and use /affari-ferrari, and replace adding the
 connector by hand.
-
-TODO: try step 5 again and ask Claude to delete the card (decision 86) — would change step 5 to say the top row has
-the three dots (⋮, "Eliminar tarjeta") between "Publicar" and your avatar, and add a step where Claude answers that it
-can't delete cards and that you can delete it from the ⋮ on the card's page.
 
 After: `bin/rails runner 'Organization.find_by!(slug: "estancia-de-prueba-mcp").destroy'`.
