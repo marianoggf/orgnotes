@@ -1,0 +1,9 @@
+<%# Dates on a line that grows down the scene, each with what happened or is due. %>
+<% step = scene["length"].to_f * 0.65 / scene["rows"].size %>
+<ol class="card-video-timeline">
+  <% scene["rows"].each_with_index do |row, index| %>
+    <li class="intro-video-move intro-video-rise" style="--at: <%= (0.4 + index * step).round(2) %>s">
+      <time><%= row["date"] %></time><span><%= row["text"] %></span>
+    </li>
+  <% end %>
+</ol>

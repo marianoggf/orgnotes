@@ -2261,6 +2261,44 @@ The look was picked from 10 proposals and then 3 on an options page: "Se abre + 
 - **The FAQ no longer mentions recovering a deleted card** ("¿Y si borraste la tarjeta entera?…" is gone from
   "Recuperar cambios"): to users, deleting is final.
 
+## 87. "Hacer un video": a beta that makes a card's narrated video, five a month per user
+
+> "Mi idea era de darle la opción de generar un video, tipo el de intro del faq de esta app, en base a la info de un
+> video. Que sea corto y que solo pueda generar 3 por día o algo así." Then: "Usemos Opus. 5 por mes por usuario." and
+> "Que sea un feature beta. Que sea solo un botón en el show de la tarjeta." (MAR-9)
+
+- **Not a video file, a video like the FAQ's (71).** Its picture is HTML and CSS played to an audio clock by the same
+  intro-video controller; what it says and shows is a script kept in a new block type, `Block::Animation` ("Video
+  animado"), with the voice's audio and the card's pictures it shows as its files. No outside video service, and no
+  image of a video is ever generated: Claude doesn't make pictures or videos.
+- **Claude only writes the script, from fixed techniques.** Nine animated templates (`Topic::Animation::Script`):
+  cover, a typed phrase, a list ticked as it comes, people, a timeline, a number counting up, one of the card's
+  pictures coming closer, a pin on a drawn map, and closing. A video is 3 to 8 scenes, each a technique filled in
+  from the card and a sentence for the voice (220 characters at most, 1000 in all, about a minute). Claude writes it
+  as structured output; the app checks what a schema can't (how many, how long, which picture) and sends back what's
+  wrong, up to three times. Every technique, not five first: "Las 9".
+- **The voice is Piper, free, on the server**: Daniela, an Argentine voice, from the open-source Piper. ElevenLabs,
+  the FAQ videos' voice, spends credits on every character, and the plan's run out fast; Piper costs nothing but the
+  server's time (a couple of minutes for a minute of voice on the VM), with a voice that sounds more synthetic. It's
+  in the Docker image (`/usr/local/piper`, checked against known checksums); on a Mac it's `pip install piper-tts` in
+  a virtualenv (the Mac build of the program doesn't run), at the paths `config.x.piper` says. Piper doesn't say when
+  each word is said, so each scene's sentence is said on its own and the scenes hang their moves on their own start
+  and length, not on words.
+- **The music plays apart, in the browser**, softly and over and over while the voice does: a 90-second cut of the
+  FAQ video's music. The voices are joined into one WAV in Ruby, so the server needs no ffmpeg.
+- **Opus writes it**, as every call (AiModel): about US$0.15 a video, estimated, not measured.
+- **A beta, a button on the card's page only**: "Hacer un video", with a Beta tag, beside "Editar", for everyone.
+  Its modal says it's a test that can go wrong, how many videos are left this month, and takes optional
+  instructions. While it's made, three dots; it can be closed and opened again. Then the video plays in the modal.
+- **Five a month per user**, the calendar month in Buenos Aires. Each video asked for counts, a change too, and one
+  put aside; one that failed doesn't. A change is asked for in the modal with instructions, and warns it spends one.
+- **"Ponerlo en la tarjeta" puts it first**, as one version of the card, to undo from its history; the modal says so,
+  and that it can be moved from Editar. On the form it plays, and is moved or removed as a whole: it can't be
+  written, by hand, the assistant or the connector. "Descartar" puts it aside and the modal asks again.
+- **The CSV download (62) has what its voice says**, as text. The assistant reads it the same way.
+- **Not taken**: generated pictures and videos from another service (a second provider seeing the cards, and a cost
+  per image), and the assistant making videos from its field (it would change its tools and its model mid-chat).
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

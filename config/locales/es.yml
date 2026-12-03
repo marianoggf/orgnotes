@@ -227,6 +227,34 @@ es:
       offer_waiting: El asistente tiene una propuesta para esta tarjeta.
       offer_see: Ver propuesta
       offer_close: Cerrar
+      video: Hacer un video
+    animations:
+      title: Un video de la tarjeta
+      beta: Beta
+      warning: Es una prueba. Claude arma un video corto con lo que dice la tarjeta, con una voz que lo cuenta y música. Puede salir con errores.
+      instructions_label: Instrucciones (opcional)
+      instructions_placeholder: Por ejemplo, contalo en tres escenas o enfocalo en las fechas
+      remaining:
+        one: Te queda 1 video de %{of} este mes.
+        other: Te quedan %{count} videos de %{of} este mes.
+      none_left: Ya hiciste los %{of} videos de este mes. El mes que viene podés hacer más.
+      cancel: Cancelar
+      make: Hacer el video
+      working: Haciendo el video…
+      working_note: "Tarda un par de minutos. Podés cerrar esto y volver: lo vas a encontrar acá."
+      first: Si lo ponés en la tarjeta, va primero. Después lo podés mover desde Editar.
+      change_label: Pedir un cambio
+      change_placeholder: Por ejemplo, que la voz cuente menos y muestre más
+      change_cost:
+        one: Cambiarlo hace otro video, y gasta el último que te queda este mes.
+        other: Cambiarlo hace otro video, y gasta uno de los %{count} que te quedan este mes.
+      none_left_to_change: Ya no te quedan videos este mes para cambiarlo.
+      change: Cambiar el video
+      discard: Descartar
+      accept: Ponerlo en la tarjeta
+      failed:
+        script: No se pudo hacer el video. No gastó ninguno de los tuyos; probá de nuevo.
+        voice: No se pudo grabar la voz del video. No gastó ninguno de los tuyos; probá de nuevo.
     versions:
       title: Historial
       current: Actual
@@ -293,6 +321,9 @@ es:
       saved_auto: Guardado automáticamente
       saved_button: Guardado
 
+  animations:
+    player:
+      label: "Video de %{title}"
   blocks:
     types:
       text: Texto
@@ -306,6 +337,7 @@ es:
       video: Videos
       document: Documentos
       place: Lugares
+      animation: Video animado
     editor:
       move: Mover la parte %{type} (arrastrá o usá las flechas)
       remove: Quitar la parte %{type}
@@ -797,6 +829,9 @@ es:
             de la izquierda.</li>
             <li>Cuando esté lista, tocá <span class="faq-btn">Publicar</span>: hasta entonces solo la ves vos.</li>
             </ol>
+            <p>Y en una tarjeta ya guardada, <span class="faq-btn">Hacer un video</span> (una prueba, todavía) le pide a
+            Claude un video corto que cuenta lo que dice la tarjeta, con una voz y música. Lo mirás antes, le podés pedir
+            cambios, y si te gusta va primero en la tarjeta. Cada uno puede hacer 5 por mes.</p>
           demo:
             existing:
               - title: Reunión de socios

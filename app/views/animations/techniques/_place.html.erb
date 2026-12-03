@@ -1,0 +1,13 @@
+<%# A pin dropping on a drawn map, with the place's name and address. The map is a drawing, no service's. %>
+<div class="card-video-place">
+  <svg class="card-video-map" viewBox="0 0 320 180" aria-hidden="true">
+    <path d="M-10 120 C 60 100, 110 140, 170 110 S 280 70, 330 90" />
+    <path d="M40 -10 L 90 190 M 210 -10 L 180 190 M -10 40 L 330 60" />
+    <path class="card-video-river" d="M-10 160 C 80 150, 140 175, 220 150 S 300 140, 330 150" />
+  </svg>
+  <span class="card-video-pin intro-video-move" style="--at: .4s"><%= icon(:place) %></span>
+  <div>
+    <h3 class="intro-video-move intro-video-rise" style="--at: .9s"><%= scene["name"] %></h3>
+    <p class="intro-video-move intro-video-rise" style="--at: 1.2s"><%= scene["address"] %></p>
+  </div>
+</div>

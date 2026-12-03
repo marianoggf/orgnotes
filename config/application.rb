@@ -46,7 +46,13 @@ module Orgnotes
     }
 
     # Where the nightly backups go (Backup). Outside the app, since they hold the real data.
-    config.x.backup_folder = ENV.fetch("ORGNOTES_BACKUP_DIR") { File.expand_path("~/orgnotes-backups") }
+    # Piper, the voice of the cards' videos (decision 87): the program and Daniela's voice file. The Docker image
+    # has them in /usr/local/piper; on a Mac, the program is installed with pip (`pip install piper-tts`).
+    config.x.piper = {
+      bin: ENV.fetch("PIPER_BIN") { File.expand_path("~/.local/share/piper/venv/bin/piper") },
+      voice: ENV.fetch("PIPER_VOICE") { File.expand_path("~/.local/share/piper/es_AR-daniela-high.onnx") }
+    }
+    config.x.backup_folder =ENV.fetch("ORGNOTES_BACKUP_DIR") { File.expand_path("~/orgnotes-backups") }
 
     # A new logo or file isn't an edit: "Actualizado" only moves when the details or the content change.
     config.active_storage.touch_attachment_records = false

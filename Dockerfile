@@ -60,8 +60,30 @@ RUN mkdir -p backups
 
 
 
+# Piper, the voice of the cards' videos (decision 87): the program and Daniela's Argentine voice, checked against
+# their known checksums.
+FROM base AS piper
+ARG PIPER_RELEASE=https://github.com/rhasspy/piper/releases/download/2023.11.14-2
+ARG PIPER_VOICE=https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_AR/daniela/high/es_AR-daniela-high.onnx
+RUN arch=$(uname -m) && \
+    case "$arch" in \
+      aarch64) sum=fea0fd2d87c54dbc7078d0f878289f404bd4d6eea6e7444a77835d1537ab88eb ;; \
+      x86_64) sum=a50cb45f355b7af1f6d758c1b360717877ba0a398cc8cbe6d2a7a3a26e225992 ;; \
+    esac && \
+    curl -fsSL -o /tmp/piper.tar.gz "$PIPER_RELEASE/piper_linux_$arch.tar.gz" && \
+    echo "$sum  /tmp/piper.tar.gz" | sha256sum -c - && \
+    tar xzf /tmp/piper.tar.gz -C /usr/local && \
+    curl -fsSL -o /usr/local/piper/es_AR-daniela-high.onnx "$PIPER_VOICE" && \
+    curl -fsSL -o /usr/local/piper/es_AR-daniela-high.onnx.json "$PIPER_VOICE.json" && \
+    echo "7ceb1fc0dab349418c5b54a639ae9ee595212d7c9ea422220d8419163d5cc985  /usr/local/piper/es_AR-daniela-high.onnx" | sha256sum -c - && \
+    rm /tmp/piper.tar.gz
+
 # Final stage for app image
 FROM base
+
+COPY --from=piper /usr/local/piper /usr/local/piper
+ENV PIPER_BIN="/usr/local/piper/piper" \
+    PIPER_VOICE="/usr/local/piper/es_AR-daniela-high.onnx"
 
 # Run and own only the runtime files as a non-root user for security
 RUN groupadd --system --gid 1000 rails && \

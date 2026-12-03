@@ -88,6 +88,23 @@ module ActiveSupport
       end
     end
 
+    # Makes Piper say every sentence inside the block as a WAV of silence a tenth of a second per word (or raise
+    # `error`), and keeps the sentences.
+    def with_piper_saying(error: nil)
+      said = []
+      piper = Topic::Animation::Voice.method(:speak)
+      Topic::Animation::Voice.define_singleton_method(:speak) do |sentence|
+        raise error if error
+
+        said << sentence
+        samples = "\0".b * (2205 * 2 * sentence.split.size)
+        [ "RIFF", 36 + samples.bytesize, "WAVE", "fmt ", 16, 1, 1, 22_050, 44_100, 2, 16, "data", samples.bytesize ].pack("a4Va4a4VvvVVvva4V") + samples
+      end
+      yield said
+    ensure
+      Topic::Animation::Voice.define_singleton_method(:speak, piper)
+    end
+
     def claude_message(stop_reason, *content)
       Anthropic::Beta::BetaMessage.new(
         id: "msg_test", type: :message, role: :assistant, model: "claude-haiku-5-5", content: content,

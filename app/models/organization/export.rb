@@ -1,6 +1,7 @@
 # Every company's cards in one CSV, one row per card, for anyone to take the information out of the app and open it
 # in Excel, Sheets or Numbers (decision 62). A card's parts go in one cell, in order, as text; pictures, videos and
-# documents stay out. UTF-8 with a BOM, so Excel shows accents.
+# documents stay out, and a card's narrated video (decision 87) goes as what its voice says. UTF-8 with a BOM, so
+# Excel shows accents.
 #
 # It follows the database: a new block type, or a change to what a block holds, changes how it reads here too.
 class Organization::Export
@@ -14,7 +15,8 @@ class Organization::Export
     "event" => ->(block) { block.plain_text },
     "link" => ->(block) { block.plain_text },
     "number" => ->(block) { block.plain_text },
-    "place" => ->(block) { block.plain_text }
+    "place" => ->(block) { block.plain_text },
+    "animation" => ->(block) { block.plain_text }
   }.freeze
   SKIPPED = %w[picture video document].freeze
 

@@ -1,0 +1,6 @@
+<%# One of the card's pictures, slowly coming closer, with a caption. %>
+<% picture = pictures[scene["picture"]] %>
+<div class="card-video-photo">
+  <% if picture %><div class="card-video-frame"><%= image_tag rails_blob_path(picture), alt: "" %></div><% end %>
+  <p class="intro-video-move intro-video-rise" style="--at: .6s"><%= scene["caption"] %></p>
+</div>

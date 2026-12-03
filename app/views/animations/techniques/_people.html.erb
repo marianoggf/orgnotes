@@ -1,0 +1,11 @@
+<%# People in rows, each with their initials, name and role. %>
+<% step = scene["length"].to_f * 0.6 / scene["rows"].size %>
+<ul class="card-video-people">
+  <% scene["rows"].each_with_index do |row, index| %>
+    <% at = (0.4 + index * step).round(2) %>
+    <li class="intro-video-move intro-video-rise" style="--at: <%= at %>s">
+      <span class="card-video-initials intro-video-move intro-video-pop" style="--at: <%= at + 0.1 %>s"><%= row["name"].split.first(2).map(&:first).join.upcase %></span>
+      <span><strong><%= row["name"] %></strong><small><%= row["role"] %></small></span>
+    </li>
+  <% end %>
+</ul>

@@ -1,0 +1,4 @@
+<%# One sentence typed on screen, word by word, over the first half of the scene. %>
+<% words = scene["text"].split %>
+<% step = scene["length"].to_f * 0.5 / [ words.size, 1 ].max %>
+<p class="card-video-phrase"><%= render "faqs/claude_video/typed", words: words.each_with_index.map { |word, index| [ word, (0.4 + index * step).round(2) ] } %></p>

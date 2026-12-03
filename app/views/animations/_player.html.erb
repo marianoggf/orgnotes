@@ -1,0 +1,33 @@
+<%# A card's video (decision 87): its scenes, each the partial of its technique (animations/techniques), on a stage
+    played by the intro-video controller as the frequent questions' videos are, to the voice's audio; the music plays
+    apart, softly, in the browser. `script` is what Topic::Animation::Script#kept wrote, `audio` the voice's file and
+    `title` the card's title. %>
+<% pictures = ActiveStorage::Blob.where(id: script["scenes"].filter_map { |scene| scene["picture"] }).index_by(&:id) %>
+<% length = script["length"].to_f %>
+<figure class="intro-video card-video" data-controller="intro-video" data-state="idle" aria-label="<%= t("animations.player.label", title: title) %>"
+        data-intro-video-length-value="<%= length %>" data-intro-video-audio-value="<%= rails_blob_path(audio) %>">
+  <div class="intro-video-stage" data-intro-video-target="stage" data-action="click->intro-video#toggle" aria-hidden="true">
+    <% script["scenes"].each do |scene| %>
+      <section class="intro-video-scene card-video-scene card-video-<%= scene["technique"] %>" data-intro-video-target="scene"
+               data-start="<%= scene["start"] %>" style="--length: <%= scene["length"] %>s">
+        <%= render "animations/techniques/#{scene["technique"]}", scene: scene, pictures: pictures, title: title %>
+      </section>
+    <% end %>
+    <span class="intro-video-cursor" data-intro-video-target="cursor" hidden></span>
+    <span class="intro-video-poster"><%= icon(:play) %></span>
+  </div>
+  <div class="intro-video-bar">
+    <button type="button" class="intro-video-play" data-action="intro-video#toggle" data-intro-video-target="play"
+            data-play="<%= t("faqs.show.video.play") %>" data-pause="<%= t("faqs.show.video.pause") %>" data-again="<%= t("faqs.show.video.again") %>"
+            aria-label="<%= t("faqs.show.video.play") %>"><%= icon(:play) %><%= icon(:pause) %><%= icon(:again) %></button>
+    <div class="intro-video-track" role="slider" tabindex="0" aria-label="<%= t("faqs.show.video.progress") %>"
+         aria-valuemin="0" aria-valuemax="<%= length.round %>" aria-valuenow="0" data-intro-video-target="track"
+         data-action="pointerdown->intro-video#grab pointermove->intro-video#drag keydown->intro-video#step">
+      <i></i><b></b>
+      <% script["scenes"].drop(1).each do |scene| %><u style="left: <%= (scene["start"].to_f / length * 100).round(2) %>%"></u><% end %>
+    </div>
+    <span class="intro-video-time" data-intro-video-target="time"></span>
+  </div>
+  <audio data-intro-video-target="audio" data-action="play->intro-video#playing pause->intro-video#paused ended->intro-video#ended"></audio>
+  <audio data-intro-video-target="music" src="<%= audio_path("card_video_music.mp3") %>" loop preload="none"></audio>
+</figure>
