@@ -2245,7 +2245,9 @@ The look was picked from 10 proposals and then 3 on an options page: "Se abre + 
   like any other.
 - **Offered from the card's page too**: three dots after "Editar" (and after "Publicar", when it's there, as on the
   form), with "Eliminar tarjeta" in red, as well as on the form (35). Not in the company's list. Always through the
-  confirmation modal.
+  confirmation modal, which asks "¿Estás seguro?" after saying it goes with all its versions (it said "No se puede
+  deshacer." at first: > "Qué pregunte "Estás seguro?""). Once deleted, the company's page says so in a toast,
+  "Tarjeta eliminada" (> "Qué al elimar diga "Tarjeta eliminada" en un toaster"), which isn't an undo.
 - **Only whoever created the card deletes it**, or anyone when it has no creator (cards from before decision 65).
   This is the first exception to decision 17's "every user has the same permissions". The button is always shown:
   for anyone else, the modal says why instead of asking ("Solo quien creó una tarjeta puede eliminarla, y “…” la creó
@@ -2298,6 +2300,15 @@ The look was picked from 10 proposals and then 3 on an options page: "Se abre + 
 - **All go on from one page to the next** (their flight or trip lives on the permanent element) and **"reducir
   movimiento" turns them off**, as the rest of the landscape.
 - **Not in the FAQ for now**, as the hunt (69).
+
+## 88. Signing in with the development button asks for no PIN
+
+> "Hace que si es entra cómo dev, no pida el pin". "Entrar como … (desarrollo)", OmniAuth's developer strategy, only
+exists in development, so the PIN (77) only got in the way there.
+
+- **A session started with it is never locked** (`Session#developer`): no PIN to choose or type, and the 20 minutes
+  without use don't lock it either, since unlocking would need the PIN again. Its pages don't watch the time left.
+- **Google still asks for it in development**, so the PIN's flow can be tried there (`docs/qa/pin.md`).
 
 ## Standing rules that came out of all this
 

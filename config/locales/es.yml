@@ -206,6 +206,8 @@ es:
 
   topics:
     unpublished: Borrador
+    destroy:
+      deleted: Tarjeta eliminada
     list:
       find: ¿Qué tarjeta estás buscando?
       none: En %{organization}, ninguna tarjeta coincide con “%{query}”.
@@ -251,7 +253,7 @@ es:
       too_big: "«%{name}» pesa más de %{limit}"
     delete:
       title: Eliminar tarjeta
-      confirm: "“%{title}” se elimina con todas sus versiones. No se puede deshacer."
+      confirm: "“%{title}” se elimina con todas sus versiones. ¿Estás seguro?"
       button: Eliminar
       cancel: Cancelar
       creator_only: "Solo quien creó una tarjeta puede eliminarla, y “%{title}” la creó %{name}."

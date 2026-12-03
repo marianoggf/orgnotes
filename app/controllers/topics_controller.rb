@@ -50,7 +50,7 @@ class TopicsController < ApplicationController
     return head :forbidden unless @topic.deletable_by?(Current.user)
 
     @topic.soft_delete
-    redirect_to @topic.organization, status: :see_other
+    redirect_to @topic.organization, status: :see_other, notice: t(".deleted")
   end
 
   private

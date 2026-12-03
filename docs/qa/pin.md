@@ -6,7 +6,7 @@ what the browser shows: the four boxes, the two steps, and the page opening itse
 Before: `bin/dev` running, signed out, and a user with no PIN yet (in `bin/rails console`:
 `User.find_by(email: "…").forget_pin`). Use a made-up PIN in development, and erase it again at the end.
 
-1. Sign in (Google, or the development button).
+1. Sign in with Google (the development button asks for no PIN, decision 88).
    → "Hola, <first name>", "Antes de empezar, elegí un PIN.", three numbered points, four empty boxes with
    the first one outlined, and Seguir greyed out.
 2. Type a letter, then four numbers.

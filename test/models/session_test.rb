@@ -15,6 +15,14 @@ class SessionTest < ActiveSupport::TestCase
     assert_equal Session::TIMEOUT.to_i, @session.seconds_left
   end
 
+  test "the developer strategy's never locks, with no PIN" do
+    session = users(:mariano).sessions.create!(developer: true)
+
+    assert_not session.locked?
+    travel Session::TIMEOUT + 1.hour
+    assert_not session.locked?
+  end
+
   test "it lasts twenty minutes from its last use" do
     @session.unlock("7391")
     travel 5.minutes
