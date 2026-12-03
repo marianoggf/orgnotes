@@ -42,7 +42,8 @@ module Orgnotes
         "Feature" => "249b04f4-f62e-4894-aa95-9c267e3bd558",
         "Polish" => "4b353967-21a6-4b88-800e-87a332eaa482"
       },
-      area_label_id: "e4352116-16b3-46cc-aa58-77c872f79587"
+      area_label_id: "e4352116-16b3-46cc-aa58-77c872f79587",
+      infra_label_id: "8884dda1-bda8-45bd-8898-58a9cc7df81e"
     }
 
     # Where the nightly backups go (Backup). Outside the app, since they hold the real data.

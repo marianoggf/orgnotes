@@ -9,11 +9,11 @@ class Linear
   GRAPHQL
 
   # Files it, labelled with its type (and the area's label when given), and returns its URL; nil without the app's
-  # credentials.
+  # credentials. Without a user it's the app's own issue (Backup::Failure).
   def file(title:, description:, user:, type:, area_label_id: nil)
     return unless configured?
 
-    response = deliver(title: title, description: description, createAsUser: user.name, labelIds: [ config[:label_ids][type], area_label_id ].compact,
+    response = deliver(title: title, description: description, createAsUser: user&.name, labelIds: [ config[:label_ids][type], area_label_id ].compact,
       **config.slice(:team_id, :project_id, :state_id).transform_keys { |key| key.to_s.camelize(:lower).to_sym })
     url = (JSON.parse(response.body).dig("data", "issueCreate", "issue", "url") if response.is_a?(Net::HTTPSuccess))
     raise "Linear answered #{response.code}: #{response.body}" unless url
@@ -29,7 +29,7 @@ class Linear
   private
     # Linear's GraphQL API, which answers 200 with "errors" when the issue isn't created.
     def deliver(input)
-      Net::HTTP.post(URI("https://api.linear.app/graphql"), { query: CREATE, variables: { input: input } }.to_json,
+      Net::HTTP.post(URI("https://api.linear.app/graphql"), { query: CREATE, variables: { input: input.compact } }.to_json,
         "Authorization" => "Bearer #{access_token}", "Content-Type" => "application/json")
     end
 
