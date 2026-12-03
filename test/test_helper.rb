@@ -66,11 +66,13 @@ module ActiveSupport
       Anthropic::Client.singleton_class.remove_method(:new)
     end
 
-    # Makes Linear file every issue made inside the block and answer with `url` (or raise it, when it's an error).
-    def with_linear_filing(url)
+    # Makes Linear file every issue made inside the block and answer with `url` (or raise it, when it's an error),
+    # and keep every file given to it. `filed`, when given, gets each issue's input.
+    def with_linear_filing(url, filed: nil)
       linear = Linear.new
       linear.define_singleton_method(:configured?) { true }
-      linear.define_singleton_method(:file) { |**| url.is_a?(Exception) ? raise(url) : url }
+      linear.define_singleton_method(:file) { |**input| filed&.push(input); url.is_a?(Exception) ? raise(url) : url }
+      linear.define_singleton_method(:upload) { |_data, filename:, **| "https://uploads.linear.app/#{filename}" }
       Linear.define_singleton_method(:new) { linear }
       yield
     ensure
@@ -87,6 +89,24 @@ module ActiveSupport
       ensure
         AiModel.singleton_class.remove_method(:file)
       end
+    end
+
+    # Makes Piper say every sentence inside the block as a WAV of silence a tenth of a second per word (or raise
+    # `error`), and keeps the sentences.
+    def with_piper_saying(error: nil)
+      said, given = [], []
+      piper = Topic::Animation::Voice.method(:speak)
+      Topic::Animation::Voice.define_singleton_method(:speak) do |sentence, within: nil|
+        raise error if error
+
+        said << sentence
+        given << within
+        samples = "\0".b * (2205 * 2 * sentence.split.size)
+        [ "RIFF", 36 + samples.bytesize, "WAVE", "fmt ", 16, 1, 1, 22_050, 44_100, 2, 16, "data", samples.bytesize ].pack("a4Va4a4VvvVVvva4V") + samples
+      end
+      yield said, given
+    ensure
+      Topic::Animation::Voice.define_singleton_method(:speak, piper)
     end
 
     def claude_message(stop_reason, *content)

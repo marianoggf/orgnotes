@@ -53,8 +53,9 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
    mountains, which go on behind it. */
 .list-head { display: flex; flex-direction: column; gap: 20px; margin-bottom: 20px; padding-top: 14px; }
 .list-head + .panel { position: relative; z-index: 1; }
-/* 14px in from the right, so the mountains' slope ends before the list's round corner instead of showing past it. */
-.list-head .scene { right: 14px; }
+/* The mountains stand on the list: the scene hangs from the header's foot down to the list's top edge (the header's
+   20px margin), so they stay joined whatever the header holds, and they run to the list's right edge. */
+.list-head .scene { top: auto; bottom: -20px; }
 .list-head h1 { position: relative; z-index: 1; font-size: 30px; letter-spacing: -.02em; }
 /* The question is one of several, picked in the browser on each visit: hidden until picked, so the first never flashes. */
 .list-head h1[data-controller~=pick]:not(.picked) { visibility: hidden; }
@@ -2938,3 +2939,214 @@ svg.claude-row-icon { padding: 0; border-radius: 8px; box-shadow: 0 1px 3px rgba
   .claude-app .page-top:has(.history) > .history { order: 0; margin: 0; }
   .claude-saved-at { display: none; }
 }
+
+/* A card's video (decision 92): "Hacer un video" beside "Editar", with its Beta tag, opens a modal that asks for it,
+   waits for it with three dots, and shows it. The video is played as the introductory one is (.intro-video), its
+   scenes the techniques Claude fills in: each comes in on its own, and what's in it comes in after it, one thing at
+   a time over the first part of the scene (--at). */
+/* "Hacer un video" is in the card's three dots ("In the ⋮ menu", picked from 10 proposals). */
+.show-video { white-space: nowrap; }
+.show-video .beta-badge { margin-left: 2px; font-size: 10px; }
+.beta-badge {
+  display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: .04em;
+  color: #fff; background: var(--ai-mix);
+}
+/* The modal's Beta tag sits by its title, and what's left this month is dots by the field's label ("Beta in the
+   title" and "Dots", picked from 10 proposals each). */
+.modal-title .beta-badge { margin-left: 6px; font-size: 10px; vertical-align: 3px; }
+/* What the modal says before asking ("Corto", picked from 10 proposals, decision 95): what the video is, what comes
+   next and, last, that it's a beta. */
+.animation-about { margin-bottom: 20px; font-size: 14px; }
+.modal-body .animation-about p { margin: 0; }
+.modal-body .animation-about p + p { margin-top: 12px; }
+.modal-body .animation-what { font-size: 15px; }
+.animation-beta .beta-badge { margin-right: 4px; font-size: 10px; vertical-align: 1px; }
+.modal-body .animation-has { margin: 0 0 14px; font-size: 14px; color: var(--muted); }
+/* The line to tell Mariano how the video came out, as the page's footer: a field opens under it. */
+.animation-feedback { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.animation-feedback summary { list-style: none; cursor: pointer; }
+.animation-feedback summary::-webkit-details-marker { display: none; }
+.animation-feedback summary:hover .site-foot-link { text-decoration: underline; }
+.animation-feedback form { margin-top: 10px; }
+.animation-feedback-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+.animation-feedback-foot .animation-note { margin: 0; }
+.animation-feedback .feedback-failed { margin: 8px 0 0; }
+.modal-body .animation-feedback-thanks { margin: 18px 0 0; }
+.animation-ask-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.animation-body .animation-ask-head label { margin: 0; }
+.animation-left { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.animation-dots { display: inline-flex; gap: 4px; }
+.animation-dots i { width: 8px; height: 8px; border-radius: 999px; background: var(--ai-mix); }
+.animation-dots i.used { background: var(--line); }
+.animation-body label { display: block; margin: 0 0 6px; font-size: 14px; font-weight: 500; }
+.animation-body textarea {
+  width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; font: inherit; resize: vertical;
+}
+.animation-note { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+.animation-body .card-video + .animation-note { margin-top: 14px; }
+.modal-body .animation-failed { margin: 0 0 14px; padding: 10px 12px; border-radius: 12px; background: #fdf0ee; color: #a3402f; font-size: 14px; }
+.animation-change { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.animation-change .btn { margin-top: 10px; }
+.animation-working { display: grid; justify-items: center; padding: 36px 20px; text-align: center; }
+.animation-working p { margin: 0; }
+.animation-loader { display: flex; gap: 8px; margin-bottom: 18px; }
+.animation-loader i { width: 10px; height: 10px; border-radius: 999px; background: var(--ai-violet); animation: animation-loader 1.2s ease-in-out infinite both; }
+.animation-loader i:nth-child(2) { animation-delay: .15s; }
+.animation-loader i:nth-child(3) { animation-delay: .3s; }
+@keyframes animation-loader { 0%, 80%, 100% { opacity: .25; transform: scale(.7); } 40% { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .animation-loader i { animation: none; opacity: .6; } }
+
+/* The notice of the cards' videos (decision 94), in the bottom-left corner of every page, the one the assistant
+   leaves free: a small card for each video being made (a ring that turns in the AI's colours), ready (the AI's
+   gradient and a play, with "Verlo") or failed (red, with "Probar de nuevo"). It stays put while pages slide, and
+   what just changed comes in moving: the one that's ready with a halo that beats twice. Where the window isn't wide
+   enough for it to stand beside the page, it's one row as tall as the assistant's button, in its row, and the
+   assistant's note under a card floats above them both. */
+.video-notices {
+  position: fixed; left: 24px; bottom: 24px; z-index: 40; display: grid; gap: 10px; width: min(320px, 100vw - 116px);
+  view-transition-name: video-notices;
+}
+.video-notices:not(:has(.video-notice)) { display: none; }
+.video-notice {
+  position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: 12px; padding: 12px 34px 12px 12px;
+  border-radius: 18px; background: var(--surface); box-shadow: var(--shadow), 0 0 0 1px var(--line);
+}
+.video-notice-mark { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; color: var(--ai-violet); }
+.video-notice-mark .t-ico { width: 18px; height: 18px; }
+.video-notice.is-working .video-notice-mark::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; background: conic-gradient(from 0deg, transparent 0 25%, var(--ai-blue), var(--ai-lilac));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px)); animation: video-notice-turn 1.1s linear infinite;
+}
+.video-notice.is-ready .video-notice-mark { background: var(--ai-mix); color: #fff; }
+.video-notice.is-ready .video-notice-mark .t-ico { width: 16px; height: 16px; margin-left: 2px; }
+.video-notice.is-failed .video-notice-mark { background: #fdf0ee; color: #a3402f; }
+.video-notice-text { display: grid; min-width: 0; }
+.video-notice-text strong { font-size: 14px; font-weight: 600; line-height: 1.3; }
+.video-notice-card { overflow: hidden; font-size: 13px; color: var(--muted); text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
+.video-notice-card:hover { color: var(--text); text-decoration: underline; }
+.video-notice-acts { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+.video-notice-act { gap: 6px; padding: 6px 14px; font-size: 13px; text-decoration: none; white-space: nowrap; }
+.video-notice-act .t-ico { width: 14px; height: 14px; }
+.video-notice.is-ready .video-notice-act { background: var(--ai-mix); color: #fff; }
+.video-notice.is-ready .video-notice-act:hover { filter: brightness(1.08); }
+.video-notice-why { font-size: 13px; color: var(--muted); }
+.video-notice-why:hover { color: var(--text); }
+.video-notice-close {
+  all: unset; box-sizing: border-box; position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 24px; height: 24px;
+  border-radius: 999px; color: var(--faint); cursor: pointer;
+}
+.video-notice-close:hover { background: var(--hover); color: var(--text); }
+.video-notice-close:focus-visible { outline: 3px solid var(--accent-soft); }
+.video-notice-close svg { width: 14px; height: 14px; }
+.video-notice.is-fresh { animation: video-notice-in .45s var(--slide-ease) both; }
+.video-notice.is-fresh.is-ready .video-notice-mark { animation: video-notice-halo 1.1s ease-out .35s 2; }
+@keyframes video-notice-turn { to { transform: rotate(360deg); } }
+@keyframes video-notice-in { from { opacity: 0; transform: translateY(14px) scale(.96); } }
+@keyframes video-notice-halo { from { box-shadow: 0 0 0 0 rgba(124, 116, 217, .5); } to { box-shadow: 0 0 0 12px rgba(124, 116, 217, 0); } }
+@media (prefers-reduced-motion: reduce) {
+  .video-notice.is-fresh, .video-notice.is-fresh.is-ready .video-notice-mark { animation: none; }
+  .video-notice.is-working .video-notice-mark::before { animation-duration: 3s; }
+}
+@media (max-width: 1600px) {
+  .video-notice { grid-template-columns: 32px minmax(0, 1fr) auto; gap: 0 10px; min-height: 56px; padding: 9px 38px 9px 12px; }
+  .video-notice.is-working { padding-right: 14px; }
+  .video-notice-mark { grid-row: 1 / span 2; width: 32px; height: 32px; }
+  .video-notice-mark .t-ico { width: 15px; height: 15px; }
+  .video-notice.is-ready .video-notice-mark .t-ico { width: 13px; height: 13px; }
+  .video-notice-text { display: contents; }
+  .video-notice-text strong { grid-column: 2; align-self: end; overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+  .video-notice-card { grid-column: 2; align-self: start; font-size: 12px; }
+  .video-notice-acts { grid-column: 3; grid-row: 1 / span 2; margin: 0; }
+  .video-notice-act { padding: 6px 12px; }
+  .video-notice.is-failed .video-notice-act { padding: 7px; }
+  .video-notice.is-failed .video-notice-act span, .video-notice-why { display: none; }
+  .video-notice-close { top: calc(50% - 12px); right: 8px; }
+  body:has(.video-notice) .offer { bottom: 92px; }
+  body:has(.video-notice + .video-notice) .offer { bottom: 158px; }
+  body:has(.video-notice + .video-notice + .video-notice) .offer { bottom: 224px; }
+}
+@media (max-width: 560px) { .video-notices { left: 16px; bottom: 16px; } }
+
+/* A card's video (decisions 92 and 95). Every one is the same picture, 640 by 360: that size where there's room, and
+   the same picture, smaller, where there isn't. Everything in a scene is measured in --u, a 640th of the picture's
+   width, so it scales whole, and a scene takes the whole picture and never more: the video doesn't change size from
+   one scene to the next, nor from one video to another. */
+.card-video { --card-video-width: 640px; width: min(var(--card-video-width), 100%); margin: 0 auto; }
+.card-video .intro-video-stage {
+  container-type: inline-size; aspect-ratio: 16 / 9; grid-template: minmax(0, 1fr) / minmax(0, 1fr); padding: 0; overflow: hidden;
+}
+.card-video-scene {
+  --u: calc(100cqw / 640); display: grid; align-content: center; align-self: stretch; min-height: 0;
+  padding: calc(28 * var(--u)); overflow: hidden; font-size: calc(20 * var(--u)); line-height: 1.3;
+}
+.card-video-scene h3 { margin: 0; font-size: calc(28 * var(--u)); font-weight: 600; letter-spacing: -.01em; line-height: 1.2; }
+.card-video-scene p { margin: 0; }
+.card-video-cover { display: grid; gap: calc(10 * var(--u)); }
+.card-video-eyebrow { font-size: calc(13 * var(--u)); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ai-violet); }
+.card-video-cover h3 { font-size: calc(38 * var(--u)); }
+.card-video-cover p { font-size: calc(20 * var(--u)); color: var(--muted); }
+/* Before the first play the cover stands as the poster, already come in. */
+.card-video[data-state="idle"] .card-video-cover .intro-video-move { animation: none; }
+.card-video-phrase { font-size: calc(28 * var(--u)); line-height: 1.35; font-weight: 500; }
+.card-video-list, .card-video-people, .card-video-timeline { display: grid; gap: calc(12 * var(--u)); margin: 0; padding: 0; list-style: none; line-height: 1.25; }
+.card-video-list li, .card-video-people li { display: flex; align-items: center; gap: calc(12 * var(--u)); }
+.card-video-list.is-dense { gap: calc(9 * var(--u)); font-size: calc(17 * var(--u)); }
+.card-video-tick {
+  flex: none; display: grid; place-items: center; width: calc(28 * var(--u)); height: calc(28 * var(--u)); border-radius: 999px;
+  background: var(--ai-mix); color: #fff;
+}
+.card-video-tick svg { width: calc(16 * var(--u)); height: calc(16 * var(--u)); }
+.card-video-initials {
+  flex: none; display: grid; place-items: center; width: calc(44 * var(--u)); height: calc(44 * var(--u)); border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent); font-size: calc(15 * var(--u)); font-weight: 600;
+}
+.card-video-people strong { display: block; }
+.card-video-people small { display: block; font-size: calc(14 * var(--u)); color: var(--muted); }
+.card-video-timeline { position: relative; padding-left: calc(26 * var(--u)); font-size: calc(18 * var(--u)); }
+.card-video-timeline.is-dense { gap: calc(8 * var(--u)); font-size: calc(16 * var(--u)); }
+.card-video-timeline li { position: relative; display: grid; gap: calc(2 * var(--u)); }
+.card-video-timeline li:not(:last-child)::after {
+  content: ""; position: absolute; left: calc(-20 * var(--u)); top: calc(21 * var(--u)); bottom: calc(-11 * var(--u));
+  width: calc(2 * var(--u)); border-radius: 2px; background: var(--ai-violet); opacity: .45;
+}
+.card-video-timeline li::before {
+  content: ""; position: absolute; left: calc(-25 * var(--u)); top: calc(5 * var(--u)); width: calc(12 * var(--u)); height: calc(12 * var(--u));
+  border-radius: 999px; background: var(--surface, #fff); border: calc(2 * var(--u)) solid var(--ai-violet); box-sizing: border-box;
+}
+.card-video-timeline time { font-size: calc(13 * var(--u)); font-weight: 600; letter-spacing: .04em; color: var(--ai-violet); }
+@property --card-video-n { syntax: "<integer>"; inherits: false; initial-value: 0; }
+.card-video-number { display: grid; justify-items: center; gap: calc(8 * var(--u)); text-align: center; }
+.card-video-number strong { display: grid; font-size: calc(72 * var(--u)); font-weight: 600; letter-spacing: -.02em; line-height: 1; }
+.card-video-number strong > * { grid-area: 1 / 1; }
+.card-video-count { counter-reset: n var(--card-video-n); animation: card-video-count 1.6s cubic-bezier(.2, .8, .2, 1) .4s both; }
+.card-video-counting { animation: card-video-out .3s ease 2.1s both; }
+.card-video-count::after { content: counter(n); }
+.card-video-written { animation: intro-video-rise .3s ease 2.1s both; }
+.card-video-number p { color: var(--muted); }
+/* A picture is shown whole: as tall as the scene leaves it over the caption, as wide as that makes it, and never
+   wider than the scene. It comes closer from a little smaller, and stops at its size, so nothing of it is ever cut. */
+section.card-video-photo { align-content: stretch; }
+div.card-video-photo { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: calc(12 * var(--u)); min-height: 0; }
+.card-video-frame { position: relative; min-height: 0; }
+.card-video-frame img {
+  position: absolute; top: 0; left: 50%; translate: -50% 0; display: block; width: auto; height: 100%; max-width: 100%; max-height: none;
+  object-fit: contain; border-radius: calc(16 * var(--u)); animation: card-video-near var(--length) linear both;
+}
+div.card-video-photo p { font-size: calc(16 * var(--u)); color: var(--muted); text-align: center; }
+.card-video-place { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(14 * var(--u)); position: relative; }
+.card-video-map { width: 100%; height: calc(150 * var(--u)); border-radius: calc(16 * var(--u)); background: #eef2ea; }
+.card-video-map path { fill: none; stroke: #fff; stroke-width: 9; stroke-linecap: round; }
+.card-video-map .card-video-river { stroke: #cfe0ef; stroke-width: 12; }
+.card-video-pin {
+  position: absolute; left: 50%; top: calc(46 * var(--u)); translate: -50% -100%; color: var(--ai-violet); animation-name: card-video-drop;
+}
+.card-video-pin svg { width: calc(40 * var(--u)); height: calc(40 * var(--u)); fill: #fff; stroke-width: 2; }
+.card-video-place h3 { font-size: calc(24 * var(--u)); }
+.card-video-place p { font-size: calc(16 * var(--u)); color: var(--muted); }
+.card-video-closing { display: grid; justify-items: center; gap: calc(14 * var(--u)); text-align: center; }
+.card-video-closing p { font-size: calc(28 * var(--u)); font-weight: 500; }
+.card-video-closing span { font-size: calc(13 * var(--u)); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+@keyframes card-video-count { from { --card-video-n: 0; } to { --card-video-n: var(--to); } }
+@keyframes card-video-out { to { opacity: 0; } }
+@keyframes card-video-near { from { scale: .92; } }
+@keyframes card-video-drop { 0% { opacity: 0; transform: translateY(calc(-60 * var(--u))); } 70% { opacity: 1; transform: translateY(calc(4 * var(--u))); } }

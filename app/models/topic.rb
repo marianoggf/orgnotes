@@ -28,6 +28,8 @@ class Topic < ApplicationRecord
   has_many :blocks, -> { ordered }, dependent: :destroy
   has_many :conversations, class_name: "Assistant::Conversation", dependent: :destroy
   has_many :versions, -> { order(:id) }, dependent: :destroy
+  # The videos asked for of it (decision 92), on it or not.
+  has_many :animations, dependent: :destroy
 
   scope :saved, -> { where(draft: false) }
   scope :not_deleted, -> { where(deleted_at: nil) }
@@ -229,9 +231,10 @@ class Topic < ApplicationRecord
   end
 
   # A version of the card as it is now, made by `user`: whoever saves it, or nobody for the card as it was before its
-  # first version, who made it isn't known. Only the last Version::KEPT stay.
+  # first version, who made it isn't known. Only the last Version::KEPT stay. Each file once: a card's video shares the
+  # card's pictures it shows.
   def keep_version(user: Current.user)
-    versions.create!(title: title, kind: kind, blocks: blocks.map(&:to_version), files: blocks.flat_map { |block| block.files.blobs }, user: user)
+    versions.create!(title: title, kind: kind, blocks: blocks.map(&:to_version), files: blocks.flat_map { |block| block.files.blobs }.uniq, user: user)
     versions.reorder(id: :desc).offset(Version::KEPT).destroy_all
   end
 

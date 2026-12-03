@@ -195,7 +195,7 @@
     const list = []
     card.blocks.forEach((block) => { if (!keptIds.has(block.block_id)) list.push({ action: "remove", block_id: block.block_id }) })
     kept.forEach(({ part, id, content }) => {
-      if (part.dataset.shape !== "files" && !same(content, saved.get(id))) list.push({ action: "replace", block_id: id, ...content })
+      if (![ "files", "script" ].includes(part.dataset.shape) && !same(content, saved.get(id))) list.push({ action: "replace", block_id: id, ...content })
     })
     if (kept.map((entry) => entry.id).join() !== card.blocks.map((block) => block.block_id).filter((id) => keptIds.has(id)).join()) {
       kept.forEach(({ id }) => list.push({ action: "move", block_id: id }))

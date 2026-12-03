@@ -2,7 +2,17 @@ require "test_helper"
 
 class Organization::ExportTest < ActiveSupport::TestCase
   test "every block type either reads as text or is left out, so a new one can't go missing from the file" do
-    assert_equal Block::TYPES.sort, (Organization::Export::TEXT.keys + Organization::Export::SKIPPED).sort
+    assert_equal (Block::TYPES + Block::MADE).sort, (Organization::Export::TEXT.keys + Organization::Export::SKIPPED).sort
+  end
+
+  test "a card's video goes as what its voice says" do
+    video = topics(:papers).blocks.create!(type: "Block::Animation", content: { "scenes" => [
+      { "technique" => "phrase", "says" => "Estos son los papeles.", "text" => "Papeles" },
+      { "technique" => "closing", "says" => "Eso es todo.", "text" => "Fin" }
+    ] })
+    video.move_to(1)
+
+    assert_includes Organization::Export.new(users(:mariano)).to_csv, %("Papeles","Estos son los papeles.\nEso es todo.\n\n☐ Firmar el acta)
   end
 
   test "it starts with a BOM and the Spanish headers, the company first" do

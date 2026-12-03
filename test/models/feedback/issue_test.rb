@@ -33,11 +33,78 @@ class Feedback::IssueTest < ActiveSupport::TestCase
     end
   end
 
+  # --- Sent from a card's video modal (decision 95) ---
+
+  SCRIPT = { "scenes" => [ { "technique" => "phrase", "says" => "Hola.", "text" => "Hola", "start" => 0.0, "length" => 2.0 } ], "length" => 2.0 }.freeze
+
+  def about_video(comment = "La voz dice mal el apellido")
+    feedback = users(:mariano).feedbacks.create!(comment: comment, topic: topics(:papers), page: "https://empresas.example/topics/#{topics(:papers).id}", revision: "abc123")
+    Feedback::Issue.new(feedback)
+  end
+
+  def video(**attributes)
+    Topic::Animation.create!(topic: topics(:papers), user: users(:mariano), status: :ready, script: SCRIPT, **attributes).tap do |video|
+      video.audio.attach(io: StringIO.new("RIFF voice"), filename: "video.wav", content_type: "audio/wav")
+    end
+  end
+
+  test "one about a card's video tells Claude so, and takes the card's address and a copy of the video they had in front: its script and its voice" do
+    shown = video(instructions: "Contalo corto")
+    sent, kept = nil, []
+    linear = fake_linear(kept: kept) { |input| sent = input; "https://linear.app/marianoggf/issue/MAR-51" }
+
+    with_claude_answering(drafted) do |fake|
+      about_video.create(linear)
+      assert_includes fake.requests.first[:messages].first[:content], "They sent it from the modal of a card's narrated video"
+    end
+
+    assert_includes sent[:description], "**Desde:** https://empresas.example/topics/#{topics(:papers).id}\n"
+    assert_includes sent[:description], "**El video:** uno que pidió y todavía no puso en la tarjeta (Topic::Animation #{shown.id})"
+    assert_includes sent[:description], "**Lo que le pidió al video**\n\n> Contalo corto"
+    assert_equal [ [ "RIFF voice", "video-tarjeta-#{topics(:papers).id}.wav", "audio/wav" ] ], kept
+    assert_includes sent[:description], "**La voz:** [video-tarjeta-#{topics(:papers).id}.wav](https://uploads.linear.app/voice)"
+    assert_includes sent[:description], "+++ El guion del video\n\n```json\n#{JSON.pretty_generate(shown.reload.script)}\n```\n\n+++"
+  end
+
+  test "with no video asked for it takes the card's own, and with none at all it says so" do
+    sent = nil
+    linear = fake_linear { |input| sent = input; "url" }
+
+    with_claude_answering(drafted) { about_video.create(linear) }
+    assert_includes sent[:description], "**El video:** ninguno a la vista"
+    assert_not_includes sent[:description], "El guion"
+
+    video.accept
+    topics(:papers).blocks.reset
+    with_claude_answering(drafted) { about_video.create(linear) }
+    assert_includes sent[:description], "**El video:** el que la tarjeta ya tiene"
+    assert_includes sent[:description], %("text": "Hola")
+    assert_not_includes sent[:description], %("audio")
+    assert_includes sent[:description], "**La voz:** [video-tarjeta-"
+  end
+
+  test "it says how the last one asked for failed, and goes without the voice when Linear can't keep it" do
+    video.accept
+    topics(:papers).blocks.reset
+    Topic::Animation.create!(topic: topics(:papers), user: users(:mariano), status: :failed, failure: "voice", instructions: "Ponelo al día")
+    sent = nil
+    linear = fake_linear { |input| sent = input; "url" }
+    linear.define_singleton_method(:upload) { |*, **| raise "Linear's storage answered 500" }
+
+    with_claude_answering(drafted) { assert_equal "url", about_video.create(linear) }
+
+    assert_includes sent[:description], "**El último que pidió falló:** voice"
+    assert_includes sent[:description], "> Ponelo al día"
+    assert_includes sent[:description], "**La voz:** no se pudo subir"
+    assert_includes sent[:description], "+++ El guion del video"
+  end
+
   private
-    def fake_linear(configured: true, &filed)
+    def fake_linear(configured: true, kept: [], &filed)
       Linear.new.tap do |linear|
         linear.define_singleton_method(:configured?) { configured }
         linear.define_singleton_method(:file) { |**input| filed.call(input) }
+        linear.define_singleton_method(:upload) { |data, filename:, content_type:| kept << [ data, filename, content_type ]; "https://uploads.linear.app/voice" }
       end
     end
 

@@ -12,10 +12,13 @@ import { Controller } from "@hotwired/stimulus"
 // A pointer moves over the picture as a mouse's would over the app. The scenes mark what it presses and when
 // (data-cursor, see faqs/_intro_video), and it is drawn from the second too: on the last thing it had to be on,
 // and on its way to the next one in the moments before.
-const TRAVEL = 0.6, PRESS = 0.45
+//
+// A card's video (decision 92) plays the same way, with its music apart (the music target): it plays softly, over and
+// over, while the voice does.
+const TRAVEL = 0.6, PRESS = 0.45, MUSIC = 0.12
 
 export default class extends Controller {
-  static targets = [ "stage", "scene", "audio", "play", "track", "time", "cursor" ]
+  static targets = [ "stage", "scene", "audio", "play", "track", "time", "cursor", "music" ]
   static values = { length: Number, audio: String }
 
   connect() {
@@ -34,6 +37,7 @@ export default class extends Controller {
 
   disconnect() {
     this.audioTarget.pause()
+    if (this.hasMusicTarget) this.musicTarget.pause()
     this.resizes.disconnect()
     cancelAnimationFrame(this.frame)
   }
@@ -46,6 +50,7 @@ export default class extends Controller {
     // when the welcome comes back, with its animations made anew.
     if (!width) {
       this.width = 0
+      if (this.hasMusicTarget) this.musicTarget.pause()
       return this.audioTarget.pause()
     }
     if (width === this.width) return
@@ -84,16 +89,26 @@ export default class extends Controller {
 
   // One video plays at a time: the question about Claude has two on its page.
   playing() {
-    document.querySelectorAll("audio").forEach(audio => { if (audio !== this.audioTarget) audio.pause() })
+    const own = [ this.audioTarget, ...this.musicTargets ]
+    document.querySelectorAll("audio").forEach(audio => { if (!own.includes(audio)) audio.pause() })
+    if (this.hasMusicTarget) {
+      // Drawn by Turbo (a visit, the modal's answer) the element was made in a document that loads nothing, and it
+      // gave up on its file there: it's told to look again, or the music never plays.
+      if (this.musicTarget.error) this.musicTarget.load()
+      this.musicTarget.volume = MUSIC
+      this.musicTarget.play()
+    }
     this.state = "playing"
     this.follow()
   }
 
   paused() {
+    if (this.hasMusicTarget) this.musicTarget.pause()
     if (!this.audioTarget.ended) this.state = "paused"
   }
 
   ended() {
+    if (this.hasMusicTarget) this.musicTarget.currentTime = 0
     this.state = "ended"
     this.show(this.lengthValue)
   }

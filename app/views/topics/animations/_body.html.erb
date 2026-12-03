@@ -1,0 +1,88 @@
+<%# What "Hacer un video" shows (decision 92): how to ask for a video, the video being made, the video made, to put on
+    the card or change, or why it couldn't be made. Redrawn when the user asks and when the video is ready
+    (Topic::Animation#broadcast). `animation` is the user's current one for the card, if any, and `remaining` how
+    many they can still ask for this month. While it's made the modal asks how it's going every so often and when
+    its time is up (the animation controller), so it never waits for news that didn't come (decision 93). A change
+    that failed leaves the video it was changing to be seen, with what happened over it. Its id is the card's: the
+    notice at the foot of every page asks for videos too, and its answer mustn't land in another card's modal.
+
+    A card that has its video (decision 95) shows it here instead of asking: a change can be asked of it, which is
+    another video to see first and then put in its place, or it can be removed, after asking, to make one from
+    nothing. Once there's a video to see, the one just made or the card's, the modal ends with the line to tell
+    Mariano how it came out (the feedback partial). %>
+<% can_ask = remaining.positive? || Topic::Animation.unlimited? %>
+<% on_card = Topic::Animation.on_card(topic) %>
+<div id="animation-body-<%= topic.id %>" class="animation-body">
+  <% if animation&.working? %>
+    <div class="modal-body animation-working" role="status" data-controller="animation"
+         data-animation-url-value="<%= animation_path(animation) %>" data-animation-left-value="<%= animation.time_left.ceil %>">
+      <span class="animation-loader" aria-hidden="true"><i></i><i></i><i></i></span>
+      <p><strong><%= t("topics.animations.working") %></strong></p>
+      <p class="animation-note"><%= t("topics.animations.working_note") %></p>
+    </div>
+  <% elsif (video = animation&.watchable) %>
+    <div class="modal-body">
+      <% if animation.failed? %>
+        <p class="animation-failed" role="alert"><%= t("topics.animations.failed.#{animation.failure}") %> <%= t("topics.animations.failed.kept") %></p>
+      <% end %>
+      <%= render "animations/player", script: video.script, audio: video.audio.blob, title: topic.title %>
+      <p class="animation-note"><%= t(on_card ? "topics.animations.replaces" : "topics.animations.first") %></p>
+      <%= render "topics/animations/change", topic: topic, remaining: remaining, can_ask: can_ask, based_on: video %>
+      <%= render "topics/animations/feedback", topic: topic %>
+    </div>
+    <div class="modal-foot">
+      <%= button_to t("topics.animations.discard"), animation_path(video), method: :delete, class: "btn", form: { style: "display: contents" } %>
+      <%= button_to t(on_card ? "topics.animations.replace" : "topics.animations.accept"), animation_path(video), method: :patch, class: "btn primary", form: { style: "display: contents" } %>
+    </div>
+  <% elsif on_card %>
+    <div class="modal-body">
+      <% if animation&.failed? %>
+        <p class="animation-failed" role="alert"><%= t("topics.animations.failed.#{animation.failure}") %> <%= t("topics.animations.failed.kept_on_card") %></p>
+      <% end %>
+      <p class="animation-has"><%= t("topics.animations.has") %></p>
+      <%= render "animations/player", script: on_card.content, audio: on_card.audio, title: topic.title %>
+      <%= render "topics/animations/change", topic: topic, remaining: remaining, can_ask: can_ask, based_on: nil,
+            instructions: (animation.instructions if animation&.failed?) %>
+      <%= render "topics/animations/feedback", topic: topic %>
+    </div>
+    <div class="modal-foot">
+      <button class="btn danger animation-start-over" type="button" data-align="start" data-action="modal#open" data-modal-id-param="animation-delete-modal"><%= t("topics.animations.start_over") %></button>
+      <button class="btn" type="button" data-action="modal#close"><%= t("close") %></button>
+    </div>
+  <% else %>
+    <div class="modal-body">
+      <% if animation&.failed? %>
+        <p class="animation-failed" role="alert"><%= t("topics.animations.failed.#{animation.failure}") %></p>
+      <% end %>
+      <div class="animation-about">
+        <p class="animation-what"><%= t("topics.animations.what_html", claude: claude_mark) %></p>
+        <p><%= t("topics.animations.then") %></p>
+        <p class="animation-beta"><span class="beta-badge"><%= t("topics.animations.beta") %></span> <%= t("topics.animations.beta_note") %></p>
+      </div>
+      <% if can_ask %>
+        <%= form_with url: topic_animations_path(topic), id: "animation-ask" do |form| %>
+          <div class="animation-ask-head">
+            <%= form.label :instructions, t("topics.animations.instructions_label"), for: "animation-instructions" %>
+            <%# What's left this month: a dot for each video of the month, filled while it can still be asked for. %>
+            <span class="animation-left">
+              <span class="animation-dots" aria-hidden="true"><% Topic::Animation::PER_MONTH.times do |index| %><i class="<%= "used" if index >= remaining %>"></i><% end %></span>
+              <%= t("topics.animations.left", count: remaining, of: Topic::Animation::PER_MONTH) %>
+            </span>
+          </div>
+          <%# What was asked of the one that failed is there to ask again. %>
+          <%= form.text_area :instructions, id: "animation-instructions", rows: 3, value: (animation.instructions if animation&.failed?),
+                placeholder: t("topics.animations.instructions_placeholder") %>
+        <% end %>
+      <% end %>
+      <% unless remaining.positive? %>
+        <p class="animation-note animation-none-left"><%= t("topics.animations.none_left", of: Topic::Animation::PER_MONTH) %></p>
+      <% end %>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" type="button" data-action="modal#close"><%= t("topics.animations.cancel") %></button>
+      <% if can_ask %>
+        <button class="btn primary" type="submit" form="animation-ask"><%= t("topics.animations.make") %></button>
+      <% end %>
+    </div>
+  <% end %>
+</div>

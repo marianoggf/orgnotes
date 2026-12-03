@@ -17,11 +17,15 @@
     <% unless @topic.published? %>
       <%= button_to t(".publish"), topic_publication_path(@topic), class: "add-card publish" %>
     <% end %>
-    <%# Three dots, as on the form, with "Eliminar tarjeta" (decision 86). %>
+    <%# Three dots, as on the form, with "Hacer un video", a beta whose modal asks for the card's video and shows it
+        (decision 92), and "Eliminar tarjeta" (decision 86). %>
     <div class="card-menu" data-controller="menu" data-action="keydown.esc@document->menu#close click@document->menu#closeOutside">
       <button class="card-more" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="<%= t("topics.edit.more") %>"
         title="<%= t("topics.edit.more") %>" data-menu-target="button" data-action="menu#toggle"><%= icon(:more) %></button>
       <div class="me-menu" role="menu" hidden data-menu-target="menu">
+        <button class="me-item show-video" type="button" role="menuitem" data-action="menu#close modal#open" data-modal-id-param="animation-modal">
+          <%= icon(:video) %><%= t(".video") %><span class="beta-badge"><%= t("topics.animations.beta") %></span>
+        </button>
         <button class="me-item danger" type="button" role="menuitem" data-action="menu#close modal#open" data-modal-id-param="delete-modal">
           <%= icon(:trash) %><%= t("topics.delete.title") %>
         </button>
@@ -56,5 +60,11 @@
   <% end %>
   <%= render "versions", topic: @topic if @topic.versions.many? %>
   <%= render "delete", topic: @topic %>
+  <%= render layout: "shared/modal", locals: { id: "animation-modal", title: safe_join([ t("topics.animations.title"), tag.span(t("topics.animations.beta"), class: "beta-badge") ], " "), style: "width: min(720px, 100vw - 32px)" } do %>
+    <%= turbo_stream_from Current.user, @topic, :animation %>
+    <%= render "topics/animations/body", topic: @topic, animation: Topic::Animation.current(@topic, Current.user),
+      remaining: Topic::Animation.remaining_for(Current.user) %>
+  <% end %>
+  <%= render "topics/animations/delete", topic: @topic %>
   <%= render "assistant/widget", placeholder: t("assistant.card_placeholder"), organization: @organization, open_topic: @topic %>
 </div>

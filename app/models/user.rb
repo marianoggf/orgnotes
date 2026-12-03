@@ -9,6 +9,7 @@ class User < ApplicationRecord
   before_destroy { created_topics.where(published: false).destroy_all }
   has_many :created_topics, class_name: "Topic", foreign_key: :creator_id, inverse_of: :creator, dependent: :nullify
   has_many :topic_versions, class_name: "Topic::Version", dependent: :nullify
+  has_many :topic_animations, class_name: "Topic::Animation", dependent: :destroy
   has_one_attached :avatar
   # Four numbers, chosen the first time they come in and asked for after Google and after 20 minutes without use
   # (decision 77). Only its hash is kept. Not one that's guessed in the first tries: the same number four times, or

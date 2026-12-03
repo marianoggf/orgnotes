@@ -1,0 +1,15 @@
+<%# A figure that counts up to its value, then shows it as written, with what it measures: the number in it counts, and
+    what's around it ("US$ ", " %") stays. A value whose number has decimals or is too long ("3,5", "1e9") only comes in. %>
+<% parts = scene["value"].match(/\A(\D*?)(\d{1,3}(?:\.\d{3})*|\d+)(\D*)\z/) %>
+<% counts = parts && parts[2].delete(".").size <= 9 %>
+<div class="card-video-number">
+  <strong>
+    <% if counts %>
+      <span class="card-video-counting"><%= parts[1] %><span class="card-video-count" style="--to: <%= parts[2].delete(".").to_i %>"></span><%= parts[3] %></span>
+      <span class="card-video-written"><%= scene["value"] %></span>
+    <% else %>
+      <span class="intro-video-move intro-video-pop" style="--at: .4s"><%= scene["value"] %></span>
+    <% end %>
+  </strong>
+  <p class="intro-video-move intro-video-rise" style="--at: .9s"><%= scene["label"] %></p>
+</div>

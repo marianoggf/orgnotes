@@ -1,6 +1,7 @@
 # Every company's cards in one CSV, one row per card, for anyone to take the information out of the app and open it
 # in Excel, Sheets or Numbers (decision 62). A card's parts go in one cell, in order, as text; pictures, videos and
-# documents stay out of it. UTF-8 with a BOM, so Excel shows accents.
+# documents stay out of it, and a card's narrated video (decision 92) goes as what its voice says. UTF-8 with a BOM,
+# so Excel shows accents.
 #
 # With `files`, it's a zip instead (decision 91): that CSV, and beside it the pictures, videos and documents of
 # those same cards, in a folder per company and, inside, one per card. Only what the user sees in the app, so it's
@@ -18,7 +19,8 @@ class Organization::Export
     "event" => ->(block) { block.plain_text },
     "link" => ->(block) { block.plain_text },
     "number" => ->(block) { block.plain_text },
-    "place" => ->(block) { block.plain_text }
+    "place" => ->(block) { block.plain_text },
+    "animation" => ->(block) { block.plain_text }
   }.freeze
   SKIPPED = %w[picture video document].freeze
 

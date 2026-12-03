@@ -1555,6 +1555,10 @@ search, and finding something inside a company is that company's AI search (deci
   the box did: > "Subí un poco la tarjeta, aunque en algún grado la base de la montaña queden atrás de la tarjeta".
 - The mountains moved 14px in from the right, the least that keeps their slope from showing past the list's round
   top-right corner.
+- Later the app's name over the question (decision 84) made the header taller, the list moved down and a strip of sky
+  showed between the mountains and the list; the owner asked for them joined. The mountains now hang
+  from the header's foot and end on the list's top edge, whatever the header holds, and run to its right edge, at
+  every hour of the day.
 
 ## 68. The greeting keeps the sky's clock
 
@@ -2380,6 +2384,215 @@ exists in development, so the PIN (77) only got in the way there.
   CSV; then the checkbox in a bordered box, with the note about its weight under its label, which turns pale blue
   when ticked. Left in the exploration: the sentence as a headline or as the modal's title, a preview of the file,
   a switch, the checkbox in the footer, a button that names the file, and weight tags.
+## 92. "Hacer un video": a beta that makes a card's narrated video, five a month per user
+
+> "Mi idea era de darle la opción de generar un video, tipo el de intro del faq de esta app, en base a la info de un
+> video. Que sea corto y que solo pueda generar 3 por día o algo así." Then: "Usemos Opus. 5 por mes por usuario." and
+> "Que sea un feature beta. Que sea solo un botón en el show de la tarjeta." (MAR-9)
+
+- **Not a video file, a video like the FAQ's (71).** Its picture is HTML and CSS played to an audio clock by the same
+  intro-video controller; what it says and shows is a script kept in a new block type, `Block::Animation` ("Video
+  animado"), with the voice's audio and the card's pictures it shows as its files. No outside video service, and no
+  image of a video is ever generated: Claude doesn't make pictures or videos.
+- **Claude only writes the script, from fixed techniques.** Nine animated templates (`Topic::Animation::Script`):
+  cover, a typed phrase, a list ticked as it comes, people, a timeline, a number counting up, one of the card's
+  pictures coming closer, a pin on a drawn map, and closing. A video is 3 to 8 scenes, each a technique filled in
+  from the card and a sentence for the voice (220 characters at most, 1000 in all, about a minute). Claude writes it
+  as structured output; the app checks what a schema can't (how many, how long, which picture) and sends back what's
+  wrong, up to three times. Every technique, not five first: "Las 9".
+- **The voice is Piper, free, on the server**: Daniela, an Argentine voice, from the open-source Piper. ElevenLabs,
+  the FAQ videos' voice, spends credits on every character, and the plan's run out fast; Piper costs nothing but the
+  server's time (a couple of minutes for a minute of voice on the VM), with a voice that sounds more synthetic. It's
+  in the Docker image (`/usr/local/piper`, checked against known checksums); on a Mac it's `pip install piper-tts` in
+  a virtualenv (the Mac build of the program doesn't run), at the paths `config.x.piper` says. Piper doesn't say when
+  each word is said, so each scene's sentence is said on its own and the scenes hang their moves on their own start
+  and length, not on words.
+- **The music plays apart, in the browser**, softly and over and over while the voice does: a 90-second cut of the
+  FAQ video's music. The voices are joined into one WAV in Ruby, so the server needs no ffmpeg.
+- **Opus writes it**, as every call (AiModel): about US$0.15 a video, estimated, not measured.
+- **A beta, on the card's page only**: "Hacer un video", with a Beta tag, in the card's three dots beside
+  "Eliminar tarjeta", for everyone ("In the ⋮ menu", picked from 10 proposals: a button beside "Editar" was the
+  first, and ten other places were tried). The modal's title carries the Beta tag, and what's left this month is
+  five dots by the instructions' label.
+  Its modal says it's a test that can go wrong, how many videos are left this month, and takes optional
+  instructions. While it's made, three dots; it can be closed, and a notice follows the user until it's made (94).
+  Then the video plays in the modal.
+- **Five a month per user**, the calendar month in Buenos Aires. Each video asked for counts, a change too, and one
+  put aside; one that failed doesn't (93). A change is asked for in the modal with instructions, and warns it spends one.
+- **"Ponerlo en la tarjeta" puts it first**, as one version of the card, to undo from its history; the modal says so,
+  and that it can be moved from Editar. On the form it plays, and is moved or removed as a whole: it can't be
+  written, by hand, the assistant or the connector. "Descartar" puts it aside and the modal asks again.
+- **The CSV download (62) has what its voice says**, as text. The assistant reads it the same way.
+- **Not taken**: generated pictures and videos from another service (a second provider seeing the cards, and a cost
+  per image), and the assistant making videos from its field (it would change its tools and its model mid-chat).
+
+## 93. No video stays "Haciendo el video…" for ever: it ends ready or failed, ten minutes at most
+
+> A video asked for on "Duilio y Perón" was still "Haciendo el video…" ten minutes later: "Esta se está haciendo o
+> se rompió?" Then: "Arreglalo. Hacé pruebas hasta estar seguro. Buscá edge cases y que haya un timeout que cancele
+> todo o algo así (pensalo vos) para que no se quede en un estado de 'haciendo video' eternamente." (MAR-9)
+
+What happened: the server had started before Piper's settings existed, so the voice step raised an error
+`Topic::Animation#make` didn't catch (it caught three), the job died, and the video stayed `working`: it took one of
+the month's five and no other could be asked for on that card.
+
+- **Making a video ends in ready or failed, whatever goes wrong.** `make` catches every error. What the modal says
+  depends on why: the script, the voice, out of time ("late"), or anything else ("error"). Piper not set up or
+  missing is a voice error, not a crash.
+- **Ten minutes to make it, from when it's asked for** (`LIMIT`; a video takes one or two). Each step gets only what's
+  left: Claude three minutes an answer at most, with one retry of the request, and it isn't asked again once the
+  time is up; Piper a minute and a half a sentence at most, and it's killed when it takes longer.
+- **One still being made after its time is given up on as soon as anyone looks** (`give_up_on_late`, before the
+  modal's video or what's left of the month is read): whatever made it is gone (the server restarted, the job was
+  lost, the database couldn't be written). No clean-up job: it would be one more thing that can fail to run.
+- **The modal doesn't wait for news that may not come.** While a video is made it asks how it's going every twenty
+  seconds and once more when the time is up (the animation controller, `GET /animations/:id`), so a dropped
+  connection or a dead job shows as ready or failed without reloading.
+- **A video that failed never counts as one of the month's**, also after the next one puts it aside (it counted
+  then: what counts is having no `failure`, not the status).
+- **What's made late is dropped.** A job that finishes after its video was given up on leaves it failed; one that
+  runs twice makes nothing the second time; and the modal is told about the video the user is on now, not the one
+  the job was making.
+- **A change that fails leaves the video it was changing.** It was put aside when the change was asked for, so a
+  failed change lost a video that had cost one of the five. Now it's put aside when the change is ready; if the
+  change fails, the modal shows it again with what happened.
+- **One at a time.** Asking is done holding the user's row: two requests at once make one video and can't go over
+  the month's five; a video goes on the card once however many times it's asked; one being made isn't put aside.
+  A queue that doesn't take the job leaves the video failed.
+- **Tried**: every case above in the tests, a real program in Piper's place that hangs (killed), many requests at
+  once against a real database, and in Chrome a video whose Piper hangs, which the open modal showed as cancelled.
+
+## 94. A video being made follows the user to every page, and tells them how it ended
+
+> "Mostrar algo indicando que el video se está haciendo. Esto debería ser algo flotante que acompañe al usuario por
+> todas las páginas. Cuando el video termine de hacerse o falle, que le avise al usuario. Que sea linda la interfaz y
+> fácil para el usuario reaccionar en cada caso." And: "que en dev mode, que cuente los límites pero llegado al
+> límite, que permita seguir creando videos, como para no estar limitado en ese aspecto." (MAR-9)
+
+- **A notice in the bottom-left corner of every page**, the corner the assistant's button leaves free, for anyone
+  signed in: one small card for each card with a video being made (a ring that turns, "Haciendo el video…"), ready
+  ("Tu video está listo") or failed (why, in a few words), with the card's name. It's what
+  `Topic::Animation.notices_for` gives: for each card, the video the user is on. The modal says it while it waits:
+  "Podés cerrar esto y seguir con lo tuyo: abajo, en cualquier página, te avisamos cuando esté."
+- **It finds out by itself, as the modal does (93).** The news comes over the user's own stream
+  (`Topic::Animation#broadcast`); in case it doesn't, the page asks whether anything changed every twenty seconds
+  while a video is made (`GET /animation_notices?state=…`, nothing back while it's the same). What just changed comes
+  in moving, the ready one with a halo. No sound, and no notification from the browser: it would ask for a permission.
+- **Each ending has its way out, in one press.** Ready: "Verlo" opens the card with the video's modal open (on the
+  card's own page the modal just opens). Failed: "Probar de nuevo" asks for it again with the same instructions, and
+  as a change of the same video when it was one, from whatever page; "Ver qué pasó" opens the modal, which says the
+  whole reason and keeps what was asked in the field. × closes the notice of a video that ended (`seen_at`) and
+  nothing else: a ready video is still in its card's modal. One being made has no ×, and can't be cancelled.
+- **Two forms.** Where the window is wide enough for it to stand beside the page (1600px), a roomy card; where it
+  isn't, one row as tall as the assistant's button, in its row, with "Probar de nuevo" as its icon alone. There the
+  assistant's note under a card floats above it, as it does above the assistant's button.
+- **The modal's body carries its card's id** (`animation-body-<id>`): asking again from the notice answers on any
+  page, and the answer mustn't land in another card's modal.
+- **On a development machine the month's videos are counted but never run out** (`config.x.unlimited_videos`, set in
+  development only): at "0 de 5" the modal still asks, and says "Acá, en desarrollo, podés seguir haciendo".
+- **What the user writes in the instructions is theirs to give.** The script's rule was "everything comes from the
+  card", so a video asked for with "Duilio, aka 'el Tata'" left the nickname out: the card doesn't say it. Now what
+  the instructions tell (a nickname, a fact) goes in the video as said, and what's asked for a number of times is
+  said that many times. Decided while trying it, since the instruction came with the request.
+- **Found while trying it: the music never played in a video Turbo drew** (a visit, or the modal's answer), only
+  after a whole page load. The music's element is made in a document that loads nothing and gives up on its file
+  there; the player now tells it to look again.
+- **Tried in Chrome**, recorded: three cards got their video ("Vacas Hereford del campo", "Duilio y Perón" with a
+  change asked for, "Hola"), the notice followed across pages and turned to ready by itself, a video whose voice
+  failed in another process showed as failed without news of it and was made with "Probar de nuevo", × left the
+  video in its modal, and a sixth video was made past the month's five.
+
+## 95. A card has one video: one size for all, a summary that ends in thanks, changed or started over from its modal
+
+> "'la app te va a avisar cuando esté' o algo similar, no me gusta esta pluralización de 'te vamos a avisar': ¿quiénes
+> son ellos?" · "Que el final, una vez terminado el resumen, diga variaciones de 'Gracias por ver este video' y no
+> cosas como 'cualquier duda, la revisamos juntos'." · "Que no muestre imágenes cortadas. O que se adapten a la altura
+> del video o que no se muestren." · "Siempre tienen que tener el mismo tamaño [...] todos los videos tienen que tener
+> el mismo size. Determinalo para todos los videos como una constante." · "Al final del modal, agregar algo similar a
+> [¿Una idea o algo que anda mal? Contanos] pero con el texto específico del caso. Asegurate que si manda el
+> feedback, que se mande info como la url con el id de la tarjeta y una copia del video a la tarjeta de Linear." ·
+> "Si la tarjeta ya tiene un video de estos, que ofrezca editar el video existente (útil para actualizarlo), o que
+> se elimine y se cree uno nuevo de cero [...] Antes de eliminar, mostrar otro modal de confirmación." (MAR-9)
+
+- **The app speaks as the app, not as "we".** The wait says "la app te avisa cuando esté". The footer's "Contanos"
+  (52) stays as it was: it wasn't asked about.
+- **Every video is the same picture: 640 by 360** (`--card-video-width` and the stage's 16:9 in the stylesheet, the
+  one place it's set). Where there's no room for it (a phone, a narrow column) it's the same picture smaller: every
+  size in a scene is counted in `--u`, a 640th of the picture's width, so it scales whole, as a video does. A scene
+  takes the whole picture and never more, so the video no longer grows from one scene to the next, and what doesn't
+  fit is cut, not grown into: a list or a timeline of more than four is set smaller so it does fit. Before, a scene
+  was as wide and tall as what it held, and the card's page centred it at that size.
+- **A picture is shown whole.** As tall as the scene leaves over its caption and as wide as that makes it; it comes
+  closer from a little smaller and stops at its size, where before it filled a frame and was cut, and then grew
+  past it.
+- **The video is a summary of the card, and says so; its last scene only thanks for watching.** The script's rules
+  now say it: the main things, not everything; the cover may open with "Este es el resumen de la tarjeta…"; the
+  closing says a variation of "Gracias por ver este video", on screen too, with no offer of help and nothing new.
+  It's a rule for Claude, not a check: what the user asks for in the instructions still comes first.
+- **One video per card.** A card that has one (`Topic::Animation.on_card`: its `Block::Animation`; a video the user
+  uploaded isn't one) shows it in the modal instead of the question, with two ways on:
+  - **"Pedir un cambio"**, to put it up to date. A video asked for while the card has one is a change of the card's:
+    Claude is given its script to change. It's another video, one of the month's, seen first; "Reemplazar el de la
+    tarjeta" then puts it where the old one was, in its place, as one version of the card.
+  - **"Eliminarlo y hacer uno nuevo"**, which asks first in a second modal over the first. The video is taken off the
+    card as one version of it, so the card's history brings it back, and the modal asks from nothing. The video
+    that was made still counts as one of the month's.
+- **"¿El video salió raro, o se te ocurre cómo mejorarlo? Contale a Mariano"** ends the modal once there's a video
+  to see, the one just made or the card's: not before asking, nor during the wait ("esto tiene que mostrarse una
+  vez que el video esté hecho"). It opens a field right there; what's sent is a `Feedback` kept with its card, filed as the footer's is.
+  Its issue says the card's address, which video they had in front (the one asked for, or the card's), what was
+  asked of it and how it failed if it did, and takes **a copy of the video: its script in full and its voice**, the
+  WAV kept in Linear (`Linear#upload`). The video is no file (92), so there's no film of it to attach; if Linear
+  can't keep the voice the issue goes without it and says so. Claude is told it's about a video, to title it well.
+- **At the month's limit the modal sends people to Mariano**: more videos aren't free, but he gives more gladly to
+  whoever finds them useful, for telling him how to make them better. On a development machine it says the same and
+  still asks (94). There's no setting yet to give one user more than five: `PER_MONTH` is one number for all.
+- **What the modal says before asking was picked from 10 proposals** (`/html-alternatives`, on a copy of the
+  page): "Corto", the shortest. No "Es una prueba"; Claude with its mark, and what it does, a summary of the card;
+  that it's seen before it goes on the card and can be moved there when editing; and, last, right over the field,
+  that it's a beta with limited results, with its limits in the same line: under a minute, a computer's voice, it
+  can be wrong. No list of what it can't do: the one that said it doesn't look inside the files was the thing to
+  fix (96). At the month's limit: "Llegaste a los 5 de este mes. ¿Querés más? Escribile a Mariano…".
+- **Tried in Chrome**: the video of "Duilio y Perón" at 640 by 360 on every scene, on the card and in the modal,
+  and at 16:9 in a 390px and a 560px page, with its photo whole; a change asked of the card's video, then a change
+  of that one, put on the card in the old one's place; the video of "Hola" deleted after the second modal and made
+  again from nothing ("Este es el resumen de la tarjeta Hola…", "Gracias por ver este video."); and a note sent from
+  the modal, which reached Linear with the card's address, the voice's file and the script.
+
+## 96. The video reads the card's files: its PDFs, its Word files and its pictures
+
+> "Sí debería mirar adentro de fotos [...] y documentos. Lo digo porque esto me llamó la atención ['No mira adentro de
+> fotos, videos ni documentos']. [...] Asegurate que sí pueda, por lo menos sí saque info de pdf, words, etc. No
+> videos o audios, eso lo entiendo." (MAR-9)
+
+- **Before, Claude wrote the script from the card as text**: a file was only its name, and a picture only something
+  to show. One of the modal's proposed texts said so, and that was the thing to fix, not to tell.
+- **Now it's given the files themselves** (`Topic::Animation::Files`), before the card, in the same message, each
+  after a line saying which it is:
+  - a **PDF** as it is. Claude reads each page as text and as a picture, so a scan is read too.
+  - a **picture** as it is (JPEG, PNG, GIF, WebP), by its number in the card's pictures, so a photo scene is picked
+    knowing what the picture shows.
+  - a **Word file (.docx)** and a **text file** as their text.
+- **A .docx is read with rubyzip**, the gem "Descargar todo" brought (91): it's a zip with what it says in
+  `word/document.xml`. It was first read by hand, with Ruby's own Zlib, so as not to ask for a gem; once the gem
+  was there, that gave way to it. What's read is the text of the paragraphs and the tables; not headers, footnotes
+  or the pictures inside.
+- **What stays a name**: videos and audios (understood), an old `.doc` and a spreadsheet (no reader for them without
+  another gem or LibreOffice), a picture over 5 MB (Claude's limit, and the app makes no smaller copy of a picture), a
+  file that isn't in storage. The rules tell Claude never to guess what's in a file it wasn't shown.
+- **One video carries so much**, documents first so the pictures never push them out: 20 MB in all (what one request
+  takes), of which 10 MB of PDFs, 20 pictures (past twenty in one request Claude takes only small ones), and 60,000
+  characters of each text. The PDFs are what costs: a page is some 3 to 4.5 thousand tokens, 1 to 2 US cents on
+  Opus 5.5, so a card with a long PDF makes a video of a dollar or more where it was cents; 10 MB is some 140
+  scanned pages. Every card of today fits: 13 have PDFs, the longest of 79 pages (5.5 MB), half of them of 3 or
+  fewer.
+- **If Claude doesn't take the files** (a PDF it can't open, too many pages), the script is written from the card
+  alone, as before, instead of the video failing; the log says so.
+- **The modal says nothing of this**: its text ("Corto", 95) has no list of what the video can't do. The FAQ says
+  it, with what isn't read.
+- **Tried in Chrome**, on a test card with a made-up PDF and a made-up Word file: asked with no instructions, the
+  video (Haiku, half a minute to make) told what each says, the tournament's rules and its date from the PDF and
+  the treasurer and the new fee from the Word file, and showed them in its scenes.
 
 ## Standing rules that came out of all this
 

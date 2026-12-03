@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_170000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_210000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -104,6 +104,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_170000) do
     t.string "issue_url"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "topic_id"
+    t.index ["topic_id"], name: "index_feedbacks_on_topic_id"
     t.index ["user_id"], name: "index_feedbacks_on_user_id"
   end
 
@@ -194,6 +196,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_170000) do
     t.index ["user_id"], name: "index_sessions_on_user_id"
   end
 
+  create_table "topic_animations", force: :cascade do |t|
+    t.bigint "topic_id", null: false
+    t.bigint "user_id", null: false
+    t.bigint "based_on_id"
+    t.text "instructions", default: "", null: false
+    t.string "status", default: "working", null: false
+    t.jsonb "script"
+    t.string "failure"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.datetime "seen_at"
+    t.index ["based_on_id"], name: "index_topic_animations_on_based_on_id"
+    t.index ["topic_id"], name: "index_topic_animations_on_topic_id"
+    t.index ["user_id", "created_at"], name: "index_topic_animations_on_user_id_and_created_at"
+    t.index ["user_id"], name: "index_topic_animations_on_user_id"
+  end
+
   create_table "topic_versions", force: :cascade do |t|
     t.bigint "topic_id", null: false
     t.string "title", default: "", null: false
@@ -249,12 +268,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_170000) do
   add_foreign_key "assistant_feedbacks", "users"
   add_foreign_key "assistant_messages", "assistant_conversations", column: "conversation_id"
   add_foreign_key "blocks", "topics"
+  add_foreign_key "feedbacks", "topics", on_delete: :nullify
   add_foreign_key "feedbacks", "users"
   add_foreign_key "oauth_codes", "oauth_clients", column: "client_id"
   add_foreign_key "oauth_codes", "users"
   add_foreign_key "oauth_tokens", "oauth_clients", column: "client_id"
   add_foreign_key "oauth_tokens", "users"
   add_foreign_key "sessions", "users"
+  add_foreign_key "topic_animations", "topic_animations", column: "based_on_id"
+  add_foreign_key "topic_animations", "topics"
+  add_foreign_key "topic_animations", "users"
   add_foreign_key "topic_versions", "kinds"
   add_foreign_key "topic_versions", "topics"
   add_foreign_key "topic_versions", "users"

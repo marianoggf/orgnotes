@@ -1,15 +1,18 @@
 # A part of a topic. One subclass per type (single-table inheritance), its content in a jsonb column.
-# Each type keeps its content in one of five shapes, the prototype's:
+# Each type keeps its content in one of these shapes, the first five the prototype's:
 #   text   a string
 #   items  a list of strings (list, link)
 #   todos  [done, text] pairs
 #   rows   [first, second] pairs of strings (people, event, number, place)
 #   files  [blob_id, label] pairs, for the files attached (picture and its caption, document and its name, video)
+#   script a narrated video's scenes and its voice (Block::Animation), which only "Hacer un video" makes
 class Block < ApplicationRecord
   include Positionable
 
   # In the order the card form offers them.
   TYPES = %w[text list todo people event link number picture video document place].freeze
+  # Types the form doesn't offer, since only the app makes them: a card's narrated video (decision 92).
+  MADE = %w[animation].freeze
 
   class_attribute :shape
   # A picture or a video block holds one file, shown across the card (decision 44).
@@ -19,7 +22,7 @@ class Block < ApplicationRecord
   # Only pictures, videos and documents have files.
   has_many_attached :files
 
-  validates :type, inclusion: { in: TYPES.map { |key| "Block::#{key.camelize}" } }
+  validates :type, inclusion: { in: (TYPES + MADE).map { |key| "Block::#{key.camelize}" } }
   validate :content_has_its_shape
 
   after_initialize :start_empty, if: :new_record?
@@ -66,6 +69,7 @@ class Block < ApplicationRecord
     when :todos then content.map(&:last).join("\n")
     when :rows then content.map { |row| line_of(*row) }.join("\n")
     when :files then content.map(&:last).compact_blank.join("\n")
+    when :script then content["scenes"].map { |scene| scene["says"] }.join("\n")
     end
   end
 
@@ -102,6 +106,7 @@ class Block < ApplicationRecord
     when :todos then { type: type_key, todos: content.map { |done, text| { text: text, done: done } } }
     when :rows then { type: type_key, rows: content.map { |first, second| { first: first, second: second } } }
     when :files then { type: type_key, files: files_with_labels.map { |blob, label| label.presence || blob.filename.to_s } }
+    when :script then { type: type_key, says: content["scenes"].map { |scene| scene["says"] } }
     end
   end
 
@@ -113,13 +118,13 @@ class Block < ApplicationRecord
       when :items then Array(input["items"]).map { |item| item.to_s.strip }.compact_blank
       when :todos then Array(input["todos"]).map { |todo| [ todo["done"] == true, todo["text"].to_s.strip ] }.reject { |_done, text| text.empty? }
       when :rows then Array(input["rows"]).map { |row| [ row["first"].to_s.strip, row["second"].to_s.strip ] }.reject { |row| row.all?(&:empty?) }
-      else raise ArgumentError, "#{type_key} blocks hold files"
+      else raise ArgumentError, "#{type_key} blocks can't be written"
       end
   end
 
   # What a card and its versions keep of it: its type, and its content without empty lines.
   def to_version
-    { "type" => type, "content" => shape.in?(%i[text files]) ? content : content.reject { |line| blank_line?(line) } }
+    { "type" => type, "content" => shape.in?(%i[text files script]) ? content : content.reject { |line| blank_line?(line) } }
   end
 
   # Makes a block again in `topic` from what `to_version` kept, with the files it names.
@@ -130,8 +135,13 @@ class Block < ApplicationRecord
   # A block, not saved, from what `to_version` kept, with the files it names.
   def self.from_version(kept, **attributes)
     type = kept["type"].constantize
-    files = type.shape == :files ? ActiveStorage::Blob.where(id: kept["content"].map(&:first)) : []
+    files = ActiveStorage::Blob.where(id: type.blob_ids_in(kept["content"]))
     type.new(content: kept["content"], files: files, **attributes)
+  end
+
+  # The files a block's content names, which a version brings back with it.
+  def self.blob_ids_in(content)
+    shape == :files ? content.map(&:first) : []
   end
 
   # A copy in another topic, for editing a saved one. It shares the files: a blob is only purged once nothing
@@ -149,6 +159,7 @@ class Block < ApplicationRecord
     case shape
     when :text then content.strip.empty?
     when :files then content.empty?
+    when :script then content["scenes"].blank?
     else content.all? { |line| blank_line?(line) }
     end
   end
@@ -168,7 +179,7 @@ class Block < ApplicationRecord
     end
 
     def start_empty
-      self.content = shape == :text ? "" : [] if content.nil?
+      self.content = { text: "", script: { "scenes" => [] } }.fetch(shape, []) if content.nil?
     end
 
     # How a row reads as text: the two values with a comma between them. Each row type may say otherwise.
@@ -187,6 +198,7 @@ class Block < ApplicationRecord
       when :todos then pairs?(content) { |done, text| [ true, false ].include?(done) && text.is_a?(String) }
       when :rows then pairs?(content) { |first, second| first.is_a?(String) && second.is_a?(String) }
       when :files then pairs?(content) { |blob_id, label| attached_blob_ids.include?(blob_id) && label.is_a?(String) }
+      when :script then content.is_a?(Hash) && content["scenes"].is_a?(Array) && (self.class.blob_ids_in(content) - attached_blob_ids).empty?
       end
     end
 
