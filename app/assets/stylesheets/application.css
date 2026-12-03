@@ -58,6 +58,13 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
 .list-head h1 { position: relative; z-index: 1; font-size: 30px; letter-spacing: -.02em; }
 /* The question is one of several, picked in the browser on each visit: hidden until picked, so the first never flashes. */
 .list-head h1[data-controller~=pick]:not(.picked) { visibility: hidden; }
+/* The app's name over the question, and over the frequent questions' title: "Eyebrow", picked from 10 proposals
+   (decision 84). Small, grey and spaced, so the question stays the page's title. No other page has it. */
+.app-title {
+  position: relative; z-index: 1; margin: 0 0 6px;
+  font-size: 12px; font-weight: 600; line-height: 1.4; letter-spacing: .16em; text-transform: uppercase; color: var(--muted);
+}
+.list-head .app-title { margin-bottom: -14px; }
 
 /* ---------- the home page's sky: "The sky greets you", picked from 3 proposals (decision 27) ----------
    The Andes on the right of the header, and the greeting in a handwritten italic next to the sun. Day: a pale sun
@@ -106,8 +113,8 @@ body:has(.landscape[data-sky="night"]) .greeting:not(.faq-sky *) { color: #eef1f
     transparent 0, transparent 55%, rgba(38, 32, 24, .32) 100%);
 }
 .is-dimmed .welcome-shield::before { opacity: 1; }
-[data-controller~="welcome"] :is(h1, .me), [data-controller~="welcome"] + .panel { transition: opacity .8s, filter .8s; }
-.is-dimmed :is(h1, .me), .is-dimmed + .panel { opacity: .35; filter: blur(1.5px) saturate(.6); }
+[data-controller~="welcome"] :is(h1, .app-title, .me), [data-controller~="welcome"] + .panel { transition: opacity .8s, filter .8s; }
+.is-dimmed :is(h1, .app-title, .me), .is-dimmed + .panel { opacity: .35; filter: blur(1.5px) saturate(.6); }
 .sun-buddy-ring {
   fill: none; stroke: #f6a94e; stroke-width: 10; opacity: 0; transform-box: fill-box; transform-origin: center;
 }
@@ -2195,8 +2202,8 @@ html:has(.modal[open]) { overflow: hidden; }
 @keyframes intro-video-named { 0%, 100% { scale: 1; } 50% { scale: var(--grows, 1.6); z-index: 1; } }
 @keyframes intro-video-gather { to { left: 50%; top: 46%; scale: .2; opacity: 0; } }
 .intro-video-app {
-  position: absolute; left: 50%; top: 46%; display: grid; justify-items: center; gap: 10px; width: 120px; margin: -64px 0 0 -60px;
-  font-size: 15px; font-weight: 600; color: var(--text);
+  position: absolute; left: 50%; top: 46%; display: grid; justify-items: center; gap: 10px; width: 160px; margin: -64px 0 0 -80px;
+  font-size: 13px; font-weight: 500; letter-spacing: .01em; color: var(--muted); white-space: nowrap;
   animation: intro-video-app .9s ease var(--at) both, intro-video-here .6s ease-out var(--here) both,
     intro-video-app-up .7s cubic-bezier(.33, 1, .68, 1) var(--rises) forwards;
 }

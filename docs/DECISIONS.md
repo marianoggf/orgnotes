@@ -2182,6 +2182,24 @@ ticket's open questions, the answers picked:
   and its scenes' folder; `bin/rails intro_video:record[name]` and `intro_video:mix[name]` take it (intro by default).
   A video whose recording says something else than its script isn't shown, as the welcome's isn't.
 
+## 84. The app's name, Affari Ferrari, over the home page's question and the frequent questions' title
+
+> "para donde y cómo mostrar el título de Affari Ferrari en la página de inicio" ... "Y poné algo similar en la
+> página de faq. El resto de las páginas, dejalas sin eso." "Eyebrow", picked from 10 proposals on an options page.
+
+- **An eyebrow:** "AFFARI FERRARI" in small spaced grey capitals (12px, `--muted`), just above "¿Dónde nos metemos
+  hoy?" and above "Preguntas frecuentes". The question stays the page's title; the name only says whose app it is.
+- **Only those two pages.** A company's page, its cards and the settings have no name on them.
+- **It is the app's name, `app.name`, in the tab too** (> "Que diga Affari Ferrari y tenga in lindo favicon :D"): the
+  tab said "Empresas", and a company's page says "Aldebaran S.A. · Affari Ferrari".
+- **The favicon is the app's icon from the intro video:** the sky tile with the mountains, the snowy peak, the sun
+  and the condor, in `public/icon.svg`, and drawn by Chrome into the 512px `public/icon.png` (ImageMagick leaves out
+  the sky's gradient). It replaces the red circle Rails ships.
+- **The intro video writes it under the app's icon,** small and grey like the names under the other pictures
+  (> "de forma sutil y únicamente escrita, que diga el nombre de la app, así no cambiamos el audio"). The voice
+  doesn't say it, so nothing was recorded again.
+- **The welcome dims it with the question,** so only the sun stays bright.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

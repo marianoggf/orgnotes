@@ -8,6 +8,8 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", "Preguntas frecuentes"
+    assert_select ".app-title + h1", count: 1
+    assert_select ".app-title", "Affari Ferrari"
     assert_select ".me-menu a.me-item[href='#{faq_path}']"
   end
 
@@ -306,7 +308,7 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
         assert_select scenes[0], ".intro-video-thing[style*='--named: #{intro.at(named)}s']", 1, "one grows as the voice says #{named}"
       end
       assert_select scenes[0], ".intro-video-app[style*='--here: #{intro.at("acá")}s'] svg", 1, "the app's icon, where they all go"
-      assert_select scenes[0], ".intro-video-app small", false, "with no name under it: the app has none yet"
+      assert_select scenes[0], ".intro-video-app small", "Affari Ferrari", "with the app's name under it"
       assert_select scenes[0], ".intro-video-app[style*='--rises: #{intro.at("acá$+0.3")}s']", 1, "it goes up once the voice says acá"
       asks, answers = intro.at("preguntás"), intro.at("contesta")
       assert_select scenes[0], ".intro-video-chat" do
