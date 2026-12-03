@@ -174,19 +174,19 @@ es:
   organizations:
     welcome:
       ask: "Esto es nuevo para vos y sé que por ahí la tecnología no es lo tuyo. ¿Por qué no mirás una intro primero?"
-      "yes": "¡Dale, vamos a verlo!"
-      later: Gracias! Pero quizá luego.
-      later_tease: No hay problema!
+      "yes": "¡Dale, vamos a verlo! 💪"
+      later: "¡Gracias! ❤️ Pero quizá luego."
+      later_tease: "¡No hay problema!"
       later_point: Cuando tengas dudas sobre la app, hacé click acá.
-      "no": No se me cantan las pelotas
+      "no": "🤌 ¿Bah? No se me cantan las pelotas."
       tease: "¿Sos medio cabeza de termo, ah?"
       point: Cuando se te llene el culo de preguntas, hacé click acá en “Preguntas frecuentes”. Salame.
-      thanks: Ok, entendido. Muchas gracias!
-      thanked: De nada! Ojalá la app les sea útil!
-      rude: Tomatelas, sol. Gil
+      thanks: "Ok, entendido. ¡Muchas gracias! ❤️"
+      thanked: "¡De nada! ¡Ojalá la app les sea útil!"
+      rude: "¡Tomatelas! 🖕 Sol puto, sol tonto."
       hunter:
         insulted:
-          - Anda a tomar la chechona!
+          - "¡Anda a tomar la chechona!"
           - Rubio cara de pichula granosa
         leaving: Prófugo del ácido fólico
         home: Si te veo en la calle, te volvés silla de ruedas.

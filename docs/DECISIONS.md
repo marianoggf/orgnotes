@@ -2674,6 +2674,11 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
   else never sees those words.
 - The page carries both paths' words; the controller marks the one it's on (`data-path`), and only that one shows.
   Without JavaScript it's the question alone, and each answer closes it.
+- **Every line of the welcome opens its ¡ and ¿**, which the owner's keyboard can't type, and the answers carry an
+  emoji, so they now read: "¡Dale, vamos a verlo! 💪", "¡Gracias! ❤️ Pero quizá luego.", "🤌 ¿Bah? No se me cantan
+  las pelotas.", "¡No hay problema!", "Ok, entendido. ¡Muchas gracias! ❤️", "¡De nada! ¡Ojalá la app les sea útil!",
+  "¡Tomatelas! 🖕 Sol puto, sol tonto." and "¡Anda a tomar la chechona!". The quotes above keep the words as first
+  asked for.
 
 ## Standing rules that came out of all this
 
