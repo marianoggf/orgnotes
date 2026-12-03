@@ -1,8 +1,9 @@
 <%# The Andes behind the home page's greeting, with the sun up in the day, low at dusk and a moon at night ("The sky
     greets you", decision 27). The colours for each part of the day are in the stylesheet. While the welcome is on
     (decision 56) the sun is a character, at any hour: it starts as the usual sun, seen from behind, turns round, rises
-    and grows. The mask keeps it behind the mountains (and under the ground, unless it's down by your menu), and the
-    clip keeps its face on it while it turns. The usual sun or moon comes back when it's over. %>
+    and grows. The mask keeps it behind the mountains (and under the ground, unless it's down by your menu), until it
+    sets off for your menu: from then until it's home again it passes in front of them (decision 98). The clip keeps
+    its face on it while it turns. The usual sun or moon comes back when it's over. %>
 <% far = "M380 160 L520 52 L575 92 L640 30 L720 96 L780 62 L900 140 L900 160Z" %>
 <% near = "M300 160 L450 90 L520 120 L610 70 L700 128 L790 100 L900 160Z" %>
 <svg class="cordillera" viewBox="0 0 900 160" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
@@ -17,8 +18,8 @@
     <defs>
       <mask id="welcome-sky" maskUnits="userSpaceOnUse" x="-3000" y="-3000" width="7000" height="7000">
         <rect x="-3000" y="-3000" width="7000" height="7000" fill="#fff"/>
-        <path d="<%= far %>" fill="#000"/>
-        <path d="<%= near %>" fill="#000"/>
+        <path class="sun-buddy-mountain" d="<%= far %>" fill="#000"/>
+        <path class="sun-buddy-mountain" d="<%= near %>" fill="#000"/>
         <rect class="sun-buddy-ground" x="-3000" y="159" width="7000" height="4000" fill="#000"/>
       </mask>
       <clipPath id="welcome-face"><circle cx="700" cy="40" r="46"/></clipPath>
@@ -26,12 +27,14 @@
     <g mask="url(#welcome-sky)">
       <g class="sun-buddy" data-welcome-target="sun">
         <g transform="translate(50 4)"><g class="sun-buddy-body">
-          <g>
+          <g class="sun-buddy-core">
             <circle class="sun-buddy-ring" cx="700" cy="40" r="46"/>
             <circle class="sun-buddy-face" cx="700" cy="40" r="46"/>
             <g clip-path="url(#welcome-face)"><g class="sun-buddy-features">
               <g class="sun-buddy-look">
                 <g class="sun-buddy-eyes"><circle cx="684" cy="34" r="5"/><circle cx="716" cy="34" r="5"/></g>
+                <%# Happy, closed eyes, two arches, for "Ok, entendido" (decision 98). %>
+                <path class="sun-buddy-happy" d="M677 37 Q684 27 691 37 M709 37 Q716 27 723 37"/>
                 <path class="sun-buddy-smile" d="M684 51 Q700 66 716 51"/>
               </g>
               <g class="sun-buddy-glasses">
@@ -40,9 +43,25 @@
               </g>
             </g></g>
           </g>
+          <%# Its arms, pointing. The lower one can raise a fist with its middle finger up, for the hunter (decision 98). %>
           <g class="sun-buddy-arms">
-            <path d="M744 34 Q770 26 796 30"/><circle cx="800" cy="30" r="6"/>
-            <path d="M742 50 Q768 52 794 48"/><circle cx="798" cy="48" r="6"/>
+            <g class="sun-buddy-arm-top"><path d="M744 34 Q770 26 796 30"/><circle cx="800" cy="30" r="6"/></g>
+            <g class="sun-buddy-arm-low">
+              <path d="M742 50 Q768 52 794 48"/><circle class="sun-buddy-hand" cx="798" cy="48" r="6"/>
+              <g class="sun-buddy-finger"><g transform="rotate(62 798 48) translate(798 48) scale(1.4) translate(-798 -48)">
+                <rect x="790.5" y="42" width="15" height="12" rx="4.5"/>
+                <rect x="795.5" y="28.5" width="5" height="17" rx="2.5"/>
+                <path class="sun-buddy-knuckles" d="M794.5 44 L794.5 47 M801.5 44 L801.5 47"/>
+              </g></g>
+            </g>
+          </g>
+          <%# Its arms for a hug, from both sides: they open wide, then close round in front of it (decision 98). %>
+          <g class="sun-buddy-hug">
+            <g class="sun-buddy-hug-right"><path d="M742 52 Q762 57 780 51"/><circle cx="784" cy="50" r="6.5"/></g>
+            <g class="sun-buddy-hug-left"><path d="M658 52 Q638 57 620 51"/><circle cx="616" cy="50" r="6.5"/></g>
+          </g>
+          <g class="sun-buddy-hearts">
+            <text x="664" y="-6">♥</text><text x="694" y="-16">♥</text><text x="724" y="-6">♥</text>
           </g>
         </g></g>
       </g>

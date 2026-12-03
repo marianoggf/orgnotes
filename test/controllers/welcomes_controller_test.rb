@@ -30,6 +30,10 @@ class WelcomesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".welcome[data-bubble=tease] button", count: 0
     assert_select ".welcome[data-bubble=point] .welcome-close", count: 0
     assert_select ".welcome[data-bubble=say][data-welcome-target=say] p"
+    assert_select ".sun-buddy-eyes + .sun-buddy-happy"
+    assert_select ".sun-buddy-arms .sun-buddy-arm-low .sun-buddy-finger"
+    assert_select ".sun-buddy-hug .sun-buddy-hug-right + .sun-buddy-hug-left"
+    assert_select "#welcome-sky .sun-buddy-mountain", 2
   end
 
   test "you answer its pointing from two more bubbles of your own, and it says its line back to each" do
@@ -38,8 +42,10 @@ class WelcomesControllerTest < ActionDispatch::IntegrationTest
     thanks, rude = css_select(".welcome[data-bubble=point] .welcome-reply button.welcome-say[data-action='welcome#answer']")
     assert_equal "Ok, entendido. Muchas gracias!", thanks.text
     assert_equal [ "De nada! Ojalá la app les sea útil!" ], JSON.parse(thanks["data-welcome-lines-param"])
+    assert_equal "hug", thanks["data-welcome-mood-param"]
     assert_equal "Tomatelas, sol. Gil", rude.text
     assert_equal [ "Anda a tomar la chechona!" ], JSON.parse(rude["data-welcome-lines-param"])
+    assert_equal "away", rude["data-welcome-mood-param"]
     assert_nil rude["data-welcome-leaving-param"]
     assert_nil rude["data-welcome-home-param"]
   end
@@ -113,5 +119,6 @@ class WelcomesControllerTest < ActionDispatch::IntegrationTest
       assert_equal [ "Anda a tomar la chechona!", "Rubio cara de pichula granosa" ], JSON.parse(rude["data-welcome-lines-param"])
       assert_equal "Prófugo del ácido fólico", rude["data-welcome-leaving-param"]
       assert_equal "Si te veo en la calle, te volvés silla de ruedas.", rude["data-welcome-home-param"]
+      assert_equal "finger", rude["data-welcome-mood-param"]
     end
 end

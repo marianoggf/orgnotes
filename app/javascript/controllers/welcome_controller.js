@@ -4,11 +4,12 @@ import { Controller } from "@hotwired/stimulus"
 // The sun starts as the usual one, seen from behind; it turns round (sunglasses on), rises and grows, takes the
 // glasses off, tilts its head looking at you, straightens up and asks, and a while later smiles. From the first moment
 // until the usual sun is back, the page is dimmed under a light on the sun, so it never looks stuck.
-// The ×: the welcome is saved as closed, the sun teases, goes to your avatar, presses it, and points at the frequent
-// questions in the menu, which glow a little. 3 seconds later the only things you can click are that menu item and
-// two answers of yours (decision 98): the sun says its lines back, under it, then goes back the way it came, saying
-// the hunter's last two on the way and once home; then the usual sun takes over. Until then a shield over the page
-// leaves only the bubbles to click.
+// The ×: the welcome is saved as closed, the sun teases, goes to your avatar in front of the mountains, presses it,
+// unfolds the menu with its hands and points at the frequent questions, which glow a little but can't be clicked.
+// Half a second later two answers of yours come out (decision 98). "Ok": it hugs you, eyes closed happy. "Tomatelas":
+// it puts its hands away, or, to the hunter, raises its middle finger until it's nearly home. It says its lines back,
+// under it, then goes back the way it came, in front of the mountains, saying the hunter's last two on the way and
+// once home; then the usual sun takes over. Until then a shield over the page leaves only the bubbles to click.
 export default class extends Controller {
   static targets = [ "sun", "point", "say" ]
   static values = { faq: String }
@@ -55,7 +56,7 @@ export default class extends Controller {
     fetch(form.action, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } })
     this.show("tease")
     this.play([
-      [ 2200, () => { this.show("none"); this.add("is-away"); this.moveTo(this.avatar, 8) } ],
+      [ 2200, () => { this.show("none"); this.add("is-away", "is-front"); this.moveTo(this.avatar, 8) } ],
       [ 1500, () => this.add("is-reaching") ],
       [ 1200, () => { this.openMenu(); this.add("is-down"); this.moveTo(this.faqItem, -8) } ],
       [ 1400, () => this.pointAt() ]
@@ -130,7 +131,7 @@ export default class extends Controller {
     this.pointTarget.style.top = `${y + radius + 26 - head.top}px`
     this.pointTarget.style.right = `${head.right - x - 130}px`
     this.show("point")
-    this.play([ [ 3000, () => this.add("is-armed") ] ])
+    this.play([ [ 500, () => this.add("is-armed") ] ])
     window.addEventListener("keydown", this.holdEscape, true)
   }
 
@@ -141,25 +142,34 @@ export default class extends Controller {
     event.stopImmediatePropagation()
   }
 
-  // Your answer to its pointing: it says its lines back, one at a time, then goes back, saying one more on the way
-  // and one once home, if it has them.
-  answer({ params: { lines, leaving, home } }) {
+  // Your answer to its pointing, with what it does: a hug, its hands put away, or its middle finger up. It says its
+  // lines back, one at a time, then goes back, saying one more on the way and one once home, if it has them.
+  answer({ params: { lines, leaving, home, mood } }) {
     this.remove("is-armed")
+    if (mood === "finger") this.add("is-one-handed", "is-flipping")
+    else this.remove("is-reaching")
+    if (mood === "hug") {
+      this.add("is-happy")
+      this.play([ [ 450, () => this.add("is-hug-open") ], [ 650, () => this.add("is-hugging") ] ])
+    }
     this.play([
       ...lines.map((line, i) => [ i ? 2800 : 0, () => this.say(line) ]),
-      [ 2800, () => this.goBack(leaving, home) ]
+      [ mood === "hug" ? 3800 : 2800, () => this.goBack(leaving, home) ]
     ])
   }
 
   // The start played backwards: glasses on, back between the mountains while it shrinks, and it turns its back.
+  // The middle finger stays up until it's nearly home.
   goBack(leaving, home) {
     window.removeEventListener("keydown", this.holdEscape, true)
     this.closeMenu()
     this.show("none")
-    this.remove("is-reaching", "is-smiling", "is-unglassed")
+    this.remove("is-smiling", "is-unglassed", "is-happy", "is-hug-open", "is-hugging")
+    if (!this.element.classList.contains("is-flipping")) this.remove("is-reaching")
     this.play([
       [ 1500, () => { this.add("is-returning"); this.sunTarget.style.transform = ""; this.remove("is-up"); if (leaving) this.say(leaving) } ],
-      [ 2300, () => { this.remove("is-down", "is-away", "is-turned"); if (home) this.say(home) } ],
+      [ 1700, () => this.remove("is-reaching", "is-flipping", "is-one-handed") ],
+      [ 600, () => { this.remove("is-down", "is-away", "is-turned", "is-front"); if (home) this.say(home) } ],
       [ home ? 3800 : 2800, () => { this.show("none"); this.add("is-done"); this.undim(); this.shield.remove() } ]
     ])
   }

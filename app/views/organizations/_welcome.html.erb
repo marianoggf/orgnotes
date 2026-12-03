@@ -22,18 +22,20 @@
 <% hunter = welcome_hunter? %>
 <div class="welcome" data-bubble="point" data-welcome-target="point">
   <p><%= t(".point") %></p>
-  <%# What the sun says back to each: its lines where it is, then, the hunter's, one on the way back and one home. %>
+  <%# What the sun says back to each: its lines where it is, then, the hunter's, one on the way back and one home; and
+      what it does (its mood): a hug, its hands put away, or its middle finger up. %>
   <div class="welcome-replies">
     <div class="welcome-reply">
       <%= avatar_for(Current.user) %>
       <button type="button" class="welcome-say" data-action="welcome#answer"
-        <%= tag.attributes(data: { welcome_lines_param: [ t(".thanked") ] }) %>><%= t(".thanks") %></button>
+        <%= tag.attributes(data: { welcome_lines_param: [ t(".thanked") ], welcome_mood_param: "hug" }) %>><%= t(".thanks") %></button>
     </div>
     <div class="welcome-reply">
       <%= avatar_for(Current.user) %>
       <button type="button" class="welcome-say" data-action="welcome#answer" <%= tag.attributes(data: hunter ?
-        { welcome_lines_param: t(".hunter.insulted"), welcome_leaving_param: t(".hunter.leaving"), welcome_home_param: t(".hunter.home") } :
-        { welcome_lines_param: t(".insulted") }) %>><%= t(".rude") %></button>
+        { welcome_lines_param: t(".hunter.insulted"), welcome_leaving_param: t(".hunter.leaving"), welcome_home_param: t(".hunter.home"),
+          welcome_mood_param: "finger" } :
+        { welcome_lines_param: t(".insulted"), welcome_mood_param: "away" }) %>><%= t(".rude") %></button>
     </div>
   </div>
 </div>

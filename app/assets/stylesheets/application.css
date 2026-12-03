@@ -118,12 +118,17 @@ body:has(.landscape[data-sky="night"]) .greeting:not(.faq-sky *) { color: #eef1f
 .is-dimmed .welcome-shield::before { opacity: 1; }
 [data-controller~="welcome"] :is(h1, .app-title, .me), [data-controller~="welcome"] + .panel { transition: opacity .8s, filter .8s; }
 .is-dimmed :is(h1, .app-title, .me), .is-dimmed + .panel { opacity: .35; filter: blur(1.5px) saturate(.6); }
-/* Once the sun goes to your avatar, your menu stands clear over the shadow, though nothing in it can be clicked until
-   the sun has pointed for 3 seconds; then only the frequent questions, which glow a little while it points
-   (decision 98). */
-.is-away .me { z-index: 71; }
+/* Once the sun goes to your avatar, your menu stands clear over the shadow, but nothing in it can be clicked; the
+   frequent questions glow a little while the sun points at them (decision 98). The sun unfolds it with its hands:
+   it opens from the avatar's corner down and to the left as the sun goes down beside it, giving a little at the end. */
+.is-away .me { z-index: 71; pointer-events: none; }
 .is-dimmed.is-away .me { opacity: 1; filter: none; }
-.is-away:not(.is-armed) .me { pointer-events: none; }
+[data-controller~="welcome"].is-away .me-menu { transform-origin: 100% 0; animation: welcome-unfold 1.4s cubic-bezier(.45, 0, .3, 1) both; }
+@keyframes welcome-unfold {
+  from { clip-path: inset(0 0 100% 75% round 16px); transform: scale(.9) rotate(-3deg); }
+  65% { transform: scale(1.015) rotate(.4deg); }
+  to { clip-path: inset(-48px round 16px); transform: none; }
+}
 [data-showing="point"] .me-menu .me-item[href="/faq"] {
   background: #fdf3e2; box-shadow: inset 0 0 0 1px #f4dcb0; animation: welcome-glow 2.4s ease-in-out infinite;
 }
@@ -131,12 +136,11 @@ body:has(.landscape[data-sky="night"]) .greeting:not(.faq-sky *) { color: #eef1f
 .sun-buddy-ring {
   fill: none; stroke: #f6a94e; stroke-width: 10; opacity: 0; transform-box: fill-box; transform-origin: center;
 }
-.is-dimmed:not(.is-up) .sun-buddy-ring { animation: sun-ring 1.3s ease-out infinite; }
-.is-dimmed:not(.is-up) .sun-buddy-face { animation: sun-glow 1.3s ease-in-out infinite; }
+.is-dimmed:not(.is-up, .is-returning) .sun-buddy-ring { animation: sun-ring 1.3s ease-out infinite; }
+.is-dimmed:not(.is-up, .is-returning) .sun-buddy-face { animation: sun-glow 1.3s ease-in-out infinite; }
 @keyframes sun-ring { 0% { transform: none; opacity: 1; } 100% { transform: scale(2.4); opacity: 0; } }
 @keyframes sun-glow { 50% { fill: #ffbe5c; filter: drop-shadow(0 0 14px #ffb347); } }
-/* 3 seconds after the sun points at the frequent questions, those and your two answers are the only way out. */
-.is-armed :is(.me-btn, .me-menu .me-item:not([href="/faq"])) { pointer-events: none; }
+/* Half a second after the sun points at the frequent questions, your two answers come out: the only way on. */
 .welcome[data-bubble="point"] .welcome-replies { display: none; }
 .is-armed .welcome[data-bubble="point"] .welcome-replies { display: grid; }
 [data-controller~="welcome"] .cordillera { overflow: visible; }
@@ -173,6 +177,46 @@ body:has(.landscape[data-sky="night"]) .greeting:not(.faq-sky *) { color: #eef1f
 .sun-buddy-arms path { fill: none; }
 .is-reaching .sun-buddy-arms { opacity: 1; transform: none; }
 .is-away .scene { z-index: 3; }
+/* From when it sets off for your menu until it's home, it passes in front of the mountains: they fade out of its mask. */
+.sun-buddy-mountain { transition: fill-opacity .6s; }
+.is-front .sun-buddy-mountain { fill-opacity: 0; }
+/* Its answers (decision 98). "Ok, entendido": its eyes close happy, the pointing arms go, and two others open wide
+   from its sides and close round in front of it, a hug, as it squeezes itself a little and hearts rise. */
+.sun-buddy-happy { fill: none; stroke: #5b3a1e; stroke-width: 3.5; stroke-linecap: round; opacity: 0; transition: opacity .2s; }
+.is-happy .sun-buddy-happy { opacity: 1; }
+.is-happy .sun-buddy-eyes { opacity: 0; }
+.sun-buddy-hug { fill: #ecb862; stroke: #ecb862; stroke-width: 6; stroke-linecap: round; }
+.sun-buddy-hug path { fill: none; }
+.sun-buddy-hug-right, .sun-buddy-hug-left {
+  transform-box: view-box; opacity: 0; transition: transform .55s cubic-bezier(.3, 1.4, .5, 1), opacity .2s;
+}
+.sun-buddy-hug-right { transform-origin: 742px 52px; transform: rotate(-30deg) scale(0); }
+.sun-buddy-hug-left { transform-origin: 658px 52px; transform: rotate(30deg) scale(0); }
+.is-hug-open .sun-buddy-hug-right { opacity: 1; transform: rotate(-42deg); }
+.is-hug-open .sun-buddy-hug-left { opacity: 1; transform: rotate(42deg); }
+.is-hugging .sun-buddy-hug-right { transform: rotate(122deg); transition: transform .8s cubic-bezier(.5, 0, .3, 1.2); }
+.is-hugging .sun-buddy-hug-left { transform: rotate(-122deg); transition: transform .8s cubic-bezier(.5, 0, .3, 1.2); }
+.sun-buddy-core { transform-box: fill-box; transform-origin: center; }
+.is-hugging .sun-buddy-core { animation: sun-squeeze .9s ease-in-out .6s 2; }
+@keyframes sun-squeeze { 50% { transform: scale(1.06, .95); } }
+.sun-buddy-hearts { fill: #ef7f95; font-size: 15px; pointer-events: none; }
+.sun-buddy-hearts text { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.is-hugging .sun-buddy-hearts text { animation: sun-heart 1.6s ease-out .9s both; }
+.is-hugging .sun-buddy-hearts text:nth-child(2) { animation-delay: 1.2s; }
+.is-hugging .sun-buddy-hearts text:nth-child(3) { animation-delay: 1.5s; }
+@keyframes sun-heart { 0% { opacity: 0; transform: translateY(6px) scale(.5); } 25% { opacity: 1; transform: scale(1.1); } 100% { opacity: 0; transform: translateY(-26px); } }
+/* "Tomatelas": it puts its hands away. To the hunter it puts one away and raises the other, its middle finger up,
+   shaking it a little, until it's nearly home. */
+.sun-buddy-arm-top { transform-box: fill-box; transform-origin: left center; transition: transform .6s ease-in, opacity .3s .3s; }
+.is-one-handed .sun-buddy-arm-top { transform: scaleX(0); opacity: 0; }
+.sun-buddy-arm-low { transform-box: view-box; transform-origin: 742px 50px; transition: transform .7s cubic-bezier(.3, 1.5, .5, 1); }
+.is-flipping .sun-buddy-arm-low { transform: rotate(-62deg); }
+.sun-buddy-hand { transition: opacity .2s .25s; }
+.is-flipping .sun-buddy-hand { opacity: 0; }
+.sun-buddy-finger { opacity: 0; stroke-width: 0; transition: opacity .2s .25s; }
+.sun-buddy-knuckles { fill: none; stroke: #c98f3e; stroke-width: 1.2; }
+.is-flipping .sun-buddy-finger { opacity: 1; animation: sun-shake .45s ease-in-out .7s infinite; }
+@keyframes sun-shake { 50% { transform: translate(1px, -2.5px); } }
 .is-down .sun-buddy-ground { display: none; }
 .is-done .sun-buddy { opacity: 0; transition: opacity .8s; }
 [data-controller~="welcome"]:not(.is-done) :is(.cordillera-sun, .cordillera-moon-cut) { opacity: 0; }
@@ -229,8 +273,10 @@ body:has(.landscape[data-sky="night"]) .greeting:not(.faq-sky *) { color: #eef1f
 }
 @media (prefers-reduced-motion: reduce) {
   .sun-buddy, .sun-buddy-body, .sun-buddy-look, .sun-buddy-features, .sun-buddy-smile, .sun-buddy-glasses,
-  .sun-buddy-arms, .welcome, .welcome-reply { transition: none; animation: none; }
-  .sun-buddy-eyes, .sun-buddy-ring, .sun-buddy-face, .me-menu .me-item { animation: none !important; }
+  .sun-buddy-arms, .welcome, .welcome-reply, .sun-buddy-mountain, .sun-buddy-hug-right, .sun-buddy-hug-left,
+  .sun-buddy-arm-top, .sun-buddy-arm-low { transition: none; animation: none; }
+  .sun-buddy-eyes, .sun-buddy-ring, .sun-buddy-face, .me-menu, .me-menu .me-item, .sun-buddy-core, .sun-buddy-finger,
+  .sun-buddy-hearts text { animation: none !important; }
 }
 /* ---------- the Andes at the foot of every page: "Cordillera al pie", picked from 10 proposals (decision 66) ----------
    Fixed behind everything (z-index -1, under the page's own boxes and text), and it paints the page's colour. Two pale

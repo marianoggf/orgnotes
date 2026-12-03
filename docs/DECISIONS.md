@@ -2635,14 +2635,21 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
 > for Mauricio.
 
 - **The shadow and the light on the sun (56) stay until the usual sun is back**, following the sun to your avatar
-  and home. Your menu stands clear over it while the sun is there.
+  and home. Your menu stands clear over it while the sun is there. The sun's pulse is only for its start.
+- **From when it sets off for your avatar until it's home, the sun passes in front of the mountains**, both ways:
+  they fade out of its mask, and back once it's home.
+- **The sun unfolds your menu with its hands**: it opens from the avatar's corner down and to the left as the sun
+  goes down beside it, with a little give at the end.
 - **"Preguntas frecuentes" glows a little** in the menu while the sun points at it: a warm background that breathes
-  slowly (still with reduced motion).
-- **No × on the pointing bubble.** 3 seconds after it, two answers of yours come out of your circle, as under the
-  first question: "Ok, entendido. Muchas gracias!" and "Tomatelas, sol. Gil". *Preguntas frecuentes* in the menu
-  still works too.
+  slowly. Nothing in the menu can be clicked while the sun is there, that item included.
+- **No × on the pointing bubble.** Half a second after it (not 3), two answers of yours come out of your circle, as
+  under the first question, popping in as they did: "Ok, entendido. Muchas gracias!" and "Tomatelas, sol. Gil".
 - **The sun says its line back** in a bubble under it, then goes home as before: "De nada! Ojalá la app les sea
   útil!" to the first, "Anda a tomar la chechona!" to the second.
+- **"Ok": a hug.** Its pointing arms go, its eyes close happy (two arches, ^^), two arms open wide from its sides
+  and close round in front of it, it squeezes itself twice and three small hearts rise.
+- **"Tomatelas": it puts its hands away.** To Mauricio it puts one away and raises the other with its middle finger
+  up, shaking it a little, while it says everything and leaves, and puts it away as it's nearly home.
 - **To Mauricio** (`ApplicationHelper#welcome_hunter?`, the hunter of 69), the second gets "Anda a tomar la
   chechona!", then "Rubio cara de pichula granosa"; on the way back, the bubble going with the sun, "Prófugo del
   ácido fólico"; and once home, "Si te veo en la calle, te volvés silla de ruedas." Then the usual sun takes over.
