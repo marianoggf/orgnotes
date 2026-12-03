@@ -398,6 +398,7 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
 
     card = draft.reload.original
     assert_equal [ "Vacas", "Toros" ], card.versions.map(&:title)
+    assert_equal users(:mariano), card.versions.last.user, "what Claude did is in the name of whoever asked"
     draft.undo
     assert_equal "Vacas", card.reload.title
   end

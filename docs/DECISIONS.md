@@ -1218,10 +1218,18 @@ The initials are part of how the circle looks, like its colour, so they're chang
   its face (not the circle) as if sizing you up and straightens back; asks; and a few seconds later a smile forms
   slowly. It starts and ends as the hour's own sun, in its place and colour (low and orange at dusk, pale at night),
   and is the day's sun while it's up; when it's over the usual sun or moon fades back in where it is.
+- **Its start can't look like a stuck app** (MAR-61: "No se nota al principio y parece que la app está rota"):
+  "Overlay", picked from 10 proposals (a quicker start, a dimmed page, a glow, typing dots, an early hello, an
+  unblocked page, a spotlight, rays, a hop, the greeting saying it), and itself a mix of three of them. From the
+  first moment until you answer, the page (the question, your menu, the list) fades and blurs, a soft shadow covers
+  everything but a light round the sun that follows it as it rises, and the sun pulses and sends out rings until
+  it's up. Answering (the × or "No") lifts it as the sun starts teasing; the timing is unchanged. With reduced motion
+  the page is dimmed under the light, with no pulse.
 - **What it says**, in the user's words: "Esto es nuevo para vos y sé que por ahí la tecnología no es lo tuyo.
-  ¿Por qué no mirás *esta página* primero?", the link going to the frequent questions (decision 55).
+  ¿Por qué no mirás una intro primero?", with no link: your "Dale, vamos a verlo" goes to the frequent questions
+  (decision 55), whose welcome is the intro video (decision 71).
 - **You answer from two bubbles of your own** under its question, each coming out of your circle as in the menu,
-  on the right as in a chat, their tips on the right: "Dale, vamos a verlo" does what the link does, "No se me
+  on the right as in a chat, their tips on the right: "Dale, vamos a verlo" goes to the frequent questions, "No se me
   cantan las pelotas" what the × does.
 - **Its × doesn't end it**: "¿Sos medio cabeza de termo, ah?", then the sun goes to your avatar, slowly reaches
   out and presses it, and as the menu opens moves beside it to point at *Preguntas frecuentes* with both hands:
@@ -1233,10 +1241,10 @@ The initials are part of how the circle looks, like its colour, so they're chang
 - **The bubbles float over the page**, which doesn't move or make room for them. **Until the sun is back in its
   place (or you've gone to the frequent questions), nothing but the bubbles can be clicked**, apart from
   *Preguntas frecuentes* once the sun has pointed at it for 3 seconds: it's only once.
-- **It's closed for good, per user, in the database** (`users.welcome_closed_at`), at the first × or at the link,
+- **It's closed for good, per user, in the database** (`users.welcome_closed_at`), at the first × or at "Dale",
   not in the browser, so it doesn't come back on another device. The rest plays out in that same visit and never
   again. A change to the frequent questions doesn't bring it back.
-- Closing it is `DELETE /welcome`: back home from the × without JavaScript, on to `/faq` from the link, and in the
+- Closing it is `DELETE /welcome`: back home from the × without JavaScript, on to `/faq` from "Dale", and in the
   background (JSON) when the sun still has things to say. Without JavaScript it's only the first bubble.
 - With reduced motion it's the end of the start at once: the sun up, facing you, no glasses, smiling, the bubble
   showing.
@@ -1583,6 +1591,8 @@ y dispararle al cóndor. Este tiene que caer y un toaster tiene que decirle que 
 - **A secret:** not in the FAQ, nor in `docs/qa/`.
 
 ## 70. The session closes itself after 20 minutes without use, with a warning a minute before
+
+Changed by 77: the 20 minutes now lock the session and ask for the PIN, with no warning before.
 
 > "Agregar timer de deslogueo cada 20m"
 
@@ -1958,7 +1968,96 @@ The comparison is in `docs/hosting.html`.
 - The recording waits up to five minutes for ElevenLabs: speaking the whole text took longer than the minute
   Net::HTTP waits by default.
 
-## 77. What the family sees is called Affari Ferrari; the code stays orgnotes
+## 77. A PIN after Google, asked on every sign-in and after 20 minutes without use, which lock the app
+
+MAR-64. > "Para implementar esto. Con lo de los 20m y todo."
+
+Closing the session after 20 minutes (70) didn't protect a computer left open: with `prompt: "select_account"` Google
+lets you back in with one click. Google won't let an outside app ask for its password again either: `prompt` only
+takes `none`, `consent` and `select_account`, and `omniauth-google-oauth2` doesn't pass `max_age`. What it does give
+(`auth_time`, `amr`, Cross-Account Protection) tells about the sign-in but doesn't force one. So the app asks for a
+PIN of its own.
+
+- **The flow, picked from 10 proposals** (`~/general/orgnotes-pin-alternatives`): Google as before; the first time,
+  "Hola, Mariano" (the flow said "Bienvenido", which is masculine: > "Ok, usá eso"), three points on what the PIN is for and four boxes; then "Repetí tu PIN" and Entrar; then
+  the app, with a green toast, "Listo, tu PIN quedó guardado". Every later sign-in, and every lock, is "Poné tu PIN".
+- **Asked on every sign-in with Google**, not only to unlock: otherwise signing out and in again would skip it. A new
+  session starts locked (`Session#unlocked_at` is empty) and only the PIN's pages and Cerrar sesión reach it.
+- **20 minutes without use lock the session instead of ending it.** The rule for use is 70's. When they're up, the
+  page opens itself again and lands on the PIN, so what was on screen doesn't stay there; after it, you're back on
+  the page. Nothing typed is lost, as before. Sessions open when this shipped had no `unlocked_at`, so they asked for
+  it on their next request (> "Piden PIN").
+- **No warning a minute before any more** (> "aviso se va"): locking loses nothing, so there's nothing to warn about.
+  "¿Seguís por acá?" and the `PATCH /session` behind Seguir conectado are gone.
+- **Four numbers** (> "4 números"), kept only as a hash with `has_secure_password` (> "Sí, sumar bcrypt": the one gem
+  this added). Never chosen again while there is one, so whoever finds a computer open can't pick their own.
+- **Not one that's guessed in the first tries**: the same number four times, or four in a row up or down (`1234`,
+  `9876`). Nothing on screen says so beforehand; only choosing one of them says it's too easy and asks for another
+  (> "que no se indique en ningún lado de la UI. Solo si el usuario elige una de esas fáciles, que muestre un
+  mensaje"). It's said on the first step, at Seguir, not after typing it again (> "Que esa validación se haga en
+  el primer form"): the page gets the list from `User::EASY_PINS`, and the server still refuses one. The FAQ's security measures do say it (> "Agregá esto a la parte de seguridad de faq"). The five tries stay the session's: getting more takes a Google sign-in each time, and whoever is at
+  an open computer has the Google account open too.
+- **Five wrong in a row end the session**, so the 10,000 combinations can't be tried there. The count is the
+  session's; the right PIN clears it.
+- **A forgotten PIN is erased by Mariano, from the console** (> "La consola"): `user.forget_pin`, which ends their
+  sessions too; the next sign-in with Google chooses another. Not with Google alone, which whoever finds the computer
+  open could do too.
+- Live updates (Action Cable) refuse a locked session, as they refused an expired one. The Claude connector (58)
+  doesn't change. The PIN is filtered from the logs.
+
+## 78. The video's last sign says how new the app is, under a bigger heart
+
+> "Pero fuera de joda, tengan en cuenta que la app es muy nueva y le faltan un montón de cosas. No dejen de decirme
+> lo que les gusta o no, o lo que quieren que agregue o saque." Picked from 10 proposals on an options page.
+
+- **The heart comes first and is 120px**, over "¡Gracias por bancarse el video!" and "Los quiero.", instead of 44px
+  under them.
+- **His words close the sign**, in the muted grey of "Los quiero.", 15px, at most 40 characters a line. They are
+  only on the sign, so the voice was not recorded again.
+
+## 79. The privacy answer is only the measures; feedback gets its own question, last
+
+MAR-69. > "Borrá esto [the plain-words paragraph, what goes to Claude, Descargar todo] y lo del feedback, agregá un
+item nuevo al final del sidebar", starting with > "Pero fuera de joda, tengan en cuenta que la app es muy nueva y
+le faltan un montón de cosas".
+
+- **"¿Quién puede ver todo esto? ¿Es seguro?" is its lead and its list of measures**, nothing after them: the
+  plain-words paragraph (only the family's accounts get in), what goes to Claude and that Anthropic doesn't keep it,
+  and Descargar todo are gone from the FAQ (decision 55 had them there). The measures still say the allowlist, the
+  scopes and the rest.
+- **"Feedback" is the last question** ("¿Cómo le hago llegar algo a Mariano?"; its texts picked from 10
+  proposals, > "Malisimo los textos" for the first ones): in Mariano's own voice, it says he made the app for the
+  family and it just started, asks for anything (what they like, don't understand, want added or taken out), then
+  plays Contanos and the assistant's thumbs as the privacy answer did, and ends "Me llega solo a mí, y lo leo todo. O mandame un WhatsApp, pero si me lo mandás por la app mejor."
+- **The two-step sign-in measure is split in two**, its email part a measure of its own: "Cuatro cuentas, ninguna
+  más." names the four Google accounts, without their @gmail.com, > "La app solo acepta 4 emails de Google". They are
+  written in es.yml, and a test fails when they and `config.x.allowed_emails` differ.
+- The intro video's security scene shows the sidebar with the new question, so the privacy one it presses is next to
+  last. Its voice doesn't change.
+
+## 80. Every version keeps who saved it, shown under the card's title and in its history
+
+[MAR-67](https://linear.app/marianoggf/issue/MAR-67): "Que se guarde el usuario que creó la tarjeta y editó la
+tarjeta." The creator was already kept (decisions 58 and 65); who edited it was not (decision 42 left it out). Of the
+ticket's open questions, the answers picked:
+
+- **Each version keeps its author**, not only the card its last editor: the history can show who made each one. The
+  card's editor is its last version's author, the one undo, redo and "Volver a esta versión" leave it on: those
+  only move the card between versions, so they make no author of their own.
+- **The assistant's and the connector's versions are in the name of whoever asked**, as the connector's cards
+  already were. A proposal accepted is the version of whoever accepted it.
+- **What came before stays blank**: versions from before this, and the card as it was when a card from before gets
+  its first version, have no author. Nothing is filled in by hand. A user who leaves leaves their versions without
+  one, as their published cards are left without a creator.
+- **Shown in two places, picked from 10 proposals**: a grey line under the card's "Actualizada", "Creada por
+  Natalia · editada por Mauricio", and each version in the history, "29/11 14:56 · Mauricio", with "Actual" moved
+  down to the end of its title's line. By first name, the first word of Google's name. The line says only "Creada
+  por" when the creator also made the card as it is now, only "Editada por" when the creator isn't known, and isn't
+  there when neither is.
+- The CSV gets an "Editada por" column after "Creada por" (decision 62), and the connector's cards an `edited_by`
+  beside `created_by`, both with the full name.
+
+## 81. What the family sees is called Affari Ferrari; the code stays orgnotes
 
 > "En el código no importa, pero en la UI, inclusive lo relacionado con lo de MCP debería decir "Affari Ferrari"."
 
@@ -1970,7 +2069,7 @@ The comparison is in `docs/hosting.html`.
 - The installed app (the PWA manifest) and the CSV download (`affari-ferrari-<date>.csv`) take the name as well.
 - Class names, the repo, the database and the docs keep orgnotes.
 
-## 78. The card shows in Claude's chat as its form in the app, where it's changed, and only its creator publishes
+## 82. The card shows in Claude's chat as its form in the app, where it's changed, and only its creator publishes
 
 > "Quiero que al hacer un pedido cómo el del html, se abra la app automáticamente … y aparezca la página de edit de
 > lo creado, pero distinta a la edit que tenemos ahora, sin el asistente." Then, picking from options: "Ver + editar
@@ -2048,7 +2147,7 @@ The comparison is in `docs/hosting.html`.
   (local)", and its instructions tell Claude to use it only when the message says "local" ("En Affari Ferrari local,
   anotá…"), since production's connector can be on in the same chat with the same name and tools.
 
-## 79. The question about Claude is two narrated videos, one to install it and one to use it
+## 83. The question about Claude is two narrated videos, one to install it and one to use it
 
 > "Generá un video para esta sección [...] Para el video, usá lo más parecido que puedas las interfaces, sobre todo
 > de Claude. Para la voz del narrador y el tono, inspirate en el video de la intro. Usa la voz de Cozzetti". Then:
@@ -2065,7 +2164,7 @@ The comparison is in `docs/hosting.html`.
 - **Installing is claude.ai in the browser, in Spanish, light, through the plugin marketplace** (> "La idea es que
   esto funcione lo más profesionalmente posible. Y vos asumí que [...] funciona, porque va a terminar funcionando"):
   Personalizar, the plugins, Agregar marketplace with `marianoggf/affari-ferrari`, Conectar on the plugin, the app's
-  own sign-in, Google's accounts and the app's consent page (decision 78), then the plugin connected. The app's pages
+  own sign-in, Google's accounts and the app's consent page (decision 82), then the plugin connected. The app's pages
   are its own partials; Claude's are drawn to look like Claude's.
 - **The marketplace's address copies with a press, between the two videos** (> "entre los videos agregá un campo
   que al hacer click [lo] copi[e] al portapapeles, con muy poquito texto para que explique a que parte del video
@@ -2073,7 +2172,7 @@ The comparison is in `docs/hosting.html`.
   address, which a small Stimulus controller (`copy`) puts on the clipboard, saying "Copiada" for a moment.
 - **Claude is told "Affari Ferrari", never the skill's name** (> "que no se muestre como skill (/affari-ferrari)
   sino cómo Affari Ferrari. Que sea todo lo más natural y facil de entender posible.").
-- **Using it** shows a card made in the chat as its view in the app (decision 78), changed there and saved by
+- **Using it** shows a card made in the chat as its view in the app (decision 82), changed there and saved by
   itself, then published; the related cards Claude lists when there are some; and a question answered from a card.
   The chat's card keeps the app's top row; on a phone, with no room for it, the saved time goes and "Borrador" stays.
 - **The music is a pulsing electronic track** (> "Elegí algo más energico y con onda tecnológica", then > "Manejalo y

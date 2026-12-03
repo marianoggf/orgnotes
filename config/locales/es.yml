@@ -74,6 +74,7 @@ es:
       created: Creada
       updated: Actualizada
       created_by: Creada por
+      edited_by: Editada por
 
   sessions:
     new:
@@ -84,11 +85,37 @@ es:
       developer: Entrar como %{email} (desarrollo)
     create:
       not_allowed: Esa cuenta no tiene acceso.
-    expired: Tu sesión se cerró después de 20 minutos sin uso. Volvé a entrar para seguir.
-    timeout:
-      title: ¿Seguís por acá?
-      text: Hace casi 20 minutos que no usás la app. Por seguridad, la sesión se cierra en un minuto.
-      stay: Seguir conectado
+
+  # The PIN, after Google (decision 77).
+  pins:
+    new:
+      title: Elegí un PIN
+      welcome: Hola, %{name}
+      sub: Antes de empezar, elegí un PIN.
+      why:
+        - Lo vas a poner cada vez que entres, además de Google.
+        - Si dejás la app 20 minutos sin usar, se bloquea y te lo pide.
+        - Si te lo olvidás, Mariano lo borra y elegís otro.
+      next: Seguir
+      repeat: Repetí tu PIN
+      repeat_sub: Para estar seguros de que lo escribiste bien.
+      enter: Entrar
+      mismatch: No coincidían. Elegí tu PIN de nuevo.
+      invalid: El PIN son cuatro números.
+      easy: Ese PIN es muy fácil de adivinar. Elegí otro.
+    create:
+      saved: Listo, tu PIN quedó guardado
+  unlocks:
+    new:
+      title: Poné tu PIN
+      sub: Para entrar como %{name}.
+      enter: Entrar
+      wrong:
+        one: Ese no es tu PIN. Te queda un intento.
+        other: Ese no es tu PIN. Te quedan %{count} intentos.
+      forgot: ¿Te lo olvidaste? Mariano lo borra y elegís otro.
+    create:
+      too_many: Pusiste mal el PIN 5 veces, así que la sesión se cerró. Volvé a entrar con Google.
 
   # What Claude's apps show for the connector's tools.
   mcp:
@@ -129,8 +156,7 @@ es:
 
   organizations:
     welcome:
-      ask_html: "Esto es nuevo para vos y sé que por ahí la tecnología no es lo tuyo. ¿Por qué no mirás %{link} primero?"
-      link: esta página
+      ask: "Esto es nuevo para vos y sé que por ahí la tecnología no es lo tuyo. ¿Por qué no mirás una intro primero?"
       "yes": Dale, vamos a verlo
       "no": No se me cantan las pelotas
       tease: "¿Sos medio cabeza de termo, ah?"
@@ -186,6 +212,9 @@ es:
       move: Mover %{title} (arrastrá o usá las flechas)
     show:
       updated: Actualizada %{ago}
+      created_by: Creada por %{name}
+      edited_by: editada por %{name}
+      edited_by_alone: Editada por %{name}
       edit: Editar %{title}
       edit_button: Editar
       publish: Publicar
@@ -670,6 +699,9 @@ es:
           thanks:
             title: ¡Gracias por bancarse el video!
             text: Los quiero.
+            note: >-
+              Pero fuera de joda, tengan en cuenta que la app es muy nueva y le faltan un montón de cosas. No dejen
+              de decirme lo que les gusta o no, o lo que quieren que agregue o saque.
         # The idea the scene sends, the name on the chest of the one who gets it, and what he says once he has
         # thrown it away, one thing and then the other.
         feedback:
@@ -856,7 +888,7 @@ es:
             <p>Si ya saliste de la edición, entrá a la tarjeta y tocá el relojito
             <span class="faq-btn faq-btn-round">%{history}</span> que está antes de
             <span class="faq-btn">%{edit}Editar</span>. Es el <b>Historial</b>: las últimas 20 versiones, cada una con
-            su día y su hora. Elegí la que querías y tocá <span class="faq-btn">Volver a esta versión</span>.</p>
+            su día, su hora y quién la guardó. Elegí la que querías y tocá <span class="faq-btn">Volver a esta versión</span>.</p>
             <p class="faq-tip">%{info}¿Y si borraste la tarjeta entera? Eso no se deshace desde la app (por eso te
             pregunta antes). Pero todas las noches se hace una copia de seguridad de todo, y las copias se guardan por
             meses, así que escribile a Su Excelencia Mariano. Con humildad, la cabeza gacha y un poco de suerte con su
@@ -986,35 +1018,13 @@ es:
           answer_html: >-
             <p class="faq-lead">Nadie más que nosotros, y sí, es seguro.</p>
             <p>¿Qué medidas protegen la app?</p>
-          # After the measures (faqs/answers/_privacy): feedback_html, the footer's animation, feedback_thumbs_html,
-          # the thumbs' animation, and feedback_end_html.
-          simple_html: >-
-            <p>Dicho simple: para entrar hay que hacerlo con una cuenta de Google que esté en la lista de la familia;
-            cualquier otra, aunque tenga el enlace, se queda en la puerta con un “Esa cuenta no tiene acceso”. No hay
-            registro, ni invitaciones, ni forma de pedir permiso desde afuera.</p>
-            <ul class="faq-points">
-            <li><i>%{spark}</i>Lo que le pedís al asistente o al buscador viaja a Claude, la IA de Anthropic, junto con
-            las tarjetas que tiene que leer. Y Anthropic tampoco se lo queda: no lo usa para entrenar su IA y lo
-            elimina.</li>
-            </ul>
-            <p>Y lo que hay acá es de todos: tocá tu avatar, arriba a la derecha, y <b>Descargar todo</b> te baja un
-            archivo con todas las tarjetas de todas las empresas, para abrirlo en Excel o Sheets cuando quieras (sin
-            las fotos, los videos ni los documentos, por ahora).</p>
-          feedback_html: >-
-            <p class="faq-note">Dos detalles más. Lo que mandás desde <b>Contanos</b>, al pie de cada página,</p>
-          feedback_thumbs_html: >-
-            <p class="faq-note">o con los pulgares del asistente,</p>
-          feedback_end_html: >-
-            <p class="faq-note">Tené en cuenta que todo este feedback le llega únicamente al Mariano, y nadie más lo
-            puede ver.</p>
-          demo:
-            idea: Estaría bueno poder ordenar las tarjetas por fecha
-            up: Me armó la lista en un segundo
-            down: Esperaba que agregara el teléfono
           # The security measures, each checked against the code: shown as a list with checks (faqs/answers/_privacy).
           measures:
-            - title: Autenticación federada con Google (OAuth 2.0), sin contraseñas.
-              text: La app no almacena credenciales. Google verifica la identidad y solo se acepta un email verificado.
+            - title: Autenticación en dos pasos, con Google (OAuth 2.0) y un PIN propio.
+              text: Google verifica la identidad. Después se pide un PIN de cuatro números, que se guarda solo como hash (bcrypt). No se aceptan los fáciles de adivinar, como 1234 o 0000, y con 5 intentos mal la sesión se cierra.
+            # The accounts of config.x.allowed_emails, without their @gmail.com: a test fails when the two differ.
+            - title: Cuatro cuentas, ninguna más.
+              text: "La app solo acepta 4 emails de Google: marianoggf, crisnamama, nataliagonzalezferrari y mauricio_201."
             - title: Principio de mínimo privilegio en los scopes de OAuth.
               text: Solo se piden nombre y email (scopes profile y email). Nada de tu correo, tus archivos ni tus contactos.
             - title: Control de acceso por allowlist.
@@ -1028,7 +1038,7 @@ es:
             - title: Cookie de sesión firmada con HMAC, HttpOnly y SameSite.
               text: No se puede falsificar ni leer desde JavaScript.
             - title: Sesiones auditadas y revocables del lado del servidor.
-              text: Cada una queda registrada con su user agent y su IP, se cierra sola tras 20 minutos sin uso (con un aviso un minuto antes) y Cerrar sesión la invalida en el servidor.
+              text: Cada una queda registrada con su user agent y su IP, se bloquea sola tras 20 minutos sin uso, sin perder nada de lo escrito, y pide el PIN para seguir. Cerrar sesión la invalida en el servidor.
             - title: Protección contra CSRF.
               text: Cada formulario lleva un token que otro sitio no puede obtener, y el login y el logout también van por POST, así nadie puede actuar en tu nombre desde otra página.
             - title: Defensas contra inyección (XSS, SQL injection, mass assignment).
@@ -1055,6 +1065,25 @@ es:
               text: Brakeman hace análisis estático (SAST) del código, bundler-audit e importmap audit buscan dependencias con CVE conocidos, y Dependabot propone actualizarlas cada semana.
             - title: Backups automáticos cada noche.
               text: De la base de datos y de todos los archivos.
+        feedback:
+          question: ¿Cómo le hago llegar algo a Mariano?
+          label: Feedback
+          answer_html: >-
+            <p class="faq-lead">Esta app la armé para nosotros, y recién arranca: le faltan un montón de cosas.</p>
+            <p>Me sirve todo: lo que les gusta, lo que no entienden, lo que quieren que agregue o que saque.</p>
+          # After the answer (faqs/answers/_feedback): contanos_html, the footer's animation, thumbs_html, the
+          # thumbs' animation, and end_html.
+          contanos_html: >-
+            <p class="faq-note">Mándenlo desde <b>Contanos</b>, al pie de cada página,</p>
+          thumbs_html: >-
+            <p class="faq-note">o con los pulgares cuando les contesta el asistente.</p>
+          end_html: >-
+            <p class="faq-note">Me llega solo a mí, y lo leo todo.</p>
+            <p class="faq-note">O mandame un WhatsApp, pero si me lo mandás por la app mejor.</p>
+          demo:
+            idea: Estaría bueno poder ordenar las tarjetas por fecha
+            up: Me armó la lista en un segundo
+            down: Esperaba que agregara el teléfono
 
   settings:
     show:

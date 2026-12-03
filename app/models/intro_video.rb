@@ -1,7 +1,7 @@
 # The introductory video on the welcome of the frequent questions (decision 71). It isn't a video file: its picture is
 # HTML and CSS, mostly the questions' own animated demos, played one scene after the other under a narrating voice,
 # so a change to the app changes the video with it. The same way, the question about Claude has two videos: how to
-# install Affari Ferrari in Claude, and how to use it there (decision 79). Each is one of VIDEOS, by its name.
+# install Affari Ferrari in Claude, and how to use it there (decision 83). Each is one of VIDEOS, by its name.
 #
 # What the voice says is in the locale (VIDEOS' script), a title and a "says" for each scene. The voice is
 # recorded once with ElevenLabs (elevenlabs.api_key in the credentials) by `bin/rails intro_video:record[name]`, which

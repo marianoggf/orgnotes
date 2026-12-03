@@ -1,0 +1,42 @@
+<%# Where what you send about the app goes, with both ways of sending it played in CSS on copies of their look
+    (decision 55): the footer's Contanos opens its modal, an idea is typed and sent, and it says thanks (faqs/_demo_contanos); under a card's
+    field a thumb up and then a thumb down open their card, a comment is typed and sent, and the line says thanks.
+    They loop; with reduced motion each stays at its thanks. %>
+<% feedback = "faqs.show.questions.feedback" %>
+<%= faq_t("#{feedback}.contanos_html") %>
+
+<%= render "faqs/demo_contanos" %>
+
+<%= faq_t("#{feedback}.thumbs_html") %>
+
+<div class="faq-demo faq-demo-thumbs" aria-hidden="true">
+  <div class="feedback">
+    <div class="feedback-row">
+      <span class="faq-demo-q"><span><%= t("assistant.feedback.question") %></span><span><%= t("assistant.feedback.thanks") %></span></span>
+      <% %w[ up down ].each do |vote| %>
+        <span class="feedback-vote faq-demo-vote-<%= vote %>"><%= icon(:"thumbs_#{vote}") %></span>
+      <% end %>
+    </div>
+    <div class="faq-demo-cards">
+      <% %w[ up down ].each do |vote| %>
+        <% comment = t("#{feedback}.demo.#{vote}") %>
+        <div class="faq-demo-card-<%= vote %>">
+          <div>
+            <div class="feedback-card">
+              <span class="faq-demo-input">
+                <span class="faq-demo-placeholder"><%= t("assistant.feedback.#{vote}_placeholder") %></span>
+                <span class="faq-demo-ask" style="--chars: <%= comment.length %>"><%= comment %></span>
+              </span>
+              <div class="feedback-actions">
+                <span class="btn"><%= t("assistant.feedback.cancel") %></span>
+                <span class="btn primary faq-demo-send"><%= t("assistant.feedback.send") %></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<%= faq_t("#{feedback}.end_html") %>

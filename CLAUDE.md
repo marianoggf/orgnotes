@@ -16,8 +16,8 @@ screens.
   No `app/services`, no extra layers.
 - Controllers are REST resources and stay thin. A custom verb becomes a resource or an `update`.
 - Nothing is added before the feature that needs it, and no abstraction with a single use.
-- As few gems as possible: what Rails ships, plus `pg`, `anthropic`, `omniauth-google-oauth2` and
-  `omniauth-rails_csrf_protection`. Ask before adding another.
+- As few gems as possible: what Rails ships, plus `pg`, `anthropic`, `bcrypt` (the PIN),
+  `omniauth-google-oauth2` and `omniauth-rails_csrf_protection`. Ask before adding another.
 - Everything in the code is in English: names, comments, commits, the project's name. Only what the user sees is
   Spanish, and it lives in `config/locales/es.yml`, never hard-coded in views.
 - Hotwire (Turbo + Stimulus) with importmap. No Node, no build step.
@@ -52,7 +52,7 @@ screens.
   `app/assets/audio/intro_video.mp3` and `config/intro_video.json`. A change to the music or its volume
   (`lib/intro_video/music.mp3`, `IntroVideo::MUSIC_VOLUME`) needs only `bin/rails intro_video:mix`. The tests fail
   while the recording and the locale differ, or when a scene hangs a move on a word it no longer says. The question
-  about Claude has two videos built the same way (decision 79), `claude_install` and `claude_use`: their voice is
+  about Claude has two videos built the same way (decision 83), `claude_install` and `claude_use`: their voice is
   `faqs.show.questions.claude.{install,use}.scenes`, recorded with `bin/rails intro_video:record[claude_install]`
   (or `[claude_use]`) and mixed with `intro_video:mix[name]`, and their scenes are in `app/views/faqs/claude_video`. When
   `/merge-and-close` runs, before merging, read `faqs.show.video.scenes` against the diff as the FAQ is read.

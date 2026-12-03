@@ -1,8 +1,8 @@
-<%# The welcome (decision 56), until it's closed. The sun asks, and you answer from two bubbles of your own: yes goes to the frequent questions, like its link; no is its ×. Closing it
+<%# The welcome (decision 56), until it's closed. The sun asks, and you answer from two bubbles of your own: yes goes to the frequent questions; no is its ×. Closing it
     saves that, then the sun teases, with no ×, and points at the frequent questions in your menu; 3 seconds later
     the only ways out are that menu item and the ×, which sends the sun back. Without JavaScript it's only the first bubble, and its × closes it. %>
 <div class="welcome" data-bubble="ask" role="note">
-  <p><%= t(".ask_html", link: link_to(t(".link"), welcome_path(to: "faq"), data: { turbo_method: :delete })) %></p>
+  <p><%= t(".ask") %></p>
   <%= button_to "×", welcome_path, method: :delete, class: "welcome-close", aria: { label: t(".close") },
     form: { data: { action: "welcome#close" } } %>
   <%# Your answers, as you: bubbles out of your circle. Yes is the link; no is the ×. %>

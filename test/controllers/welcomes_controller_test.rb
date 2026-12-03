@@ -3,11 +3,11 @@ require "test_helper"
 class WelcomesControllerTest < ActionDispatch::IntegrationTest
   setup { sign_in_as users(:mariano) }
 
-  test "the home page welcomes you with a bubble that leads to the frequent questions and can be closed" do
+  test "the home page welcomes you with a bubble that asks you to watch an intro and can be closed" do
     get root_url
 
-    assert_select ".list-head .welcome", /Esto es nuevo para vos/
-    assert_select ".welcome a[href=?][data-turbo-method=delete]", welcome_path(to: "faq"), text: "esta página"
+    assert_select ".list-head .welcome[data-bubble=ask] p", "Esto es nuevo para vos y sé que por ahí la tecnología no es lo tuyo. ¿Por qué no mirás una intro primero?"
+    assert_select ".welcome[data-bubble=ask] p a", count: 0
     assert_select ".welcome form[action='#{welcome_path}'] button.welcome-close[aria-label=Cerrar]"
   end
 
@@ -24,6 +24,7 @@ class WelcomesControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".list-head[data-controller=welcome][data-welcome-faq-value='#{faq_path}']"
     assert_select ".cordillera .sun-buddy[data-welcome-target=sun] .sun-buddy-features .sun-buddy-glasses"
+    assert_select ".cordillera .sun-buddy .sun-buddy-ring + .sun-buddy-face"
     assert_select ".welcome[data-bubble=tease]", /cabeza de termo/
     assert_select ".welcome[data-bubble=point][data-welcome-target=point]", /se te llene el culo de preguntas/
     assert_select ".welcome[data-bubble=tease] button", count: 0

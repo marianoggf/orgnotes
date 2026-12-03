@@ -95,6 +95,8 @@ for recording the voice again.
    → It fades to a sign as the welcome's, "¡Gracias por bancarse el video!", "Los quiero." under it and a big grey heart under that, which
    stays six and a half seconds, and there the video ends. The play button turns into a round arrow that starts it
    again.
+   TODO: try the end of the video in Chrome — would change the sign above: the big grey heart now comes first, over
+   "¡Gracias por bancarse el video!" and "Los quiero.", and under them "Pero fuera de joda, tengan en cuenta…".
 9. On a phone, or with the window about 400px wide, play it.
    → The video takes the width of the card, nothing runs off the side, and the text is as big as the page's. The
    arrow is still on what it presses, and the assistant's panel fits in the picture. "Publicar" has no "?" beside

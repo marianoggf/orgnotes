@@ -1,5 +1,5 @@
 # The Claude plugin is edited here, in claude_plugin/, and published from main to the public repo
-# marianoggf/affari-ferrari, the marketplace the family adds in Claude (decision 78). Only that folder goes there: no
+# marianoggf/affari-ferrari, the marketplace the family adds in Claude (decision 82). Only that folder goes there: no
 # company data ever lives in it.
 name: Claude plugin
 

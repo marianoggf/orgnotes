@@ -74,6 +74,7 @@ class MCP::Tool
       {
         card_id: topic.id, organization_id: topic.organization.slug, organization: topic.organization.name, title: topic.title,
         kind: topic.kind.name, published: topic.published?, **(topic.creator ? { created_by: topic.creator.name } : {}),
+        **(topic.editor ? { edited_by: topic.editor.name } : {}),
         updated: topic.updated_at.to_date.iso8601, url: card_url(topic),
         blocks: topic.blocks.map { |block| { block_id: block.id, **block.to_assistant } }
       }
@@ -91,7 +92,7 @@ class MCP::Tool
       { text: text, structuredContent: card_json(topic).merge(html: html, publish_key: key).compact }
     end
 
-    # The user's whole answer once a card is written, word for word (decision 78): the card shows right above it. In
+    # The user's whole answer once a card is written, word for word (decision 82): the card shows right above it. In
     # the tool's own answer, which Claude follows more closely than the connector's instructions, read once at the start.
     def reply(topic, done)
       line = "Tarjeta [#{topic.title}](#{card_url(topic)})#{" sin publicar" unless topic.published?} #{done}"
