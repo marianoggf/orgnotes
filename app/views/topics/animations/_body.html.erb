@@ -69,12 +69,13 @@
               <%= t("topics.animations.left", count: remaining, of: Topic::Animation::PER_MONTH) %>
             </span>
           </div>
+          <p class="animation-note animation-cost"><%= t("topics.animations.ask_cost") %></p>
           <%# What was asked of the one that failed is there to ask again. %>
           <%= form.text_area :instructions, id: "animation-instructions", rows: 3, value: (animation.instructions if animation&.failed?),
                 placeholder: t("topics.animations.instructions_placeholder") %>
         <% end %>
       <% end %>
-      <% unless remaining.positive? %>
+      <% unless can_ask %>
         <p class="animation-note animation-none-left"><%= t("topics.animations.none_left", of: Topic::Animation::PER_MONTH) %></p>
       <% end %>
     </div>

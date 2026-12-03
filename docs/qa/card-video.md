@@ -14,7 +14,8 @@ videos made here (`Topic::Animation`) when done.
    corto, con una voz que lo cuenta y música." with Claude's mark by "Claude", "Lo ves antes de ponerlo en la
    tarjeta. Una vez ahí, al editarla lo movés adonde quieras." and, last, a Beta tag with "Es una beta y los
    resultados son limitados: dura menos de un minuto, la voz es de computadora y puede equivocarse."; then
-   "Instrucciones (opcional)" with five dots and "N de 5 este mes" beside it, Cancelar and "Hacer el video".
+   "Instrucciones (opcional)" with five dots and "N de 5 créditos este mes" beside it, "Cada video que pedís gasta 1
+   crédito." between it and the field, Cancelar and "Hacer el video".
 2. Write an instruction and press "Hacer el video".
    → Three dots and "Haciendo el video…", with "Podés cerrar esto y seguir con lo tuyo: abajo, en cualquier página,
    la app te avisa cuando esté." under it. In the bottom-left corner of the page, a notice: a ring that turns,
@@ -23,8 +24,8 @@ videos made here (`Topic::Animation`) when done.
    → The notice is on each page. In under a minute, without touching anything, it comes in again as "Tu video está
    listo", with "Verlo" and a ×.
 4. Press "Verlo".
-   → The card opens with the modal open on the video: its cover with a play button, "Pedir un cambio" under it,
-   the line "¿El video salió raro, o se te ocurre cómo mejorarlo? Contale a Mariano", Descartar and "Ponerlo en la
+   → The card opens with the modal open on the video: its cover with a play button, "Pedir un cambio" under it
+   with "Cada cambio hace otro video y gasta 1 crédito: te quedan N de 5 este mes." before its field, the line "¿El video salió raro, o se te ocurre cómo mejorarlo? Contale a Mariano", Descartar and "Ponerlo en la
    tarjeta".
 5. Play it.
    → The scenes come one after the other as the bar moves, with the voice and, under it, the music (after "Verlo"
@@ -44,9 +45,10 @@ videos made here (`Topic::Animation`) when done.
    → The notice says "Haciendo el video…" and, within a minute, "No se pudo grabar la voz" in red, with "Probar de
    nuevo" and "Ver qué pasó", though no news of it reached this server. Stop the second server and press "Probar de
    nuevo": the ring again, then "Tu video está listo".
-10. Make videos until the dots say "0 de 5 este mes".
-   → The modal still asks, with "Ya hiciste los 5 videos de este mes. Si querés hacer más, hablá con Mariano…", and
-   "Hacer el video" makes one more.
+10. Make videos until the dots say "0 de 5 créditos este mes".
+   → The modal still asks, with "Cada video que pedís gasta 1 crédito." and no "Llegaste a los 5 créditos…", and
+   "Hacer el video" makes one more. A change of a video says "te quedan 0 de 5 este mes" and still has "Cambiar el
+   video".
 11. Stop the server and start it with a Piper that never answers: `PIPER_BIN=/path/to/a/script/that/sleeps bin/rails
    server`. Ask for a video and leave the modal open. In a console, make it nine minutes and fifty seconds old:
    `Topic::Animation.last.update_columns(created_at: 590.seconds.ago)`.
