@@ -2636,7 +2636,7 @@ and on a phone. What was picked where the ticket left a choice:
   [MAR-81](https://linear.app/marianoggf/issue/MAR-81)), letting older browsers in (`allow_browser` stays
   `:modern`), and making the zip of "Descargar todo" outside the request.
 
-## 98. A card's video has subtitles, on to begin with, turned off from CC, their band as dark as a slider says
+## 98. A card's video has subtitles, turned on from CC, their band as dark as a slider says
 
 > "Que los videos generados en esa sección por los usuarios tengan subtítulos." Then, of ten proposals: "1 con 6 y 7
 > (default on). Pero que el fondo de los subtitulos sea más transparente." ([MAR-77](https://linear.app/marianoggf/issue/MAR-77))
@@ -2653,8 +2653,9 @@ and on a phone. What was picked where the ticket left a choice:
   is said on its own between known silences (`Voice::BEFORE`, `Voice::AFTER`), so a sentence's pieces share the time
   it's said by how long each is (`Topic::Animation::Subtitles`). A piece is cut at a comma or a stop when it can.
   No transcription: the text is the script's, so the videos made before have subtitles too.
-- **CC in the bar turns them off and on; they're on to begin with**, and come back on with each page. They help with a
-  voice that is a computer's and can get things wrong, and with the sound off.
+- **CC in the bar turns them on and off; they're off to begin with**, and each page starts with them off: "Que el CC
+  esté off por defecto" (they were on at first, as option 7). They help with a voice that is a computer's and can get
+  things wrong, and with the sound off.
 - **Only the cards' videos.** The frequent questions' videos stay without subtitles, as decision 71 asked.
 
 ## Standing rules that came out of all this

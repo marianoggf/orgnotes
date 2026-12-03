@@ -31,10 +31,10 @@ videos made here (`Topic::Animation`) when done.
    → The scenes come one after the other as the bar moves, with the voice and, under it, the music (after "Verlo"
    too, which is where the music once stayed silent). The picture is the same size on every scene, 640 by 360 where
    there's room, and a photo of the card shows whole. The first scene says it's the summary of the card; the last
-   one only thanks for watching. Low over each scene, white on a dark band the scene shows through, a subtitle with
-   what the voice is saying, two lines at most, changing as it goes. Beside the video, level with CC, a vertical
-   slider with no words, halfway: up makes the band darker, down lighter, down to none. Press CC at the end of the
-   bar: the subtitles and the slider go, and the video keeps playing; press it again and they're back.
+   one only thanks for watching. No subtitles. Press CC at the end of the bar: low over each scene, white on a dark
+   band the scene shows through, a subtitle with what the voice is saying, two lines at most, changing as it goes,
+   and the video keeps playing. Beside the video, level with CC, a vertical slider with no words, halfway: up makes
+   the band darker, down lighter, down to none. Press CC again: the subtitles and the slider go.
 6. Write a change in "Pedir un cambio", with something the card doesn't say (a nickname, said three times), and
    press "Cambiar el video". Leave the modal open.
    → Three dots, then the new video in its place, saying the nickname three times.

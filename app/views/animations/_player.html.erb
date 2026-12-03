@@ -1,11 +1,11 @@
 <%# A card's video (decision 92): its scenes, each the partial of its technique (animations/techniques), on a stage
     played by the intro-video controller as the frequent questions' videos are, to the voice's audio; the music plays
-    apart, softly, in the browser. Over the scenes, what the voice says as subtitles, turned off and on from the bar,
+    apart, softly, in the browser. Over the scenes, what the voice says as subtitles, turned on and off from the bar,
     with a slider beside the video for how dark their band is (decision 98). `script` is what Topic::Animation::Script#kept wrote, `audio` the voice's file and `title` the
     card's title. %>
 <% pictures = ActiveStorage::Blob.where(id: script["scenes"].filter_map { |scene| scene["picture"] }).index_by(&:id) %>
 <% length = script["length"].to_f %>
-<figure class="intro-video card-video" data-controller="intro-video" data-state="idle" data-subtitles="on" aria-label="<%= t("animations.player.label", title: title) %>"
+<figure class="intro-video card-video" data-controller="intro-video" data-state="idle" data-subtitles="off" aria-label="<%= t("animations.player.label", title: title) %>"
         data-intro-video-length-value="<%= length %>" data-intro-video-audio-value="<%= rails_blob_path(audio) %>">
   <div class="intro-video-stage" data-intro-video-target="stage" data-action="click->intro-video#toggle" aria-hidden="true">
     <% script["scenes"].each do |scene| %>
@@ -33,7 +33,7 @@
       <% script["scenes"].drop(1).each do |scene| %><u style="left: <%= (scene["start"].to_f / length * 100).round(2) %>%"></u><% end %>
     </div>
     <span class="intro-video-time" data-intro-video-target="time"></span>
-    <button type="button" class="card-video-cc" data-action="intro-video#subtitle" aria-pressed="true"
+    <button type="button" class="card-video-cc" data-action="intro-video#subtitle" aria-pressed="false"
             aria-label="<%= t("animations.player.subtitles") %>"><%= t("animations.player.cc") %></button>
   </div>
   <span class="card-video-shade">
