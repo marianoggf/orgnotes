@@ -1555,6 +1555,10 @@ search, and finding something inside a company is that company's AI search (deci
   the box did: > "Subí un poco la tarjeta, aunque en algún grado la base de la montaña queden atrás de la tarjeta".
 - The mountains moved 14px in from the right, the least that keeps their slope from showing past the list's round
   top-right corner.
+- Later the app's name over the question (decision 84) made the header taller, the list moved down and a strip of sky
+  showed between the mountains and the list; the owner asked for them joined. The mountains now hang
+  from the header's foot and end on the list's top edge, whatever the header holds, and run to its right edge, at
+  every hour of the day.
 
 ## 68. The greeting keeps the sky's clock
 

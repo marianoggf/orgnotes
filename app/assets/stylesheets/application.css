@@ -53,8 +53,9 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
    mountains, which go on behind it. */
 .list-head { display: flex; flex-direction: column; gap: 20px; margin-bottom: 20px; padding-top: 14px; }
 .list-head + .panel { position: relative; z-index: 1; }
-/* 14px in from the right, so the mountains' slope ends before the list's round corner instead of showing past it. */
-.list-head .scene { right: 14px; }
+/* The mountains stand on the list: the scene hangs from the header's foot down to the list's top edge (the header's
+   20px margin), so they stay joined whatever the header holds, and they run to the list's right edge. */
+.list-head .scene { top: auto; bottom: -20px; }
 .list-head h1 { position: relative; z-index: 1; font-size: 30px; letter-spacing: -.02em; }
 /* The question is one of several, picked in the browser on each visit: hidden until picked, so the first never flashes. */
 .list-head h1[data-controller~=pick]:not(.picked) { visibility: hidden; }
