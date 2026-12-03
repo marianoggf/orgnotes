@@ -264,7 +264,7 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
 
     get faq_url
 
-    assert_select ".faq-welcome h2 + .faq-answer + figure.intro-video + .faq-answer .faq-note", 1, "what the page is over the video, where else to ask under it"
+    assert_select ".faq-welcome h2 + figure.intro-video + .faq-answer .faq-note", 1, "the video under the title, where else to ask under it"
     assert_select ".faq-welcome figure.intro-video[data-controller='intro-video'][data-state='idle']" do
       assert_select "[data-intro-video-audio-value=?]", @controller.helpers.audio_path("intro_video.mp3")
       assert_select "[data-intro-video-length-value=?]", video.length.to_s
@@ -546,7 +546,7 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     get faq_url
 
     assert_response :success
-    assert_select ".faq-welcome h2", "Acá te contamos cómo se usa todo esto"
+    assert_select ".faq-welcome h2", "Arrancá por acá"
     assert_select ".faq-welcome .intro-video", false
   ensure
     I18n.reload!
