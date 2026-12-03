@@ -200,6 +200,9 @@ es:
       move: Mover %{title} (arrastrá o usá las flechas)
     show:
       updated: Actualizada %{ago}
+      created_by: Creada por %{name}
+      edited_by: editada por %{name}
+      edited_by_alone: Editada por %{name}
       edit: Editar %{title}
       edit_button: Editar
       publish: Publicar
@@ -775,7 +778,7 @@ es:
             <p>Si ya saliste de la edición, entrá a la tarjeta y tocá el relojito
             <span class="faq-btn faq-btn-round">%{history}</span> que está antes de
             <span class="faq-btn">%{edit}Editar</span>. Es el <b>Historial</b>: las últimas 20 versiones, cada una con
-            su día y su hora. Elegí la que querías y tocá <span class="faq-btn">Volver a esta versión</span>.</p>
+            su día, su hora y quién la guardó. Elegí la que querías y tocá <span class="faq-btn">Volver a esta versión</span>.</p>
             <p class="faq-tip">%{info}¿Y si borraste la tarjeta entera? Eso no se deshace desde la app (por eso te
             pregunta antes). Pero todas las noches se hace una copia de seguridad de todo, y las copias se guardan por
             meses, así que escribile a Su Excelencia Mariano. Con humildad, la cabeza gacha y un poco de suerte con su

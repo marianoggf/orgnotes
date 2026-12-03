@@ -37,6 +37,45 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#versions-modal form[action='#{version_path(before)}'] button", "Volver a esta versión"
   end
 
+  test "under the title, who created the card and who edited it last, by first name, the editor left out when it's the creator" do
+    card = topics(:people)
+    card.update!(creator: users(:mariano))
+    card.keep_version(user: users(:ana))
+
+    get topic_url(card)
+    assert_select ".show-head-main .show-updated + p.show-authors", "Creada por Mariano · editada por Ana"
+
+    card.keep_version(user: users(:mariano))
+    get topic_url(card)
+    assert_select "p.show-authors", "Creada por Mariano"
+
+    card.update!(creator: nil)
+    get topic_url(card)
+    assert_select "p.show-authors", "Editada por Mariano"
+  end
+
+  test "a card from before, with no creator nor editor, says nothing of them" do
+    get topic_url(topics(:people))
+
+    assert_select "p.show-authors", 0
+  end
+
+  test "each version in the history has who saved it after its time, and one from before has nobody" do
+    card = topics(:people)
+    Current.set(user: users(:ana)) do
+      draft = card.edit_draft
+      draft.update!(title: "Con quién")
+      draft.publish
+    end
+
+    get topic_url(card)
+
+    assert_select "#versions-modal .version-row", 2 do |rows|
+      assert_select rows.first, ".version-when + .version-by", "Ana"
+      assert_select rows.last, ".version-by", 0
+    end
+  end
+
   test "a card with no versions has no history" do
     get topic_url(topics(:people))
 

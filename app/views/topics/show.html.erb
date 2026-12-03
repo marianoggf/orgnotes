@@ -35,6 +35,9 @@
           <span class="kind-pill kind-tag" style="--kind: <%= @topic.kind.color %>" tabindex="0"><%= @topic.kind.name %><%= kind_tip(@topic.kind) %></span>
         </div>
         <p class="updated show-updated"><%= t(".updated", ago: ago(@topic.updated_at)) %><% unless @topic.published? %> · <span class="unpublished"><%= t("topics.unpublished") %></span><% end %></p>
+        <% if (authors = authors_line(@topic)) %>
+          <p class="updated show-authors"><%= authors %></p>
+        <% end %>
       </div>
     </div>
     <% @topic.blocks.each do |block| %>

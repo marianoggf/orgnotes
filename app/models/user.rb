@@ -23,6 +23,11 @@ class User < ApplicationRecord
   validates :pin, format: { with: /\A\d{4}\z/ }, confirmation: true, allow_nil: true
   validates :pin, exclusion: { in: EASY_PINS }, allow_nil: true
 
+  # What the app calls them where a name goes beside something they did: the first word of Google's name.
+  def first_name
+    name.split.first
+  end
+
   def self.allowed?(email)
     Rails.configuration.x.allowed_emails.include?(email.to_s.strip.downcase)
   end

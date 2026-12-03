@@ -1,5 +1,6 @@
 <%# The card's history, from the clock in its top row: its versions, newest first, each with when it was saved, and
-    the one picked shown as it was, the one before the card's own at first. "Volver a esta versión" opens the form
+    the one picked shown as it was, the one before the card's own at first. Who saved each one follows its time, when
+    it's known (decision 79). "Volver a esta versión" opens the form
     there, where undo and redo go on from it. %>
 <% versions = topic.versions.reverse %>
 <% current = topic.versions.active.last %>
@@ -13,6 +14,7 @@
             <button type="button" class="version-row" aria-pressed="<%= version == picked %>"
               data-versions-target="row" data-action="versions#pick" data-versions-index-param="<%= index %>">
               <span class="version-when"><%= saved_when(version.created_at) %></span>
+              <% if version.user %><span class="version-by"><%= version.user.first_name %></span><% end %>
               <span class="version-title"><%= version.title.presence || t("untitled") %></span>
               <% if version == current %><span class="version-now"><%= t("topics.versions.current") %></span><% end %>
             </button>
