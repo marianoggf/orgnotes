@@ -124,13 +124,25 @@ es:
       read_organization: Leer una empresa
       search_cards: Buscar tarjetas
       read_card: Leer una tarjeta
+      show_cards: Mostrar tarjetas
       create_card: Crear una tarjeta
       edit_card: Editar una tarjeta
+      open_card: Abrir una tarjeta
+      publish_card: Publicar una tarjeta
+    card_view:
+      title: La tarjeta
+      published: Publicada, ya la ven todos
+      publish: Publicar
+      open: Abrir en la app
+      waiting: Esperando la tarjeta…
+      failed: No se pudo. Probá de nuevo.
+      back: "← Volver"
+      new_card: Hacé una tarjeta nueva con esto.
 
   oauth:
     authorizations:
       new:
-        title: Conectar Claude con orgnotes
+        title: Conectar Claude con Affari Ferrari
         as: Entraste como %{email}
         can:
           - Ver las empresas y sus tarjetas, también las tuyas sin publicar
@@ -403,6 +415,104 @@ es:
           pie de la página.</p>
       # The introductory video (IntroVideo, decision 71). "says" is what the voice reads. After changing
       # one, record the voice again: bin/rails intro_video:record
+      # What Claude's screens say in the question about Claude's two videos (faqs/claude_video): Claude as it looks
+      # in Spanish, and the made-up chat. Not in the question, so the assistant doesn't read it as the answer.
+      claude_video:
+        sidebar:
+          new_chat: Nuevo chat
+          search: Buscar
+          customize: Personalizar
+          chats: Chats
+          projects: Proyectos
+          recents: Recientes
+          recent:
+            - Receta de empanadas salteñas
+            - Qué ver en Mendoza en 3 días
+            - Regalo para el cumple de la abuela
+          user: Vos
+          plan: Plan Pro
+        plugins:
+          title: Plugins
+          search: Buscar
+          tabs: [ Todos, Conectores, Habilidades ]
+          add: Agregar
+          menu:
+            - Subir plugin
+            - Agregar conector personalizado
+            - Crear un plugin
+            - Crear con Claude
+            - Agregar marketplace
+          yours: Tus plugins
+          rows:
+            - [ Canva, Conector · De Canva ]
+            - [ Gmail, Conector · De Google ]
+            - [ Google Calendar, Conector · De Google ]
+            - [ Google Drive, Conector · De Google ]
+        marketplace:
+          title: Agregar marketplace
+          warning: Agregá solo marketplaces en los que confiás, porque Anthropic no controla sus plugins y sus dueños los pueden cambiar.
+          url_label: URL
+          url: marianoggf/affari-ferrari
+          hint: Un repositorio de GitHub o la dirección de un repositorio Git.
+          sync: Sincronizar automáticamente
+          sync_hint: Mantiene los plugins al día cuando cambia el repositorio.
+          cancel: Cancelar
+          submit: Sincronizar
+          back: Descubrir
+          plugin: Affari Ferrari
+          plugin_about: Anotá en Affari Ferrari hablándole a Claude, con la tarjeta en la charla.
+          plugin_from: affari-ferrari
+        connect:
+          back: Plugins
+          new: Nuevo
+          from: De affari-ferrari
+          finish: Terminar configuración
+          tabs: [ Resumen, Archivos ]
+          about: Anotá en Affari Ferrari hablándole a Claude. La tarjeta aparece en la charla como en la app, la cambiás ahí y la publicás.
+          connectors: Conectores
+          skills: Habilidades
+          title: Agregar conector personalizado
+          intro: Conectá Claude a tus datos y herramientas.
+          name_label: Nombre
+          name: affari-ferrari
+          url_label: URL del servidor MCP
+          connects: "Se conecta a %{host}"
+          warning: Usá solo conectores de desarrolladores en los que confiás. Anthropic no controla qué herramientas ofrecen.
+          cancel: Cancelar
+          continue: Continuar
+        google:
+          title: Elegí una cuenta
+          for: para continuar a Affari Ferrari
+          name: Vos
+          email: vos@gmail.com
+          other: Usar otra cuenta
+        ready:
+          connected: Conectado
+          greeting: Buenas tardes
+        chat:
+          greeting: Buenas tardes
+          asks: En Affari Ferrari, anotá que el seguro del galpón vence el 15 de marzo
+          placeholder: ¿En qué te puedo ayudar hoy?
+          model: Opus 5.5
+          used: Usó Affari Ferrari
+          card:
+            kind: Trámites
+            title: Seguro del galpón
+            events:
+              - { when: 15 mar, what: Vence el seguro }
+            text: Póliza con La Segunda.
+            more: " Cubre incendio y robo."
+          created: Tarjeta %{title} sin publicar creada en %{organization}
+          change: ¿Querés que cambie algo? También podés cambiarla ahí arriba.
+          related:
+            asks: En Affari Ferrari, quiero agregar algo sobre el galpón
+            cards:
+              - { title: Seguro del galpón, kind: Trámites, when: hoy, reason: Ya tiene el seguro y cuándo vence }
+              - { title: El galpón, kind: Propiedades, when: 12/10, reason: Tiene los datos del galpón }
+            answer: ¿Lo sumo a una de estas o hago una tarjeta nueva? También podés abrir una ahí arriba y cambiarla vos. Y contame qué querés agregar.
+          question:
+            asks: ¿Cuándo vence el seguro del galpón?
+            answer: El 15 de marzo. Está en la tarjeta Seguro del galpón, con la póliza de La Segunda, que cubre incendio y robo.
       video:
         label: Video de bienvenida
         play: Reproducir
@@ -852,24 +962,56 @@ es:
             cambia.</p>
             <p class="faq-note">Y por las dudas, todas las noches se hace una copia de seguridad de todo.</p>
         claude:
-          question: ¿Puedo anotar algo desde Claude, sin abrir la app?
-          label: Anotar desde Claude
+          question: ¿Puedo usar la app desde Claude?
+          label: Usar desde Claude
+          question_html: ¿Puedo usar la app desde %{claude} Claude?
+          label_html: Usar desde Claude %{claude}
           answer_html: >-
-            <p class="faq-lead">¡Sí! Conectás orgnotes a tu Claude una sola vez y después le pedís, en cualquier charla,
-            que anote algo en una empresa.</p>
-            <ol class="faq-steps">
-            <li>Agregás el conector orgnotes en tu Claude (Mariano te pasa la dirección).</li>
-            <li>Claude te pide conectar: se abre el navegador, entrás con tu Gmail de siempre y tocás
-            <span class="faq-btn">Permitir</span>.</li>
-            <li>Listo: le decís, por ejemplo, “anotá que la habilitación del local vence el 15 de marzo”.</li>
-            </ol>
-          more_html: >-
-            <p>Claude mira primero las tarjetas que ya hay, te pregunta si algo no está claro, arma la tarjeta o cambia
-            una que exista, y te pasa el link. Al final te hace un par de preguntas por si querés ajustar algo, y si le
-            decís que sí, te sugiere mejoras revisando las otras tarjetas de la empresa.</p>
-            <p class="faq-tip">%{info}Lo que Claude crea queda como <b>Borrador</b>: solo lo ves vos hasta que entrás a la
-            tarjeta y tocás <span class="faq-btn">Publicar</span>. Y cada cambio que hace queda en el
-            <span class="faq-btn faq-btn-round">%{history}</span> Historial, así que se deshace como cualquier otro.</p>
+            <p class="faq-lead">¡Sí! Si usás Claude, lo conectás con Affari Ferrari una sola vez, y después le pedís
+            todo charlando: que anote algo, que cambie una tarjeta o que te cuente qué dicen.</p>
+          install:
+            title: Cómo instalarlo
+            copy:
+              about: La dirección del marketplace, la que se escribe en el %{time} del video
+              action: Copiar
+              done: Copiada
+            scenes:
+              claude_hello:
+                title: Affari Ferrari en Claude
+                says: "¿Te da paja abrir la app cada vez que querés anotar algo? Tranqui: si usás Claude, lo conectás con Affari Ferrari una sola vez, y después le pedís todo charlando. Te muestro cómo se instala, que es un minuto."
+              claude_plugins:
+                title: Los plugins de Claude
+                says: Entrá a Claude y tocá Personalizar, a la izquierda. Ahí están tus plugins. Arriba a la derecha, tocá Agregar, y elegí Agregar marketplace.
+              claude_marketplace:
+                title: El marketplace de la familia
+                says: En la dirección, escribí la que ves acá, y tocá Sincronizar. Y ahí aparece Affari Ferrari.
+              claude_connect:
+                title: Instalarlo
+                says: "Entrá en Affari Ferrari y tocá Terminar configuración. Claude te muestra a dónde se va a conectar: tocá Continuar."
+              claude_sign_in:
+                title: Entrar con tu cuenta
+                says: "Se abre la app, como siempre: entrás con tu cuenta de Google, y tocás Permitir, para que Claude pueda ver tus tarjetas y escribir en ellas."
+              claude_ready:
+                title: ¡Listo!
+                says: Y listo, Affari Ferrari ya está en tu Claude. Esto se hace una sola vez. ¿Y cómo se usa? Mirá el otro video, que ahí te cuento.
+          use:
+            title: Cómo usarlo
+            scenes:
+              claude_ask:
+                title: Pedíselo charlando
+                says: "En cualquier charla con Claude, le pedís lo que quieras de Affari Ferrari, con tus palabras. Por ejemplo: en Affari Ferrari, anotá que el seguro del galpón vence el 15 de marzo."
+              claude_card:
+                title: La tarjeta, en la charla
+                says: Claude se fija qué tarjetas hay, arma la tarjeta y te la muestra ahí mismo, igualita que en la app. Si querés cambiar algo, lo cambiás ahí, y se guarda sola.
+              claude_publish:
+                title: Publicar
+                says: Hasta que tocás Publicar, es un borrador y solo la ves vos. Cuando está como querés, la publicás, y ahí la ven todos.
+              claude_related:
+                title: Si ya hay tarjetas
+                says: "Y si ya hay tarjetas sobre lo mismo, Claude no se manda solo: te las muestra, cada una con por qué, y vos elegís si sumarlo a una, abrirla y cambiarla vos, o hacer una nueva."
+              claude_question:
+                title: Preguntale lo que quieras
+                says: También le podés preguntar cosas de las empresas, como cuándo vence el seguro del galpón, y te contesta con lo que dicen las tarjetas. Así de fácil. Dale, probalo.
         privacy:
           question: ¿Quién puede ver todo esto? ¿Es seguro?
           label: Privacidad y seguridad

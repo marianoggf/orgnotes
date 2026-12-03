@@ -1,0 +1,3 @@
+<%# Words written one after the other, as someone types them: words is [ [ the word, the second of the scene it shows
+    at ] ], one after the other. %>
+<% words.each do |word, at| %><span class="intro-video-move intro-video-word" style="--at: <%= at %>s"><%= word %> </span><% end %>

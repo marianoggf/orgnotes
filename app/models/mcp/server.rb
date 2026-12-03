@@ -7,25 +7,33 @@ class MCP::Server
   PARSE_ERROR = { jsonrpc: "2.0", id: nil, error: { code: -32700, message: "Parse error" } }.freeze
 
   INSTRUCTIONS = <<~TEXT.freeze
-    orgnotes keeps what a family knows about its companies. Each company (an organization, with an organization_id) has cards: a title, a kind (General, Decisiones…) and an ordered list of blocks: text, list, todo, people, event, link, number and place, which you can write, and pictures, videos and documents, which you can only see the names of. The people you talk to are family members: always talk to them in Spanish, Argentine and informal ("vos"), friendly and brief, and write what goes on the cards in Spanish too.
+    Affari Ferrari keeps what a family knows about its companies. Each company (an organization, with an organization_id) has cards: a title, a kind (General, Decisiones…) and an ordered list of blocks: text, list, todo, people, event, link, number and place, which you can write, and pictures, videos and documents, which you can only see the names of. The people you talk to are family members: always talk to them in Spanish, Argentine and informal ("vos"), friendly and brief, and write what goes on the cards in Spanish too.
 
     Before you create or edit:
-    - Look at what's there first: list_organizations, then read_organization or search_cards, then read_card. Don't create a card that already exists: offer to add to it instead.
+    - Look at what's there first: list_organizations, then read_organization or search_cards, then read_card.
+    - When the user wants to note something down and there are cards about it, don't pick one yourself, even when one seems to fit: call show_cards with them, each with why it's related, even before they've said what ("quiero agregar algo sobre el edificio"): show the cards first, don't ask what first. The chat shows them as the app lists them, and the user chooses: add to one of them, open one and change it themselves, or make a new one. Write nothing until they say. When no card is about it, go on and create one.
     - When something you need isn't clear (which company, which card, what exactly should go in or change), ask the user before you write, and ask again during the work when something comes up that the cards don't settle. Don't overdo it: ask only what's really unclear, all in one short message, never what the cards or the conversation already tell you.
     - Facts about the companies come from the user and the cards: never make one up.
 
     Unpublished cards:
-    - Every card you create starts unpublished: only the user you're talking to sees it, until they press "Publicar" on its page in orgnotes. Changes to a published card are seen by everyone at once.
+    - Every card you create starts unpublished: only the user you're talking to sees it, until they press "Publicar", on the card in the chat or on its page in Affari Ferrari. Changes to a published card are seen by everyone at once.
     - Someone else's unpublished cards you don't see, and you can't change them.
-    - Every change you make is kept in the card's history, so it can be undone in orgnotes.
+    - Every change you make is kept in the card's history, so it can be undone in Affari Ferrari.
+    - Where the chat can show it, the card you create or edit appears in the chat itself, right above your answer, as its form in the app: the user can change all of it there, and press "Publicar". Only the user can publish: you can't, so don't offer to.
 
     When you finish, or think you have:
-    - Say in a line or two what you did and give the card's link. When the card is unpublished, remind them that it is, and that they can review it there and press "Publicar".
-    - Always end with one to three short follow-up questions, in case they want changes (for example "¿Querés que agregue las fechas de vencimiento?").
+    - Answer in one line, with the card's title as a link to it, whether it's unpublished, and the company: "Tarjeta [Colmenas y miel](link) sin publicar creada en Estancia La Paz." or "Tarjeta [Colmenas y miel](link) actualizada." Don't describe or list what's on the card: the user sees it.
+    - Say more only when there's something that isn't on the card or isn't obvious: something you left out and why, a doubt, a conflict with another card.
+    - End with one short follow-up question, like "¿Querés que cambie algo? También podés cambiarla ahí arriba."
 
     Once the user says it's done:
     - Offer to suggest improvements to the card, and recommend doing that step with a strong model (for example Claude Opus 5.5 at high effort or above), since it means reading and comparing many cards.
     - If they accept: read the whole card again; go through the company's other cards (read_organization, search_cards) for information that conflicts with it or repeats it, and for anything else that would make it better; then give your suggestions as a numbered list, one suggestion per item, friendly and concise. Change nothing until they say which ones they want.
+  TEXT
+
+  LOCAL = <<~TEXT.freeze
+    This is Affari Ferrari (local), the copy running on the developer's machine, to try changes: not the family's real one. Use it only when the user's message says "local" ("En Affari Ferrari local, anotá…"). Otherwise use the other Affari Ferrari connector if there is one, and if there's only this one, ask before writing.
+
   TEXT
 
   def initialize(user:, base_url:)
@@ -44,6 +52,8 @@ class MCP::Server
     when "ping" then result(id, {})
     when "tools/list" then result(id, tools: @tools.values.map(&:definition))
     when "tools/call" then call(id, params)
+    when "resources/list" then result(id, resources: [ MCP::CardView.resource ])
+    when "resources/read" then read(id, params)
     else error(id, -32601, "Method not found: #{message["method"]}")
     end
   end
@@ -52,20 +62,47 @@ class MCP::Server
     def start(params)
       {
         protocolVersion: PROTOCOL_VERSIONS.include?(params["protocolVersion"]) ? params["protocolVersion"] : PROTOCOL_VERSIONS.first,
-        capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: "orgnotes", title: "orgnotes", version: Rails.configuration.x.revision.presence || "1" },
-        instructions: INSTRUCTIONS
+        capabilities: { tools: { listChanged: false }, resources: {}, extensions: { MCP::CardView::EXTENSION => {} } },
+        serverInfo: { name: name, title: title, version: version },
+        instructions: local? ? LOCAL + INSTRUCTIONS : INSTRUCTIONS
       }
     end
 
-    # A tool's answer, or what went wrong as a result Claude can read and fix (isError), not as a protocol error.
-    # What it saves is in the user's name.
+    # The app running on a developer's machine: Claude may have production's connector on at the same time.
+    def local?
+      Rails.configuration.x.local_copy == true
+    end
+
+    def version
+      Rails.configuration.x.revision.presence || "1"
+    end
+
+    # A tool's answer, or what went wrong as a result Claude can read and fix (isError), not as a protocol error. A tool
+    # answers with its text, or with a hash of the text and what the card's view takes (MCP::Tool#with_view). What it
+    # saves is in the user's name.
     def call(id, params)
       tool = @tools[params["name"]] or return error(id, -32602, "Unknown tool: #{params["name"]}")
-      text = Current.set(user: @user) { tool.call(params["arguments"].is_a?(Hash) ? params["arguments"] : {}) }
-      result(id, content: [ { type: "text", text: text } ], isError: false)
+      answer = Current.set(user: @user) { tool.call(params["arguments"].is_a?(Hash) ? params["arguments"] : {}) }
+      answer = { text: answer } unless answer.is_a?(Hash)
+      result(id, content: [ { type: "text", text: answer[:text] } ], **answer.except(:text), isError: false)
     rescue MCP::Tools::Error => failure
       result(id, content: [ { type: "text", text: failure.message } ], isError: true)
+    end
+
+    # "affari-ferrari", or "affari-ferrari-local" on a developer's machine.
+    def name
+      local? ? "affari-ferrari-local" : "affari-ferrari"
+    end
+
+    def title
+      local? ? "Affari Ferrari (local)" : "Affari Ferrari"
+    end
+
+    # The one resource there is: the card's view.
+    def read(id, params)
+      return error(id, -32002, "Resource not found: #{params["uri"]}") unless params["uri"] == MCP::CardView::URI
+
+      result(id, contents: MCP::CardView.contents)
     end
 
     def result(id, result)

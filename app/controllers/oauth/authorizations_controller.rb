@@ -1,4 +1,4 @@
-# The consent page Claude opens in the browser, "Conectar Claude con orgnotes", behind the app's own sign-in: without a
+# The consent page Claude opens in the browser, "Conectar Claude con Affari Ferrari", behind the app's own sign-in: without a
 # session it goes through Google's (or the developer one, locally) and comes back here. New shows the page, create is
 # Permitir (back to the client with a code) and destroy is Cancelar (back with a no).
 class OAuth::AuthorizationsController < ApplicationController

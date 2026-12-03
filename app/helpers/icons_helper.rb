@@ -48,12 +48,19 @@ module IconsHelper
     thumbs_up: '<path d="M7 10v11"/><path d="M15 5.9 14 10h5.8a2 2 0 0 1 1.9 2.6l-2.3 8a2 2 0 0 1-1.9 1.4H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.8a2 2 0 0 0 1.8-1.1L12 2a3.1 3.1 0 0 1 3 3.9Z"/>',
     thumbs_down: '<path d="M17 14V2"/><path d="M9 18.1 10 14H4.2a2 2 0 0 1-1.9-2.6l2.3-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.8a2 2 0 0 0-1.8 1.1L12 22a3.1 3.1 0 0 1-3-3.9Z"/>',
     logout: '<path d="M14 4.5h3.5a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H14"/><path d="M10 8 6 12l4 4M6 12h9.5"/>',
+    copy: '<rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/>',
     download: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 15.5v2a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2"/>'
   }.freeze
 
   # The pencil and the close cross are drawn a little heavier.
   EDIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg>'
   CLOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>'
+  # Claude's mark, drawn here: its rays of uneven length in its own orange, wherever the app says where Claude is
+  # (the question about it, and Claude's screens in its videos, decision 83).
+  CLAUDE = '<svg class="claude-mark" viewBox="0 0 24 24" fill="none" stroke="#d97757" stroke-width="2.3" stroke-linecap="round" aria-hidden="true">' \
+    '<path d="M13.2 12.1L22.2 12.9"/><path d="M12.9 12.8L18.2 17.6"/><path d="M12.5 13.1L16.1 20.7"/><path d="M11.8 13.2L10.4 19.6"/>' \
+    '<path d="M11.3 13.0L6.0 20.5"/><path d="M10.9 12.4L3.6 14.7"/><path d="M10.8 11.9L2.6 11.2"/><path d="M11.1 11.2L6.1 6.6"/>' \
+    '<path d="M11.5 10.9L7.8 2.9"/><path d="M12.2 10.8L13.8 3.6"/><path d="M12.7 11.0L17.6 4.0"/><path d="M13.1 11.6L19.8 9.5"/></svg>'
 
   def icon(name)
     tag.svg(ICONS.fetch(name.to_sym).html_safe, class: "t-ico", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",
@@ -66,5 +73,9 @@ module IconsHelper
 
   def close_icon
     CLOSE.html_safe
+  end
+
+  def claude_mark
+    CLAUDE.html_safe
   end
 end

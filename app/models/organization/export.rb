@@ -23,7 +23,7 @@ class Organization::Export
   end
 
   def filename
-    "orgnotes-#{Date.current.iso8601}.csv"
+    "affari-ferrari-#{Date.current.iso8601}.csv"
   end
 
   def to_csv

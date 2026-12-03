@@ -24,26 +24,7 @@
   <% if flash[:published] %>
     <p class="toast" role="status"><%= icon(:check) %><%= t(".published") %></p>
   <% end %>
-  <section class="card section <%= "card-new" if flash[:fresh] == @topic.id %>">
-    <%# Its kind, as in the list: its icon in its colour on the left, and its name in a pill after the title, which
-        says on hover what goes in it (decision 72). %>
-    <div class="show-head">
-      <span class="entry-tile" style="--kind: <%= @topic.kind.color %>"><%= icon(@topic.kind.icon) %></span>
-      <div class="show-head-main">
-        <div class="show-title">
-          <h2><%= title %></h2>
-          <span class="kind-pill kind-tag" style="--kind: <%= @topic.kind.color %>" tabindex="0"><%= @topic.kind.name %><%= kind_tip(@topic.kind) %></span>
-        </div>
-        <p class="updated show-updated"><%= t(".updated", ago: ago(@topic.updated_at)) %><% unless @topic.published? %> · <span class="unpublished"><%= t("topics.unpublished") %></span><% end %></p>
-        <% if (authors = authors_line(@topic)) %>
-          <p class="updated show-authors"><%= authors %></p>
-        <% end %>
-      </div>
-    </div>
-    <% @topic.blocks.each do |block| %>
-      <div class="card-part"><%= render "blocks/#{block.type_key}", block: block %></div>
-    <% end %>
-  </section>
+  <%= render "card", topic: @topic, fresh: flash[:fresh] == @topic.id %>
 
   <% if @proposal || @topic.blocks.any? %>
     <%# Under the card, a note offers the assistant's proposal (decision 63); while one waits, it leads back to it. %>

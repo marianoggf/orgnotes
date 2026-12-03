@@ -80,12 +80,31 @@ class MCP::Tool
       }
     end
 
-    # What to tell the user about where a card stands, after creating or changing it.
+    # A card's answer that its view shows (MCP::CardView): the text Claude reads, and in structuredContent, which hosts
+    # give the view and keep from Claude, the card, its form's HTML as the app draws it and, when the user may publish
+    # it, the key that lets the view do it (PublishCard).
+    def with_view(text, topic)
+      key = topic.signed_id(purpose: :publish) if !topic.published? && topic.creator_id == @user.id
+      html = ApplicationController.render(partial: "mcp/builder", locals: {
+        topic: topic, publish: key.present?, card_url: card_url(topic),
+        organization_url: @base_url + Rails.application.routes.url_helpers.organization_path(topic.organization)
+      })
+      { text: text, structuredContent: card_json(topic).merge(html: html, publish_key: key).compact }
+    end
+
+    # The user's whole answer once a card is written, word for word (decision 82): the card shows right above it. In
+    # the tool's own answer, which Claude follows more closely than the connector's instructions, read once at the start.
+    def reply(topic, done)
+      line = "Tarjeta [#{topic.title}](#{card_url(topic)})#{" sin publicar" unless topic.published?} #{done}"
+      "Your whole answer to the user, word for word:\n\n#{line.end_with?(".") ? line : "#{line}."}\n\n" \
+        "¿Querés que cambie algo? También podés cambiarla ahí arriba.\n\n" \
+        "Don't add \"Listo\" or anything like it, don't say again that it's unpublished or remind them to press " \
+        "\"Publicar\" (the button is on the card, right above your answer), and don't describe what's on the card. " \
+        "Before the question, add one short sentence only for what isn't on the card or isn't obvious, like a date you worked out."
+    end
+
+    # Where a card stands, after creating or changing it.
     def standing(topic)
-      if topic.published?
-        "It's published: everyone sees it. Its link: #{card_url(topic)}"
-      else
-        "It's unpublished: only #{@user.name} sees it, until they press \"Publicar\" on its page. Its link: #{card_url(topic)}"
-      end
+      topic.published? ? "It's published: everyone sees it." : "It's unpublished: only #{@user.name} sees it."
     end
 end

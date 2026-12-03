@@ -5,7 +5,7 @@ class MCP::Tools::CreateCard < MCP::Tool
     {
       name: name, title: I18n.t("mcp.tools.#{name}"),
       description: "Create a card in one of the companies: a title, a kind and its blocks, in order, all in Spanish. It's created " \
-        "unpublished: only the user sees it until they press \"Publicar\" on its page in orgnotes. Before calling it, make sure " \
+        "unpublished: only the user sees it until they press \"Publicar\" on its page in Affari Ferrari. Before calling it, make sure " \
         "of the company and of what goes in (ask when it isn't clear), and that the card isn't already there (search_cards, " \
         "read_organization). Returns the card with its link: give the link to the user and remind them it's unpublished.",
       inputSchema: {
@@ -17,7 +17,8 @@ class MCP::Tools::CreateCard < MCP::Tool
           blocks: { type: "array", items: block_schema, description: "The card's blocks, in order. One good block is better than several small ones." }
         }
       },
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false }
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+      _meta: MCP::CardView.tool_meta
     }
   end
 
@@ -33,6 +34,6 @@ class MCP::Tools::CreateCard < MCP::Tool
         created.keep_version
       end
     end
-    "Created \"#{topic.title}\" in #{organization.name}. #{standing(topic)}\n#{card_json(topic).to_json}"
+    with_view("Created \"#{topic.title}\" in #{organization.name}. #{standing(topic)}\n#{reply(topic, "creada en #{organization.name}")}\n#{card_json(topic).to_json}", topic)
   end
 end

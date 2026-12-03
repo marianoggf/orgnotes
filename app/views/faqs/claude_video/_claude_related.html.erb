@@ -1,0 +1,36 @@
+<%# When there are cards about it: a new chat, a request typed and sent while the voice starts, and the related cards
+    shown as the company's list in the app (mcp/_cards, decision 82), each with why where a line of the card goes,
+    as the voice says Claude shows them. The pointer goes over them as the voice says why, Claude's question shows as
+    the voice says the user chooses, and the pointer ends on "+ Agregar tarjeta" as it says a new one. %>
+<% words = t("faqs.show.claude_video.chat") %>
+<% related = words[:related] %>
+<% asked = related[:asks].split %>
+<% typed = asked.each_with_index.map { |word, index| [ word, (0.3 + index * 0.16).round(3) ] } %>
+<% sent = (typed.last.last + 0.5).round(3) %>
+<% shows, why = scene.at("muestra"), scene.at("por") %>
+<%= render layout: "faqs/claude_video/window" do %>
+  <div class="claude-screen claude-home claude-out" style="--till: <%= sent %>s">
+    <p class="claude-greeting"><%= claude_mark %><%= words[:greeting] %></p>
+    <%= render "faqs/claude_video/composer", typed: typed, sent: sent %>
+  </div>
+  <%= render layout: "faqs/claude_video/chat", locals: { class: "claude-in", style: "--at: #{sent}s" } do %>
+    <p class="claude-msg-user"><%= related[:asks] %></p>
+    <p class="claude-used intro-video-move intro-video-rise" style="--at: <%= (sent + 0.6).round(3) %>s"><%= claude_mark %><%= words[:used] %></p>
+    <div class="claude-app claude-grow" style="--at: <%= shows %>s">
+      <div class="page-top">
+        <span class="back">← <%= @organizations.first&.name %></span>
+        <span class="add-card intro-video-move intro-video-hover" style="--at: <%= scene.at("nueva") %>s" data-cursor="<%= scene.at("nueva") %>~"><%= t("organizations.show.add_topic") %></span>
+      </div>
+      <ol class="entry-list">
+        <% related[:cards].each_with_index do |card, index| %>
+          <% color, icon_name = demo_kind(card[:kind]) %>
+          <% hover = (why + index * 1.1).round(3) %>
+          <%= render "faqs/demo_entry", card: card, color: color, icon_name: icon_name, peek: card[:reason],
+                move: { class: "intro-video-hover", at: hover }, cursor: "#{hover}~" %>
+        <% end %>
+      </ol>
+      <p class="site-foot"><%= t("feedbacks.footer.question") %> <span class="site-foot-link"><%= t("feedbacks.footer.link") %></span></p>
+    </div>
+    <p class="claude-msg claude-grow" style="--at: <%= scene.at("elegís") %>s"><%= related[:answer] %></p>
+  <% end %>
+<% end %>

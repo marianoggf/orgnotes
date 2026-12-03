@@ -1,0 +1,15 @@
+<%# Asking: a new chat in Claude, which the video stands on before it is played. What's asked is typed in its box
+    as the voice says it, and sent; it shows in the chat, and Claude starts using Affari Ferrari. %>
+<% words = t("faqs.show.claude_video.chat") %>
+<% typed = words[:asks].split.zip(scene.said("en#2", "marzo").map(&:last)) %>
+<% sent = scene.at("marzo$+0.5") %>
+<%= render layout: "faqs/claude_video/window" do %>
+  <div class="claude-screen claude-home claude-out" style="--till: <%= sent %>s">
+    <p class="claude-greeting"><%= claude_mark %><%= words[:greeting] %></p>
+    <%= render "faqs/claude_video/composer", typed: typed, sent: sent %>
+  </div>
+  <%= render layout: "faqs/claude_video/chat", locals: { class: "claude-in", style: "--at: #{sent}s" } do %>
+    <p class="claude-msg-user"><%= words[:asks] %></p>
+    <p class="claude-used intro-video-move intro-video-rise" style="--at: <%= (sent + 0.7).round(3) %>s"><%= claude_mark %><%= words[:used] %><span class="claude-thinking"><i></i><i></i><i></i></span></p>
+  <% end %>
+<% end %>

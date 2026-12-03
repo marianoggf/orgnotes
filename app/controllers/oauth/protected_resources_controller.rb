@@ -4,7 +4,7 @@ class OAuth::ProtectedResourcesController < ActionController::API
   def show
     render json: {
       resource: mcp_url, authorization_servers: [ request.base_url ], scopes_supported: [ OAuth::SCOPE ],
-      bearer_methods_supported: %w[ header ], resource_name: "orgnotes"
+      bearer_methods_supported: %w[ header ], resource_name: "Affari Ferrari"
     }
   end
 end
