@@ -25,15 +25,21 @@ class Topics::AnimationsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".animation-body .animation-cost", "Cada video que pedís gasta 1 crédito."
   end
 
-  test "before asking, the modal says what the video is and what comes next, and that it's a beta, with its limits, right over the field" do
+  test "before asking, the modal says what the video is and what comes next, and that it's a beta, with what to keep in mind folded under it, right over the field" do
     get topic_url(topics(:papers))
 
     assert_select ".animation-body .animation-what", "Claude resume esta tarjeta en un video corto, con una voz que lo cuenta y música." do
       assert_select "svg.claude-mark"
     end
     assert_select ".animation-body .animation-about p", "Lo ves antes de ponerlo en la tarjeta. Una vez ahí, al editarla lo movés adonde quieras."
-    assert_select ".animation-body .animation-about > :last-child",
-      "Beta Es una beta y los resultados son limitados: dura menos de un minuto, la voz es de computadora y puede equivocarse."
+    assert_select ".animation-body .animation-about > details.animation-beta:last-child:not([open])" do
+      assert_select "summary", "Beta Qué tener en cuenta"
+      assert_select "li", 5
+      assert_select "li:first-child",
+        "La voz es gratuita y suena a computadora. Si el video te sirve, contáselo a Mariano: se puede pasar a una voz " \
+        "más natural, paga, como la de los videos de las preguntas frecuentes."
+      assert_select "li", "La música no se elige, y todavía no tiene subtítulos."
+    end
     assert_select ".animation-body .animation-about + form#animation-ask"
     assert_select ".animation-body", text: /Es una prueba/, count: 0
   end

@@ -57,7 +57,15 @@
       <div class="animation-about">
         <p class="animation-what"><%= t("topics.animations.what_html", claude: claude_mark) %></p>
         <p><%= t("topics.animations.then") %></p>
-        <p class="animation-beta"><span class="beta-badge"><%= t("topics.animations.beta") %></span> <%= t("topics.animations.beta_note") %></p>
+        <%# What to keep in mind, folded under the Beta tag (MAR-82): the free voice, and what the beta can't do yet. %>
+        <details class="animation-beta">
+          <summary><span class="beta-badge"><%= t("topics.animations.beta") %></span> <span class="site-foot-link"><%= t("topics.animations.beta_note") %></span></summary>
+          <ul>
+            <% t("topics.animations.beta_points").each do |point| %>
+              <li><%= point %></li>
+            <% end %>
+          </ul>
+        </details>
       </div>
       <% if can_ask %>
         <%= form_with url: topic_animations_path(topic), id: "animation-ask" do |form| %>

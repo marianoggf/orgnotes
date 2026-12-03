@@ -1,4 +1,4 @@
-# The subtitles of a card's video (decision 99): what the voice says, in pieces of up to two lines, each on screen
+# The subtitles of a card's video (decision 100): what the voice says, in pieces of up to two lines, each on screen
 # while it's said. Piper doesn't say when each word is said, but the voice says each scene's sentence on its own,
 # between a moment of silence before and a longer one after (Voice::BEFORE, Voice::AFTER), so a sentence's pieces share
 # that time by how long each is. The first shows from the scene's start and the last until its end, so a subtitle is

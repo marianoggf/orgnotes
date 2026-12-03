@@ -12,8 +12,8 @@ videos made here (`Topic::Animation`) when done.
 1. Open a saved card, ⋮ → "Hacer un video".
    → A modal, "Un video de la tarjeta" with a Beta tag by the title. It says "Claude resume esta tarjeta en un video
    corto, con una voz que lo cuenta y música." with Claude's mark by "Claude", "Lo ves antes de ponerlo en la
-   tarjeta. Una vez ahí, al editarla lo movés adonde quieras." and, last, a Beta tag with "Es una beta y los
-   resultados son limitados: dura menos de un minuto, la voz es de computadora y puede equivocarse."; then
+   tarjeta. Una vez ahí, al editarla lo movés adonde quieras." and, last, a Beta tag with "Qué tener en cuenta",
+   closed; pressing it opens five points under it, the first that the voice is free and can become a paid one; then
    "Instrucciones (opcional)" with five dots and "N de 5 créditos este mes" beside it, "Cada video que pedís gasta 1
    crédito." between it and the field, Cancelar and "Hacer el video".
 2. Write an instruction and press "Hacer el video".

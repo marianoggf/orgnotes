@@ -252,10 +252,16 @@ es:
       title: Un video de la tarjeta
       beta: Beta
       # What the modal says before asking ("Corto", picked from 10 proposals, decision 95): what it's for, what
-      # comes next, and that it's a beta, with its limits, right over the field.
+      # comes next, and that it's a beta, with what to keep in mind folded under it (MAR-82), right over the field.
       what_html: "%{claude} <strong>Claude</strong> resume esta tarjeta en un video corto, con una voz que lo cuenta y música."
       then: Lo ves antes de ponerlo en la tarjeta. Una vez ahí, al editarla lo movés adonde quieras.
-      beta_note: "Es una beta y los resultados son limitados: dura menos de un minuto, la voz es de computadora y puede equivocarse."
+      beta_note: Qué tener en cuenta
+      beta_points:
+        - "La voz es gratuita y suena a computadora. Si el video te sirve, contáselo a Mariano: se puede pasar a una voz más natural, paga, como la de los videos de las preguntas frecuentes."
+        - Dura menos de un minuto.
+        - "Solo mira esta tarjeta: su texto, sus fotos y sus documentos PDF y Word. Nada más de la empresa."
+        - Puede equivocarse. Lo ves antes de ponerlo en la tarjeta.
+        - La música no se elige, y todavía no tiene subtítulos.
       instructions_label: Instrucciones (opcional)
       instructions_placeholder: Por ejemplo, contalo en tres escenas o enfocalo en las fechas
       left: "%{count} de %{of} créditos este mes"
@@ -904,7 +910,9 @@ es:
             cuando está listo o si falló.
             Lo mirás antes, le podés pedir cambios, y si te gusta va primero en la tarjeta. Una tarjeta tiene un solo video:
             cuando ya lo tiene, ahí mismo le pedís un cambio, por ejemplo para ponerlo al día, o lo eliminás y hacés uno
-            nuevo. Cada uno tiene 5 créditos por mes: cada video, y cada cambio, gasta uno.</p>
+            nuevo. Cada uno tiene 5 créditos por mes: cada video, y cada cambio, gasta uno. La voz, por ahora, es una
+            gratuita que suena a computadora: si los videos te sirven, contáselo a Mariano, que se puede pasar a una más
+            natural, paga, como la de los videos de acá.</p>
           demo:
             existing:
               - title: Reunión de socios

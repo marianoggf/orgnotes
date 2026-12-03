@@ -2667,7 +2667,23 @@ and on a phone. What was picked where the ticket left a choice:
 - **A card's pictures aren't shrunk**: today's weigh between 12 and 360 KB (scans and screenshots). When photos from
   a phone show up there, the same variant does it: a light copy in the card, the original when opened large.
 
-## 99. A card's video has subtitles, turned on from CC, their band as dark as a slider says
+## 99. The video modal says what to keep in mind, folded under its Beta tag
+
+> "Mejorar el modal de generación de video. Poner cosas para que el usuario tenga en cuenta, como que la voz es una
+> gratuita, pero que si sirve el feature, se puede mejorar a una paga, etc." (MAR-82)
+
+- **The beta line becomes a fold**: the Beta tag and "Qué tener en cuenta", closed, where the line of limits was.
+  The modal already says what it does, what comes next, the credits and the field: a list always open would compete
+  with them.
+- **Five points**, the voice first: it's free and sounds like a computer, and if the video is useful, telling
+  Mariano is what can move it to a more natural, paid one (decision 92: a paid voice costs per video). Then that it
+  lasts under a minute, that it only looks at this card (its text, pictures, PDFs and Word files, decision 96), that
+  it can get things wrong and is seen before it goes on the card, and that the music isn't chosen and there are no
+  subtitles yet (MAR-77).
+- **No voice is named**: "una voz más natural, paga, como la de los videos de las preguntas frecuentes", not Piper or
+  ElevenLabs. The FAQ's answer about "Hacer un video" says the same.
+
+## 100. A card's video has subtitles, turned on from CC, their band as dark as a slider says
 
 > "Que los videos generados en esa sección por los usuarios tengan subtítulos." Then, of ten proposals: "1 con 6 y 7
 > (default on). Pero que el fondo de los subtitulos sea más transparente." ([MAR-77](https://linear.app/marianoggf/issue/MAR-77))
