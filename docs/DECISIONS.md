@@ -2027,6 +2027,9 @@ PIN of its own.
 - **The favicon is the app's icon from the intro video:** the sky tile with the mountains, the snowy peak, the sun
   and the condor, in `public/icon.svg`, and drawn by Chrome into the 512px `public/icon.png` (ImageMagick leaves out
   the sky's gradient). It replaces the red circle Rails ships.
+- **The intro video writes it under the app's icon,** small and grey like the names under the other pictures
+  (> "de forma sutil y únicamente escrita, que diga el nombre de la app, así no cambiamos el audio"). The voice
+  doesn't say it, so nothing was recorded again.
 - **The welcome dims it with the question,** so only the sun stays bright.
 
 ## Standing rules that came out of all this
