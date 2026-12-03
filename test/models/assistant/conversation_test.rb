@@ -144,6 +144,30 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
     assert_equal file_fixture("photo.jpg").binread, Base64.strict_decode64(result[:content].last[:source][:data])
   end
 
+  test "files attached in the field go along before the words, each under its name" do
+    message = @form.ask("Sumá las tareas", files: [ fixture_file_upload("acta.pdf", "application/pdf"), fixture_file_upload("photo.jpg", "image/jpeg") ])
+
+    assert_equal "Sumá las tareas", message.text
+    assert_equal %w[ acta.pdf photo.jpg ], message.files.map { |file| file.filename.to_s }
+    content = message.to_api[:content]
+    assert_equal [ "text", "document", "text", "image", "text" ], content.map { |block| block[:type] }
+    assert_equal "Attached file \"acta.pdf\":", content.first[:text]
+    assert_equal "application/pdf", content.second.dig(:source, :media_type)
+    assert_equal file_fixture("photo.jpg").binread, Base64.strict_decode64(content.fourth.dig(:source, :data))
+    assert content.last[:text].end_with?("Sumá las tareas")
+  end
+
+  test "files with no words say so, and one that can't be read stays out and Claude is told" do
+    notes = Rack::Test::UploadedFile.new(StringIO.new("hola"), "text/plain", original_filename: "notas.txt")
+    message = @form.ask("", files: [ fixture_file_upload("photo.jpg", "image/jpeg"), notes ])
+
+    assert_equal "📎 photo.jpg 📎 notas.txt", message.text
+    assert_equal [ "photo.jpg" ], message.files.map { |file| file.filename.to_s }
+    texts = message.content.filter_map { |block| block["text"] }
+    assert_includes texts, "\"notas.txt\" was attached, but it isn't a picture or a PDF, or it's too big to read."
+    assert texts.last.end_with?("(files attached, no instruction)")
+  end
+
   test "a new message instead of the file says none came" do
     instruction = @questions.ask("Mirá la foto")
     claude_answers(@questions, claude_message(:tool_use, { type: "tool_use", id: "t1", name: "request_file", input: { kind: "pdf", ask: "Subí el PDF." } }))

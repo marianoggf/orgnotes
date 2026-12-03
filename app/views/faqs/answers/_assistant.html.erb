@@ -1,6 +1,7 @@
 <%# The assistant writing on a card, played in CSS on a copy of the card form's look (decision 55): an instruction is
-    typed in the field under the card, the field works while the bar says the step, and a list of tasks is typed into
-    the card. Then the card is still yours: a task is ticked and another is typed by hand, and the card saves itself.
+    typed in the field under the card, a PDF is dragged over the blurred card and dropped in the field, which opens
+    for it and keeps it as a thumbnail (decision 85), the field works while the bar says the step, and a list of tasks
+    is typed into the card. Then the card is still yours: a task is ticked and another is typed by hand, and the card saves itself.
     It loops; with reduced motion it stays at the card as it ends. The data-cursor marks are for the introductory video's pointer (faqs/_intro_video): how far into the loop it is
     on each thing the demo presses. %>
 <% demo = "faqs.show.questions.assistant.demo" %>
@@ -36,13 +37,26 @@
       </div>
     </div>
   </div>
+  <div class="faq-demo-veil"></div>
   <div class="instruction">
+    <span class="faq-demo-file" data-cursor="10.3%~ 17.5%" data-cursor-x="0.15"><%= icon(:document) %><%= t("#{demo}.file") %></span>
     <div class="ai-field">
       <span class="ai-field-badge"><%= icon(:spark) %><i class="ai-field-spin"></i></span>
-      <span class="faq-demo-input" data-cursor="4%" data-cursor-x="0.85">
-        <span class="faq-demo-placeholder"><%= t("topics.edit.instruct") %></span>
-        <span class="faq-demo-ask" style="--chars: <%= instruction.length %>"><%= instruction %></span>
+      <span class="attach-main">
+        <span class="faq-demo-attached">
+          <span>
+            <span class="attach-item">
+              <span class="attach-thumb"><span class="attach-page"><i></i><i></i><i></i><i></i></span><em>PDF</em></span>
+              <span class="attach-name"><%= t("#{demo}.file") %></span>
+            </span>
+          </span>
+        </span>
+        <span class="faq-demo-input" data-cursor="4%" data-cursor-x="0.85">
+          <span class="faq-demo-placeholder"><%= t("topics.edit.instruct") %></span>
+          <span class="faq-demo-ask" style="--chars: <%= instruction.length %>"><%= instruction %></span>
+        </span>
       </span>
+      <span class="attach-drop"><%= icon(:upload) %><b><%= t("topics.edit.drop") %></b><small><%= t("topics.edit.drop_kinds") %></small></span>
       <span class="faq-demo-end">
         <span class="ai-field-mic"><%= icon(:mic) %><%= icon(:stop) %></span>
         <span class="ai-field-stop"><%= icon(:remove) %></span>

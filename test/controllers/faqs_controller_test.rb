@@ -143,7 +143,11 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".faq-panel[data-id='assistant'] .faq-demo-assistant[aria-hidden='true']" do
       assert_select ".builder .card-name", "Mudanza de la oficina"
       assert_select ".ai-field .faq-demo-placeholder", "Decime qué agregar o cambiar"
-      assert_select ".ai-field .faq-demo-ask", "Sumá las tareas para la mudanza"
+      assert_select ".ai-field .faq-demo-ask", "Sumá las tareas que dice este PDF"
+      assert_select ".faq-demo-file", "presupuesto-mudanza.pdf"
+      assert_select ".ai-field .attach-drop b", "Soltá acá para el asistente"
+      assert_select ".ai-field .faq-demo-attached .attach-name", "presupuesto-mudanza.pdf"
+      assert_select ".faq-demo-veil"
       assert_select ".faq-demo-new .faq-demo-typed", 3
       assert_select ".faq-demo-new .faq-demo-ticked"
       assert_select ".faq-demo-new .faq-demo-by-hand", "Comprar cajas y cinta"

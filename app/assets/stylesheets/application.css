@@ -1135,6 +1135,94 @@ body:has(.proposal-page) .wrap { max-width: 1240px; }
 .instruction-bar.waiting { visibility: hidden; }
 .instruction-bar.leaving { opacity: 0; transform: translateY(-4px); transition: opacity .4s, transform .4s; }
 @keyframes instruction-in { from { opacity: 0; transform: translateY(-4px); } }
+/* Files for the assistant in the card form's field ("Se abre + miniaturas, con blur", picked from 10 proposals,
+   decision 85). A clip beside the microphone picks them. Files dragged anywhere on the page blur it and open the
+   field into a drop zone, sharp over the blur; once dropped, each waits over the text as a square thumbnail with its
+   name under it, and its × on hover. The page is a view transition's (.wrap), which shuts z-indexes inside it: the
+   veil and the field are both in it. */
+.attach-main { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.attach-main textarea { flex: none; width: 100%; }
+.attach-list { display: flex; flex-wrap: wrap; gap: 10px; padding: 8px 6px 4px; }
+.attach-list:empty { padding: 0; }
+.attach-item {
+  position: relative; display: flex; flex-direction: column; gap: 5px; width: 76px;
+  animation: attach-in .5s cubic-bezier(.34,1.7,.5,1) both;
+}
+.attach-item.leaving { animation: attach-out .26s ease-in forwards; }
+@keyframes attach-in { from { opacity: 0; transform: scale(.4) rotate(-6deg); } }
+@keyframes attach-out { to { opacity: 0; transform: scale(.85); } }
+.attach-thumb {
+  position: relative; display: grid; place-items: center; overflow: hidden; width: 76px; height: 76px; border-radius: 16px;
+  background: #fbfaf8; box-shadow: 0 0 0 1px var(--line), 0 4px 12px rgba(30,30,20,.06);
+}
+.attach-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* A PDF is drawn as a page with its tag. */
+.attach-page {
+  display: flex; flex-direction: column; gap: 5px; box-sizing: border-box; width: 44px; height: 60px; margin-top: 10px; padding: 8px 7px;
+  border-radius: 4px; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.1);
+}
+.attach-page i { display: block; height: 3px; border-radius: 2px; background: #e4e2dc; }
+.attach-page i:nth-child(2) { width: 80%; }
+.attach-page i:nth-child(4) { width: 60%; }
+.attach-thumb em {
+  position: absolute; left: 6px; bottom: 6px; padding: 1px 5px; border-radius: 4px; background: #d9493e; color: #fff;
+  font-size: 9px; line-height: 14px; font-weight: 700; font-style: normal; letter-spacing: .04em;
+}
+.attach-name { font-size: 11.5px; line-height: 1.25; color: var(--muted); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.attach-x {
+  all: unset; box-sizing: border-box; cursor: pointer; position: absolute; right: -7px; top: -7px; display: grid; place-items: center;
+  width: 22px; height: 22px; border-radius: 999px; background: var(--surface); color: var(--muted); box-shadow: 0 1px 4px rgba(0,0,0,.18);
+  opacity: 0; transform: scale(.7); transition: opacity .15s, transform .15s, color .15s;
+}
+.attach-x .t-ico { width: 13px; height: 13px; stroke-width: 2.2; }
+.attach-item:hover .attach-x, .attach-x:focus-visible { opacity: 1; transform: none; }
+.attach-x:hover { color: var(--text); }
+.attach-x:focus-visible { outline: 3px solid #e6e1fb; }
+.ai-field.working .attach-item { opacity: .55; transition: opacity .3s; }
+.ai-field.working .attach-x { display: none; }
+/* The clip, beside the microphone, like it; it goes while the assistant works. */
+.ai-field-attach {
+  all: unset; box-sizing: border-box; flex: none; cursor: pointer; display: grid; place-items: center; width: 36px; height: 36px;
+  border-radius: 999px; color: var(--faint); transition: background .15s, color .15s;
+}
+.ai-field-attach:hover { background: var(--hover); color: var(--ai-violet); }
+.ai-field-attach:focus-visible { outline: 3px solid #e6e1fb; outline-offset: 1px; }
+.ai-field-attach .t-ico { width: 18px; height: 18px; }
+.ai-field.working .ai-field-attach, .ai-field.listening .ai-field-attach { display: none; }
+/* What stayed out shakes the field. */
+.ai-field.attach-refused { animation: attach-shake .4s; }
+@keyframes attach-shake { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+/* The drag: the page blurs and the field opens into a drop zone over it, its stripes of light moving. */
+.attach-veil {
+  position: fixed; inset: 0; z-index: 65; pointer-events: none; opacity: 0; transition: opacity .3s;
+  background: rgba(247,247,245,.4); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.attach-dragging .attach-veil { opacity: 1; }
+.attach-dragging .instruction { z-index: 66; }
+.attach-drop { display: none; }
+.instruction .ai-field { transition: border-color .15s, box-shadow .3s, min-height .45s var(--slide-ease); }
+.attach-dragging .instruction .ai-field {
+  min-height: 140px; border: 1.5px dashed #b9aef0; box-shadow: 0 0 0 5px rgba(176,153,239,.1);
+  background: linear-gradient(120deg, #eef1fc, #f6f2fe 50%, #eef1fc); background-size: 200% 100%; animation: attach-sheen 2.4s linear infinite;
+}
+@keyframes attach-sheen { to { background-position: -200% 0; } }
+.attach-dragging .instruction .ai-field.attach-over { border-color: var(--ai-violet); }
+.attach-dragging .instruction :is(.attach-main, .ai-field-attach, .ai-field-mic) { visibility: hidden; }
+.attach-dragging .attach-drop {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  color: var(--ai-violet); font-size: 15px; pointer-events: none; animation: attach-hint .35s .1s both;
+}
+@keyframes attach-hint { from { opacity: 0; transform: translateY(6px) scale(.94); } }
+.attach-drop .t-ico {
+  box-sizing: border-box; width: 44px; height: 44px; padding: 11px; border-radius: 999px; background: var(--ai-mix); color: #fff; stroke-width: 2.2;
+}
+.attach-over .attach-drop .t-ico { animation: attach-bob .9s ease-in-out infinite; }
+@keyframes attach-bob { 0%, 100% { transform: translateY(-4px) scale(1.08); } 50% { transform: translateY(-9px) scale(1.08); } }
+.attach-drop b { font-weight: 500; }
+.attach-drop small { margin-top: -4px; font-size: 12px; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) {
+  .attach-item, .attach-dragging .attach-drop, .attach-over .attach-drop .t-ico, .attach-dragging .instruction .ai-field, .ai-field.attach-refused { animation: none; }
+}
 /* Thumbs for the assistant under its field, and the card a thumb opens to say more ("¿Te sirvió? + tarjeta", picked
    from 10 proposals, decision 41). The text grows as it's typed, up to about ten lines. */
 .feedback { margin-top: 8px; }
@@ -1718,7 +1806,6 @@ html:has(.modal[open]) { overflow: hidden; }
 .faq-demo-more > div { min-height: 0; overflow: hidden; }
 .faq-demo-by-hand { width: fit-content; max-width: 100%; }
 .faq-demo-by-hand span:last-child { animation: faq-by-hand var(--clock) steps(var(--chars)) infinite both; }
-.faq-demo-assistant .ai-field { animation: faq-busy var(--clock) infinite both; }
 .faq-demo .ai-field-badge > * { grid-area: 1 / 1; }
 .faq-demo-assistant .ai-field-badge .t-ico { animation: faq-idle var(--clock) infinite both; }
 .faq-demo-assistant .ai-field-spin {
@@ -1731,7 +1818,48 @@ html:has(.modal[open]) { overflow: hidden; }
 .faq-demo .instruction-bar { opacity: 0; animation: faq-bar var(--clock) ease-out infinite both; }
 @keyframes faq-ask-placeholder { 0%, 4% { opacity: 1; } 4.01%, 43.99% { opacity: 0; } 44%, 100% { opacity: 1; } }
 @keyframes faq-ask {
-  0%, 4.5% { clip-path: inset(0 100% 0 0); } 17.5%, 43% { clip-path: inset(0); } 43.01%, 100% { clip-path: inset(0 100% 0 0); }
+  0%, 4.5% { clip-path: inset(0 100% 0 0); } 10%, 43% { clip-path: inset(0); } 43.01%, 100% { clip-path: inset(0 100% 0 0); }
+}
+/* The PDF (decision 85): it shows over the card (10) and is carried to the field (10.6 to 16.5) while the page
+   blurs and the field opens into its drop zone; dropped (17.5), it waits over the text as a thumbnail until the
+   assistant is done with it (43). It stays, unseen, where it was dropped, for the video's pointer. */
+.faq-demo-assistant { position: relative; isolation: isolate; }
+.faq-demo-veil {
+  position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: rgba(247,247,245,.4); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+  animation: faq-veil var(--clock) infinite both;
+}
+.faq-demo-assistant .instruction { z-index: 2; }
+.faq-demo-assistant .ai-field { animation: faq-busy var(--clock) infinite both, faq-open var(--clock) var(--slide-ease) infinite both; }
+.faq-demo .attach-drop {
+  position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  border: 1.5px dashed var(--ai-violet); border-radius: inherit; background: linear-gradient(120deg, #eef1fc, #f6f2fe 50%, #eef1fc);
+  color: var(--ai-violet); font-size: 15px; opacity: 0; animation: faq-drop var(--clock) infinite both;
+}
+.faq-demo-file {
+  position: absolute; z-index: 3; display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 12px;
+  background: var(--surface); box-shadow: 0 10px 28px rgba(30,30,20,.16); font-size: 13px; font-weight: 500; white-space: nowrap;
+  opacity: 0; animation: faq-file var(--clock) cubic-bezier(.45,.05,.3,1) infinite both;
+}
+.faq-demo-file .t-ico { box-sizing: border-box; width: 28px; height: 28px; padding: 5px; border-radius: 7px; background: #fdeeec; color: #c9473d; }
+.faq-demo-attached { display: grid; grid-template-rows: 0fr; animation: faq-attached var(--clock) var(--slide-ease) infinite both; }
+.faq-demo-attached > span { min-height: 0; overflow: hidden; }
+.faq-demo-attached .attach-item { margin: 8px 6px 4px; animation: faq-thumb var(--clock) infinite both; }
+@keyframes faq-veil { 0%, 10.6%, 18.5%, 100% { opacity: 0; } 11.6%, 17.5% { opacity: 1; } }
+@keyframes faq-open { 0%, 10.6%, 18%, 100% { min-height: 50px; } 12%, 17.5% { min-height: 140px; } }
+@keyframes faq-drop { 0%, 10.8%, 17.6%, 100% { opacity: 0; } 12%, 17.5% { opacity: 1; } }
+@keyframes faq-file {
+  0%, 9.9% { opacity: 0; left: 64%; bottom: 210px; transform: rotate(4deg) scale(1); }
+  10.6% { opacity: 1; left: 64%; bottom: 210px; transform: rotate(4deg) scale(1); }
+  16.5% { opacity: 1; left: 40%; bottom: 56px; transform: rotate(-4deg) scale(1); }
+  17.5% { opacity: 1; left: 40%; bottom: 56px; transform: rotate(-4deg) scale(1); }
+  18%, 96.9% { opacity: 0; left: 40%; bottom: 56px; transform: rotate(-4deg) scale(.6); }
+  97%, 100% { opacity: 0; left: 64%; bottom: 210px; transform: rotate(4deg) scale(1); }
+}
+@keyframes faq-attached { 0%, 17.5%, 45%, 100% { grid-template-rows: 0fr; } 18.5%, 43% { grid-template-rows: 1fr; } }
+@keyframes faq-thumb {
+  0%, 17.5% { opacity: 0; transform: scale(.4) rotate(-6deg); } 19% { opacity: 1; transform: scale(1.06); } 20% { opacity: 1; transform: none; }
+  20.5%, 43% { opacity: .55; transform: none; } 44%, 100% { opacity: 0; transform: scale(.85); }
 }
 @keyframes faq-sent { 0%, 19.9% { color: var(--text); } 20%, 100% { color: var(--muted); } }
 @keyframes faq-busy {

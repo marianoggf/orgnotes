@@ -39,7 +39,8 @@ export default class extends Controller {
   async send(event) {
     event?.preventDefault()
     if (this.working) return
-    if (!this.inputTarget.value.trim() && !this.fileTarget.files.length) return
+    const files = [ ...this.formTarget.querySelectorAll("input[type=file]") ].some(input => input.files.length)
+    if (!this.inputTarget.value.trim() && !files) return
 
     this.dismiss({ now: true })
     this.closeQuestion()
@@ -70,7 +71,7 @@ export default class extends Controller {
     if (state === "working" && !this.working) this.start()
     if (!state || state === "working") return
 
-    if (state === "done") this.inputTarget.value = ""
+    if (state === "done") this.empty()
     this.stop()
     bar.classList.add("waiting")
     await (this.typing || Promise.resolve())
@@ -85,7 +86,7 @@ export default class extends Controller {
     if (!bubble) return
 
     const asking = bubble.dataset.asking === "true"
-    this.inputTarget.value = ""
+    this.empty()
     this.stop()
     if (asking) {
       this.lock(true)
@@ -158,6 +159,12 @@ export default class extends Controller {
     this.working = false
     this.field.classList.remove("working")
     this.inputTarget.readOnly = false
+  }
+
+  // What was sent got its answer: the text goes, and so do the files attached with it (attachments controller).
+  empty() {
+    this.inputTarget.value = ""
+    this.dispatch("cleared")
   }
 
   // It ended without a question: the card can be edited again.

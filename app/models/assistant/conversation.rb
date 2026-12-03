@@ -51,13 +51,15 @@ class Assistant::Conversation < ApplicationRecord
       "There's no block with id \"#{id}\". The card has: #{draft.blocks.map { |block| "#{block.id} (#{block.type_key})" }.join(", ").presence || "no blocks"}.")
   end
 
-  # What the user says, typed or spoken, with the file they upload when Claude asked for one. A question still
-  # waiting gets its answer: what they wrote for an ask; the file, or word that none came, for a file request. On
-  # the form, the card as it is goes along, since the user also edits it by hand; on a card's page, which card it
-  # is. Returns the new message, or nil when there's nothing to send.
-  def ask(text, file: nil, open_topic: nil)
+  # What the user says, typed or spoken, with the file they upload when Claude asked for one and the files they
+  # attach in the field themselves. A question still waiting gets its answer: what they wrote for an ask; the file,
+  # or word that none came, for a file request. Each file attached goes along under its name, so Claude can read it
+  # or put it on the card (attach_file); one that isn't a picture or a PDF, or is too big, stays out, and Claude is
+  # told. On the form, the card as it is goes along, since the user also edits it by hand; on a card's page, which
+  # card it is. Returns the new message, or nil when there's nothing to send.
+  def ask(text, file: nil, files: [], open_topic: nil)
     text = text.to_s.strip
-    return if text.empty? && file.nil?
+    return if text.empty? && file.nil? && files.empty?
 
     transaction do
       start_over_if_instructions_changed
@@ -70,9 +72,18 @@ class Assistant::Conversation < ApplicationRecord
       elsif file
         content << attached_block(file)
       end
-      content << { type: "text", text: "#{context_for(open_topic)}#{text.presence || "(a file)"}" } if !waiting || (waiting.file_request && text.present?)
+      readable, refused = files.partition { |upload| readable?(upload) }
+      readable.each_with_index do |upload, index|
+        content << { type: "text", text: "Attached file \"#{upload.original_filename}\":" }
+        content << { type: attached_block(upload)[:type], attached_file: index }
+      end
+      refused.each { |upload| content << { type: "text", text: "\"#{upload.original_filename}\" was attached, but it isn't a picture or a PDF, or it's too big to read." } }
+      if !waiting || (waiting.file_request && text.present?)
+        content << { type: "text", text: "#{context_for(open_topic)}#{text.presence || (files.any? ? "(files attached, no instruction)" : "(a file)")}" }
+      end
 
-      messages.create!(role: "user", content: content, text: text.presence || "📎 #{file.original_filename}", file: file)
+      shown = text.presence || [ file, *files ].compact.map { |upload| "📎 #{upload.original_filename}" }.join(" ")
+      messages.create!(role: "user", content: content, text: shown, file: file, files: readable)
     end
   end
 
@@ -300,6 +311,12 @@ class Assistant::Conversation < ApplicationRecord
       else
         { type: "tool_result", tool_use_id: request["id"], content: [ { type: "text", text: "The user uploaded \"#{file.original_filename}\"." }, block ] }
       end
+    end
+
+    # A picture or a PDF Claude can read: not too big for it.
+    def readable?(upload)
+      type = attached_block(upload)[:type]
+      type != "unsupported" && upload.size <= LIMITS.fetch(type)
     end
 
     # The file goes to Claude from the message's attachment (Assistant::Message#to_api).

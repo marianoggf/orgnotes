@@ -2200,6 +2200,31 @@ ticket's open questions, the answers picked:
   doesn't say it, so nothing was recorded again.
 - **The welcome dims it with the question,** so only the sun stays bright.
 
+## 85. Files go to the assistant from the card's field: it opens when they're dragged over the page
+
+MAR-66. The field under the card form takes pictures and PDFs, and the assistant does with them what the words say.
+The look was picked from 10 proposals and then 3 on an options page: "Se abre + miniaturas, con blur".
+
+- **Dragging files anywhere over the page opens the field** into a dashed drop zone ("Soltá acá para el
+  asistente", "Fotos y PDF") and blurs the rest of the page under it. They can also be pasted into the field or
+  picked with a clip button beside the microphone. Once dropped they wait over the text as thumbnails (the picture
+  itself, or a page with a red PDF tag), each with its name and an × on hover, until the instruction is sent.
+- **Only the card form's field.** Not the card proposal's field or the assistant's widget: the proposal's
+  conversation gets the tool, but with no way to attach there yet.
+- **Pictures (JPEG, PNG, GIF, WebP, up to 5 MB) and PDFs (up to 20 MB)**, the limits Claude reads. Anything else,
+  or too big, is refused in the field, which shakes and says why under it; the server refuses it again in words to
+  Claude if it got there.
+- **Claude decides from the words.** A new tool, `attach_file`, puts a file on the card as a picture or a document
+  part when they ask for it, or when files come with no words at all; otherwise it reads them and does what they
+  ask (the tasks in a PDF, the figures in a receipt) and leaves them off the card.
+- **Several files per instruction.** Each goes to Claude after "Attached file "name":", before the words.
+- **Files it only read stay with the message**, so the rest of the conversation can still see them. A file put on
+  the card is the same stored file, not a copy.
+- **No upload progress**: the files go with the instruction's form, as the file Claude asks for already did.
+- **The intro video shows it without saying it**: in the assistant's scene a PDF is carried over the blurred card
+  while the voice says "resumir lo de un documento adjunto", the field opens for it, and it waits as a thumbnail
+  over "Sumá las tareas que dice este PDF". The voice was not recorded again.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like
