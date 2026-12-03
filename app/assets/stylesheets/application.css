@@ -310,13 +310,7 @@ body:has(.landscape[data-sky="night"]) .greeting:not(.faq-sky *) { color: #eef1f
   100% { transform: translate(var(--dx), var(--dy)) rotate(calc(var(--from) + var(--turn))); opacity: 0; }
 }
 /* Something of their own in the landscape for three users (decision 87, shared/_glider, _jeep and _strada), each over
-   the Andes and under the page. The buttons that send them at once are there only for now. */
-.guest-send {
-  position: fixed; z-index: 30; left: 12px; bottom: 12px; padding: 6px 12px; border: 1px solid rgba(40, 55, 90, .15);
-  border-radius: 999px; background: rgba(255, 255, 255, .85); color: #3b4458; font: inherit; font-size: 12px; cursor: pointer;
-}
-#jeep .guest-send { bottom: 48px; }
-#strada .guest-send { bottom: 84px; }
+   the Andes and under the page. */
 /* Mauricio's glider, white, crossing the sky from right to left; warm wisps rise from the pointer, its thermal. */
 .glider-sky { position: fixed; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; }
 .glider { display: none; position: absolute; left: 0; top: 0; width: 125px; overflow: visible; filter: drop-shadow(0 3px 4px rgba(40, 55, 90, .16)); }
