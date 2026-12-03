@@ -38,6 +38,17 @@ class OrganizationTest < ActiveSupport::TestCase
     assert_not Organization.new(name: "Otra", slug: "aldea").valid?
   end
 
+  test "it changed when its details or one of its published cards last did, not a draft" do
+    organization = organizations(:aldea)
+    organization.update_columns(updated_at: 2.months.ago)
+    organization.topics.update_all(updated_at: 3.months.ago)
+    assert_in_delta 2.months.ago, organization.changed_at, 1.minute
+
+    topics(:about).update_columns(updated_at: 1.hour.ago)
+    topics(:new_draft).update_columns(updated_at: 1.minute.ago)
+    assert_in_delta 1.hour.ago, organization.changed_at, 1.minute
+  end
+
   test "lists alphabetically, ignoring case" do
     Organization.create!(name: "altair")
 

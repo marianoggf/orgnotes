@@ -6,7 +6,7 @@ class Organization < ApplicationRecord
 
   has_many :topics, dependent: :destroy
   has_many :conversations, class_name: "Assistant::Conversation", dependent: :destroy
-  # Shown through a lighter copy, at most the size it's drawn at on a sharp screen (decision 97).
+  # Shown through a lighter copy, at most the size it's drawn at on a sharp screen (decision 98).
   has_one_attached :logo do |logo|
     logo.variant :display, resize_to_limit: [ 400, 400 ], format: :webp
   end
@@ -38,6 +38,11 @@ class Organization < ApplicationRecord
   # own unpublished ones too, and who made the ones they can't delete), leaving out the topic `except` names.
   def to_assistant(user:, except: nil)
     profile.merge(topics: topics.saved.visible_to(user).where.not(id: except).ordered.includes(:kind, :creator, blocks: { files_attachments: :blob }).map { |topic| topic.to_assistant(user) })
+  end
+
+  # When it last changed, for its page: its details, or the last of its published cards saved, whichever is later.
+  def changed_at
+    [ updated_at, topics.saved.not_deleted.where(published: true).maximum(:updated_at) ].compact.max
   end
 
   # Its profile, the way the assistant and the connector read it.

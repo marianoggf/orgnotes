@@ -53,6 +53,23 @@ class BlocksControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the documents picked come in together, in one block, with their names" do
+    files = [ fixture_file_upload("acta.pdf", "application/pdf"), fixture_file_upload("photo.jpg", "image/jpeg") ]
+
+    assert_difference "@draft.blocks.count" do
+      post topic_blocks_url(@draft), params: { type: "document", files: files }, as: :turbo_stream
+    end
+
+    assert_select "turbo-stream[action=append][target=blocks] form.part[data-type=document]"
+    assert_equal [ "acta.pdf", "photo.jpg" ], @draft.blocks.last.content.map(&:second)
+  end
+
+  test "documents with no file add nothing" do
+    assert_no_difference "@draft.blocks.count" do
+      post topic_blocks_url(@draft), params: { type: "document" }, as: :turbo_stream
+    end
+  end
+
   test "an unknown type adds nothing" do
     post topic_blocks_url(@draft), params: { type: "date" }, as: :turbo_stream
 

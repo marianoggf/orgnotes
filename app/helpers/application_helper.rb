@@ -72,13 +72,23 @@ module ApplicationHelper
     "#{day} #{l(time, format: "%H:%M")}"
   end
 
+  # What a version changed (Topic::Version#changes_since), in one line: "Cambió el nombre · Cambió: Texto, Fechas".
+  def version_changes(changes)
+    return t("topics.versions.changes.none") if changes.empty?
+
+    changes.group_by(&:first).map do |change, all|
+      types = all.filter_map(&:second).uniq.map { |type| t("blocks.types.#{type}") }
+      types.any? ? t("topics.versions.changes.#{change}", types: types.join(", ")) : t("topics.versions.changes.#{change}")
+    end.join(" · ")
+  end
+
   # The part of the day for the home page's greeting and the mountains' colours, on the sky's clock (Sky#time_of_day).
   def part_of_day(time = Time.current)
     Sky.new(time).time_of_day
   end
 
   # An image shown on an element as its background (a logo in a monogram, a cover), the prototype's way: its lighter
-  # copy, at an address that doesn't change, so the browser keeps it (decision 97). An image libvips can't read
+  # copy, at an address that doesn't change, so the browser keeps it (decision 98). An image libvips can't read
   # (an SVG) is shown as it is.
   def image_style(attachment)
     return unless attachment.attached?

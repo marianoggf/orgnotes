@@ -21,4 +21,10 @@ class ApplicationHelperTest < ActionView::TestCase
     logo.attach(io: StringIO.new("<svg xmlns='http://www.w3.org/2000/svg'/>"), filename: "logo.svg", content_type: "image/svg+xml")
     assert_match %r{/rails/active_storage/blobs/proxy/[^']+/logo\.svg}, image_style(logo)
   end
+
+  test "what a version changed is one line, its parts grouped by what happened to them" do
+    assert_equal "Sin cambios", version_changes([])
+    assert_equal "Cambió el nombre · Cambió: Texto, Fechas · Agregó: Videos",
+      version_changes([ [ :title ], [ :changed, "text" ], [ :changed, "event" ], [ :added, "video" ] ])
+  end
 end

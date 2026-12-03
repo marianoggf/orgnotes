@@ -676,8 +676,8 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .line input:not([type=checkbox]) { all: unset; box-sizing: border-box; flex: 1; min-width: 0; color: var(--text); line-height: 1.6; }
 .line-av + input { flex: 0 1 auto !important; field-sizing: content; min-width: 7ch; }
 .line input.line-role { color: var(--muted); font-size: 14px; }
-.line input.line-when { flex: none; width: 110px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.line input.line-num { flex: none; width: 84px; font-size: 20px; font-weight: 600; }
+.line input.line-when { flex: none; width: 110px; max-width: 60%; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.line input.line-num { flex: none; width: 84px; max-width: 60%; font-size: 20px; font-weight: 600; }
 .line input[type=checkbox] { margin: 0; width: 16px; height: 16px; accent-color: var(--h-fg); flex: none; }
 .line .t-ico { width: 16px; height: 16px; }
 .line-dot { width: 5px; height: 5px; margin: 0 5px; border-radius: 99px; background: var(--muted); flex: none; }
@@ -704,6 +704,10 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .card-todo span { width: 14px; height: 14px; border-radius: 5px; box-shadow: inset 0 0 0 1.6px var(--faint); flex: none; }
 .card-todo .done { color: var(--faint); text-decoration: line-through; }
 .card-todo .done span { background: var(--h-fg); box-shadow: none; }
+.card-todo .done span { display: grid; place-items: center; }
+.card-todo .done span::after {
+  content: ""; width: 3px; height: 7px; margin-top: -2px; border: solid #fff; border-width: 0 1.6px 1.6px 0; transform: rotate(45deg);
+}
 .card-links { display: flex; flex-wrap: wrap; gap: 8px; }
 /* Wide columns, so amounts like $1.814.993,95 fit on one line. */
 .card-nums { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px 20px; }
@@ -942,7 +946,7 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .kind-option .kind-tip::after { left: auto; right: 100%; bottom: auto; top: 50%; margin: -6px 0 0; border-color: transparent;
   border-right-color: var(--text); }
 .kind-option:is(:hover, :focus-visible) > .kind-tip { visibility: visible; opacity: 1; }
-@media (max-width: 640px) { .kind-option .kind-tip { display: none; } }
+@media (max-width: 640px) { .kind-tip { display: none; } }
 .entry-peek { color: var(--muted); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .entry-when { font-size: 13px; color: var(--faint); white-space: nowrap; }
 .entry .chev { font-size: 20px; line-height: 1; }
@@ -987,7 +991,10 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .add-card.publish:hover { color: var(--h-fg); filter: brightness(.97); }
 /* A card's history, from the clock before "Editar": its versions on the left, the one picked as it was on the right. */
 .page-top .card-more .t-ico { width: 18px; height: 18px; }
-.versions { display: grid; grid-template-columns: 220px 1fr; gap: 20px; padding: 16px; max-height: min(560px, 100dvh - 200px); }
+.versions {
+  display: grid; grid-template-columns: 220px 1fr; grid-template-rows: minmax(0, 1fr); gap: 20px; padding: 16px;
+  max-height: min(560px, 100dvh - 200px);
+}
 .version-list { list-style: none; margin: 0; padding: 0; overflow: auto; }
 .version-row {
   all: unset; box-sizing: border-box; display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; width: 100%;
@@ -1011,7 +1018,7 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .version-pane p { margin: 0; line-height: 1.6; }
 .version-pane .notes { color: var(--text); }
 @media (max-width: 560px) {
-  .versions { grid-template-columns: 1fr; max-height: none; }
+  .versions { grid-template-columns: 1fr; grid-template-rows: none; max-height: none; }
   .version-list { max-height: 180px; }
 }
 /* The form's history, before its menu: when the card was last saved, undo and redo in one pill, and the floppy disk. */
@@ -1087,6 +1094,9 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
   font-size: 13px; color: var(--h-fg); pointer-events: none; animation: saved-note 3s ease-in forwards;
 }
 .saved-note .t-ico { width: 14px; height: 14px; }
+/* On an unpublished card the row also holds "· Borrador" and "Publicar", and beside the time it ran into the back
+   button: there it goes under the time. */
+.history:has(.unpublished) .saved-note { top: calc(100% + 4px); right: auto; left: 0; }
 @keyframes saved-note { 0% { opacity: 0; transform: translateX(4px); } 8%, 60% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .saved-note { animation: saved-note-still 3s forwards; } }
 @keyframes saved-note-still { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
@@ -1574,7 +1584,7 @@ html:has(.modal[open]) { overflow: hidden; }
 @media (max-width: 420px) {
   .row { grid-template-columns: 48px 1fr 16px; gap: 14px; padding: 14px; }
   .row .monogram { width: 48px; height: 48px; border-radius: 16px; }
-  .row .pill { display: none; }
+  .row .row-kind { display: none; }
   .profile-body { padding: 0 20px 22px; }
   .settings .section { padding: 22px 20px 24px; }
   .section { padding: 20px; }
@@ -1586,6 +1596,9 @@ html:has(.modal[open]) { overflow: hidden; }
   .entry { grid-template-columns: 40px minmax(0, 1fr) 14px; gap: 14px; padding: 12px 14px 12px 24px; }
   .entry-tile { width: 40px; height: 40px; border-radius: 13px; }
   .entry-when { display: none; }
+  /* The title takes whole lines and its kind goes under it when they don't fit side by side. */
+  .entry-title .entry-link { flex-wrap: wrap; row-gap: 4px; }
+  .entry-name { white-space: normal; }
   .show .section { padding: 24px 22px 28px; }
 }
 

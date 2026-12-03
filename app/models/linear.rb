@@ -5,6 +5,9 @@
 # there when it's about a card's video: its voice.
 class Linear
   TYPES = %w[ Bug Feature Polish ].freeze
+  # Seconds to connect to Linear and to wait for each answer. What the footer sends is filed while the user waits
+  # (Feedback), and kamal-proxy cuts a request at 30 seconds: without them, a slow Linear could keep it past that.
+  OPEN_TIMEOUT, READ_TIMEOUT = 3, 8
   CREATE = <<~GRAPHQL.squish
     mutation($input: IssueCreateInput!) { issueCreate(input: $input) { success issue { url } } }
   GRAPHQL
@@ -52,8 +55,15 @@ class Linear
     end
 
     def ask(query, **variables)
-      Net::HTTP.post(URI("https://api.linear.app/graphql"), { query: query, variables: variables }.to_json,
-        "Authorization" => "Bearer #{access_token}", "Content-Type" => "application/json")
+      token = access_token
+      request(URI("https://api.linear.app/graphql")) do |http, path|
+        http.post(path, { query: query, variables: variables }.to_json, "Authorization" => "Bearer #{token}", "Content-Type" => "application/json")
+      end
+    end
+
+    def request(uri)
+      Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == "https", open_timeout: OPEN_TIMEOUT, read_timeout: READ_TIMEOUT,
+        write_timeout: READ_TIMEOUT) { |http| yield http, uri.request_uri }
     end
 
     # The file's bytes, sent to where Linear said, with the headers it asked for.
@@ -61,14 +71,16 @@ class Linear
       uri = URI(file.fetch("uploadUrl"))
       headers = { "Content-Type" => content_type, "Cache-Control" => "public, max-age=31536000" }
         .merge(file["headers"].to_a.to_h { |header| header.values_at("key", "value") })
-      response = Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == "https") { |http| http.put(uri.request_uri, data, headers) }
+      response = request(uri) { |http, path| http.put(path, data, headers) }
       raise "Linear's storage answered #{response.code}: #{response.body}" unless response.is_a?(Net::HTTPSuccess)
     end
 
     # A token for the app itself (client credentials), so the issue is the app's and not a person's.
     def access_token
-      response = Net::HTTP.post_form(URI("https://api.linear.app/oauth/token"),
-        grant_type: "client_credentials", scope: "read,write", **credentials.slice(:client_id, :client_secret))
+      form = URI.encode_www_form(grant_type: "client_credentials", scope: "read,write", **credentials.slice(:client_id, :client_secret))
+      response = request(URI("https://api.linear.app/oauth/token")) do |http, path|
+        http.post(path, form, "Content-Type" => "application/x-www-form-urlencoded")
+      end
       raise "Linear refused the token: #{response.code} #{response.body}" unless response.is_a?(Net::HTTPSuccess)
 
       JSON.parse(response.body).fetch("access_token")
