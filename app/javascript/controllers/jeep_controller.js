@@ -1,13 +1,14 @@
 import { Controller } from "@hotwired/stimulus"
 
 // Natalia's family on the road (decision 87). Every 3 to 7 minutes a winding road draws itself over the near range
-// in 3 seconds, the blue Jeep drives along it from left to right in 32, leaning with the slopes, wheels turning and
-// body bouncing a little, and the road fades away in 2.5. "Reducir movimiento" keeps the road unbuilt.
+// in 3 seconds, the blue Jeep drives along it from left to right in 16, leaning with the slopes, wheels turning and
+// body bouncing a little, notes and hearts flying out behind, and the road fades away in 2.5. "Reducir movimiento"
+// keeps the road unbuilt.
 //
 // The element is permanent, so Turbo carries it from page to page; when the trip started lives on it, and every
 // frame is worked out from that, so the trip goes on from where it was.
 const MIN_WAIT = 3 * 60_000, MAX_WAIT = 7 * 60_000
-const DRAW = 3, DRIVE = 32, FADE = 2.5, SCALE = 1.15, WHEEL = 9
+const DRAW = 3, DRIVE = 16, FADE = 2.5, SCALE = 1.4, WHEEL = 10, NOTE_EVERY = 350, NOTES = [ "♪", "♫", "♥" ]
 
 export default class extends Controller {
   static targets = [ "layer", "trace", "road", "car", "body", "wheel" ]
@@ -64,7 +65,9 @@ export default class extends Controller {
     const drawn = Math.min(1, time / DRAW)
     this.traceTarget.style.strokeDashoffset = this.length * (1 - drawn * (2 - drawn))
     this.layerTarget.style.opacity = 1 - Math.max(0, Math.min(1, (time - DRAW - DRIVE) / FADE))
-    this.place(Math.max(0, Math.min(1, (time - DRAW) / DRIVE)) * this.length, time)
+    const driven = (time - DRAW) / DRIVE
+    this.place(Math.max(0, Math.min(1, driven)) * this.length, time)
+    if (driven > 0 && driven < 1 && Date.now() - (this.noteAt || 0) > NOTE_EVERY) this.sing()
     this.frame = requestAnimationFrame(() => this.step())
   }
 
@@ -74,11 +77,26 @@ export default class extends Controller {
     const ahead = this.roadTarget.getPointAtLength(Math.min(this.length, distance + 4))
     const behind = this.roadTarget.getPointAtLength(Math.max(0, distance - 4))
     const lean = Math.atan2(ahead.y - behind.y, ahead.x - behind.x) * 180 / Math.PI
+    this.here = here
     this.carTarget.setAttribute("transform", `translate(${here.x} ${here.y + 1.5}) rotate(${lean}) scale(${SCALE})`)
     this.bodyTarget.setAttribute("transform", `translate(0 ${Math.sin(time * 13) * 0.25})`)
 
     const turned = (distance / SCALE / WHEEL) * 180 / Math.PI
-    this.wheelTargets.forEach((wheel) => wheel.setAttribute("transform", `rotate(${turned} ${wheel.dataset.x} -9)`))
+    this.wheelTargets.forEach((wheel) => wheel.setAttribute("transform", `rotate(${turned} ${wheel.dataset.x} -10)`))
+  }
+
+  // A note or a heart out of the windows, rising and drifting back as the Jeep drives on.
+  sing() {
+    this.noteAt = Date.now()
+    const note = document.createElementNS("http://www.w3.org/2000/svg", "text")
+    const sign = NOTES[Math.floor(Math.random() * NOTES.length)]
+    note.textContent = sign
+    note.classList.add("jeep-note")
+    note.classList.toggle("is-heart", sign === "♥")
+    note.setAttribute("x", this.here.x + (Math.random() * 40 - 30) * SCALE)
+    note.setAttribute("y", this.here.y - 46 * SCALE)
+    note.addEventListener("animationend", () => note.remove())
+    this.layerTarget.append(note)
   }
 
   arrive() {

@@ -2277,10 +2277,13 @@ The look was picked from 10 proposals and then 3 on an options page: "Se abre + 
   **The higher it is, the less a thermal lifts it**: fully just over the mountains, then as the square of the height
   left above it, so near the top of the window it hardly moves it.
 - **Natalia's family on the road**: every 3 to 7 minutes a winding road draws itself over the near range in 3
-  seconds, a blue Jeep Renegade with a black roof drives it from left to right in 32, leaning with the slopes, and
-  the road fades away. Seen from the driver's side: the father at the wheel, short dark hair and glasses, the mother
-  beside him with light brown hair to her shoulders, and three children in the back, about 12 and 8, and the
-  youngest, 3, in a car seat.
+  seconds, a blue Jeep Renegade drives it from left to right in 16, leaning with the slopes, and the road fades
+  away. Drawn as a Renegade from its side: boxy and upright, a short flat bonnet, a round headlight, the X in its
+  tail lights and on its fuel cap, square wheel arches in thick black cladding, a black roof with rails. **The
+  family is happy**, all looking out of the windows and laughing, heads bobbing as if singing, the children waving,
+  and notes and hearts fly out behind: the father at the wheel, short dark hair and glasses, the mother beside him
+  with light brown hair to her shoulders, and three children in the back, about 12 and 8, and the youngest, 3, in a
+  car seat.
 - **Both go on from one page to the next** (their flight or trip lives on the permanent element) and **"reducir
   movimiento" turns them off**, as the rest of the landscape.
 - **Mariano tries them out** (`ApplicationHelper::LANDSCAPE_TRIER`): he gets both, but they never come on their

@@ -113,8 +113,10 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "#jeep[data-turbo-permanent][data-controller=jeep]" do
       assert_select "svg.jeep-road[aria-hidden=true] .jeep[data-jeep-target=car] .jeep-wheel", 2
-      assert_select ".jeep [clip-path] .jeep-eye", 5
-      assert_select ".jeep [clip-path] circle.jeep-glasses", 1
+      assert_select ".jeep [clip-path] .jeep-rider", 5
+      assert_select ".jeep [clip-path] .jeep-smile", 5
+      assert_select ".jeep [clip-path] circle.jeep-glasses", 2
+      assert_select ".jeep [clip-path] .jeep-arm", 4
       assert_select ".jeep [clip-path] .jeep-seat", 1
     end
     assert_select "#jeep[data-jeep-on-its-own-value=true]"
