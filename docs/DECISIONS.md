@@ -1210,7 +1210,8 @@ The initials are part of how the circle looks, like its colour, so they're chang
 
 Changed by 98: the shadow stays until the sun is home, and the pointing bubble has two answers instead of its ×.
 Changed by 99: the question has no ×, and its answers are "¡Dale, vamos a verlo!" and "Gracias! Pero quizá luego.";
-"No se me cantan las pelotas", the tease and the "Salame" are only Mauricio's now.
+"No se me cantan las pelotas", the tease and the "Salame" are only Mauricio's now. Changed by 100: the question's
+words are new, one for everyone and one for Mauricio, who first gets a thought.
 
 > "Banner de bienvenida con acceso a FAQ" (MAR-37), "En el home. Que sea bonito, sobre todo en el contexto de la
 > página", then the sun: "Cómo saliendo de las montañas con gafas de sol…"
@@ -2679,6 +2680,25 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
   las pelotas.", "¡No hay problema!", "Ok, entendido. ¡Muchas gracias! ❤️", "¡De nada! ¡Ojalá la app les sea útil!",
   "¡Tomatelas! 🖕 Sol puto, sol tonto." and "¡Anda a tomar la chechona!". The quotes above keep the words as first
   asked for.
+
+## 100. The sun's question is a hello, Mauricio's is a jab after a thought, and its bubbles never close the menu
+
+> "Solo para Mauricio: [...] cuando termina y la endereza que diga pero como con nube de pensamiento: 'Mamita! Qué
+> cara de pelotudo.'" "bug: En algunos casos, el contextual menu desaparece".
+
+- **Everyone's question**: "Hola 👋 Veo que esta es la primera vez que ingresás a Affari Ferrari ❤️", then, on a line
+  of its own, "¿Por qué no mirás una intro primero?". The app's name comes from `app.name`.
+- **Mauricio's**: "Veo que es la primera vez que entrás a la app, y por la caripela me animaría a decir que la
+  tecnología no es lo tuyo 😅", then "¿Por qué no mirás una intro primero? Te explica todo como con manzanitas 🍎 y
+  quizás algo entiendas 😃".
+- **Before it, a thought for Mauricio**: once the sun has tilted its head and straightened it, "¡Mamita! ¡Qué cara de
+  pelotudo!" in a thought cloud (rounder, in italics, joined to the sun by two little puffs), for 3 seconds, then the
+  question.
+- **Punctuation and accents, as the owner asked**: "ingresás", "que la tecnología" (it was "qué tecnología"), "¡Andá
+  a tomar la chechona!" and "¡Tomátelas! 🖕", besides the ¡ and ¿ of 99.
+- **The bug**: a click on the sun's bubbles while it holds your menu open (its pointing, its answers, the text of any
+  of them) reached the page, and the menu took it as a click outside it and closed. Those bubbles keep their clicks
+  now. The question's own bubble doesn't, since Turbo needs the click on "¡Dale, vamos a verlo!".
 
 ## Standing rules that came out of all this
 

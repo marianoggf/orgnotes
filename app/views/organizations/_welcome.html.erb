@@ -6,8 +6,12 @@
     (decision 98); the sun answers before going back. The controller marks which path it's on (data-path), and only
     that path's words show. Without JavaScript it's only the first bubble, and each answer closes it. %>
 <% hunter = welcome_hunter? %>
+<%# What the sun thinks of the hunter, in a thought cloud, once it has sized him up (decision 100). %>
+<% if hunter %>
+  <div class="welcome" data-bubble="think" data-welcome-target="think"><p><%= t(".hunter.thought") %></p></div>
+<% end %>
 <div class="welcome" data-bubble="ask" role="note">
-  <p><%= t(".ask") %></p>
+  <p><%= hunter ? t(".hunter.ask_html") : t(".ask_html", app: t("app.name")) %></p>
   <%# Your answers, as you: bubbles out of your circle. %>
   <div class="welcome-replies">
     <div class="welcome-reply">

@@ -6,7 +6,9 @@ class WelcomesControllerTest < ActionDispatch::IntegrationTest
   test "the home page welcomes you with a bubble that asks you to watch an intro, with no ×" do
     get root_url
 
-    assert_select ".list-head .welcome[data-bubble=ask] p", "Esto es nuevo para vos y sé que por ahí la tecnología no es lo tuyo. ¿Por qué no mirás una intro primero?"
+    assert_select ".list-head .welcome[data-bubble=ask] p", "Hola 👋 Veo que esta es la primera vez que ingresás a Affari Ferrari ❤️¿Por qué no mirás una intro primero?"
+    assert_select ".welcome[data-bubble=ask] p br", 1
+    assert_select ".welcome[data-bubble=think]", count: 0
     assert_select ".welcome[data-bubble=ask] p a", count: 0
     assert_select ".welcome[data-bubble=ask] > form", count: 0
   end
@@ -26,7 +28,7 @@ class WelcomesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".welcome[data-bubble=tease] p", count: 1, text: "¡No hay problema!"
     assert_select ".welcome[data-bubble=point] p", count: 1, text: "Cuando tengas dudas sobre la app, hacé click acá."
     assert_select ".welcome[data-bubble=point] .welcome-say", count: 1, text: "Ok, entendido. ¡Muchas gracias! ❤️"
-    assert_select ".welcome[data-bubble=point] .welcome-say", text: "¡Tomatelas! 🖕 Sol puto, sol tonto.", count: 0
+    assert_select ".welcome[data-bubble=point] .welcome-say", text: "¡Tomátelas! 🖕 Sol puto, sol tonto.", count: 0
   end
 
   test "the sun that brings it, and what it says and does after an answer, are on the page" do
@@ -114,11 +116,13 @@ class WelcomesControllerTest < ActionDispatch::IntegrationTest
     post welcome_url
     get root_url
     assert_select ".welcome-say", text: "🤌 ¿Bah? No se me cantan las pelotas.", count: 0
-    assert_select ".welcome-say", text: "¡Tomatelas! 🖕 Sol puto, sol tonto.", count: 0
+    assert_select ".welcome-say", text: "¡Tomátelas! 🖕 Sol puto, sol tonto.", count: 0
   end
 
   private
     def assert_hunter_lines
+      assert_select ".welcome[data-bubble=think][data-welcome-target=think] p", "¡Mamita! ¡Qué cara de pelotudo!"
+      assert_select ".welcome[data-bubble=ask] p", /\AVeo que es la primera vez que entrás a la app, y por la caripela .* algo entiendas 😃\z/
       assert_select ".welcome[data-bubble=ask] .welcome-say", 3
       assert_select ".welcome[data-bubble=ask] form[data-welcome-path-param=no] button.welcome-say", "🤌 ¿Bah? No se me cantan las pelotas."
       assert_select ".welcome[data-bubble=tease] p[data-path=no]", "¿Sos medio cabeza de termo, ah?"
@@ -126,8 +130,8 @@ class WelcomesControllerTest < ActionDispatch::IntegrationTest
       assert_select ".welcome[data-bubble=point] p[data-path=no]", /se te llene el culo de preguntas/
       assert_select ".welcome[data-bubble=point] p[data-path=later]", "Cuando tengas dudas sobre la app, hacé click acá."
       rude = css_select(".welcome[data-bubble=point] .welcome-reply[data-path=no] .welcome-say").sole
-      assert_equal "¡Tomatelas! 🖕 Sol puto, sol tonto.", rude.text
-      assert_equal [ "¡Anda a tomar la chechona!", "Rubio cara de pichula granosa" ], JSON.parse(rude["data-welcome-lines-param"])
+      assert_equal "¡Tomátelas! 🖕 Sol puto, sol tonto.", rude.text
+      assert_equal [ "¡Andá a tomar la chechona!", "Rubio cara de pichula granosa" ], JSON.parse(rude["data-welcome-lines-param"])
       assert_equal "Prófugo del ácido fólico", rude["data-welcome-leaving-param"]
       assert_equal "Si te veo en la calle, te volvés silla de ruedas.", rude["data-welcome-home-param"]
       assert_equal "finger", rude["data-welcome-mood-param"]

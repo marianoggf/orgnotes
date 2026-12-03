@@ -12,7 +12,7 @@ import { Controller } from "@hotwired/stimulus"
 // under it, then goes back the way it came, in front of the mountains, saying the hunter's last two on the way and
 // once home; then the usual sun takes over. Until then a shield over the page leaves only the bubbles to click.
 export default class extends Controller {
-  static targets = [ "sun", "point", "say" ]
+  static targets = [ "sun", "think", "point", "say" ]
   static values = { faq: String }
 
   // The arms reach this far right of the sun's centre, in the drawing's units.
@@ -25,6 +25,11 @@ export default class extends Controller {
     // A click on it never reaches the page: the menu would take it as a click outside and close.
     this.shield.addEventListener("click", (event) => event.stopPropagation())
     this.element.append(this.shield)
+    // Nor does a click on the bubbles that come once the sun holds your menu open (decision 100). The question's own
+    // answers go on to the page, as Turbo needs its link's click.
+    this.element.querySelectorAll(".welcome:not([data-bubble=ask])").forEach((bubble) => {
+      bubble.addEventListener("click", (event) => event.stopPropagation())
+    })
     this.dim()
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
       this.add("is-turned", "is-up", "is-unglassed", "is-smiling")
@@ -38,7 +43,8 @@ export default class extends Controller {
       [ 2400, () => this.add("is-unglassed") ],
       [ 1800, () => this.add("is-tilted") ],
       [ 1600, () => this.remove("is-tilted") ],
-      [ 1300, () => this.show("ask") ],
+      // Once it has sized the hunter up, it thinks something of him first (decision 100).
+      ...(this.hasThinkTarget ? [ [ 700, () => this.show("think") ], [ 3000, () => this.show("ask") ] ] : [ [ 1300, () => this.show("ask") ] ]),
       [ 3000, () => this.add("is-smiling") ]
     ])
   }

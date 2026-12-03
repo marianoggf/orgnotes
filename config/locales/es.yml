@@ -173,7 +173,7 @@ es:
 
   organizations:
     welcome:
-      ask: "Esto es nuevo para vos y sé que por ahí la tecnología no es lo tuyo. ¿Por qué no mirás una intro primero?"
+      ask_html: "Hola 👋 Veo que esta es la primera vez que ingresás a %{app} ❤️<br>¿Por qué no mirás una intro primero?"
       "yes": "¡Dale, vamos a verlo! 💪"
       later: "¡Gracias! ❤️ Pero quizá luego."
       later_tease: "¡No hay problema!"
@@ -183,10 +183,12 @@ es:
       point: Cuando se te llene el culo de preguntas, hacé click acá en “Preguntas frecuentes”. Salame.
       thanks: "Ok, entendido. ¡Muchas gracias! ❤️"
       thanked: "¡De nada! ¡Ojalá la app les sea útil!"
-      rude: "¡Tomatelas! 🖕 Sol puto, sol tonto."
+      rude: "¡Tomátelas! 🖕 Sol puto, sol tonto."
       hunter:
+        thought: "¡Mamita! ¡Qué cara de pelotudo!"
+        ask_html: "Veo que es la primera vez que entrás a la app, y por la caripela me animaría a decir que la tecnología no es lo tuyo 😅<br>¿Por qué no mirás una intro primero? Te explica todo como con manzanitas 🍎 y quizás algo entiendas 😃"
         insulted:
-          - "¡Anda a tomar la chechona!"
+          - "¡Andá a tomar la chechona!"
           - Rubio cara de pichula granosa
         leaving: Prófugo del ácido fólico
         home: Si te veo en la calle, te volvés silla de ruedas.
