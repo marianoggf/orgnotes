@@ -1860,7 +1860,7 @@ The comparison is in `docs/hosting.html`.
   use that address.
 - **Data:** production started from the seed folder (`bin/rails db:seed` with `ORGNOTES_SEED_DIR`), not from the
   development database, which only adds test data.
-- **Backups off the server:** every night's also goes, encrypted, to Cloudflare R2 (decision 87).
+- **Backups off the server:** every night's also goes, encrypted, to Cloudflare R2 (decision 90).
 
 ## 74. Every merge to main deploys itself to production once CI passes
 
@@ -2244,7 +2244,9 @@ The look was picked from 10 proposals and then 3 on an options page: "Se abre + 
   like any other.
 - **Offered from the card's page too**: three dots after "Editar" (and after "Publicar", when it's there, as on the
   form), with "Eliminar tarjeta" in red, as well as on the form (35). Not in the company's list. Always through the
-  confirmation modal.
+  confirmation modal, which asks "¿Estás seguro?" after saying it goes with all its versions (it said "No se puede
+  deshacer." at first: > "Qué pregunte "Estás seguro?""). Once deleted, the company's page says so in a toast,
+  "Tarjeta eliminada" (> "Qué al elimar diga "Tarjeta eliminada" en un toaster"), which isn't an undo.
 - **Only whoever created the card deletes it**, or anyone when it has no creator (cards from before decision 65).
   This is the first exception to decision 17's "every user has the same permissions". The button is always shown:
   for anyone else, the modal says why instead of asking ("Solo quien creó una tarjeta puede eliminarla, y “…” la creó
@@ -2256,7 +2258,66 @@ The look was picked from 10 proposals and then 3 on an options page: "Se abre + 
 - **The FAQ no longer mentions recovering a deleted card** ("¿Y si borraste la tarjeta entera?…" is gone from
   "Recuperar cambios"): to users, deleting is final.
 
-## 87. Every nightly backup also goes, encrypted, to Cloudflare R2: the last 30 nights and the last 12 months
+## 87. Something of their own in the landscape: a glider for Mauricio, the family's Jeep for Natalia, a Strada for Cristina
+
+> "crear animaciones de fondo distintas para cada usuario, solo por diversión" (MAR-71). The owner said what each
+> gets: for Mauricio, "cada tanto, pase un planeador [...] de derecha a izquierda, suavemente. Si se acerca el mouse
+> que simule una térmica y que el planeador se eleve"; for Natalia, "que se dibuje una ruta sinuosa, cerca de la
+> montaña, y que pase un auto tipo una Jeep Renegade azul" with the family in it; for Cristina, "similar a lo del
+> Jeep, pero una mujer de pelo oscuro, sola, con anteojos de sol, como si saliera música del vehículo [...] una FIAT
+> Strada. Y en vez de la ruta que sea como por las montañas".
+
+- **Added to everyone's landscape, not instead of it.** The condor still flies for all (66), and Mauricio can still
+  shoot it (69). Mariano has nothing of his own yet.
+- **Only on that user's pages** (`ApplicationHelper::LANDSCAPE_GUESTS`, by email): each is a partial in `shared/`,
+  rendered for them alone, so nobody else's page carries its drawing. Their controllers (`glider`, and `ride` for
+  both cars) are as small as the landscape's and load for all, as every controller does. Each is its own permanent
+  element beside the landscape, not inside it: the landscape is permanent and would keep the last user's.
+- **Mauricio's glider**: a small white sailplane, 125 px wide (90 on a phone), with a long, slender wing and a
+  T-tail, seen from a little below, nose to the left, a blond pilot with short hair in its canopy. Every 30
+  minutes to 2 hours, at random, it crosses the window from right to left in about 20 seconds, at a random height above the
+  mountains, sinking slowly and rocking a little. **The pointer near it is a thermal**: within 180 px it climbs, up
+  to about 70 px a second, and makes less way, and warm wisps rise from the pointer. **The higher it is, the less a
+  thermal lifts it**: fully just over the mountains, then as the square of the height left above it, so near the
+  top of the window it hardly moves it.
+- **Natalia's family on the road**: every 30 minutes to 2 hours a winding road draws itself over the near range in 3
+  seconds, a blue Jeep Renegade drives it from left to right in 16, leaning with the slopes, and the road fades
+  away. Drawn as a Renegade from its side: boxy and upright, a short flat bonnet, a round headlight, the X in its
+  tail lights and on its fuel cap, square wheel arches in thick black cladding, a black roof with rails. **The
+  family is happy**, all looking out of the windows and laughing, heads bobbing as if singing, the children waving,
+  and notes and hearts rise from the windows, just over the roof, going along with it: the father at the wheel,
+  short dark hair and glasses, the mother beside him with light brown hair to her shoulders, and three children in
+  the back, about 12 and 8, and the youngest, 3, in a car seat.
+- **Cristina's Strada over the mountains**: every 30 minutes to 2 hours a grey double-cab Fiat Strada, smaller than the
+  Jeep, drives from left to right in 18 seconds with no road, up and down the near range's own edge, its peaks and
+  valleys rounded off, raising dust behind. From its side: two doors and their windows under a roof with rails, a
+  steeply raked windscreen, a long sloping bonnet with a wide headlight sweeping back, the short open bed, tall tail
+  lights, round wheel arches in black cladding. She drives alone, dark hair to her shoulders and sunglasses,
+  laughing, head bobbing, and notes rise from the cab.
+- **Rare: every 30 minutes to 2 hours, at random**, so each stays a surprise, where the condor comes every 3 to 7
+  minutes. The wait starts again when the page is loaded anew (not on Turbo's visits).
+- **All go on from one page to the next** (their flight or trip lives on the permanent element) and **"reducir
+  movimiento" turns them off**, as the rest of the landscape.
+- **Not in the FAQ for now**, as the hunt (69).
+
+## 88. Signing in with the development button asks for no PIN
+
+> "Hace que si es entra cómo dev, no pida el pin". "Entrar como … (desarrollo)", OmniAuth's developer strategy, only
+exists in development, so the PIN (77) only got in the way there.
+
+- **A session started with it is never locked** (`Session#developer`): no PIN to choose or type, and the 20 minutes
+  without use don't lock it either, since unlocking would need the PIN again. Its pages don't watch the time left.
+- **Google still asks for it in development**, so the PIN's flow can be tried there (`docs/qa/pin.md`).
+
+## 89. The FAQ says the app can't be used from ChatGPT, Gemini or others yet
+
+> "Agregá, en la misma tarjeta pero al final [...] La misma pregunta para chatgpt, gemini u otras [...] Y que la
+> respuesta sea: no todavía. Pero si querés, pediselo al Mariano."
+
+- **At the end of the question about Claude (83)**, after its two videos, not a question of its own: the same
+  heading, "¿Puedo usar la app desde ChatGPT, Gemini u otras?", and one line in the lead's style, "No, todavía no.
+  Pero si querés, pedíselo a Mariano."
+## 90. Every nightly backup also goes, encrypted, to Cloudflare R2: the last 30 nights and the last 12 months
 
 > "Hacer backup periódico completo diario." (MAR-34). The owner chose rclone inside the app over a timer on the
 > server, and a Linear issue when it fails.

@@ -203,6 +203,16 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".faq-panel[data-id='claude'] figure.intro-video", text: %r{(^|\s)/affari-ferrari}, count: 0
   end
 
+  test "the question about Claude ends with the same question for the other assistants" do
+    sign_in_as users(:mariano)
+
+    get faq_url
+
+    assert_select ".faq-panel[data-id='claude'] .faq-answer > *:last-child", "No, todavía no. Pero si querés, pedíselo a Mariano."
+    assert_select ".faq-panel[data-id='claude'] h2.faq-other + p.faq-lead", "No, todavía no. Pero si querés, pedíselo a Mariano."
+    assert_select ".faq-panel[data-id='claude'] h2.faq-other", "¿Puedo usar la app desde ChatGPT, Gemini u otras?"
+  end
+
   test "between the question about Claude's videos, the marketplace's address copies with a press, saying when the video writes it" do
     sign_in_as users(:mariano)
     written = IntroVideo.new("claude_install").scenes.find { |scene| scene.key == "claude_marketplace" }.start.to_i

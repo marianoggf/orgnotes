@@ -1,5 +1,5 @@
 # A nightly backup that failed, on the server or on its way to R2, filed as a Bug in Linear's Triage so it doesn't go
-# unnoticed (decision 87). It's the app's own issue, in no user's name.
+# unnoticed (decision 90). It's the app's own issue, in no user's name.
 class Backup::Failure
   def initialize(error, at: Time.current)
     @error, @at = error, at

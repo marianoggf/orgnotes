@@ -1,6 +1,6 @@
 # Restoring the app from R2
 
-The copy in Cloudflare R2 (decision 87) brought back into a database and a files folder, and the app opened on it.
+The copy in Cloudflare R2 (decision 90) brought back into a database and a files folder, and the app opened on it.
 The tests cover the upload and the download against a folder; this is the real bucket, and what the app shows. Run
 it on a laptop with the checkout and `config/master.key` (or the credentials' passwords from the password manager).
 
@@ -14,8 +14,8 @@ Before: `rclone` installed (`brew install rclone`), and at least one night uploa
 3. `DATABASE_URL=postgres:///orgnotes_restore ORGNOTES_STORAGE_DIR=/tmp/restore/storage bin/rails server -p 3007
    -P tmp/pids/restore.pid`, and open http://localhost:3007 in a separate Chrome profile or window (localhost
    cookies are shared across ports).
-   → The sign-in page. With the development button and a PIN (the restored users keep theirs; clear one with
-   `forget_pin` in a console on the same `DATABASE_URL`), the home page lists the companies with their logos.
+   → The sign-in page. With the development button (no PIN, decision 88), the home page lists the companies with
+   their logos.
 4. Open a card that has pictures.
    → Its text and every picture show, as in production.
 5. Stop the server, `dropdb orgnotes_restore`, and delete `/tmp/restore`: it holds the family's real data.

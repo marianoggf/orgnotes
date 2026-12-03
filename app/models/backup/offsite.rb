@@ -1,6 +1,6 @@
 require "open3"
 
-# The copy of the nightly backup that lives off the server, in a private Cloudflare R2 bucket (decision 87). rclone
+# The copy of the nightly backup that lives off the server, in a private Cloudflare R2 bucket (decision 90). rclone
 # sends it, encrypted before it leaves with the passwords in the credentials (backup.password, backup.salt), so R2
 # only ever holds noise, names included.
 #

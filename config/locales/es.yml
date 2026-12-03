@@ -210,6 +210,8 @@ es:
 
   topics:
     unpublished: Borrador
+    destroy:
+      deleted: Tarjeta eliminada
     list:
       find: ¿Qué tarjeta estás buscando?
       none: En %{organization}, ninguna tarjeta coincide con “%{query}”.
@@ -255,7 +257,7 @@ es:
       too_big: "«%{name}» pesa más de %{limit}"
     delete:
       title: Eliminar tarjeta
-      confirm: "“%{title}” se elimina con todas sus versiones. No se puede deshacer."
+      confirm: "“%{title}” se elimina con todas sus versiones. ¿Estás seguro?"
       button: Eliminar
       cancel: Cancelar
       creator_only: "Solo quien creó una tarjeta puede eliminarla, y “%{title}” la creó %{name}."
@@ -1007,6 +1009,9 @@ es:
               claude_ready:
                 title: ¡Listo!
                 says: Y listo, Affari Ferrari ya está en tu Claude. Esto se hace una sola vez. ¿Y cómo se usa? Mirá el otro video, que ahí te cuento.
+          others:
+            question: ¿Puedo usar la app desde ChatGPT, Gemini u otras?
+            answer: No, todavía no. Pero si querés, pedíselo a Mariano.
           use:
             title: Cómo usarlo
             scenes:
@@ -1071,7 +1076,7 @@ es:
             - title: Sin filtración de información en los errores.
               text: Si algo falla, la app muestra un aviso genérico, nunca stack traces ni detalles internos.
             - title: Los bypass de desarrollo no existen en producción.
-              text: Entrar sin Google o elegir otro modelo de IA solo funciona en el entorno de desarrollo.
+              text: Entrar sin Google ni PIN, o elegir otro modelo de IA, solo funciona en el entorno de desarrollo.
             - title: Solo navegadores modernos.
               text: Un navegador desactualizado, sin los parches de seguridad actuales, se bloquea.
             - title: Análisis de seguridad automático en cada cambio (CI).

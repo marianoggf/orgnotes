@@ -49,6 +49,26 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "signing in with the developer strategy asks for no PIN, and never locks" do
+    users(:mariano).update_columns(pin_digest: nil)
+    auth = OmniAuth::AuthHash.new(provider: "developer", uid: "mariano@example.com", info: { email: users(:mariano).email, name: "Mariano" })
+
+    with_allowed_email(users(:mariano).email) do
+      assert_difference "Session.count" do
+        get omniauth_callback_path(:developer), env: { "omniauth.auth" => auth }
+      end
+    end
+
+    assert_redirected_to root_url
+    follow_redirect!
+    assert_response :success
+    assert_select "[data-controller~='session']", count: 0
+    travel Session::TIMEOUT + 1.hour do
+      get root_url
+      assert_response :success
+    end
+  end
+
   test "the first time, signing in asks to choose the PIN" do
     users(:mariano).update_columns(pin_digest: nil)
 
@@ -200,6 +220,14 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
   end
 
   private
+    def with_allowed_email(email)
+      allowed = Rails.configuration.x.allowed_emails
+      Rails.configuration.x.allowed_emails = allowed | [ email ]
+      yield
+    ensure
+      Rails.configuration.x.allowed_emails = allowed
+    end
+
     # Whether Google's button shows depends on the credentials, so each test sets it.
     def with_google_sign_in(enabled)
       configured = Rails.configuration.x.google_sign_in
