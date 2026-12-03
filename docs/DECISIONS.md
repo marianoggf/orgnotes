@@ -2646,9 +2646,11 @@ and on a phone. What was picked where the ticket left a choice:
   in a light pill, in outlined letters, or kept a band of the picture for it.
 - **How dark the band is, each viewer says**: "Que cuando CC esté on, que esta barra esté al costado del video, default
   al 50%. No le pongas ningún label, creo que la gente lo va a entender." A vertical slider with no words beside the
-  video, level with CC, shown while the subtitles are on, from no band to a solid one; half to begin with (the first
-  proposal was .78, then .55). On a phone there's no room beside the video, so there it's not shown and the band
-  stays at half. It isn't kept: each page starts at half again.
+  video, level with CC, from no band to a solid one; half to begin with (the first proposal was .78, then .55). It's
+  a black pill with a lilac knob. It's closed until the button after CC opens it, an icon of two sliders (picked from
+  10 ways to open and close it, then from 10 icons), and a click anywhere else closes it. On a phone there's no room
+  beside the video, so there neither the button nor the slider shows and the band stays at half. It isn't kept:
+  each page starts at half again.
 - **Timed by the sentence, not the word.** Piper doesn't say when each word is said (92), but each scene's sentence
   is said on its own between known silences (`Voice::BEFORE`, `Voice::AFTER`), so a sentence's pieces share the time
   it's said by how long each is (`Topic::Animation::Subtitles`). A piece is cut at a comma or a stop when it can.

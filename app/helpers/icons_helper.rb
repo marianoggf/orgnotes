@@ -33,6 +33,7 @@ module IconsHelper
     play: '<path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l10.6-6.8a.8.8 0 0 0 0-1.4L9.2 4.5a.8.8 0 0 0-1.2.7Z" fill="currentColor"/>',
     pause: '<path d="M8.5 5.5v13M15.5 5.5v13" stroke-width="3"/>',
     again: '<path d="M5 12a7 7 0 1 0 2.2-5.1"/><path d="M5 5v4.2h4.2"/>',
+    tune: '<path d="M6 3v18M18 3v18"/><circle cx="6" cy="15" r="2.7" fill="currentColor"/><circle cx="18" cy="8.3" r="2.7" fill="currentColor"/>',
     check: '<path d="m6 12.5 4 4 8-9"/>',
     trash: '<path d="M4.5 7h15M9.5 7V5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2M6.5 7l.8 11.5A1.5 1.5 0 0 0 8.8 20h6.4a1.5 1.5 0 0 0 1.5-1.5L17.5 7"/>',
     more: '<circle cx="12" cy="5.5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="18.5" r="1.2"/>',
