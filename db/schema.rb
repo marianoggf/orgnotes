@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_170000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_170001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -94,6 +94,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_170000) do
     t.datetime "updated_at", null: false
     t.index ["topic_id", "position"], name: "index_blocks_on_topic_id_and_position"
     t.index ["topic_id"], name: "index_blocks_on_topic_id"
+  end
+
+  create_table "drive_backups", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.text "refresh_token", null: false
+    t.string "file_id"
+    t.datetime "uploaded_at"
+    t.datetime "failed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_drive_backups_on_user_id", unique: true
   end
 
   create_table "feedbacks", force: :cascade do |t|
@@ -249,6 +260,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_170000) do
   add_foreign_key "assistant_feedbacks", "users"
   add_foreign_key "assistant_messages", "assistant_conversations", column: "conversation_id"
   add_foreign_key "blocks", "topics"
+  add_foreign_key "drive_backups", "users"
   add_foreign_key "feedbacks", "users"
   add_foreign_key "oauth_codes", "oauth_clients", column: "client_id"
   add_foreign_key "oauth_codes", "users"

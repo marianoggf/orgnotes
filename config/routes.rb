@@ -3,6 +3,12 @@ Rails.application.routes.draw do
   # The PIN, after Google (decision 77): chosen the first time, typed on every sign-in and after 20 minutes without use.
   resource :pin, only: %i[ new create ]
   resource :unlock, only: %i[ new create ]
+  # A copy of the backup in your own Google Drive (decision 91), from settings: "Activar" goes to Google
+  # (/auth/google_drive), which comes back to create; destroy is "Desactivar". Saying no on Google's page goes back
+  # to settings.
+  resource :drive_backup, only: :destroy
+  match "auth/google_drive/callback", to: "drive_backups#create", via: %i[ get post ], as: :drive_backup_callback
+  get "auth/failure", to: redirect("/settings"), constraints: ->(request) { request.params[:strategy] == "google_drive" }
   match "auth/:provider/callback", to: "sessions#create", via: %i[ get post ], as: :omniauth_callback
   get "auth/failure", to: "sessions#new"
 

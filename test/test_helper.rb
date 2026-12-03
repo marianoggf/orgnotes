@@ -9,6 +9,33 @@ OmniAuth.config.test_mode = true
 Linear.prepend(Module.new { private def credentials = nil })
 Backup::Offsite.prepend(Module.new { private def r2 = {}; private def secrets = {} })
 Anthropic::Client.singleton_class.include(Module.new { def new(**) = raise("A test called Claude without faking it") })
+# Nor Google's Drive: a test fakes its answers (with_google_answering), or the call fails.
+DriveBackup.prepend(Module.new { private def http(request) = (FakeGoogle.current or raise("A test called Google without faking it")).answer(request) })
+
+# Stands in for Google in tests: answers each request with the next [status, body, headers] given (or raises it),
+# and keeps the requests, with what an upload sent.
+class FakeGoogle
+  singleton_class.attr_accessor :current
+  attr_reader :requests, :uploaded
+
+  def initialize(answers)
+    @answers = answers
+    @requests = []
+  end
+
+  def answer(request)
+    @requests << request
+    @uploaded = request.body_stream.read if request.body_stream
+    status, body, headers = @answers.shift || raise("Google got a request the test didn't expect: #{request.method} #{request.uri}")
+    raise status if status.is_a?(Exception)
+
+    Net::HTTPResponse::CODE_TO_OBJ[status.to_s].new("1.1", status.to_s, "").tap do |response|
+      response.instance_variable_set(:@read, true)
+      response.instance_variable_set(:@body, body.to_s)
+      headers.to_h.each { |name, value| response[name] = value }
+    end
+  end
+end
 
 module ActiveSupport
   class TestCase
@@ -75,6 +102,14 @@ module ActiveSupport
       yield
     ensure
       Linear.singleton_class.remove_method(:new)
+    end
+
+    # Makes Google answer every request made inside the block with these answers, in order: [status, body, headers].
+    def with_google_answering(*answers)
+      FakeGoogle.current = FakeGoogle.new(answers)
+      yield FakeGoogle.current
+    ensure
+      FakeGoogle.current = nil
     end
 
     # Gives AiModel a file of its own for the block, so tests that pick a model don't share tmp/ai-model-test.txt,

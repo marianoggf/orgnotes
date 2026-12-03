@@ -40,6 +40,25 @@ class BackupTest < ActiveSupport::TestCase
     assert_equal "2026-11-27-030000", Backup.all.last.basename.to_s
   end
 
+  test "the latest is the last one made, and there's none before the first" do
+    assert_nil Backup.latest
+
+    Backup.create(at: 2.days.ago)
+    second = Backup.create(at: 1.day.ago)
+
+    assert_equal second.path, Backup.latest.path
+  end
+
+  test "archives into one .tar file with its dump and its files" do
+    backup = Backup.create(at: Time.zone.local(2026, 11, 27, 3))
+
+    archive = backup.archive(@folder.join("backup.tar"))
+
+    listing = IO.popen([ "tar", "-tf", archive.to_s ], &:read).lines(chomp: true)
+    assert_includes listing, "./database.dump"
+    assert_includes listing, "./storage/#{@blob.key[0, 2]}/#{@blob.key[2, 2]}/#{@blob.key}"
+  end
+
   test "the job makes one, and without R2 set up it stays on the server" do
     assert_not Backup::Offsite.new.configured?
     assert_difference -> { Backup.all.size } do

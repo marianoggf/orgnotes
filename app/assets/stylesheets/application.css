@@ -487,6 +487,12 @@ body:has(.landscape[data-sky="night"]) .greeting:not(.faq-sky *) { color: #eef1f
 .settings .preview-logo { background-color: var(--h-bg); }
 .settings-foot { margin-top: 22px; padding-top: 20px; border-top: 1px solid #f0f0eb; }
 .settings-foot .btn .t-ico { width: 16px; height: 16px; color: var(--muted); }
+/* The weekly copy in your own Google Drive (decision 91): a line on what it is, how it went, and its button. */
+.drive-backup p { margin: 10px 0 0; font-size: 15px; line-height: 1.5; }
+.drive-backup .drive-backup-status { color: var(--muted); font-size: 14px; }
+.drive-backup .drive-backup-status.failed { color: #b3261e; }
+.drive-backup .drive-backup-note { color: var(--muted); font-size: 13px; }
+.drive-backup .btn svg { width: 16px; height: 16px; flex: none; }
 
 /* ---------- company page: "Cover" profile, picked from 10 proposals ---------- */
 .company { display: flex; flex-direction: column; --h-bg: #e2ebfa; --h-fg: #2f5aa8; --h-tint: #f3f7fd; }
