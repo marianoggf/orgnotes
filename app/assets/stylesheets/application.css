@@ -216,11 +216,15 @@ body:has(.landscape[data-sky="night"]) .greeting:not(.faq-sky *) { color: #eef1f
    shaking it a little, until it's nearly home. */
 .sun-buddy-arm-top { transform-box: fill-box; transform-origin: left center; transition: transform .6s ease-in, opacity .3s .3s; }
 .is-one-handed .sun-buddy-arm-top { transform: scaleX(0); opacity: 0; }
-/* From the hunter's second insult the hand it put away comes back out, raised, its middle finger up too, shaking out
-   of step with the other (decision 102). */
-.sun-buddy-arm-top-raise { transform-box: view-box; transform-origin: 744px 34px; transition: transform .7s cubic-bezier(.3, 1.5, .5, 1); }
-.is-double .sun-buddy-arm-top { transform: none; opacity: 1; transition: transform .5s ease-out, opacity .2s; }
-.is-double .sun-buddy-arm-top-raise { transform: rotate(-22deg); }
+/* From the hunter's second insult an arm comes out of its other side, raised, its middle finger up too, shaking out
+   of step with the first: one hand each side (decisions 102 and 104). */
+.sun-buddy-arm-left {
+  fill: #ecb862; stroke: #ecb862; stroke-width: 6; stroke-linecap: round; opacity: 0;
+  transform-box: view-box; transform-origin: 658px 50px; transform: rotate(20deg) scale(0);
+  transition: transform .7s cubic-bezier(.3, 1.5, .5, 1), opacity .2s;
+}
+.sun-buddy-arm-left path { fill: none; }
+.is-double .sun-buddy-arm-left { opacity: 1; transform: rotate(62deg); }
 .sun-buddy-arm-low { transform-box: view-box; transform-origin: 742px 50px; transition: transform .7s cubic-bezier(.3, 1.5, .5, 1); }
 .is-flipping .sun-buddy-arm-low { transform: rotate(-62deg); }
 .sun-buddy-hand { transition: opacity .2s .25s; }
@@ -228,7 +232,7 @@ body:has(.landscape[data-sky="night"]) .greeting:not(.faq-sky *) { color: #eef1f
 .sun-buddy-finger { opacity: 0; stroke-width: 0; transition: opacity .2s .25s; }
 .sun-buddy-knuckles { fill: none; stroke: #c98f3e; stroke-width: 1.2; }
 .is-flipping .sun-buddy-finger { opacity: 1; animation: sun-shake .45s ease-in-out .7s infinite; }
-.is-flipping .sun-buddy-arm-top .sun-buddy-finger { animation-delay: .92s; }
+.is-flipping .sun-buddy-arm-left .sun-buddy-finger { animation-delay: .92s; }
 @keyframes sun-shake { 50% { transform: translate(1px, -2.5px); } }
 .is-down .sun-buddy-ground { display: none; }
 .is-done .sun-buddy { opacity: 0; transition: opacity .8s; }
@@ -299,7 +303,7 @@ body:has(.landscape[data-sky="night"]) .greeting:not(.faq-sky *) { color: #eef1f
 @media (prefers-reduced-motion: reduce) {
   .sun-buddy, .sun-buddy-body, .sun-buddy-look, .sun-buddy-features, .sun-buddy-smile, .sun-buddy-glasses,
   .sun-buddy-arms, .welcome, .welcome-reply, .sun-buddy-mountain, .sun-buddy-hug-right, .sun-buddy-hug-left,
-  .sun-buddy-arm-top, .sun-buddy-arm-top-raise, .sun-buddy-arm-low { transition: none; animation: none; }
+  .sun-buddy-arm-top, .sun-buddy-arm-left, .sun-buddy-arm-low { transition: none; animation: none; }
   .sun-buddy-eyes, .sun-buddy-ring, .sun-buddy-face, .me-menu, .me-menu .me-item, .sun-buddy-core, .sun-buddy-finger,
   .sun-buddy-hearts text { animation: none !important; }
 }

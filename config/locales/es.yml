@@ -187,7 +187,7 @@ es:
       hunter:
         thought: "¡Mamita! ¡Qué cara de pelotudo!"
         thanks: "Ok, dale 🙂 ¡Muchas gracias por el aviso!"
-        ask_html: "Veo que es la primera vez que entrás a la app, y por la caripela me animaría a decir que la tecnología no es lo tuyo 😅<br>¿Por qué no mirás una intro primero? Te explica todo como con manzanitas 🍎 y quizás algo entiendas 😃"
+        ask_html: "Veo que es la primera vez que entrás a la app, y por la caripela me animaría a decir que la tecnología no es lo tuyo 😅<br><br>¿Por qué no mirás una intro primero? Te explica todo como con manzanitas 🍎 y quizás algo entiendas 😃"
         insulted:
           - "¡Andá a tomar la chechona!"
           - Rubio cara de pichula granosa

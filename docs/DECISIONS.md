@@ -2722,7 +2722,7 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
   unfolded it, backwards: up and to the right into the avatar's corner in 1.4 seconds, then the menu closes.
 - **Mauricio's insults last 3.6 seconds each** instead of 2.8.
 - **With the second one, the hand it had put away comes back out**, raised beside the other, its middle finger up
-  too, shaking a little out of step. Both go away together as it nears home.
+  too, shaking a little out of step. Changed by 104: it's a new arm out of the sun's left side instead. Both go away together as it nears home.
 
 ## 103. Mauricio's thought floats at the sun's left and lingers beside the question
 
@@ -2734,6 +2734,15 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
   where the question comes.
 - **The question comes when it did**, 3 seconds after the thought; the thought stays 1.8 seconds more beside it, then
   fades out over 0.9 seconds. Nothing else waits for it.
+
+## 104. Mauricio gets one middle finger each side, and his question breathes
+
+> "Que el segundo fuk u aparezca del lado izquierdo, así queda una mano en un lado y otra en la otra." "Da un br más
+> así los párrafos quedan más separados."
+
+- **The second middle finger comes out of the sun's left side**, mirroring the first, instead of the hand it had put
+  away coming back on the right. Both go away together as it nears home, as in 102.
+- **Mauricio's question has a blank line between its two paragraphs.**
 
 ## Standing rules that came out of all this
 
