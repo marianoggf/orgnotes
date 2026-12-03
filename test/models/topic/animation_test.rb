@@ -5,6 +5,7 @@ class Topic::AnimationTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
   include Turbo::Broadcastable::TestHelper
   include Rails.application.routes.url_helpers
+  include ActionDispatch::TestProcess::FixtureFile
 
   SCRIPT = {
     "scenes" => [
@@ -61,7 +62,7 @@ class Topic::AnimationTest < ActiveSupport::TestCase
       request = fake.requests.first
       assert_equal AiModel.id, request[:model]
       assert_equal :json_schema, request[:output_config][:format][:type]
-      asked = request[:messages].first[:content]
+      asked = request[:messages].first[:content].last[:text]
       assert_includes asked, "Papeles"
       assert_includes asked, "1. photo.jpg"
       assert_includes asked, "The user's instructions:\nContalo corto"
@@ -78,6 +79,41 @@ class Topic::AnimationTest < ActiveSupport::TestCase
     assert_equal scenes.first["length"], scenes.second["start"]
     assert_in_delta 0.4 + 0.7 + 0.9, scenes.first["length"], 0.01, "silence before, seven words, silence after"
     assert_in_delta scenes.sum { |scene| scene["length"] }, video.script["length"], 0.01
+  end
+
+  test "Claude reads the card's files before the card: told they're part of it, and never to guess one it wasn't shown" do
+    documents = topics(:papers).blocks.create!(type: "Block::Document")
+    documents.update!(new_files: [ fixture_file_upload("acta.pdf", "application/pdf"), fixture_file_upload("nota.docx", Topic::Animation::Files::WORD) ])
+
+    make(animation, written) do |fake|
+      request = fake.requests.first
+      acta, pdf, nota, word, photo, picture, asked = request[:messages].first[:content]
+
+      assert_equal [ %(Document "acta.pdf":), %(Document "nota.docx":), %(Picture 1, "photo.jpg":) ], [ acta, nota, photo ].pluck(:text)
+      assert_equal [ "document", "image" ], [ pdf, picture ].pluck(:type)
+      assert_includes word[:text], "El alquiler vence el 12 de marzo."
+      assert_includes asked[:text], "Papeles"
+      assert_includes request[:system_], "The card's files are part of the card."
+      assert_includes request[:system_], "you know only by its name: never guess what's in it"
+    end
+  end
+
+  test "when Claude doesn't take the card's files, the script is written from the card alone" do
+    video = animation
+    refused = Anthropic::Errors::BadRequestError.new(
+      url: URI("https://api.anthropic.com"), status: 400, headers: {}, body: nil, request: nil, response: nil, message: "A maximum of 600 PDF pages may be provided."
+    )
+
+    make(video, refused, written) do |fake|
+      assert_equal [ "text", "image", "text" ], fake.requests.first[:messages].first[:content].pluck(:type)
+      assert_equal [ "text" ], fake.requests.second[:messages].first[:content].pluck(:type)
+      assert_includes fake.requests.second[:messages].first[:content].first[:text], "1. photo.jpg"
+    end
+    assert video.reload.ready?
+
+    plain = animation(topic: topics(:people))
+    make(plain, refused)
+    assert plain.reload.failed?, "with no files in it, there's nothing to leave out"
   end
 
   test "a script that isn't valid goes back to Claude with what's wrong, and a failed video isn't counted" do
@@ -117,7 +153,7 @@ class Topic::AnimationTest < ActiveSupport::TestCase
     change = animation(based_on: first, instructions: "Sin la foto")
 
     make(change, written) do |fake|
-      asked = fake.requests.first[:messages].first[:content]
+      asked = fake.requests.first[:messages].first[:content].last[:text]
       assert_includes asked, "to change as the instructions say"
       assert_includes asked, %("picture":1)
       assert_not_includes asked, %("start")
@@ -175,7 +211,7 @@ class Topic::AnimationTest < ActiveSupport::TestCase
     topics(:papers).blocks.reset
 
     make(animation(instructions: "Ponelo al día"), written) do |fake|
-      asked = fake.requests.first[:messages].first[:content]
+      asked = fake.requests.first[:messages].first[:content].last[:text]
       assert_includes asked, "The video's script so far, to change as the instructions say"
       assert_includes asked, %("caption":"El acta firmada")
       assert_includes asked, %("picture":1)
@@ -184,7 +220,7 @@ class Topic::AnimationTest < ActiveSupport::TestCase
     end
 
     make(animation(topic: topics(:people)), written) do |fake|
-      assert_not_includes fake.requests.first[:messages].first[:content], "script so far", "a card with no video: from nothing"
+      assert_not_includes fake.requests.first[:messages].first[:content].last[:text], "script so far", "a card with no video: from nothing"
     end
   end
 

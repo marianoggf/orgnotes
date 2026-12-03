@@ -2424,15 +2424,52 @@ the month's five and no other could be asked for on that card.
 - **At the month's limit the modal sends people to Mariano**: more videos aren't free, but he gives more gladly to
   whoever finds them useful, for telling him how to make them better. On a development machine it says the same and
   still asks (89). There's no setting yet to give one user more than five: `PER_MONTH` is one number for all.
-- **What the modal says before asking is being picked from 10 proposals** (`/html-alternatives`, on a copy of the
-  page): no "Es una prueba"; Claude with its mark; what it's for, a summary of the card; what it can't do; that once
-  on the card it can be moved when editing; and, last, right over the field, that it's a beta with limited results.
-  Until the pick, the app has the first of them: a sentence, four limits in a list, what comes next, the beta line.
+- **What the modal says before asking was picked from 10 proposals** (`/html-alternatives`, on a copy of the
+  page): "Corto", the shortest. No "Es una prueba"; Claude with its mark, and what it does, a summary of the card;
+  that it's seen before it goes on the card and can be moved there when editing; and, last, right over the field,
+  that it's a beta with limited results, with its limits in the same line: under a minute, a computer's voice, it
+  can be wrong. No list of what it can't do: the one that said it doesn't look inside the files was the thing to
+  fix (91). At the month's limit: "Llegaste a los 5 de este mes. ¿Querés más? Escribile a Mariano…".
 - **Tried in Chrome**: the video of "Duilio y Perón" at 640 by 360 on every scene, on the card and in the modal,
   and at 16:9 in a 390px and a 560px page, with its photo whole; a change asked of the card's video, then a change
   of that one, put on the card in the old one's place; the video of "Hola" deleted after the second modal and made
   again from nothing ("Este es el resumen de la tarjeta Hola…", "Gracias por ver este video."); and a note sent from
   the modal, which reached Linear with the card's address, the voice's file and the script.
+
+## 91. The video reads the card's files: its PDFs, its Word files and its pictures
+
+> "Sí debería mirar adentro de fotos [...] y documentos. Lo digo porque esto me llamó la atención ['No mira adentro de
+> fotos, videos ni documentos']. [...] Asegurate que sí pueda, por lo menos sí saque info de pdf, words, etc. No
+> videos o audios, eso lo entiendo." (MAR-9)
+
+- **Before, Claude wrote the script from the card as text**: a file was only its name, and a picture only something
+  to show. One of the modal's proposed texts said so, and that was the thing to fix, not to tell.
+- **Now it's given the files themselves** (`Topic::Animation::Files`), before the card, in the same message, each
+  after a line saying which it is:
+  - a **PDF** as it is. Claude reads each page as text and as a picture, so a scan is read too.
+  - a **picture** as it is (JPEG, PNG, GIF, WebP), by its number in the card's pictures, so a photo scene is picked
+    knowing what the picture shows.
+  - a **Word file (.docx)** and a **text file** as their text.
+- **A .docx is read without a gem.** It's a zip with what it says in `word/document.xml`: the zip's directory is
+  read by hand and the file inflated with Zlib, which Ruby ships. `rubyzip` would do it in fewer lines, but it's a
+  gem to ask for (it's in the lockfile only through selenium, for the tests). What's read is the text of the
+  paragraphs and the tables; not headers, footnotes or the pictures inside.
+- **What stays a name**: videos and audios (understood), an old `.doc` and a spreadsheet (no reader for them without
+  a gem or LibreOffice), a picture over 5 MB (Claude's limit, and the app makes no smaller copy of a picture), a
+  file that isn't in storage. The rules tell Claude never to guess what's in a file it wasn't shown.
+- **One video carries so much**, documents first so the pictures never push them out: 20 MB in all (what one request
+  takes), of which 10 MB of PDFs, 20 pictures (past twenty in one request Claude takes only small ones), and 60,000
+  characters of each text. The PDFs are what costs: a page is some 3 to 4.5 thousand tokens, 1 to 2 US cents on
+  Opus 5.5, so a card with a long PDF makes a video of a dollar or more where it was cents; 10 MB is some 140
+  scanned pages. Every card of today fits: 13 have PDFs, the longest of 79 pages (5.5 MB), half of them of 3 or
+  fewer.
+- **If Claude doesn't take the files** (a PDF it can't open, too many pages), the script is written from the card
+  alone, as before, instead of the video failing; the log says so.
+- **The modal says nothing of this**: its text ("Corto", 90) has no list of what the video can't do. The FAQ says
+  it, with what isn't read.
+- **Tried**: a real video (Haiku) of a test card with a made-up PDF and a made-up Word file, made from the console:
+  it told what each says (the tournament's rules from the PDF, the treasurer's note from the Word file), in 26
+  seconds. Not in Chrome, where the session was locked: `docs/qa/card-video.md` has the two things to try.
 
 ## Standing rules that came out of all this
 

@@ -56,10 +56,7 @@
       <% end %>
       <div class="animation-about">
         <p class="animation-what"><%= t("topics.animations.what_html", claude: claude_mark) %></p>
-        <ul class="animation-limits">
-          <% t("topics.animations.limits").each do |limit| %><li><%= limit %></li><% end %>
-        </ul>
-        <p class="animation-then"><%= t("topics.animations.then") %></p>
+        <p><%= t("topics.animations.then") %></p>
         <p class="animation-beta"><span class="beta-badge"><%= t("topics.animations.beta") %></span> <%= t("topics.animations.beta_note") %></p>
       </div>
       <% if can_ask %>

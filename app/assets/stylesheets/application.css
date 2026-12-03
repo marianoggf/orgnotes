@@ -2858,13 +2858,12 @@ svg.claude-row-icon { padding: 0; border-radius: 8px; box-shadow: 0 1px 3px rgba
 /* The modal's Beta tag sits by its title, and what's left this month is dots by the field's label ("Beta in the
    title" and "Dots", picked from 10 proposals each). */
 .modal-title .beta-badge { margin-left: 6px; font-size: 10px; vertical-align: 3px; }
-/* What the modal says before asking (decision 90): what the video is, what it can't do, what happens next, and, last,
-   that it's a beta. */
+/* What the modal says before asking ("Corto", picked from 10 proposals, decision 90): what the video is, what comes
+   next and, last, that it's a beta. */
 .animation-about { margin-bottom: 20px; font-size: 14px; }
 .modal-body .animation-about p { margin: 0; }
+.modal-body .animation-about p + p { margin-top: 12px; }
 .modal-body .animation-what { font-size: 15px; }
-.animation-limits { display: grid; gap: 4px; margin: 12px 0; padding-left: 18px; color: var(--muted); }
-.modal-body .animation-about .animation-beta { margin-top: 12px; }
 .animation-beta .beta-badge { margin-right: 4px; font-size: 10px; vertical-align: 1px; }
 .modal-body .animation-has { margin: 0 0 14px; font-size: 14px; color: var(--muted); }
 /* The line to tell Mariano how the video came out, as the page's footer: a field opens under it. */

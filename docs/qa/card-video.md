@@ -1,6 +1,6 @@
 # A card's video
 
-"Hacer un video", a beta (decisions 87 to 90). The tests stub Claude, Piper and Linear; this is what they can't see:
+"Hacer un video", a beta (decisions 87 to 91). The tests stub Claude, Piper and Linear; this is what they can't see:
 a real video made and played, at its one size, the notice that follows the user from page to page, both finding out
 by themselves how a video ended, and a note about a video reaching Linear.
 
@@ -13,6 +13,9 @@ videos made here (`Topic::Animation`) when done.
    → A modal, "Un video de la tarjeta" with a Beta tag by the title. It says what the video is, with Claude's mark
    by "Claude" (a summary of the card), what it can't do, what comes next and, last, that it's a beta; then
    "Instrucciones (opcional)" with five dots and "N de 5 este mes" beside it, Cancelar and "Hacer el video".
+   TODO: try step 1 in Chrome — would change what the modal says above: two sentences ("Claude resume esta tarjeta
+   en un video corto…", "Lo ves antes de ponerlo en la tarjeta…") and the beta line with its limits, with no list
+   of what the video can't do (decision 90).
 2. Write an instruction and press "Hacer el video".
    → Three dots and "Haciendo el video…", with "Podés cerrar esto y seguir con lo tuyo: abajo, en cualquier página,
    la app te avisa cuando esté." under it. In the bottom-left corner of the page, a notice: a ring that turns,
@@ -65,3 +68,6 @@ videos made here (`Topic::Animation`) when done.
    → The line turns into "🙌 ¡Gracias! Le llegó a Mariano." In Linear's Triage a new issue has the note, the card's
    address with its id, "El video: el que la tarjeta ya tiene", "La voz:" with a WAV that plays, and the script
    folded under "El guion del video". Close the issue.
+
+TODO: try a video of a test card with a made-up PDF and a made-up Word file among its documents (decision 91) — would
+add a step: the video tells something only the PDF says and something only the Word file says.

@@ -241,20 +241,15 @@ es:
     animations:
       title: Un video de la tarjeta
       beta: Beta
-      # What the modal says before asking (decision 90): what it's for, what it can't do, what happens next, and
-      # that it's a beta, right over the field.
-      what_html: "%{claude} <strong>Claude</strong> arma un video corto que resume esta tarjeta: lo más importante de lo que dice, contado por una voz y con música."
-      limits:
-        - Dura menos de un minuto, así que cuenta lo principal y no todo.
-        - "No mira adentro de las fotos, los videos ni los documentos de la tarjeta: solo puede mostrar las fotos."
-        - La voz es de computadora, y a veces pronuncia mal un nombre o una sigla.
-        - "Si después cambiás la tarjeta, el video no se entera: lo ponés al día pidiéndole un cambio."
-      then: Lo ves antes de decidir. Si te gusta, lo ponés en la tarjeta, donde va primero; después, al editarla, lo movés adonde quieras.
-      beta_note: "Está en beta: los resultados son limitados y puede salir con errores."
+      # What the modal says before asking ("Corto", picked from 10 proposals, decision 90): what it's for, what
+      # comes next, and that it's a beta, with its limits, right over the field.
+      what_html: "%{claude} <strong>Claude</strong> resume esta tarjeta en un video corto, con una voz que lo cuenta y música."
+      then: Lo ves antes de ponerlo en la tarjeta. Una vez ahí, al editarla lo movés adonde quieras.
+      beta_note: "Es una beta y los resultados son limitados: dura menos de un minuto, la voz es de computadora y puede equivocarse."
       instructions_label: Instrucciones (opcional)
       instructions_placeholder: Por ejemplo, contalo en tres escenas o enfocalo en las fechas
       left: "%{count} de %{of} este mes"
-      none_left: "Ya hiciste los %{of} videos de este mes. Si querés hacer más, hablá con Mariano: no son gratis, pero si te resultan útiles te da más con gusto, a cambio de que le cuentes cómo mejorarlos."
+      none_left: "Llegaste a los %{of} de este mes. ¿Querés más? Escribile a Mariano. No son gratis, pero si esto te resulta útil te da más con gusto: lo único que pide es tu opinión para mejorarlo."
       cancel: Cancelar
       make: Hacer el video
       working: Haciendo el video…
@@ -881,8 +876,10 @@ es:
             <li>Cuando esté lista, tocá <span class="faq-btn">Publicar</span>: hasta entonces solo la ves vos.</li>
             </ol>
             <p>Y en una tarjeta ya guardada, en los tres puntos, <span class="faq-btn">Hacer un video</span> (en beta, todavía) le pide a
-            Claude un video corto que resume la tarjeta, con una voz y música. Tarda un par de minutos: mientras
-            tanto podés seguir con lo tuyo, que un aviso abajo, en cualquier página, te dice cuando está listo o si falló.
+            Claude un video corto que resume la tarjeta, con una voz y música. Para armarlo Claude mira también las fotos de la
+            tarjeta y lee sus documentos PDF y Word; lo que hay adentro de un video, un audio o una planilla no. Tarda
+            un par de minutos: mientras tanto podés seguir con lo tuyo, que un aviso abajo, en cualquier página, te dice
+            cuando está listo o si falló.
             Lo mirás antes, le podés pedir cambios, y si te gusta va primero en la tarjeta. Una tarjeta tiene un solo video:
             cuando ya lo tiene, ahí mismo le pedís un cambio, por ejemplo para ponerlo al día, o lo eliminás y hacés uno
             nuevo. Cada uno puede hacer 5 por mes.</p>

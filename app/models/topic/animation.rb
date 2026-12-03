@@ -3,6 +3,8 @@
 # the modal: they put it on the card, first, or ask for a change, which is another video, based on this one. Each one
 # asked for is one of the user's PER_MONTH, unless it failed.
 #
+# Claude reads the card's files too (Files, decision 91): its pictures, its PDFs and what its Word files say.
+#
 # A card has one video at most (decision 90). Once it has one, the modal shows it: a video asked for then is a change
 # of the card's, which takes its place when it's put on the card, and the card's can be removed to start from nothing.
 #
@@ -191,7 +193,7 @@ class Topic::Animation < ApplicationRecord
   # The script Claude writes, valid, or Script::Invalid after TRIES. Claude gets what's left of the video's time to
   # answer, ANSWER at most, and Late when there's none.
   def write_script
-    messages = [ { role: "user", content: request_text } ]
+    messages = [ { role: "user", content: [ *files, { type: "text", text: request_text } ] } ]
     TRIES.times do
       raise Late, "No time left to write the script" unless time_left.positive?
 
@@ -205,6 +207,13 @@ class Topic::Animation < ApplicationRecord
       messages += [ { role: "assistant", content: text }, { role: "user", content: "Fix these and write the whole script again:\n#{script.errors.join("\n")}" } ]
     rescue JSON::ParserError
       messages += [ { role: "assistant", content: text }, { role: "user", content: "That wasn't the JSON asked for. Write the whole script again." } ]
+    rescue Anthropic::Errors::BadRequestError, Anthropic::Errors::ContentTooLargeError => error
+      # Claude didn't take the request with the card's files in it (a PDF it can't open, too many pages): the script
+      # is written without them, from the card alone.
+      raise if messages.first[:content].one?
+
+      Rails.logger.warn("Claude didn't take the files of topic #{topic_id} for its video: #{error.message}")
+      messages = [ { role: "user", content: [ { type: "text", text: request_text } ] } ]
     end
     raise Script::Invalid, "The script wasn't valid after #{TRIES} tries"
   end
@@ -217,6 +226,11 @@ class Topic::Animation < ApplicationRecord
       scene["picture"] ? scene.merge("picture" => pictures.index { |blob| blob.id == scene["picture"] }.to_i + 1) : scene
     end
     { "scenes" => scenes }
+  end
+
+  # What Claude is given to read of the card's files: its PDFs, its pictures and the text of its Word files.
+  def files
+    @files ||= Files.new(topic, pictures).content
   end
 
   # The card's pictures, in order, which photo scenes show by their number.
@@ -278,11 +292,12 @@ class Topic::Animation < ApplicationRecord
 
         How to write it:
         - Everything comes from the card or from the user's instructions: never make up a fact, a name or a figure yourself.
+        - The card's files are part of the card. Before the card you're shown what its documents say (its PDFs, and the text of its Word and text files) and its pictures, each after a line saying which it is. Use what's in them when it matters to the summary: what a picture shows, what a contract or a report says. A file the card names that you weren't shown (a video, an audio, a spreadsheet, one too big) you know only by its name: never guess what's in it.
         - Start with cover and end with closing. In between, pick the technique that fits each part of the card, and don't repeat one unless the card asks for it.
         - The cover's voice may say it's the summary of the card ("Este es el resumen de la tarjeta…"), in its own words.
         - The closing only thanks for watching, once the summary is over: its voice says a variation of "Gracias por ver este video", in different words each time, and its text on screen is a short thank you too. Nothing else there: no offer of help, no invitation to ask or to go over it together, no "cualquier duda…", no new fact.
         - What's on screen is short; what the voice says tells it. Don't read the screen aloud word for word.
-        - Use photo only for the card's pictures, by their number in the list you're given, and only when there are any.
+        - Use photo only for the card's pictures, by their number in the list you're given, and only when there are any. Pick the ones worth showing, knowing what each shows, and say what's in them, not that the card has a picture.
         - Follow the user's instructions when there are some, to the letter. What they tell you there (a nickname, a fact, a detail the card doesn't have) is theirs to give: put it in the video as they say it. When they ask for something a number of times, say it that many times, in different scenes.
       PROMPT
     end

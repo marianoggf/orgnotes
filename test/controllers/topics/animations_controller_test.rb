@@ -5,8 +5,8 @@ class Topics::AnimationsControllerTest < ActionDispatch::IntegrationTest
 
   setup { sign_in_as users(:mariano) }
 
-  LIMIT = "Ya hiciste los 5 videos de este mes. Si querés hacer más, hablá con Mariano: no son gratis, pero si te resultan útiles " \
-    "te da más con gusto, a cambio de que le cuentes cómo mejorarlos."
+  LIMIT = "Llegaste a los 5 de este mes. ¿Querés más? Escribile a Mariano. No son gratis, pero si esto te resulta útil te da más " \
+    "con gusto: lo único que pide es tu opinión para mejorarlo."
 
   def ready_video(user = users(:mariano))
     Topic::Animation.create!(topic: topics(:papers), user: user, status: :ready,
@@ -23,15 +23,15 @@ class Topics::AnimationsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".animation-body .animation-left", "5 de 5 este mes"
   end
 
-  test "before asking, the modal says what the video is, what it can't do and what comes next, and that it's a beta right over the field" do
+  test "before asking, the modal says what the video is and what comes next, and that it's a beta, with its limits, right over the field" do
     get topic_url(topics(:papers))
 
-    assert_select ".animation-body .animation-what", /Claude arma un video corto que resume esta tarjeta/ do
+    assert_select ".animation-body .animation-what", "Claude resume esta tarjeta en un video corto, con una voz que lo cuenta y música." do
       assert_select "svg.claude-mark"
     end
-    assert_select ".animation-body .animation-limits li", 4
-    assert_select ".animation-body .animation-then", /al editarla, lo movés adonde quieras/
-    assert_select ".animation-body .animation-about > :last-child", "Beta Está en beta: los resultados son limitados y puede salir con errores."
+    assert_select ".animation-body .animation-about p", "Lo ves antes de ponerlo en la tarjeta. Una vez ahí, al editarla lo movés adonde quieras."
+    assert_select ".animation-body .animation-about > :last-child",
+      "Beta Es una beta y los resultados son limitados: dura menos de un minuto, la voz es de computadora y puede equivocarse."
     assert_select ".animation-body .animation-about + form#animation-ask"
     assert_select ".animation-body", text: /Es una prueba/, count: 0
   end
