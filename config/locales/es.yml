@@ -876,35 +876,13 @@ es:
           answer_html: >-
             <p class="faq-lead">Nadie más que nosotros, y sí, es seguro.</p>
             <p>¿Qué medidas protegen la app?</p>
-          # After the measures (faqs/answers/_privacy): feedback_html, the footer's animation, feedback_thumbs_html,
-          # the thumbs' animation, and feedback_end_html.
-          simple_html: >-
-            <p>Dicho simple: para entrar hay que hacerlo con una cuenta de Google que esté en la lista de la familia, y
-            después poner tu PIN; cualquier otra cuenta, aunque tenga el enlace, se queda en la puerta con un “Esa cuenta no tiene acceso”. No hay
-            registro, ni invitaciones, ni forma de pedir permiso desde afuera.</p>
-            <ul class="faq-points">
-            <li><i>%{spark}</i>Lo que le pedís al asistente o al buscador viaja a Claude, la IA de Anthropic, junto con
-            las tarjetas que tiene que leer. Y Anthropic tampoco se lo queda: no lo usa para entrenar su IA y lo
-            elimina.</li>
-            </ul>
-            <p>Y lo que hay acá es de todos: tocá tu avatar, arriba a la derecha, y <b>Descargar todo</b> te baja un
-            archivo con todas las tarjetas de todas las empresas, para abrirlo en Excel o Sheets cuando quieras (sin
-            las fotos, los videos ni los documentos, por ahora).</p>
-          feedback_html: >-
-            <p class="faq-note">Dos detalles más. Lo que mandás desde <b>Contanos</b>, al pie de cada página,</p>
-          feedback_thumbs_html: >-
-            <p class="faq-note">o con los pulgares del asistente,</p>
-          feedback_end_html: >-
-            <p class="faq-note">Tené en cuenta que todo este feedback le llega únicamente al Mariano, y nadie más lo
-            puede ver.</p>
-          demo:
-            idea: Estaría bueno poder ordenar las tarjetas por fecha
-            up: Me armó la lista en un segundo
-            down: Esperaba que agregara el teléfono
           # The security measures, each checked against the code: shown as a list with checks (faqs/answers/_privacy).
           measures:
             - title: Autenticación en dos pasos, con Google (OAuth 2.0) y un PIN propio.
-              text: Google verifica la identidad y solo se acepta un email verificado. Después se pide un PIN de cuatro números, que se guarda solo como hash (bcrypt). No se aceptan los fáciles de adivinar, como 1234 o 0000, y con 5 intentos mal la sesión se cierra.
+              text: Google verifica la identidad. Después se pide un PIN de cuatro números, que se guarda solo como hash (bcrypt). No se aceptan los fáciles de adivinar, como 1234 o 0000, y con 5 intentos mal la sesión se cierra.
+            # The accounts of config.x.allowed_emails, without their @gmail.com: a test fails when the two differ.
+            - title: Cuatro cuentas, ninguna más.
+              text: "La app solo acepta 4 emails de Google: marianoggf, crisnamama, nataliagonzalezferrari y mauricio_201."
             - title: Principio de mínimo privilegio en los scopes de OAuth.
               text: Solo se piden nombre y email (scopes profile y email). Nada de tu correo, tus archivos ni tus contactos.
             - title: Control de acceso por allowlist.
@@ -945,6 +923,25 @@ es:
               text: Brakeman hace análisis estático (SAST) del código, bundler-audit e importmap audit buscan dependencias con CVE conocidos, y Dependabot propone actualizarlas cada semana.
             - title: Backups automáticos cada noche.
               text: De la base de datos y de todos los archivos.
+        feedback:
+          question: ¿Cómo le hago llegar algo a Mariano?
+          label: Feedback
+          answer_html: >-
+            <p class="faq-lead">Esta app la armé para nosotros, y recién arranca: le faltan un montón de cosas.</p>
+            <p>Me sirve todo: lo que les gusta, lo que no entienden, lo que quieren que agregue o que saque.</p>
+          # After the answer (faqs/answers/_feedback): contanos_html, the footer's animation, thumbs_html, the
+          # thumbs' animation, and end_html.
+          contanos_html: >-
+            <p class="faq-note">Mándenlo desde <b>Contanos</b>, al pie de cada página,</p>
+          thumbs_html: >-
+            <p class="faq-note">o con los pulgares cuando les contesta el asistente.</p>
+          end_html: >-
+            <p class="faq-note">Me llega solo a mí, y lo leo todo.</p>
+            <p class="faq-note">O mandame un WhatsApp, pero si me lo mandás por la app mejor.</p>
+          demo:
+            idea: Estaría bueno poder ordenar las tarjetas por fecha
+            up: Me armó la lista en un segundo
+            down: Esperaba que agregara el teléfono
 
   settings:
     show:
