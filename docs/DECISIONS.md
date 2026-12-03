@@ -2636,15 +2636,19 @@ and on a phone. What was picked where the ticket left a choice:
   [MAR-81](https://linear.app/marianoggf/issue/MAR-81)), letting older browsers in (`allow_browser` stays
   `:modern`), and making the zip of "Descargar todo" outside the request.
 
-## 98. A card's video has subtitles, on to begin with, turned off from CC
+## 98. A card's video has subtitles, on to begin with, turned off from CC, their band as dark as a slider says
 
 > "Que los videos generados en esa sección por los usuarios tengan subtítulos." Then, of ten proposals: "1 con 6 y 7
 > (default on). Pero que el fondo de los subtitulos sea más transparente." ([MAR-77](https://linear.app/marianoggf/issue/MAR-77))
 
 - **What the voice says, over the scene, low and in the middle**: white on a dark band that lets the scene show
-  through (`rgba(29,29,27,.55)`, lighter than the first proposal's .78), in pieces of two lines at most. Picked from
-  10 proposals; the others put it under the picture, in the bar, in a light pill, in outlined letters, or kept a band
-  of the picture for it.
+  through, in pieces of two lines at most. Picked from 10 proposals; the others put it under the picture, in the bar,
+  in a light pill, in outlined letters, or kept a band of the picture for it.
+- **How dark the band is, each viewer says**: "Que cuando CC esté on, que esta barra esté al costado del video, default
+  al 50%. No le pongas ningún label, creo que la gente lo va a entender." A vertical slider with no words beside the
+  video, level with CC, shown while the subtitles are on, from no band to a solid one; half to begin with (the first
+  proposal was .78, then .55). On a phone there's no room beside the video, so there it's not shown and the band
+  stays at half. It isn't kept: each page starts at half again.
 - **Timed by the sentence, not the word.** Piper doesn't say when each word is said (92), but each scene's sentence
   is said on its own between known silences (`Voice::BEFORE`, `Voice::AFTER`), so a sentence's pieces share the time
   it's said by how long each is (`Topic::Animation::Subtitles`). A piece is cut at a comma or a stop when it can.

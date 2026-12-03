@@ -1,7 +1,7 @@
 <%# A card's video (decision 92): its scenes, each the partial of its technique (animations/techniques), on a stage
     played by the intro-video controller as the frequent questions' videos are, to the voice's audio; the music plays
-    apart, softly, in the browser. Over the scenes, what the voice says as subtitles, turned off and on from the bar
-    (decision 98). `script` is what Topic::Animation::Script#kept wrote, `audio` the voice's file and `title` the
+    apart, softly, in the browser. Over the scenes, what the voice says as subtitles, turned off and on from the bar,
+    with a slider beside the video for how dark their band is (decision 98). `script` is what Topic::Animation::Script#kept wrote, `audio` the voice's file and `title` the
     card's title. %>
 <% pictures = ActiveStorage::Blob.where(id: script["scenes"].filter_map { |scene| scene["picture"] }).index_by(&:id) %>
 <% length = script["length"].to_f %>
@@ -36,6 +36,8 @@
     <button type="button" class="card-video-cc" data-action="intro-video#subtitle" aria-pressed="true"
             aria-label="<%= t("animations.player.subtitles") %>"><%= t("animations.player.cc") %></button>
   </div>
+  <input type="range" class="card-video-shade" min="0" max="1" step="0.05" value="0.5"
+         aria-label="<%= t("animations.player.shade") %>" data-action="intro-video#shade">
   <audio data-intro-video-target="audio" data-action="play->intro-video#playing pause->intro-video#paused ended->intro-video#ended"></audio>
   <audio data-intro-video-target="music" src="<%= audio_path("card_video_music.mp3") %>" loop preload="none"></audio>
 </figure>

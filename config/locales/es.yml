@@ -391,6 +391,7 @@ es:
       label: "Video de %{title}"
       subtitles: Subtítulos
       cc: CC
+      shade: Fondo de los subtítulos
   blocks:
     types:
       text: Texto
