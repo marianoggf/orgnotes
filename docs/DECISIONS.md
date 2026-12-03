@@ -2421,7 +2421,13 @@ exists in development, so the PIN (77) only got in the way there.
   instructions. While it's made, three dots; it can be closed, and a notice follows the user until it's made (94).
   Then the video plays in the modal.
 - **Five a month per user**, the calendar month in Buenos Aires. Each video asked for counts, a change too, and one
-  put aside; one that failed doesn't (93). A change is asked for in the modal with instructions, and warns it spends one.
+  put aside; one that failed doesn't (93). A change is asked for in the modal with instructions.
+  They're called **credits**, not videos, so a change is plainly one too: "Tenés 5 créditos por mes". Before the
+  field, the first video's and every change's, the modal says what it spends ("Cada cambio hace otro video y gasta 1
+  crédito: te quedan 4 de 5 este mes."), even with none left on a development machine, which never runs out;
+  "Llegaste a los 5 créditos" shows only when there's no field, so it never sits beside a button that still works.
+  > "Agrega en esta parte una aclaración de que cualquier cambio que se le solicite va a hacer que se gaste un
+  > crédito de los 5 de video." (MAR-76)
 - **"Ponerlo en la tarjeta" puts it first**, as one version of the card, to undo from its history; the modal says so,
   and that it can be moved from Editar. On the form it plays, and is moved or removed as a whole: it can't be
   written, by hand, the assistant or the connector. "Descartar" puts it aside and the modal asks again.

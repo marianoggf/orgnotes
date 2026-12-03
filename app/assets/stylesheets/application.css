@@ -2990,6 +2990,7 @@ svg.claude-row-icon { padding: 0; border-radius: 8px; box-shadow: 0 1px 3px rgba
 }
 .animation-note { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
 .animation-body .card-video + .animation-note { margin-top: 14px; }
+.animation-body .animation-cost { margin: 0 0 8px; }
 .modal-body .animation-failed { margin: 0 0 14px; padding: 10px 12px; border-radius: 12px; background: #fdf0ee; color: #a3402f; font-size: 14px; }
 .animation-change { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
 .animation-change .btn { margin-top: 10px; }
