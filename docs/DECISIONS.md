@@ -2034,6 +2034,28 @@ le faltan un montón de cosas".
 - The intro video's security scene shows the sidebar with the new question, so the privacy one it presses is next to
   last. Its voice doesn't change.
 
+## 80. Every version keeps who saved it, shown under the card's title and in its history
+
+[MAR-67](https://linear.app/marianoggf/issue/MAR-67): "Que se guarde el usuario que creó la tarjeta y editó la
+tarjeta." The creator was already kept (decisions 58 and 65); who edited it was not (decision 42 left it out). Of the
+ticket's open questions, the answers picked:
+
+- **Each version keeps its author**, not only the card its last editor: the history can show who made each one. The
+  card's editor is its last version's author, the one undo, redo and "Volver a esta versión" leave it on: those
+  only move the card between versions, so they make no author of their own.
+- **The assistant's and the connector's versions are in the name of whoever asked**, as the connector's cards
+  already were. A proposal accepted is the version of whoever accepted it.
+- **What came before stays blank**: versions from before this, and the card as it was when a card from before gets
+  its first version, have no author. Nothing is filled in by hand. A user who leaves leaves their versions without
+  one, as their published cards are left without a creator.
+- **Shown in two places, picked from 10 proposals**: a grey line under the card's "Actualizada", "Creada por
+  Natalia · editada por Mauricio", and each version in the history, "29/11 14:56 · Mauricio", with "Actual" moved
+  down to the end of its title's line. By first name, the first word of Google's name. The line says only "Creada
+  por" when the creator also made the card as it is now, only "Editada por" when the creator isn't known, and isn't
+  there when neither is.
+- The CSV gets an "Editada por" column after "Creada por" (decision 62), and the connector's cards an `edited_by`
+  beside `created_by`, both with the full name.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

@@ -4,7 +4,7 @@
 #
 # It follows the database: a new block type, or a change to what a block holds, changes how it reads here too.
 class Organization::Export
-  COLUMNS = %w[company kind title content created updated created_by].freeze
+  COLUMNS = %w[company kind title content created updated created_by edited_by].freeze
   # The parts that read as text, and how; the rest (pictures, videos, documents) stay out.
   TEXT = {
     "text" => ->(block) { block.plain_text },
@@ -37,9 +37,9 @@ class Organization::Export
 
     def rows
       Organization.alphabetically.flat_map do |organization|
-        organization.topics.saved.visible_to(@user).ordered.includes(:kind, :creator, :blocks).map do |topic|
+        organization.topics.saved.visible_to(@user).ordered.includes(:kind, :creator, :blocks, versions: :user).map do |topic|
           [ organization.name, topic.kind.name, topic.title, content_of(topic),
-            topic.created_at.to_date.iso8601, topic.updated_at.to_date.iso8601, topic.creator&.name ]
+            topic.created_at.to_date.iso8601, topic.updated_at.to_date.iso8601, topic.creator&.name, topic.editor&.name ]
         end
       end
     end

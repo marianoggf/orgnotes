@@ -75,7 +75,8 @@ class MCP::ServerTest < ActiveSupport::TestCase
     topic = Topic.order(:id).last
     assert_equal [ "Vacunación", "Personal de empresa", false, users(:mariano), 4 ], [ topic.title, topic.kind.name, topic.published?, topic.creator, topic.position ]
     assert_equal %w[ text todo event ], topic.blocks.map(&:type_key)
-    assert_equal [ "Vacunación" ], topic.versions.map(&:title)
+    assert_equal [ [ "Vacunación", users(:mariano) ] ], topic.versions.map { |version| [ version.title, version.user ] }
+    assert_equal "Mariano Gonzalez", JSON.parse(answer.lines.last)["edited_by"]
     assert_match "It's unpublished: only Mariano Gonzalez sees it, until they press \"Publicar\" on its page. Its link: http://orgnotes.test/topics/#{topic.id}", answer
     assert_not Topic.visible_to(users(:ana)).include?(topic)
   end
@@ -105,7 +106,8 @@ class MCP::ServerTest < ActiveSupport::TestCase
     assert_equal [ "Contactos", "Decisiones" ], [ card.title, card.kind.name ]
     assert_equal %w[ text link people ], card.blocks.map(&:type_key)
     assert_equal [ [ "Cristina Ferrari", "Presidenta" ] ], card.blocks.last.content
-    assert_equal [ "Con quién hablar", "Contactos" ], card.versions.map(&:title)
+    assert_equal [ [ "Con quién hablar", nil ], [ "Contactos", users(:mariano) ] ], card.versions.map { |version| [ version.title, version.user ] },
+      "the card as it was is nobody's, the change the user's"
     assert_match "Changed \"Contactos\", as a new version in its history. It's published: everyone sees it.", answer
 
     draft = card.edit_draft

@@ -9,7 +9,7 @@ class Organization::ExportTest < ActiveSupport::TestCase
     csv = Organization::Export.new(users(:mariano)).to_csv
 
     assert csv.start_with?("﻿")
-    assert_equal %("Empresa","Tipo","Título","Contenido","Creada","Actualizada","Creada por"), csv.delete_prefix("﻿").lines.first.chomp
+    assert_equal %("Empresa","Tipo","Título","Contenido","Creada","Actualizada","Creada por","Editada por"), csv.delete_prefix("﻿").lines.first.chomp
   end
 
   test "one row per saved card, its parts in order as text, pictures left out" do
@@ -26,6 +26,15 @@ class Organization::ExportTest < ActiveSupport::TestCase
 
     assert_not_includes Organization::Export.new(users(:mariano)).to_csv, "Papeles"
     assert_includes Organization::Export.new(users(:ana)).to_csv, "Papeles"
+  end
+
+  test "who made it and who made it as it is now go last, empty for a card from before" do
+    topics(:papers).update!(creator: users(:mariano))
+    topics(:papers).keep_version(user: users(:ana))
+    csv = Organization::Export.new(users(:mariano)).to_csv
+
+    assert_match %r{"Papeles",.*,"Mariano Gonzalez","#{users(:ana).name}"\r\n}m, csv
+    assert_match %r{"A qué se dedican",[^\r]*,"",""\r\n}m, csv
   end
 
   test "quotes inside a field are doubled" do

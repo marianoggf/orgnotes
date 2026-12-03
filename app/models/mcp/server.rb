@@ -29,6 +29,7 @@ class MCP::Server
   TEXT
 
   def initialize(user:, base_url:)
+    @user = user
     @tools = MCP::Tools.for(user, base_url).index_by(&:name)
   end
 
@@ -58,9 +59,10 @@ class MCP::Server
     end
 
     # A tool's answer, or what went wrong as a result Claude can read and fix (isError), not as a protocol error.
+    # What it saves is in the user's name.
     def call(id, params)
       tool = @tools[params["name"]] or return error(id, -32602, "Unknown tool: #{params["name"]}")
-      text = tool.call(params["arguments"].is_a?(Hash) ? params["arguments"] : {})
+      text = Current.set(user: @user) { tool.call(params["arguments"].is_a?(Hash) ? params["arguments"] : {}) }
       result(id, content: [ { type: "text", text: text } ], isError: false)
     rescue MCP::Tools::Error => failure
       result(id, content: [ { type: "text", text: failure.message } ], isError: true)
