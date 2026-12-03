@@ -20,9 +20,9 @@ class Topic::Animation::Script
     "people" => { about: "people in rows, each with their initials, name and role", fields: { "rows" => [ 1..5, { "name" => 40, "role" => 50 } ] } },
     "timeline" => { about: "dates on a line, one after the other, each with what happened or is due", fields: { "rows" => [ 2..6, { "date" => 20, "text" => 60 } ] } },
     "number" => { about: "a figure that counts up to its value, with what it measures", fields: { "value" => 16, "label" => 60 } },
-    "photo" => { about: "one of the card's pictures, slowly coming closer, with a caption", fields: { "picture" => :picture, "caption" => 80 } },
+    "photo" => { about: "one of the card's pictures, whole, slowly coming closer, with a caption", fields: { "picture" => :picture, "caption" => 80 } },
     "place" => { about: "a pin dropping on a drawn map, with the place's name and address", fields: { "name" => 50, "address" => 90 } },
-    "closing" => { about: "the last scene: a short closing line", fields: { "text" => 90 } }
+    "closing" => { about: "the last scene: a short thank you for watching", fields: { "text" => 90 } }
   }.freeze
 
   def self.schema

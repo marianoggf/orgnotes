@@ -1,8 +1,10 @@
 # An idea or a problem a user sends from the footer of every page ("¿Una idea o algo que anda mal? Contanos"), with
 # the page they were on and the code's revision. It becomes a Linear issue (Feedback::Issue) while the user waits,
-# so the modal only says thanks once it's there.
+# so the modal only says thanks once it's there. One sent from a card's video modal (decision 90) is about that
+# video: it keeps the card, and its issue takes a copy of the video.
 class Feedback < ApplicationRecord
   belongs_to :user
+  belongs_to :topic, optional: true
 
   normalizes :comment, with: ->(comment) { comment.strip }
   validates :comment, presence: true

@@ -1,8 +1,8 @@
 # A card's video
 
-"Hacer un video", a beta (decisions 87, 88 and 89). The tests stub Claude and Piper; this is what they can't see: a
-real video made and played, the notice that follows the user from page to page, and both finding out by themselves
-how a video ended.
+"Hacer un video", a beta (decisions 87 to 90). The tests stub Claude, Piper and Linear; this is what they can't see:
+a real video made and played, at its one size, the notice that follows the user from page to page, both finding out
+by themselves how a video ended, and a note about a video reaching Linear.
 
 Before: `anthropic.api_key` in the development credentials, Piper installed where `config.x.piper` says, `bin/dev`
 started after that setting existed (a server from before has no Piper and every video fails at the voice), signed
@@ -10,11 +10,14 @@ in, Haiku picked on the slider. The development database holds the real companie
 videos made here (`Topic::Animation`) when done.
 
 1. Open a saved card, ⋮ → "Hacer un video".
-   → A modal, "Un video de la tarjeta" with a Beta tag by the title, a line saying it's a test, "Instrucciones
-   (opcional)" with five dots and "N de 5 este mes" beside it, Cancelar and "Hacer el video".
+   → A modal, "Un video de la tarjeta" with a Beta tag by the title. It says what the video is, with Claude's mark
+   by "Claude" (a summary of the card), what it can't do, what comes next and, last, that it's a beta; then
+   "Instrucciones (opcional)" with five dots and "N de 5 este mes" beside it, the line "¿El video salió raro, o se te
+   ocurre cómo mejorarlo? Contale a Mariano", Cancelar and "Hacer el video".
 2. Write an instruction and press "Hacer el video".
-   → Three dots and "Haciendo el video…", with "Podés cerrar esto y seguir con lo tuyo…" under it. In the
-   bottom-left corner of the page, a notice: a ring that turns, "Haciendo el video…" and the card's name.
+   → Three dots and "Haciendo el video…", with "Podés cerrar esto y seguir con lo tuyo: abajo, en cualquier página,
+   la app te avisa cuando esté." under it. In the bottom-left corner of the page, a notice: a ring that turns,
+   "Haciendo el video…" and the card's name.
 3. Close the modal and go to the company's page, then to the list of companies.
    → The notice is on each page. In under a minute, without touching anything, it comes in again as "Tu video está
    listo", with "Verlo" and a ×.
@@ -23,7 +26,9 @@ videos made here (`Topic::Animation`) when done.
    Descartar and "Ponerlo en la tarjeta".
 5. Play it.
    → The scenes come one after the other as the bar moves, with the voice and, under it, the music (after "Verlo"
-   too, which is where the music once stayed silent).
+   too, which is where the music once stayed silent). The picture is the same size on every scene, 640 by 360 where
+   there's room, and a photo of the card shows whole. The first scene says it's the summary of the card; the last
+   one only thanks for watching.
 6. Write a change in "Pedir un cambio", with something the card doesn't say (a nickname, said three times), and
    press "Cambiar el video". Leave the modal open.
    → Three dots, then the new video in its place, saying the nickname three times.
@@ -38,7 +43,7 @@ videos made here (`Topic::Animation`) when done.
    nuevo" and "Ver qué pasó", though no news of it reached this server. Stop the second server and press "Probar de
    nuevo": the ring again, then "Tu video está listo".
 10. Make videos until the dots say "0 de 5 este mes".
-   → The modal still asks, with "Ya hiciste los 5 de este mes. Acá, en desarrollo, podés seguir haciendo.", and
+   → The modal still asks, with "Ya hiciste los 5 videos de este mes. Si querés hacer más, hablá con Mariano…", and
    "Hacer el video" makes one more.
 11. Stop the server and start it with a Piper that never answers: `PIPER_BIN=/path/to/a/script/that/sleeps bin/rails
    server`. Ask for a video and leave the modal open. In a console, make it nine minutes and fifty seconds old:
@@ -47,3 +52,16 @@ videos made here (`Topic::Animation`) when done.
    ninguno de los tuyos; probá de nuevo." over the instructions, and the dots of the month are as before asking.
    → A minute and a half after asking, the log says "Piper took more than 90 seconds", no `sleep` is left running,
    and the video is still failed.
+12. On a card that has its video, ⋮ → "Hacer un video". Write in "Pedir un cambio" and press "Cambiar el video"; when
+   the new one is there, press "Reemplazar el de la tarjeta".
+   → The modal opens on the card's video, with "Pedir un cambio" under it and "Eliminarlo y hacer uno nuevo" at the
+   foot. The change is seen first, with "Si lo ponés en la tarjeta, reemplaza al video que ya tiene, en el mismo
+   lugar." Then the card has one video, the new one, where the old one was.
+13. On that card again, ⋮ → "Hacer un video" → "Eliminarlo y hacer uno nuevo".
+   → A second modal over the first, "Eliminar el video", with Cancelar and Eliminar. Eliminar closes it: the card
+   under the modal has lost its video, and the modal asks as in step 1.
+14. With Linear's credentials in development, on a card with its video: ⋮ → "Hacer un video" → "Contale a Mariano",
+   write a note saying it's a test and press Enviar.
+   → The line turns into "🙌 ¡Gracias! Le llegó a Mariano." In Linear's Triage a new issue has the note, the card's
+   address with its id, "El video: el que la tarjeta ya tiene", "La voz:" with a WAV that plays, and the script
+   folded under "El guion del video". Close the issue.

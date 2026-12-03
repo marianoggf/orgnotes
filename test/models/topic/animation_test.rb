@@ -145,6 +145,82 @@ class Topic::AnimationTest < ActiveSupport::TestCase
     assert_equal "Animation", card.versions.last.blocks.first["type"].demodulize
   end
 
+  # --- A card has one video (decision 90) ---
+
+  test "put on a card that has its video, the new one takes its place, where it was" do
+    card = topics(:papers)
+    first = animation
+    make(first, written)
+    first.accept
+    Topic::Animation.on_card(card).move_to(2)
+    order = card.blocks.reload.map(&:id)
+
+    second = animation
+    make(second, written)
+    assert_difference -> { card.versions.count }, 1 do
+      second.accept
+    end
+
+    videos = card.blocks.reload.select { |block| block.is_a?(Block::Animation) }
+    assert_equal [ second.audio.blob ], videos.map(&:audio)
+    assert_equal 1, card.blocks.index(videos.first), "second, where the first one was"
+    assert_equal order.size, card.blocks.size
+    assert_equal videos.first, Topic::Animation.on_card(card)
+  end
+
+  test "a video asked for while the card has one is a change of the card's" do
+    first = animation
+    make(first, written)
+    first.accept
+    topics(:papers).blocks.reset
+
+    make(animation(instructions: "Ponelo al día"), written) do |fake|
+      asked = fake.requests.first[:messages].first[:content]
+      assert_includes asked, "The video's script so far, to change as the instructions say"
+      assert_includes asked, %("caption":"El acta firmada")
+      assert_includes asked, %("picture":1)
+      assert_not_includes asked, %("audio")
+      assert_not_includes asked, %("start")
+    end
+
+    make(animation(topic: topics(:people)), written) do |fake|
+      assert_not_includes fake.requests.first[:messages].first[:content], "script so far", "a card with no video: from nothing"
+    end
+  end
+
+  test "the card's video is removed as one version of the card, to get back from its history, and what was asked of it is put aside" do
+    card = topics(:papers)
+    first = animation
+    make(first, written)
+    first.accept
+    failed = animation(status: :failed, failure: "voice", instructions: "Más corto")
+    card.reload
+
+    assert_difference -> { card.versions.count }, 1 do
+      Topic::Animation.remove_from(card, users(:mariano))
+    end
+
+    assert_nil Topic::Animation.on_card(card.reload)
+    assert failed.reload.discarded?
+    assert first.reload.accepted?, "it was made: it still counts as one of the month's"
+    assert first.audio.attached?
+
+    draft = card.edit_draft
+    assert draft.go_back_to(card.versions.active.last(2).first)
+    assert_equal first.audio.blob, Topic::Animation.on_card(card.reload).audio
+  end
+
+  test "the script is a summary of the card, and its closing only thanks for watching" do
+    make(animation, written) do |fake|
+      prompt = fake.requests.first[:system_]
+      assert_includes prompt, "The video is a summary of the card"
+      assert_includes prompt, "Este es el resumen de la tarjeta"
+      assert_includes prompt, %(a variation of "Gracias por ver este video")
+      assert_includes prompt, "no offer of help"
+      assert_includes prompt, "- closing: the last scene: a short thank you for watching."
+    end
+  end
+
   # --- No video stays being made for ever (decision 88) ---
 
   # A Claude that does something before it answers, to make things happen while the video is made.

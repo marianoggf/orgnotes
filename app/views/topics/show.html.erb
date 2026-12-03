@@ -65,5 +65,6 @@
     <%= render "topics/animations/body", topic: @topic, animation: Topic::Animation.current(@topic, Current.user),
       remaining: Topic::Animation.remaining_for(Current.user) %>
   <% end %>
+  <%= render "topics/animations/delete", topic: @topic %>
   <%= render "assistant/widget", placeholder: t("assistant.card_placeholder"), organization: @organization, open_topic: @topic %>
 </div>

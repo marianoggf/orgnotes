@@ -1,6 +1,7 @@
-<%# Items that come in one after the other, each ticked as it comes. %>
+<%# Items that come in one after the other, each ticked as it comes. More than four are set smaller, to fit the
+    video's one size. %>
 <% step = scene["length"].to_f * 0.6 / scene["items"].size %>
-<ul class="card-video-list">
+<ul class="card-video-list <%= "is-dense" if scene["items"].size > 4 %>">
   <% scene["items"].each_with_index do |item, index| %>
     <% at = (0.4 + index * step).round(2) %>
     <li class="intro-video-move intro-video-rise" style="--at: <%= at %>s">

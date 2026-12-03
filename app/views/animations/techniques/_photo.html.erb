@@ -1,4 +1,5 @@
-<%# One of the card's pictures, slowly coming closer, with a caption. %>
+<%# One of the card's pictures, slowly coming closer, with a caption. It's shown whole, as big as the scene's height
+    lets it be, never cut (decision 90). %>
 <% picture = pictures[scene["picture"]] %>
 <div class="card-video-photo">
   <% if picture %><div class="card-video-frame"><%= image_tag rails_blob_path(picture), alt: "" %></div><% end %>

@@ -1,7 +1,10 @@
-# A video of a card, asked for with "Hacer un video" on its page (decision 87), a beta. Claude writes its script from
-# the card and the user's instructions (Script), Piper says it (Voice), and the user sees it in the modal: they put it
-# on the card, first, or ask for a change, which is another video, based on this one. Each one asked for is one of the
-# user's PER_MONTH, unless it failed.
+# A video of a card, asked for with "Hacer un video" on its page (decision 87), a beta: a summary of the card. Claude
+# writes its script from the card and the user's instructions (Script), Piper says it (Voice), and the user sees it in
+# the modal: they put it on the card, first, or ask for a change, which is another video, based on this one. Each one
+# asked for is one of the user's PER_MONTH, unless it failed.
+#
+# A card has one video at most (decision 90). Once it has one, the modal shows it: a video asked for then is a change
+# of the card's, which takes its place when it's put on the card, and the card's can be removed to start from nothing.
 #
 # Its status: working while it's made (AnimationJob), then ready, or failed; accepted once it's on the card, and
 # discarded when the user starts again.
@@ -49,6 +52,18 @@ class Topic::Animation < ApplicationRecord
   def self.current(topic, user)
     give_up_on_late
     where(topic: topic, user: user).shown.order(:id).last
+  end
+
+  # The card's own video, if it has one: the part one put on the card became.
+  def self.on_card(topic)
+    topic.blocks.find_by(type: "Block::Animation")
+  end
+
+  # "Eliminarlo y hacer uno nuevo": the card's video is taken off the card, as one version of it, to undo from its
+  # history, and what `user` had asked to change in it is put aside: the modal asks again, from nothing.
+  def self.remove_from(topic, user)
+    on_card(topic)&.then { |block| topic.revise { block.destroy! } }
+    current(topic, user)&.put_aside
   end
 
   # The videos still being made after LIMIT failed: whatever made them is gone. Asked before anything is read, so no
@@ -144,16 +159,19 @@ class Topic::Animation < ApplicationRecord
     based_on if failed? && based_on&.ready?
   end
 
-  # "Ponerlo en la tarjeta": the video goes first on the card, as one version of it, to undo from its history. Once:
-  # asked twice at the same time, it goes on the card one time.
+  # "Ponerlo en la tarjeta": the video goes on the card, where the card's video was when it had one, which it
+  # replaces, or first, as one version of the card, to undo from its history. Once: asked twice at the same time, it
+  # goes on the card one time.
   def accept
     with_lock do
       next unless ready?
 
       topic.revise do
+        old = self.class.on_card(topic)
         block = topic.blocks.create!(type: "Block::Animation", content: script.merge("audio" => audio.blob.id),
           files: [ audio.blob, *ActiveStorage::Blob.where(id: script["scenes"].filter_map { |scene| scene["picture"] }) ])
-        block.move_to(1)
+        block.move_to(old ? old.position : 1)
+        old&.destroy!
       end
       accepted!
       forget_failed_changes
@@ -191,8 +209,9 @@ class Topic::Animation < ApplicationRecord
     raise Script::Invalid, "The script wasn't valid after #{TRIES} tries"
   end
 
-  # The script as Claude wrote it, for Claude to change: without the timings, and each photo by its picture's number.
-  def written
+  # A script as Claude wrote it, for Claude to change: without the timings, and each photo by its picture's number.
+  # This video's, or the one given.
+  def written(script = self.script)
     scenes = script["scenes"].map do |scene|
       scene = scene.except("start", "length")
       scene["picture"] ? scene.merge("picture" => pictures.index { |blob| blob.id == scene["picture"] }.to_i + 1) : scene
@@ -250,7 +269,7 @@ class Topic::Animation < ApplicationRecord
 
     def system_prompt
       <<~PROMPT.strip
-        You write the script of a short narrated video about one card of Affari Ferrari, a small private app where a family keeps everything about its companies: each company has cards, and a card is a title plus blocks. The video is for the family: it tells what the card says, clearly and warmly, in under a minute.
+        You write the script of a short narrated video about one card of Affari Ferrari, a small private app where a family keeps everything about its companies: each company has cards, and a card is a title plus blocks. The video is a summary of the card, for the family: it tells the main things the card says, clearly and warmly, in under a minute. It needn't say everything: pick what matters most.
 
         A video is #{Script::SCENES.min} to #{Script::SCENES.max} scenes. Each scene is one of these techniques, a fixed animated template you only fill in:
         #{Script.described}
@@ -260,6 +279,8 @@ class Topic::Animation < ApplicationRecord
         How to write it:
         - Everything comes from the card or from the user's instructions: never make up a fact, a name or a figure yourself.
         - Start with cover and end with closing. In between, pick the technique that fits each part of the card, and don't repeat one unless the card asks for it.
+        - The cover's voice may say it's the summary of the card ("Este es el resumen de la tarjeta…"), in its own words.
+        - The closing only thanks for watching, once the summary is over: its voice says a variation of "Gracias por ver este video", in different words each time, and its text on screen is a short thank you too. Nothing else there: no offer of help, no invitation to ask or to go over it together, no "cualquier duda…", no new fact.
         - What's on screen is short; what the voice says tells it. Don't read the screen aloud word for word.
         - Use photo only for the card's pictures, by their number in the list you're given, and only when there are any.
         - Follow the user's instructions when there are some, to the letter. What they tell you there (a nickname, a fact, a detail the card doesn't have) is theirs to give: put it in the video as they say it. When they ask for something a number of times, say it that many times, in different scenes.
@@ -272,9 +293,17 @@ class Topic::Animation < ApplicationRecord
       [
         "The card, from #{topic.organization.name}:\n#{card.to_json}",
         listed.any? ? "Its pictures:\n#{listed.join("\n")}" : "It has no pictures.",
-        based_on && "The video's script so far, to change as the instructions say:\n#{based_on.written.to_json}",
+        so_far && "The video's script so far, to change as the instructions say:\n#{so_far.to_json}",
         instructions.present? ? "The user's instructions:\n#{instructions}" : "The user gave no instructions."
       ].compact.join("\n\n")
+    end
+
+    # The script this one changes: the video's it's based on or, asked for with no video to base it on, the card's
+    # own when it has one. None for a video made from nothing.
+    def so_far
+      if based_on then based_on.written
+      elsif (block = self.class.on_card(topic)) then written(block.content)
+      end
     end
 
     # The modal is drawn again with the video the user is on now, which is another one if they've moved on since,

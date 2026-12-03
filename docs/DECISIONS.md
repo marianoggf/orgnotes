@@ -2379,6 +2379,60 @@ the month's five and no other could be asked for on that card.
   failed in another process showed as failed without news of it and was made with "Probar de nuevo", × left the
   video in its modal, and a sixth video was made past the month's five.
 
+## 90. A card has one video: one size for all, a summary that ends in thanks, changed or started over from its modal
+
+> "'la app te va a avisar cuando esté' o algo similar, no me gusta esta pluralización de 'te vamos a avisar': ¿quiénes
+> son ellos?" · "Que el final, una vez terminado el resumen, diga variaciones de 'Gracias por ver este video' y no
+> cosas como 'cualquier duda, la revisamos juntos'." · "Que no muestre imágenes cortadas. O que se adapten a la altura
+> del video o que no se muestren." · "Siempre tienen que tener el mismo tamaño [...] todos los videos tienen que tener
+> el mismo size. Determinalo para todos los videos como una constante." · "Al final del modal, agregar algo similar a
+> [¿Una idea o algo que anda mal? Contanos] pero con el texto específico del caso. Asegurate que si manda el
+> feedback, que se mande info como la url con el id de la tarjeta y una copia del video a la tarjeta de Linear." ·
+> "Si la tarjeta ya tiene un video de estos, que ofrezca editar el video existente (útil para actualizarlo), o que
+> se elimine y se cree uno nuevo de cero [...] Antes de eliminar, mostrar otro modal de confirmación." (MAR-9)
+
+- **The app speaks as the app, not as "we".** The wait says "la app te avisa cuando esté". The footer's "Contanos"
+  (52) stays as it was: it wasn't asked about.
+- **Every video is the same picture: 640 by 360** (`--card-video-width` and the stage's 16:9 in the stylesheet, the
+  one place it's set). Where there's no room for it (a phone, a narrow column) it's the same picture smaller: every
+  size in a scene is counted in `--u`, a 640th of the picture's width, so it scales whole, as a video does. A scene
+  takes the whole picture and never more, so the video no longer grows from one scene to the next, and what doesn't
+  fit is cut, not grown into: a list or a timeline of more than four is set smaller so it does fit. Before, a scene
+  was as wide and tall as what it held, and the card's page centred it at that size.
+- **A picture is shown whole.** As tall as the scene leaves over its caption and as wide as that makes it; it comes
+  closer from a little smaller and stops at its size, where before it filled a frame and was cut, and then grew
+  past it.
+- **The video is a summary of the card, and says so; its last scene only thanks for watching.** The script's rules
+  now say it: the main things, not everything; the cover may open with "Este es el resumen de la tarjeta…"; the
+  closing says a variation of "Gracias por ver este video", on screen too, with no offer of help and nothing new.
+  It's a rule for Claude, not a check: what the user asks for in the instructions still comes first.
+- **One video per card.** A card that has one (`Topic::Animation.on_card`: its `Block::Animation`; a video the user
+  uploaded isn't one) shows it in the modal instead of the question, with two ways on:
+  - **"Pedir un cambio"**, to put it up to date. A video asked for while the card has one is a change of the card's:
+    Claude is given its script to change. It's another video, one of the month's, seen first; "Reemplazar el de la
+    tarjeta" then puts it where the old one was, in its place, as one version of the card.
+  - **"Eliminarlo y hacer uno nuevo"**, which asks first in a second modal over the first. The video is taken off the
+    card as one version of it, so the card's history brings it back, and the modal asks from nothing. The video
+    that was made still counts as one of the month's.
+- **"¿El video salió raro, o se te ocurre cómo mejorarlo? Contale a Mariano"** ends the modal in every state but
+  the wait. It opens a field right there; what's sent is a `Feedback` kept with its card, filed as the footer's is.
+  Its issue says the card's address, which video they had in front (the one asked for, or the card's), what was
+  asked of it and how it failed if it did, and takes **a copy of the video: its script in full and its voice**, the
+  WAV kept in Linear (`Linear#upload`). The video is no file (87), so there's no film of it to attach; if Linear
+  can't keep the voice the issue goes without it and says so. Claude is told it's about a video, to title it well.
+- **At the month's limit the modal sends people to Mariano**: more videos aren't free, but he gives more gladly to
+  whoever finds them useful, for telling him how to make them better. On a development machine it says the same and
+  still asks (89). There's no setting yet to give one user more than five: `PER_MONTH` is one number for all.
+- **What the modal says before asking is being picked from 10 proposals** (`/html-alternatives`, on a copy of the
+  page): no "Es una prueba"; Claude with its mark; what it's for, a summary of the card; what it can't do; that once
+  on the card it can be moved when editing; and, last, right over the field, that it's a beta with limited results.
+  Until the pick, the app has the first of them: a sentence, four limits in a list, what comes next, the beta line.
+- **Tried in Chrome**: the video of "Duilio y Perón" at 640 by 360 on every scene, on the card and in the modal,
+  and at 16:9 in a 390px and a 560px page, with its photo whole; a change asked of the card's video, then a change
+  of that one, put on the card in the old one's place; the video of "Hola" deleted after the second modal and made
+  again from nothing ("Este es el resumen de la tarjeta Hola…", "Gracias por ver este video."); and a note sent from
+  the modal, which reached Linear with the card's address, the voice's file and the script.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

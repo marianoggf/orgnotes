@@ -1,0 +1,23 @@
+<%# The line at the end of the video's modal (decision 90), as the footer's "¿Una idea o algo que anda mal?": it opens
+    a field to tell Mariano how the video came out, sent with the card's address and a copy of the video
+    (Topics::AnimationFeedbacksController). Once sent it says thanks; when it couldn't be, it comes back open with
+    what they wrote (`feedback`). %>
+<% if local_assigns[:sent] %>
+  <p class="animation-feedback animation-feedback-thanks" id="animation-feedback-<%= topic.id %>" role="status"><%= t("topics.animations.feedback.thanks") %></p>
+<% else %>
+  <% feedback = local_assigns[:feedback] %>
+  <details class="animation-feedback" id="animation-feedback-<%= topic.id %>" <%= "open" if feedback %>>
+    <summary><%= t("topics.animations.feedback.question") %> <span class="site-foot-link"><%= t("topics.animations.feedback.link") %></span></summary>
+    <%= form_with url: topic_animation_feedback_path(topic) do |form| %>
+      <%= form.text_area :comment, value: feedback&.comment, rows: 3, required: true, id: nil,
+            placeholder: t("topics.animations.feedback.placeholder"), aria: { label: t("topics.animations.feedback.label") } %>
+      <% if feedback %>
+        <p class="feedback-failed" role="alert"><%= t("feedbacks.form.failed") %></p>
+      <% end %>
+      <div class="animation-feedback-foot">
+        <p class="animation-note"><%= t("topics.animations.feedback.note") %></p>
+        <%= form.button t("feedbacks.form.send"), class: "btn", data: { turbo_submits_with: t("feedbacks.form.sending") } %>
+      </div>
+    <% end %>
+  </details>
+<% end %>

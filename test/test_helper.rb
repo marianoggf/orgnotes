@@ -65,11 +65,13 @@ module ActiveSupport
       Anthropic::Client.singleton_class.remove_method(:new)
     end
 
-    # Makes Linear file every issue made inside the block and answer with `url` (or raise it, when it's an error).
-    def with_linear_filing(url)
+    # Makes Linear file every issue made inside the block and answer with `url` (or raise it, when it's an error),
+    # and keep every file given to it. `filed`, when given, gets each issue's input.
+    def with_linear_filing(url, filed: nil)
       linear = Linear.new
       linear.define_singleton_method(:configured?) { true }
-      linear.define_singleton_method(:file) { |**| url.is_a?(Exception) ? raise(url) : url }
+      linear.define_singleton_method(:file) { |**input| filed&.push(input); url.is_a?(Exception) ? raise(url) : url }
+      linear.define_singleton_method(:upload) { |_data, filename:, **| "https://uploads.linear.app/#{filename}" }
       Linear.define_singleton_method(:new) { linear }
       yield
     ensure

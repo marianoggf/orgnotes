@@ -2858,7 +2858,25 @@ svg.claude-row-icon { padding: 0; border-radius: 8px; box-shadow: 0 1px 3px rgba
 /* The modal's Beta tag sits by its title, and what's left this month is dots by the field's label ("Beta in the
    title" and "Dots", picked from 10 proposals each). */
 .modal-title .beta-badge { margin-left: 6px; font-size: 10px; vertical-align: 3px; }
-.modal-body .animation-warning { margin-bottom: 20px; font-size: 14px; }
+/* What the modal says before asking (decision 90): what the video is, what it can't do, what happens next, and, last,
+   that it's a beta. */
+.animation-about { margin-bottom: 20px; font-size: 14px; }
+.modal-body .animation-about p { margin: 0; }
+.modal-body .animation-what { font-size: 15px; }
+.animation-limits { display: grid; gap: 4px; margin: 12px 0; padding-left: 18px; color: var(--muted); }
+.modal-body .animation-about .animation-beta { margin-top: 12px; }
+.animation-beta .beta-badge { margin-right: 4px; font-size: 10px; vertical-align: 1px; }
+.modal-body .animation-has { margin: 0 0 14px; font-size: 14px; color: var(--muted); }
+/* The line to tell Mariano how the video came out, as the page's footer: a field opens under it. */
+.animation-feedback { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.animation-feedback summary { list-style: none; cursor: pointer; }
+.animation-feedback summary::-webkit-details-marker { display: none; }
+.animation-feedback summary:hover .site-foot-link { text-decoration: underline; }
+.animation-feedback form { margin-top: 10px; }
+.animation-feedback-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+.animation-feedback-foot .animation-note { margin: 0; }
+.animation-feedback .feedback-failed { margin: 8px 0 0; }
+.modal-body .animation-feedback-thanks { margin: 18px 0 0; }
 .animation-ask-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
 .animation-body .animation-ask-head label { margin: 0; }
 .animation-left { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
@@ -2870,6 +2888,7 @@ svg.claude-row-icon { padding: 0; border-radius: 8px; box-shadow: 0 1px 3px rgba
   width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; font: inherit; resize: vertical;
 }
 .animation-note { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+.animation-body .card-video + .animation-note { margin-top: 14px; }
 .modal-body .animation-failed { margin: 0 0 14px; padding: 10px 12px; border-radius: 12px; background: #fdf0ee; color: #a3402f; font-size: 14px; }
 .animation-change { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
 .animation-change .btn { margin-top: 10px; }
@@ -2953,73 +2972,86 @@ svg.claude-row-icon { padding: 0; border-radius: 8px; box-shadow: 0 1px 3px rgba
 }
 @media (max-width: 560px) { .video-notices { left: 16px; bottom: 16px; } }
 
-.card-video { margin: 0; }
-.card-video .intro-video-stage { min-height: 280px; padding: 28px; }
-.card-video-scene { display: grid; align-content: center; }
-.card-video-scene h3 { margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -.01em; line-height: 1.2; }
+/* A card's video (decisions 87 and 90). Every one is the same picture, 640 by 360: that size where there's room, and
+   the same picture, smaller, where there isn't. Everything in a scene is measured in --u, a 640th of the picture's
+   width, so it scales whole, and a scene takes the whole picture and never more: the video doesn't change size from
+   one scene to the next, nor from one video to another. */
+.card-video { --card-video-width: 640px; width: min(var(--card-video-width), 100%); margin: 0 auto; }
+.card-video .intro-video-stage {
+  container-type: inline-size; aspect-ratio: 16 / 9; grid-template: minmax(0, 1fr) / minmax(0, 1fr); padding: 0; overflow: hidden;
+}
+.card-video-scene {
+  --u: calc(100cqw / 640); display: grid; align-content: center; align-self: stretch; min-height: 0;
+  padding: calc(28 * var(--u)); overflow: hidden; font-size: calc(20 * var(--u)); line-height: 1.3;
+}
+.card-video-scene h3 { margin: 0; font-size: calc(28 * var(--u)); font-weight: 600; letter-spacing: -.01em; line-height: 1.2; }
 .card-video-scene p { margin: 0; }
-.card-video-cover { display: grid; gap: 10px; }
-.card-video-eyebrow { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ai-violet); }
-.card-video-cover h3 { font-size: 34px; }
-.card-video-cover p { font-size: 18px; color: var(--muted); }
+.card-video-cover { display: grid; gap: calc(10 * var(--u)); }
+.card-video-eyebrow { font-size: calc(13 * var(--u)); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ai-violet); }
+.card-video-cover h3 { font-size: calc(38 * var(--u)); }
+.card-video-cover p { font-size: calc(20 * var(--u)); color: var(--muted); }
 /* Before the first play the cover stands as the poster, already come in. */
 .card-video[data-state="idle"] .card-video-cover .intro-video-move { animation: none; }
-.card-video-phrase { font-size: 26px; line-height: 1.35; font-weight: 500; }
-.card-video-list, .card-video-people, .card-video-timeline { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; font-size: 18px; }
-.card-video-list li, .card-video-people li { display: flex; align-items: center; gap: 12px; }
+.card-video-phrase { font-size: calc(28 * var(--u)); line-height: 1.35; font-weight: 500; }
+.card-video-list, .card-video-people, .card-video-timeline { display: grid; gap: calc(12 * var(--u)); margin: 0; padding: 0; list-style: none; line-height: 1.25; }
+.card-video-list li, .card-video-people li { display: flex; align-items: center; gap: calc(12 * var(--u)); }
+.card-video-list.is-dense { gap: calc(9 * var(--u)); font-size: calc(17 * var(--u)); }
 .card-video-tick {
-  flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 999px; background: var(--ai-mix); color: #fff;
+  flex: none; display: grid; place-items: center; width: calc(28 * var(--u)); height: calc(28 * var(--u)); border-radius: 999px;
+  background: var(--ai-mix); color: #fff;
 }
-.card-video-tick svg { width: 15px; height: 15px; }
+.card-video-tick svg { width: calc(16 * var(--u)); height: calc(16 * var(--u)); }
 .card-video-initials {
-  flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 999px;
-  background: var(--accent-soft); color: var(--accent); font-size: 15px; font-weight: 600;
+  flex: none; display: grid; place-items: center; width: calc(44 * var(--u)); height: calc(44 * var(--u)); border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent); font-size: calc(15 * var(--u)); font-weight: 600;
 }
 .card-video-people strong { display: block; }
-.card-video-people small { display: block; font-size: 14px; color: var(--muted); }
-.card-video-timeline { position: relative; padding-left: 26px; }
-.card-video-timeline li { position: relative; display: grid; gap: 2px; }
+.card-video-people small { display: block; font-size: calc(14 * var(--u)); color: var(--muted); }
+.card-video-timeline { position: relative; padding-left: calc(26 * var(--u)); font-size: calc(18 * var(--u)); }
+.card-video-timeline.is-dense { gap: calc(8 * var(--u)); font-size: calc(16 * var(--u)); }
+.card-video-timeline li { position: relative; display: grid; gap: calc(2 * var(--u)); }
 .card-video-timeline li:not(:last-child)::after {
-  content: ""; position: absolute; left: -20px; top: 21px; bottom: -11px; width: 2px; border-radius: 2px; background: var(--ai-violet); opacity: .45;
+  content: ""; position: absolute; left: calc(-20 * var(--u)); top: calc(21 * var(--u)); bottom: calc(-11 * var(--u));
+  width: calc(2 * var(--u)); border-radius: 2px; background: var(--ai-violet); opacity: .45;
 }
 .card-video-timeline li::before {
-  content: ""; position: absolute; left: -25px; top: 7px; width: 12px; height: 12px; border-radius: 999px;
-  background: var(--surface, #fff); border: 2px solid var(--ai-violet); box-sizing: border-box;
+  content: ""; position: absolute; left: calc(-25 * var(--u)); top: calc(5 * var(--u)); width: calc(12 * var(--u)); height: calc(12 * var(--u));
+  border-radius: 999px; background: var(--surface, #fff); border: calc(2 * var(--u)) solid var(--ai-violet); box-sizing: border-box;
 }
-.card-video-timeline time { font-size: 13px; font-weight: 600; letter-spacing: .04em; color: var(--ai-violet); }
+.card-video-timeline time { font-size: calc(13 * var(--u)); font-weight: 600; letter-spacing: .04em; color: var(--ai-violet); }
 @property --card-video-n { syntax: "<integer>"; inherits: false; initial-value: 0; }
-.card-video-number { display: grid; justify-items: center; gap: 8px; text-align: center; }
-.card-video-number strong { display: grid; font-size: 64px; font-weight: 600; letter-spacing: -.02em; line-height: 1; }
+.card-video-number { display: grid; justify-items: center; gap: calc(8 * var(--u)); text-align: center; }
+.card-video-number strong { display: grid; font-size: calc(72 * var(--u)); font-weight: 600; letter-spacing: -.02em; line-height: 1; }
 .card-video-number strong > * { grid-area: 1 / 1; }
 .card-video-count { counter-reset: n var(--card-video-n); animation: card-video-count 1.6s cubic-bezier(.2, .8, .2, 1) .4s both; }
 .card-video-counting { animation: card-video-out .3s ease 2.1s both; }
 .card-video-count::after { content: counter(n); }
 .card-video-written { animation: intro-video-rise .3s ease 2.1s both; }
-.card-video-number p { font-size: 18px; color: var(--muted); }
-.card-video-photo { display: grid; gap: 12px; }
-.card-video-frame { overflow: hidden; border-radius: 16px; height: min(280px, 56vw); }
-.card-video-frame img { display: block; width: 100%; height: 100%; object-fit: cover; animation: card-video-zoom var(--length) linear both; }
-.card-video-photo p { font-size: 16px; color: var(--muted); }
-.card-video-place { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; position: relative; }
-.card-video-map { width: 100%; height: 170px; border-radius: 16px; background: #eef2ea; }
+.card-video-number p { color: var(--muted); }
+/* A picture is shown whole: as tall as the scene leaves it over the caption, as wide as that makes it, and never
+   wider than the scene. It comes closer from a little smaller, and stops at its size, so nothing of it is ever cut. */
+section.card-video-photo { align-content: stretch; }
+div.card-video-photo { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: calc(12 * var(--u)); min-height: 0; }
+.card-video-frame { position: relative; min-height: 0; }
+.card-video-frame img {
+  position: absolute; top: 0; left: 50%; translate: -50% 0; display: block; width: auto; height: 100%; max-width: 100%; max-height: none;
+  object-fit: contain; border-radius: calc(16 * var(--u)); animation: card-video-near var(--length) linear both;
+}
+div.card-video-photo p { font-size: calc(16 * var(--u)); color: var(--muted); text-align: center; }
+.card-video-place { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(14 * var(--u)); position: relative; }
+.card-video-map { width: 100%; height: calc(150 * var(--u)); border-radius: calc(16 * var(--u)); background: #eef2ea; }
 .card-video-map path { fill: none; stroke: #fff; stroke-width: 9; stroke-linecap: round; }
 .card-video-map .card-video-river { stroke: #cfe0ef; stroke-width: 12; }
 .card-video-pin {
-  position: absolute; left: 50%; top: 52px; translate: -50% -100%; color: var(--ai-violet); animation-name: card-video-drop;
+  position: absolute; left: 50%; top: calc(46 * var(--u)); translate: -50% -100%; color: var(--ai-violet); animation-name: card-video-drop;
 }
-.card-video-pin svg { width: 40px; height: 40px; fill: #fff; stroke-width: 2; }
-.card-video-place h3 { font-size: 24px; }
-.card-video-place p { color: var(--muted); }
-.card-video-closing { display: grid; justify-items: center; gap: 14px; text-align: center; }
-.card-video-closing p { font-size: 26px; font-weight: 500; }
-.card-video-closing span { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.card-video-pin svg { width: calc(40 * var(--u)); height: calc(40 * var(--u)); fill: #fff; stroke-width: 2; }
+.card-video-place h3 { font-size: calc(24 * var(--u)); }
+.card-video-place p { font-size: calc(16 * var(--u)); color: var(--muted); }
+.card-video-closing { display: grid; justify-items: center; gap: calc(14 * var(--u)); text-align: center; }
+.card-video-closing p { font-size: calc(28 * var(--u)); font-weight: 500; }
+.card-video-closing span { font-size: calc(13 * var(--u)); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 @keyframes card-video-count { from { --card-video-n: 0; } to { --card-video-n: var(--to); } }
 @keyframes card-video-out { to { opacity: 0; } }
-@keyframes card-video-zoom { to { transform: scale(1.12); } }
-@keyframes card-video-drop { 0% { opacity: 0; transform: translateY(-60px); } 70% { opacity: 1; transform: translateY(4px); } }
-@media (max-width: 560px) {
-  .card-video .intro-video-stage { min-height: 240px; padding: 20px; }
-  .card-video-cover h3 { font-size: 26px; }
-  .card-video-phrase, .card-video-closing p { font-size: 21px; }
-  .card-video-number strong { font-size: 48px; }
-}
+@keyframes card-video-near { from { scale: .92; } }
+@keyframes card-video-drop { 0% { opacity: 0; transform: translateY(calc(-60 * var(--u))); } 70% { opacity: 1; transform: translateY(calc(4 * var(--u))); } }

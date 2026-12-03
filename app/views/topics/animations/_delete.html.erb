@@ -1,0 +1,12 @@
+<%# The modal "Eliminarlo y hacer uno nuevo" opens over the video's (decision 90): it asks before the card's video is
+    taken off the card. Eliminar closes it and does it (Topics::CardVideosController). %>
+<%= render layout: "shared/modal", locals: { id: "animation-delete-modal", title: t("topics.animations.delete.title") } do %>
+  <div class="modal-body">
+    <p><%= t("topics.animations.delete.confirm") %></p>
+  </div>
+  <div class="modal-foot">
+    <button class="btn" type="button" data-action="modal#close"><%= t("topics.animations.cancel") %></button>
+    <%= button_to t("topics.animations.delete.button"), topic_card_video_path(topic), method: :delete, class: "btn primary danger",
+          form: { style: "display: contents" }, data: { action: "modal#close" } %>
+  </div>
+<% end %>

@@ -5,6 +5,9 @@ class Topics::AnimationsControllerTest < ActionDispatch::IntegrationTest
 
   setup { sign_in_as users(:mariano) }
 
+  LIMIT = "Ya hiciste los 5 videos de este mes. Si querés hacer más, hablá con Mariano: no son gratis, pero si te resultan útiles " \
+    "te da más con gusto, a cambio de que le cuentes cómo mejorarlos."
+
   def ready_video(user = users(:mariano))
     Topic::Animation.create!(topic: topics(:papers), user: user, status: :ready,
       script: { "scenes" => [ { "technique" => "phrase", "says" => "Hola.", "text" => "Hola", "start" => 0.0, "length" => 2.0 } ], "length" => 2.0 }).tap do |video|
@@ -18,6 +21,27 @@ class Topics::AnimationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "button.show-video .beta-badge", "Beta"
     assert_select "#animation-modal .animation-body textarea[name=instructions]"
     assert_select ".animation-body .animation-left", "5 de 5 este mes"
+  end
+
+  test "before asking, the modal says what the video is, what it can't do and what comes next, and that it's a beta right over the field" do
+    get topic_url(topics(:papers))
+
+    assert_select ".animation-body .animation-what", /Claude arma un video corto que resume esta tarjeta/ do
+      assert_select "svg.claude-mark"
+    end
+    assert_select ".animation-body .animation-limits li", 4
+    assert_select ".animation-body .animation-then", /al editarla, lo movés adonde quieras/
+    assert_select ".animation-body .animation-about > :last-child", "Beta Está en beta: los resultados son limitados y puede salir con errores."
+    assert_select ".animation-body .animation-about + form#animation-ask"
+    assert_select ".animation-body", text: /Es una prueba/, count: 0
+  end
+
+  test "while it's made the modal says the app tells them when it's there" do
+    Topic::Animation.create!(topic: topics(:papers), user: users(:mariano))
+
+    get topic_url(topics(:papers))
+
+    assert_select ".animation-working .animation-note", /la app te avisa cuando esté/
   end
 
   test "asking for a video makes it away from the request, and the modal waits for it" do
@@ -139,7 +163,8 @@ class Topics::AnimationsControllerTest < ActionDispatch::IntegrationTest
     assert_no_enqueued_jobs do
       post topic_animations_url(topics(:papers)), as: :turbo_stream
     end
-    assert_select "turbo-stream .animation-note", "Ya hiciste los 5 videos de este mes. El mes que viene podés hacer más."
+    assert_select "turbo-stream .animation-none-left", LIMIT
+    assert_select "turbo-stream button[form=animation-ask]", count: 0
   end
 
   test "the ready video goes first on the card" do
@@ -185,13 +210,13 @@ class Topics::AnimationsControllerTest < ActionDispatch::IntegrationTest
 
     get topic_url(topics(:papers))
     assert_select ".animation-body textarea[name=instructions]", count: 0
-    assert_select ".animation-body .animation-note", "Ya hiciste los 5 videos de este mes. El mes que viene podés hacer más."
+    assert_select ".animation-body .animation-none-left", LIMIT
 
     Rails.configuration.x.unlimited_videos = true
     get topic_url(topics(:papers))
     assert_select ".animation-body textarea[name=instructions]"
     assert_select ".animation-body .animation-left", "0 de 5 este mes"
-    assert_select ".animation-body .animation-note", "Ya hiciste los 5 de este mes. Acá, en desarrollo, podés seguir haciendo."
+    assert_select ".animation-body .animation-none-left", LIMIT
     assert_select "#animation-modal button[form=animation-ask]", "Hacer el video"
 
     assert_enqueued_with(job: Topic::AnimationJob) do
@@ -200,6 +225,75 @@ class Topics::AnimationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-stream .animation-working"
   ensure
     Rails.configuration.x.unlimited_videos = nil
+  end
+
+  # --- A card has one video (decision 90) ---
+
+  def video_on_card
+    ready_video.tap(&:accept)
+  end
+
+  test "a card that has its video shows it in the modal, to ask for a change of it or to remove it after asking" do
+    video_on_card
+
+    get topic_url(topics(:papers))
+
+    assert_select ".animation-body .animation-has", /Esta tarjeta ya tiene su video/
+    assert_select ".animation-body .card-video"
+    assert_select ".animation-body form.animation-change[action='#{topic_animations_path(topics(:papers))}']" do
+      assert_select "textarea[name=instructions][required]"
+      assert_select "input[name=based_on_id]", count: 0
+    end
+    assert_select ".animation-body #animation-ask", count: 0
+    assert_select ".animation-body button[data-modal-id-param=animation-delete-modal]", "Eliminarlo y hacer uno nuevo"
+    assert_select "dialog#animation-delete-modal" do
+      assert_select "p", /lo recuperás desde el historial/
+      assert_select "form[action='#{topic_card_video_path(topics(:papers))}'] input[name=_method][value=delete]"
+      assert_select "form[action='#{topic_card_video_path(topics(:papers))}'] button[data-action='modal#close']", "Eliminar"
+    end
+  end
+
+  test "a change of the card's video is seen first, and put on the card it takes the place of the one there" do
+    video_on_card
+    change = ready_video
+
+    get topic_url(topics(:papers))
+    assert_select ".animation-body .animation-note", "Si lo ponés en la tarjeta, reemplaza al video que ya tiene, en el mismo lugar."
+    assert_select ".animation-body form[action='#{animation_path(change)}'] button", "Reemplazar el de la tarjeta"
+
+    patch animation_url(change)
+    assert_equal [ change.audio.blob ], topics(:papers).blocks.reload.grep(Block::Animation).map(&:audio)
+  end
+
+  test "a change of the card's video that failed leaves the card's in the modal, with what happened and what was asked" do
+    video_on_card
+    Topic::Animation.create!(topic: topics(:papers), user: users(:mariano), status: :failed, failure: "voice", instructions: "Ponelo al día")
+
+    get topic_url(topics(:papers))
+
+    assert_select ".animation-body .animation-failed", "No se pudo grabar la voz del video. No gastó ninguno de los tuyos; probá de nuevo. La tarjeta sigue con su video."
+    assert_select ".animation-body .card-video"
+    assert_select ".animation-body .animation-change textarea[name=instructions]", "Ponelo al día"
+  end
+
+  test "every state but the wait ends with the line to tell Mariano how the video came out" do
+    get topic_url(topics(:papers))
+    assert_select ".animation-body details.animation-feedback" do
+      assert_select "summary", "¿El video salió raro, o se te ocurre cómo mejorarlo? Contale a Mariano"
+      assert_select "form[action='#{topic_animation_feedback_path(topics(:papers))}'] textarea[name=comment][required]"
+    end
+
+    video = ready_video
+    get topic_url(topics(:papers))
+    assert_select ".animation-body .card-video ~ details.animation-feedback"
+
+    video.accept
+    get topic_url(topics(:papers))
+    assert_select ".animation-body .card-video ~ details.animation-feedback"
+
+    Topic::Animation.create!(topic: topics(:papers), user: users(:mariano))
+    get topic_url(topics(:papers))
+    assert_select ".animation-body .animation-feedback", count: 0
   end
 
   test "someone else's video can't be touched" do

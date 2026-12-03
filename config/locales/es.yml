@@ -52,6 +52,16 @@ es:
     issue:
       comment: Lo que escribió
       page: "Desde:"
+      # What an issue sent from a card's video modal says of the video (decision 90).
+      video: "El video:"
+      video_asked: uno que pidió y todavía no puso en la tarjeta (Topic::Animation %{id})
+      video_on_card: el que la tarjeta ya tiene
+      video_none: ninguno a la vista
+      instructions: Lo que le pidió al video
+      failed: "El último que pidió falló:"
+      voice: "La voz:"
+      voice_failed: no se pudo subir
+      script: El guion del video
       footer: "Pedido %{id} · versión %{revision} · %{date}"
   me:
     settings: Configuración
@@ -231,22 +241,48 @@ es:
     animations:
       title: Un video de la tarjeta
       beta: Beta
-      warning: Es una prueba. Claude arma un video corto con lo que dice la tarjeta, con una voz que lo cuenta y música. Puede salir con errores.
+      # What the modal says before asking (decision 90): what it's for, what it can't do, what happens next, and
+      # that it's a beta, right over the field.
+      what_html: "%{claude} <strong>Claude</strong> arma un video corto que resume esta tarjeta: lo más importante de lo que dice, contado por una voz y con música."
+      limits:
+        - Dura menos de un minuto, así que cuenta lo principal y no todo.
+        - "No mira adentro de las fotos, los videos ni los documentos de la tarjeta: solo puede mostrar las fotos."
+        - La voz es de computadora, y a veces pronuncia mal un nombre o una sigla.
+        - "Si después cambiás la tarjeta, el video no se entera: lo ponés al día pidiéndole un cambio."
+      then: Lo ves antes de decidir. Si te gusta, lo ponés en la tarjeta, donde va primero; después, al editarla, lo movés adonde quieras.
+      beta_note: "Está en beta: los resultados son limitados y puede salir con errores."
       instructions_label: Instrucciones (opcional)
       instructions_placeholder: Por ejemplo, contalo en tres escenas o enfocalo en las fechas
       left: "%{count} de %{of} este mes"
-      none_left: Ya hiciste los %{of} videos de este mes. El mes que viene podés hacer más.
+      none_left: "Ya hiciste los %{of} videos de este mes. Si querés hacer más, hablá con Mariano: no son gratis, pero si te resultan útiles te da más con gusto, a cambio de que le cuentes cómo mejorarlos."
       cancel: Cancelar
       make: Hacer el video
       working: Haciendo el video…
-      working_note: "Tarda un par de minutos. Podés cerrar esto y seguir con lo tuyo: abajo, en cualquier página, te avisamos cuando esté."
-      first: Si lo ponés en la tarjeta, va primero. Después lo podés mover desde Editar.
+      working_note: "Tarda un par de minutos. Podés cerrar esto y seguir con lo tuyo: abajo, en cualquier página, la app te avisa cuando esté."
+      first: Si lo ponés en la tarjeta, va primero. Después, al editarla, lo movés adonde quieras.
+      # The card already has its video (decision 90): the modal shows it, to change or to start over.
+      has: Esta tarjeta ya tiene su video. Podés pedirle un cambio, por ejemplo para ponerlo al día, o eliminarlo y hacer uno nuevo de cero.
+      replaces: Si lo ponés en la tarjeta, reemplaza al video que ya tiene, en el mismo lugar.
+      replace: Reemplazar el de la tarjeta
+      start_over: Eliminarlo y hacer uno nuevo
+      update_placeholder: Por ejemplo, ponelo al día con lo que dice ahora la tarjeta
+      delete:
+        title: Eliminar el video
+        confirm: El video se saca de la tarjeta, para hacer uno nuevo de cero. Si te arrepentís, lo recuperás desde el historial de la tarjeta.
+        button: Eliminar
+      # The line at the end of the modal, to tell Mariano how it came out.
+      feedback:
+        question: ¿El video salió raro, o se te ocurre cómo mejorarlo?
+        link: Contale a Mariano
+        label: Qué le contás a Mariano del video
+        placeholder: "Por ejemplo: “La voz dice mal el apellido” o “Estaría bueno elegir la música”"
+        note: Le llega con el enlace a esta tarjeta y una copia del video.
+        thanks: 🙌 ¡Gracias! Le llegó a Mariano.
       change_label: Pedir un cambio
       change_placeholder: Por ejemplo, que la voz cuente menos y muestre más
       change_cost:
         one: Cambiarlo hace otro video, y gasta el último que te queda este mes.
         other: Cambiarlo hace otro video, y gasta uno de los %{count} que te quedan este mes.
-      none_left_to_change: Ya no te quedan videos este mes para cambiarlo.
       change: Cambiar el video
       discard: Descartar
       accept: Ponerlo en la tarjeta
@@ -256,8 +292,7 @@ es:
         late: El video tardó demasiado y se canceló. No gastó ninguno de los tuyos; probá de nuevo.
         error: Algo falló al hacer el video. No gastó ninguno de los tuyos; probá de nuevo.
         kept: Te queda el video que ya tenías.
-      # On a development machine the month's videos never run out (Topic::Animation.unlimited?).
-      unlimited: Ya hiciste los %{of} de este mes. Acá, en desarrollo, podés seguir haciendo.
+        kept_on_card: La tarjeta sigue con su video.
       # The notice at the foot of every page (decision 89).
       notices:
         working: Haciendo el video…
@@ -845,10 +880,12 @@ es:
             de la izquierda.</li>
             <li>Cuando esté lista, tocá <span class="faq-btn">Publicar</span>: hasta entonces solo la ves vos.</li>
             </ol>
-            <p>Y en una tarjeta ya guardada, en los tres puntos, <span class="faq-btn">Hacer un video</span> (una prueba, todavía) le pide a
-            Claude un video corto que cuenta lo que dice la tarjeta, con una voz y música. Tarda un par de minutos: mientras
+            <p>Y en una tarjeta ya guardada, en los tres puntos, <span class="faq-btn">Hacer un video</span> (en beta, todavía) le pide a
+            Claude un video corto que resume la tarjeta, con una voz y música. Tarda un par de minutos: mientras
             tanto podés seguir con lo tuyo, que un aviso abajo, en cualquier página, te dice cuando está listo o si falló.
-            Lo mirás antes, le podés pedir cambios, y si te gusta va primero en la tarjeta. Cada uno puede hacer 5 por mes.</p>
+            Lo mirás antes, le podés pedir cambios, y si te gusta va primero en la tarjeta. Una tarjeta tiene un solo video:
+            cuando ya lo tiene, ahí mismo le pedís un cambio, por ejemplo para ponerlo al día, o lo eliminás y hacés uno
+            nuevo. Cada uno puede hacer 5 por mes.</p>
           demo:
             existing:
               - title: Reunión de socios

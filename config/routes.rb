@@ -28,6 +28,9 @@ Rails.application.routes.draw do
         resource :proposal, only: %i[ show create update destroy ]
         resource :publication, only: :create
         resources :animations, only: %i[ show create update destroy ]
+        # The card's own video, removed to make a new one from nothing, and what a user says of it (decision 90).
+        resource :card_video, only: :destroy
+        resource :animation_feedback, only: :create
       end
     end
   end

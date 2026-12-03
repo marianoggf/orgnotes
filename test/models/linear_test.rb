@@ -40,6 +40,29 @@ class LinearTest < ActiveSupport::TestCase
     assert_match "Entity not found", error.message
   end
 
+  test "it keeps a file where Linear says, with the headers it asks for, and returns its address there" do
+    asked, put = nil, nil
+    answer = linear_answer(Net::HTTPOK, { data: { fileUpload: { success: true, uploadFile: {
+      uploadUrl: "https://storage.example/put-here", assetUrl: "https://uploads.linear.app/abc/video.wav", headers: [ { key: "x-goog-content-length-range", value: "4,4" } ]
+    } } } })
+    @linear.define_singleton_method(:ask) { |query, **variables| asked = [ query, variables ]; answer }
+    @linear.define_singleton_method(:put) { |file, data, content_type| put = [ file["uploadUrl"], data, content_type ] }
+
+    assert_equal "https://uploads.linear.app/abc/video.wav", @linear.upload("RIFF", filename: "video.wav", content_type: "audio/wav")
+    assert_equal [ Linear::UPLOAD, { contentType: "audio/wav", filename: "video.wav", size: 4 } ], asked
+    assert_equal [ "https://storage.example/put-here", "RIFF", "audio/wav" ], put
+  end
+
+  test "a file Linear gives no place for fails, and without the app's credentials none is kept" do
+    refused = linear_answer(Net::HTTPOK, { data: nil, errors: [ { message: "Not allowed" } ] })
+    @linear.define_singleton_method(:ask) { |_query, **| refused }
+    assert_match "Not allowed", assert_raises(RuntimeError) { @linear.upload("RIFF", filename: "video.wav", content_type: "audio/wav") }.message
+
+    @linear.define_singleton_method(:credentials) { nil }
+    @linear.define_singleton_method(:ask) { |_query, **| flunk "Linear was called" }
+    assert_nil @linear.upload("RIFF", filename: "video.wav", content_type: "audio/wav")
+  end
+
   private
     def linear_answer(kind, body)
       code = { Net::HTTPOK => "200", Net::HTTPUnauthorized => "401" }.fetch(kind)
