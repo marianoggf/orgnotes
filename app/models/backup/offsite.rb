@@ -6,7 +6,7 @@ require "open3"
 #
 # The uploaded files go to files/ and are never removed there, since a stored file never changes. The database goes
 # as one dump a night to daily/, the last KEEP_DAILY kept, and the first of each month also to monthly/, the last
-# KEEP_MONTHLY kept. A dump and files/ are all a restore needs.
+# KEEP_MONTHLY kept. A dump and files/ are all a restore needs (docs/qa/restore.md).
 class Backup::Offsite
   KEEP_DAILY = Backup::KEEP
   KEEP_MONTHLY = 12
@@ -32,6 +32,16 @@ class Backup::Offsite
     rclone "copyto", dump, "offsite:monthly/#{name}.dump" if dumps("monthly").none? { |kept| kept.start_with?(name[0, 7]) }
     prune "daily", KEEP_DAILY
     prune "monthly", KEEP_MONTHLY
+  end
+
+  # Brings a backup back from R2, decrypted, into folder: its dump as database.dump and every file under storage/.
+  # The latest night's unless a name is given, from daily/ or monthly/.
+  def download(folder, name: dumps("daily").last)
+    raise Failed, "there's no backup in R2 yet" unless name
+
+    from = dumps("daily").include?(name) ? "daily" : "monthly"
+    rclone "copyto", "offsite:#{from}/#{name}.dump", Pathname(folder).join("database.dump")
+    rclone "copy", "offsite:files", Pathname(folder).join("storage")
   end
 
   # The dumps kept in daily/ or monthly/, oldest first, as their backup's name ("2026-12-03-030000").

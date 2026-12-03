@@ -58,6 +58,23 @@ class Backup::OffsiteTest < ActiveSupport::TestCase
     earlier&.rmtree
   end
 
+  test "brings a backup back, decrypted, the latest night's or the one named" do
+    first = Backup.create(at: Time.zone.local(2026, 11, 30, 3))
+    @offsite.upload(first)
+    last = Backup.create(at: Time.zone.local(2026, 12, 3, 3))
+    @offsite.upload(last)
+    restored = Pathname(Dir.mktmpdir("restored"))
+
+    @offsite.download(restored)
+    assert_equal last.path.join("database.dump").binread, restored.join("database.dump").binread
+    assert_equal files_in(last), restored.join("storage").glob("**/*").count(&:file?)
+
+    @offsite.download(restored, name: "2026-11-30-030000")
+    assert_equal first.path.join("database.dump").binread, restored.join("database.dump").binread
+  ensure
+    restored&.rmtree
+  end
+
   test "with the wrong password nothing can be read" do
     @offsite.upload(Backup.create(at: Time.zone.local(2026, 12, 3, 3)))
 

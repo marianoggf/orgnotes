@@ -2278,6 +2278,12 @@ The look was picked from 10 proposals and then 3 on an options page: "Se abre + 
   that can't be lost.
 - **When a night fails,** on the server or on its way to R2, the job files a Bug labelled Infra in orgnotes' Linear
   Triage, as the app itself (no user), and still fails. A night the job never runs files nothing.
+- **The bucket** is `affari-ferrari-backups`, in Mariano's personal Cloudflare account (R2 on its free plan, the card
+  on file only charged past the free limits), placed by Cloudflare in Eastern North America. Its token can only
+  read, write and list objects in that bucket.
+- **Restoring** starts with `bin/rails "backup:download[folder]"`, which brings back the latest night (or the one
+  named) decrypted: `database.dump` and `storage/`. `docs/qa/restore.md` has the steps; on 2026-12-03 a copy went up
+  to R2 and came back identical, and the app opened on it with its pictures.
 - Sending a copy to each user's own Google Drive is its own ticket ([MAR-72](https://linear.app/marianoggf/issue/MAR-72)).
 - The FAQ's security list and "Recuperar cambios" say the copy also lives off the server.
 
