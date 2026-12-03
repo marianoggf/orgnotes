@@ -19,7 +19,7 @@
 <% windows = "M2.5 -40 L14.5 -40 L23.5 -31 L2.5 -31 Z M-20 -40 L-0.5 -40 L-0.5 -31 L-20 -31 Z M-36.5 -40 L-23 -40 L-23 -31 L-37.5 -31 Z" %>
 <% arch = ->(x, out) { format("M%.1f -12 L%.1f %.1f L%.1f %.1f L%.1f -12", x + 13 + out, x + 10 + out * 0.7, -21 - out, x - 10 - out * 0.7, -21 - out, x - 13 - out) } %>
 <div id="jeep" data-turbo-permanent data-controller="ride" <%= tag.attributes(data: {
-  ride_on_its_own_value: !trier, ride_draw_value: 3, ride_drive_value: 16, ride_fade_value: 2.5, ride_scale_value: 1.4,
+  ride_on_its_own_value: !trier, ride_draw_value: 3, ride_drive_value: 16, ride_fade_value: 2.5, ride_scale_value: 1.05,
   ride_signs_value: %w[♪ ♫ ♥].to_json, ride_notes_value: [ -34, 48 ].to_json
 }) %>>
   <svg class="ride-layer" data-ride-target="layer" viewBox="0 0 1600 140" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
