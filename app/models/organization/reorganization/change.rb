@@ -75,6 +75,12 @@ class Organization::Reorganization::Change
     cards[data["topic_id"]] if verb == "delete"
   end
 
+  # Whether its user may delete the card it suggests deleting. Asked of the reorganization's user, not the request's:
+  # the list is also drawn in a job, streamed to the page.
+  def doomed_deletable?
+    doomed.deletable_by?(@reorganization.user)
+  end
+
   # Whether it moves or writes parts, to see beside the cards as they are now.
   def detailed?
     verb.in?(%w[ merge split create ]) && filled.any?

@@ -147,6 +147,22 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
     assert streams.none? { |stream| stream["target"] == "assistant_thread" }
   end
 
+  test "on a reorganization, the list it draws in the job says whose card it suggests deleting" do
+    topics(:papers).update_columns(creator_id: users(:ana).id)
+    instruction = Organization::Reorganization.start(organizations(:aldea), users(:mariano))
+    conversation = instruction.conversation
+    claude_answers(conversation,
+      claude_message(:tool_use, { type: "tool_use", id: "t1", name: "propose_reorganization", input: {
+        summary: "Una repetida.", changes: [ { verb: "delete", what: "«Papeles»", why: "Está repetida.", topic_id: topics(:papers).id.to_s } ]
+      } }),
+      claude_message(:end_turn, { type: "text", text: "Propuse un cambio." }))
+
+    streams = capture_turbo_stream_broadcasts(conversation.stream) { conversation.reply_to(instruction) }
+
+    redrawn = streams.select { |stream| stream["target"] == "reorganization_changes" }
+    assert_includes redrawn.last.at_css(".change-warn").text, users(:ana).first_name
+  end
+
   test "on a reorganization, it thinks harder, reads the parts by their ids, gets its proposal with each message and doesn't search the web" do
     reorganization = Organization::Reorganization.start(organizations(:aldea), users(:mariano)).conversation.reorganization
     reorganization.update!(summary: "Antes", proposed: [ { "verb" => "delete", "what" => "«Papeles»", "why" => "x", "topic_id" => topics(:papers).id.to_s } ])

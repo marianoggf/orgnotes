@@ -27,7 +27,7 @@
   <% when "delete" %>
     <% if (doomed = change.doomed) %>
       <p class="change-note change-warn">
-        <% if doomed.deletable_by?(Current.user) %>
+        <% if change.doomed_deletable? %>
           <%= t("#{scope}.delete_yours") %>
         <% else %>
           <%= t("#{scope}.delete_theirs", name: doomed.creator.first_name) %>
