@@ -1748,6 +1748,15 @@ html:has(.modal[open]) { overflow: hidden; }
 .modal-body p { margin: 0; line-height: 1.6; color: var(--muted); }
 .modal-body p + p { margin-top: 12px; }
 .modal-body .export-yours { color: var(--text); font-weight: 600; }
+/* The confirm modal (shared/confirm). As a warning, its sign goes by the message, both in a change's warning colours,
+   and its button turns the same warm brown. */
+.confirm-text > .t-ico { display: none; }
+.modal.warning .modal-head { background: #fbf3ee; border-bottom-color: #f2e1d6; }
+.modal.warning .modal-title { color: #7a3d2a; }
+.modal.warning .confirm-text { display: flex; gap: 14px; align-items: flex-start; }
+.modal.warning .confirm-text > .t-ico { display: block; flex: none; width: 30px; height: 30px; color: #c2562b; }
+.modal.warning .confirm-message { color: var(--text); }
+.modal.warning .confirm-yes { background: #b4532a; }
 .export-files {
   display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; padding: 12px 14px;
   border: 1px solid var(--line); border-radius: 12px; cursor: pointer; line-height: 1.5;

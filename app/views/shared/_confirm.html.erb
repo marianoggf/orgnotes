@@ -1,9 +1,10 @@
 <%# The modal a form with data-turbo-confirm asks in before it's sent, in place of the browser's confirm (application.js):
-    its title, message and button come from the form (data-confirm-title, data-turbo-confirm, data-confirm-button). %>
+    its title, message and button come from the form (data-confirm-title, data-turbo-confirm, data-confirm-button). A
+    form with data-confirm-tone="warning" makes it a warning: its sign by the message, in warm colours. %>
 <div data-controller="modal">
   <%= render layout: "shared/modal", locals: { id: "confirm-modal", title: t("shared.confirm.title"), style: "width: min(480px, 100vw - 32px)" } do %>
     <div class="modal-body">
-      <p class="confirm-message"></p>
+      <div class="confirm-text"><%= icon(:warning) %><p class="confirm-message"></p></div>
     </div>
     <form method="dialog" class="modal-foot">
       <button class="btn" value="cancel"><%= t("shared.confirm.cancel") %></button>

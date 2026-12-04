@@ -9,10 +9,10 @@ module ReorganizationsHelper
     block.shape.in?(%i[ files script ]) ? safe_join([ icon(:attach), text.truncate(48) ]) : text.truncate(64)
   end
 
-  # What the form that asks for one carries, so it asks first in the modal (shared/confirm): it reads every card and
-  # its files, and that costs.
+  # What the form that asks for one carries, so it asks first in the modal (shared/confirm), as a warning: it reads
+  # every card and its files, and that costs.
   def reorganization_confirm
     scope = "organizations.reorganizations.confirm"
-    { turbo_confirm: t("#{scope}.message"), confirm_title: t("#{scope}.title"), confirm_button: t("#{scope}.button") }
+    { turbo_confirm: t("#{scope}.message"), confirm_title: t("#{scope}.title"), confirm_button: t("#{scope}.button"), confirm_tone: "warning" }
   end
 end
