@@ -643,13 +643,13 @@ es:
             text: Póliza con La Segunda.
             more: " Cubre incendio y robo."
           created: Tarjeta %{title} sin publicar creada en %{organization}
-          change: ¿Querés que cambie algo? También podés cambiarla ahí arriba.
+          change: ¿Querés que cambie algo? También podés cambiarla vos desde el link.
           related:
             asks: En Affari Ferrari, quiero agregar algo sobre el galpón
             cards:
               - { title: Seguro del galpón, kind: Trámites, when: hoy, reason: Ya tiene el seguro y cuándo vence }
               - { title: El galpón, kind: Propiedades, when: 12/10, reason: Tiene los datos del galpón }
-            answer: ¿Lo sumo a una de estas o hago una tarjeta nueva? También podés abrir una ahí arriba y cambiarla vos. Y contame qué querés agregar.
+            answer: ¿Lo sumo a Seguro del galpón o a El galpón, o hago una tarjeta nueva? También podés abrir una desde su link y cambiarla vos. Y contame qué querés agregar.
           question:
             asks: ¿Cuándo vence el seguro del galpón?
             answer: El 15 de marzo. Está en la tarjeta Seguro del galpón, con la póliza de La Segunda, que cubre incendio y robo.

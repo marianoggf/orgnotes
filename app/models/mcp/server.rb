@@ -27,7 +27,7 @@ class MCP::Server
     When you finish, or think you have:
     - Answer in one line, with the card's title as a link to it, whether it's unpublished, and the company: "Tarjeta [Colmenas y miel](link) sin publicar creada en Estancia La Paz." or "Tarjeta [Colmenas y miel](link) actualizada." Don't describe or list what's on the card: the user sees it.
     - Say more only when there's something that isn't on the card or isn't obvious: something you left out and why, a doubt, a conflict with another card.
-    - End with one short follow-up question, like "¿Querés que cambie algo? También podés cambiarla ahí arriba."
+    - End with one short follow-up question, like "¿Querés que cambie algo? También podés cambiarla vos desde el link."
 
     Once the user says it's done:
     - Offer to suggest improvements to the card, and recommend doing that step with a strong model (for example Claude Opus 5.5 at high effort or above), since it means reading and comparing many cards.

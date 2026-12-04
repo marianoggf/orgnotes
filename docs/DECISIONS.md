@@ -2114,7 +2114,8 @@ ticket's open questions, the answers picked:
 - **Claude is told what the user did** in the view (`ui/update-model-context`), so the chat goes on from the card as
   it is.
 - **Claude's answer is one line**, since the card is right above it: "Tarjeta [Colmenas y miel](link) sin publicar
-  creada en …", and one follow-up question ("¿Querés que cambie algo? También podés cambiarla ahí arriba."). More only
+  creada en …", and one follow-up question ("¿Querés que cambie algo? También podés cambiarla vos desde el link.",
+  decision 115). More only
   for what isn't on the card or isn't obvious. > "Qué el output sea corto, al menos que hay algo que decir que no
   esté en la tarjeta o que sea obvio." Said in the connector's instructions, Claude Desktop kept answering at length,
   so `create_card`'s and `edit_card`'s answers say it too, with the line already written.
@@ -2123,8 +2124,8 @@ ticket's open questions, the answers picked:
   editarlas u ofrezca crear una nueva. Que use la interfaz del index de las tarjetas."): Claude no longer adds to the
   card that seems to fit. It calls `show_cards` with the related cards, each with why, and the chat shows them as the
   company's list in the app (`mcp/_cards`, from `topics/_entry`), the reason where a search shows the matching line,
-  with the way back to the company and "+ Agregar tarjeta" on top. Claude asks one question ("¿Lo sumo a una de estas
-  o hago una tarjeta nueva?") and writes nothing until the user answers. A row opens that card's form right there
+  with the way back to the company and "+ Agregar tarjeta" on top. Claude asks one question, naming the cards with
+  their links (decision 115), and writes nothing until the user answers. A row opens that card's form right there
   (`open_card`, visible to the view alone, since Claude reads cards with `read_card` and shows nothing), with "←
   Volver" back to the list. "+ Agregar tarjeta" can't create the card itself, since what goes in it is in the chat, so
   it sends the user's message asking Claude for one (`ui/message`). Claude shows the list even before the user has said
@@ -2937,6 +2938,22 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
   Thruster kept a copy and handed it out without asking Rails, so the session wouldn't be checked. The browser still
   keeps them for good.
 - **The assistant isn't touched**: it gets a file's bytes from storage, never through a link.
+
+## 115. Claude's answers after a card or the related cards work whether or not the chat shows them
+
+> "Claude dice "ahí arriba" aunque el chat no muestre ni la tarjeta ni la lista […] Debería ofrecer el link a la
+> tarjeta o nombrar las tarjetas en el texto." (MAR-87)
+
+- **The server can't tell whether the chat shows the view**: it's stateless (decision 54), so what the client says in
+  `initialize` is gone when a tool answers. Through `mcp-remote` in claude.ai, and in Claude Code, there's only text.
+  So the words Claude is given to say hold in both cases, and never point "ahí arriba".
+- **After a card is written**, the line still has the card's title as its link, and the question ends "¿Querés que
+  cambie algo? También podés cambiarla vos desde el link.".
+- **With the related cards**, the question names each one as a link (> picked from options: "Linked titles in the
+  question"): "¿Lo sumo a [Seguro del galpón](…) o a [El galpón](…), o hago una tarjeta nueva? También podés abrir una
+  desde su link y cambiarla vos." Where the list shows, the titles show twice; a line per card with why it's related
+  was set aside, since it repeats the whole list there.
+- **The intro video for Claude says the same**, on screen; its voice never said "ahí arriba", so it isn't recorded again.
 
 ## Standing rules that came out of all this
 

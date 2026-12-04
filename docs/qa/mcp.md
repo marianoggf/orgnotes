@@ -73,6 +73,8 @@ destroy it after.
    localhost:3007. No form shows in the chat: only text.
    In the same chat, a question about "Affari Ferrari" without "local".
    → It uses affari-ferrari, production.
+   TODO: try "/affari-ferrari-local quiero agregar algo sobre <a card>" and creating a card there — would add that,
+   with only text, Claude names the related cards as links and points to the card's link, never "ahí arriba" (MAR-87).
    TODO: try a second ask after the first one fails, then the app on 3007 and Settings → Developer → Restart on
    affari-ferrari-local in Claude Desktop — would add that after a failure the local connector can stop and show as
    unavailable, and that starting the app is then not enough without that restart.
