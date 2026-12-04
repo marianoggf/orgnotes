@@ -3,7 +3,7 @@ import { Turbo } from "@hotwired/turbo-rails"
 import "controllers"
 
 // A form with data-turbo-confirm asks in the app's modal (shared/confirm) before it's sent, with the form's own title
-// and button when it gives them, its message styled when it comes so (its own copy), as a warning when it says so. A page without the modal asks the browser.
+// and button when it gives them, its message styled when it comes so (its own copy). A page without the modal asks the browser.
 Turbo.config.forms.confirm = (message, form) => {
   const dialog = document.getElementById("confirm-modal")
   if (!dialog) return Promise.resolve(window.confirm(message))
@@ -19,7 +19,6 @@ Turbo.config.forms.confirm = (message, form) => {
   } else {
     text.replaceChildren(Object.assign(document.createElement("p"), { textContent: message }))
   }
-  dialog.classList.toggle("warning", form.dataset.confirmTone === "warning")
   dialog.returnValue = ""
 
   return new Promise(resolve => {

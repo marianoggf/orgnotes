@@ -1180,19 +1180,14 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .card-publication form { display: contents; }
 .publish-split { position: relative; flex: none; display: inline-flex; align-items: stretch; border-radius: 999px;
   box-shadow: 0 1px 2px rgba(30,30,20,.06); }
-.publish-split .add-card.publish { border-radius: 999px 0 0 999px; padding-right: 12px; box-shadow: none; }
-.publish-help { position: relative; flex: none; display: grid; place-items: center; width: 34px; border-radius: 0 999px 999px 0;
-  background: var(--h-bg); color: var(--h-fg); border-left: 1px solid rgba(255,255,255,.85); cursor: help; outline: none; }
-.publish-help .t-ico { width: 17px; height: 17px; opacity: .75; transition: opacity .15s; }
-.publish-help:is(:hover, :focus) .t-ico { opacity: 1; }
-.publish-help:focus-visible { outline: 3px solid var(--h-bg); outline-offset: 1px; }
 .publish-tip {
   position: absolute; z-index: 70; top: calc(100% + 10px); right: -8px; width: 260px; display: none; padding: 9px 12px;
   border-radius: 10px; background: var(--text); color: var(--surface); font-size: 13.5px; line-height: 1.4;
   text-align: left; cursor: default; box-shadow: var(--shadow);
 }
 .publish-tip::after { content: ""; position: absolute; right: 16px; bottom: 100%; border: 6px solid transparent; border-bottom-color: var(--text); }
-.publish-help:is(:hover, :focus) .publish-tip { display: block; }
+/* Over "Publicar", what a borrador is. */
+.publish-split:is(:hover, :has(:focus-visible)) .publish-tip { display: block; }
 .card-more {
   all: unset; box-sizing: border-box; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 999px;
   cursor: pointer; color: var(--muted); background: var(--surface); box-shadow: 0 1px 2px rgba(30,30,20,.06);
@@ -1201,7 +1196,6 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .card-more:hover, .card-more[aria-expanded="true"] { color: var(--text); box-shadow: 0 3px 10px rgba(30,30,20,.08); }
 .card-more:focus-visible { outline: 3px solid var(--h-bg); outline-offset: 1px; }
 .card-menu .me-menu { width: 240px; }
-.history form:has(.card-save) { display: contents; }
 .card-save .t-ico { width: 17px; height: 17px; }
 /* While it saves, the disk turns into a spinner (Turbo marks the form busy). */
 .history form[aria-busy="true"] .card-save .t-ico { display: none; }
@@ -1209,20 +1203,17 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
   content: ""; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--h-fg);
   animation: ai-spin .8s linear infinite;
 }
-/* "Guardado automáticamente" or "Guardado", by the time, right after a save: it shows, then fades within seconds. It
-   floats to the left of the time, so nothing moves when it goes. */
+/* "Guardado", right after a save, in the time's own place: "Guardada 18:35 · Borrador" fades out as it fades in, and
+   comes back as it goes, within seconds. It floats over the time, so nothing moves. */
 .history { position: relative; }
 .saved-note {
-  position: absolute; right: calc(100% + 10px); display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
-  font-size: 13px; color: var(--h-fg); pointer-events: none; animation: saved-note 3s ease-in forwards;
+  position: absolute; top: 0; bottom: 0; left: 0; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+  font-size: 13px; color: var(--h-fg); pointer-events: none; animation: saved-note 3s ease-in-out forwards;
 }
 .saved-note .t-ico { width: 14px; height: 14px; }
-/* On an unpublished card the row also holds "· Borrador" and "Publicar", and beside the time it ran into the back
-   button: there it goes under the time. */
-.history:has(.unpublished) .saved-note { top: calc(100% + 4px); right: auto; left: 0; }
-@keyframes saved-note { 0% { opacity: 0; transform: translateX(4px); } 8%, 60% { opacity: 1; transform: none; } 100% { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .saved-note { animation: saved-note-still 3s forwards; } }
-@keyframes saved-note-still { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+.history:has(.saved-note) .saved-at { animation: saved-at-away 3s ease-in-out forwards; }
+@keyframes saved-note { 0% { opacity: 0; } 12%, 72% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes saved-at-away { 0% { opacity: 1; } 12%, 72% { opacity: 0; } 100% { opacity: 1; } }
 .card-menu form, .card-view { display: contents; }
 .me-item.danger, .me-item.danger .t-ico { color: #b3261e; }
 
@@ -1748,21 +1739,15 @@ html:has(.modal[open]) { overflow: hidden; }
 .modal-body p { margin: 0; line-height: 1.6; color: var(--muted); }
 .modal-body p + p { margin-top: 12px; }
 .modal-body .export-yours { color: var(--text); font-weight: 600; }
-/* The confirm modal (shared/confirm). As a warning, its sign goes by the message, both in a change's warning colours,
-   and its button turns the same warm brown. */
-.confirm-text > .t-ico { display: none; }
-.modal.warning .modal-head { background: #fbf3ee; border-bottom-color: #f2e1d6; }
-.modal.warning .modal-title { color: #7a3d2a; }
-.modal.warning .confirm-text { display: flex; gap: 14px; align-items: flex-start; }
-.modal.warning .confirm-text > .t-ico { display: block; flex: none; width: 30px; height: 30px; color: #c2562b; }
-.modal.warning .confirm-message p { color: var(--text); }
-.modal.warning .confirm-message p + p { margin-top: 10px; }
-.modal.warning .confirm-message strong { font-weight: 600; color: #7a3d2a; }
-.modal.warning .confirm-message .confirm-lead { font-size: 17px; font-weight: 600; line-height: 1.4; color: #7a3d2a; }
-.modal.warning .confirm-message .confirm-ask {
-  padding: 8px 12px; border-radius: 10px; background: #fbf3ee; font-weight: 600; color: #7a3d2a;
+/* The confirm modal (shared/confirm). Before a proposal (MAR-7), what it does, as the note under the list says it,
+   and under it a banner in a change's warning colours: it isn't free. */
+.confirm-offer { display: flex; gap: 12px; align-items: flex-start; font-size: 14px; line-height: 1.4; }
+.confirm-offer > .t-ico { flex: none; width: 18px; height: 18px; margin-top: 1px; color: var(--ai-violet); }
+.modal-body .confirm-cost {
+  margin-top: 16px; padding: 10px 14px; border-radius: 12px; background: #fbf3ee; color: #7a3d2a; font-size: 13.5px;
+  line-height: 1.5;
 }
-.modal.warning .confirm-yes { background: #b4532a; }
+.confirm-cost strong { font-weight: 600; }
 .export-files {
   display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; padding: 12px 14px;
   border: 1px solid var(--line); border-radius: 12px; cursor: pointer; line-height: 1.5;
@@ -3207,7 +3192,7 @@ svg.claude-row-icon { padding: 0; border-radius: 8px; box-shadow: 0 1px 3px rgba
    a time over the first part of the scene (--at). */
 /* "Hacer un video" is in the card's three dots ("In the ⋮ menu", picked from 10 proposals). */
 .show-video { white-space: nowrap; }
-.show-video .beta-badge { margin-left: 2px; font-size: 10px; }
+.show-video .beta-badge, .me-item .beta-badge { margin-left: 2px; font-size: 10px; }
 .beta-badge {
   display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: .04em;
   color: #fff; background: var(--ai-mix);

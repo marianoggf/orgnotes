@@ -220,6 +220,9 @@ es:
     show:
       back: ← Todas las empresas
       add_topic: + Agregar tarjeta
+      more: Más opciones
+      propose: Proponer cambios
+      see_proposal: Ver la propuesta
       change_cover: Cambiar portada
       change_logo: Cambiar logo
       edit_details: Editar datos
@@ -270,17 +273,13 @@ es:
           - "Nunca elimina una tarjeta: cuando sugiere borrar una, le deja un aviso, y la elimina quien la creó."
           - Por ahora no mueve tarjetas a otra empresa.
           - "Puede equivocarse: revisá cada cambio antes de aplicarlo. «Deshacer» vuelve todo atrás mientras nadie haya tocado esas tarjetas."
-      # The modal before asking for one, from the note under the list and the assistant's button: it isn't free.
+      # The modal before asking for one, from the note under the list, the company's three dots and the assistant's
+      # button: what it does, as the note says it, and a banner saying it isn't free.
       confirm:
-        title: Antes de proponer
-        message: "Para proponer, el asistente lee todas las tarjetas de la empresa, con sus PDF, sus Word y sus fotos. Eso consume tokens. Usalo tranquilo, pero no es para pelotudear. Usalo con moderación y responsabilidad."
-        button: Proponer igual
-        # The same, with a little style, for the modal: what it costs first, and the ask apart at the end.
-        message_html: >-
-          <p class="confirm-lead">Esto no es gratis.</p>
-          <p>Para proponer, el asistente lee todas las tarjetas de la empresa, con sus PDF, sus Word y sus fotos. Eso
-          consume tokens. Usalo tranquilo, pero <strong>no es para pelotudear</strong>.</p>
-          <p class="confirm-ask">Usalo con moderación y responsabilidad.</p>
+        title: Proponer cambios
+        message: "¿Querés que el asistente proponga cómo ordenar las tarjetas de %{organization}? Para proponer, lee todas las tarjetas de la empresa, con sus PDF, sus Word y sus fotos. Eso consume tokens. Usalo tranquilo, pero no es para pelotudear."
+        button: Proponer
+        cost_html: "<strong>Esto no es gratis.</strong> Para proponer, el asistente lee todas las tarjetas de la empresa, con sus PDF, sus Word y sus fotos. Eso consume tokens. Usalo tranquilo, pero no es para pelotudear."
       verbs:
         merge: Juntar
         split: Partir
@@ -491,7 +490,6 @@ es:
       label: "Tipo de tarjeta: %{kind}. Cambiarlo"
     publication:
       publish: Publicar
-      help: ¿Qué es un borrador?
       tip: Es un borrador. Se guarda sola mientras escribís, pero solo vos la ves. Cuando esté lista, tocá Publicar y la ven todos.
     history:
       saved_at: Guardada %{time}
@@ -499,7 +497,7 @@ es:
       undo: Deshacer
       redo: Rehacer
       save: Guardar
-      saved_auto: Guardado automáticamente
+      saved_auto: Guardado
       saved_button: Guardado
 
   animations:
@@ -1052,8 +1050,7 @@ es:
             role: Dueña del local
           more_html: >-
             <p class="faq-news">%{check}<b>Buena noticia: la tarjeta se guarda sola.</b> Se guarda mientras escribís,
-            así que escribí sin miedo. Y si querés guardarla en el momento, tocá el disquete
-            <span class="faq-btn faq-btn-round">%{save}</span> de arriba a la derecha.</p>
+            así que escribí sin miedo.</p>
         search:
           question: ¿Cómo encuentro algo dentro de una empresa?
           label: Buscar

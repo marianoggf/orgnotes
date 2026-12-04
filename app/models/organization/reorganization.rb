@@ -18,6 +18,9 @@ class Organization::Reorganization < ApplicationRecord
   # What the assistant is told when what it proposes can't be applied.
   class Invalid < StandardError; end
 
+  # Days the note under the list stops offering one once its × closes it, in that browser.
+  OFFER_CLOSED_DAYS = 15
+
   belongs_to :organization
   belongs_to :user
   has_one :conversation, class_name: "Assistant::Conversation", dependent: :destroy

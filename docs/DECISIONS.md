@@ -1445,6 +1445,12 @@ closed button and a line under the field.
   right away, the same save the form makes by itself every 10 seconds (decision 35), so "Guardada 14:00" updates.
   The card still saves itself: the button is for whoever wants to be sure. While it saves, the disk turns into a
   spinner. The FAQ no longer says there's no save button.
+- **The disk went away** (MAR-7's branch): the form saves itself, so the top row has no button to save, and the
+  FAQ no longer mentions one. > "Quitá este botón"
+- **The note is "Guardado", in the time's place**: it no longer says "automáticamente", and for its seconds it takes
+  the place of "Guardada 18:35 · Borrador", which fades out and comes back as it goes. > "Que el guardado
+  automáticamente sea solo guardado y que reemplace al [la hora] por el tiempo que existe el mensaje y luego vuelva,
+  sutilmente"
 - **Each save says so**: right after one, a note by "Guardada 14:00" says "Guardado automáticamente" (the autosave)
   or "Guardado" (the disk), in the page's blue with a check, and fades within three seconds. It floats beside the
   time, so nothing moves when it goes.
@@ -1468,6 +1474,8 @@ Of the options for its open questions, the owner picked these:
   pill, "Publicar | ?". And from the first round, the grey word after the saved time: "Guardada 16:24 · Borrador".
   The tooltip shows on hover, and on focus, which a tap gives. Pressing Publicar saves the draft one last time, as
   "Guardar y ver completo" does, publishes the card and opens its page.
+- **The "?" went away** (MAR-7's branch): what a borrador is shows in a tooltip over "Publicar" itself, the same
+  words, and the pill is "Publicar" alone. > "Quitá el signo de pregunta y usá un tooltip con el mismo mensaje"
 - **On a phone the form's top row takes two lines**: with the disk (64) and "Publicar | ?" it no longer fit in one, and
   the buttons ran off the screen. Back, Publicar, the menu and the avatar stay in the first; the time, undo and redo
   and the disk go under them on the right.
@@ -2976,11 +2984,16 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
 - **No limit on how many**, unlike a card's video (5 a month, decision 92), but it warns. Without files, on Opus, a
   proposal cost $0.05 for 7 cards and some $0.12 for 20. With them, Construcenter (10 cards, 10 MB of PDFs) read
   some 105,000 tokens on Haiku: $0.09 there, some $0.70 at Opus's prices. > "esto de la propuesta que sea libre"
-- **It asks first, in a modal**: Proponer under the list and the assistant's button open "Antes de proponer", which
-  says it reads every card with its files, that it costs many tokens and isn't free (Mariano pays), and to use it with
-  moderation and responsibility. Cancelar leaves it; "Proponer igual" asks for it. It's Turbo's confirm
-  (data-turbo-confirm) shown in the app's modal (shared/confirm) instead of the browser's. > "debería aparecer un
-  modal con un warning avisando de que esto va a consumir muchos tokens"
+- **It asks first, in a modal**: Proponer under the list, "Proponer cambios" (Beta) in the company's three dots and
+  the assistant's button open "Proponer cambios": what it does, as the note under the list says it, and under it a
+  banner in a change's warning colours, "Esto no es gratis", that it reads every card with its files and costs tokens:
+  "Usalo tranquilo, pero no es para pelotudear". Cancelar leaves it; Proponer asks for it. It's Turbo's confirm
+  (data-turbo-confirm) shown in the app's modal (shared/confirm) instead of the browser's. It began as a warning,
+  in warm colours with a sign, and went back to a plain modal with the banner. > "Qué el modal no sea más worning.
+  Que tenga esto (unque quede repetido) y un banner con el tema de que no es gratis"
+- **The note's × keeps the offer away for 15 days**, in that browser (a cookie the page reads), since the three dots
+  still offer it. Only the offer to propose: the note leading back to one waiting, or offering to undo, still shows.
+  > "la x, guarde en el explorador que se hizo la acción de cerrarlo y no mostrarlo más por 15 días"
 - **A beta, and it says what to keep in mind**: a Beta tag by the page's title, as on a card's video, and under it
   "Qué tener en cuenta" in a white box with the AI's gradient for a border ("Borde degradado", picked from 10
   proposals). Its first point stands apart, in a change's warning colours: "Usalo con moderación", since it reads

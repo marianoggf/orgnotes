@@ -6,6 +6,24 @@
   <div class="page-top">
     <%= link_to t(".back"), root_path, class: "back" %>
     <%= button_to t(".add_topic"), organization_topics_path(@organization), class: "add-card" %>
+    <%# Three dots, as on a card's page, with "Proponer cambios", a beta (MAR-7): it asks first in the modal, or leads
+        to the one waiting. %>
+    <div class="card-menu" data-controller="menu" data-action="keydown.esc@document->menu#close click@document->menu#closeOutside">
+      <button class="card-more" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="<%= t(".more") %>"
+        title="<%= t(".more") %>" data-menu-target="button" data-action="menu#toggle"><%= icon(:more) %></button>
+      <div class="me-menu" role="menu" hidden data-menu-target="menu">
+        <% if @reorganization %>
+          <%= link_to organization_reorganization_path(@organization), class: "me-item", role: "menuitem" do %>
+            <%= icon(:spark) %><%= t(".see_proposal") %><span class="beta-badge"><%= t("organizations.reorganizations.changes.beta") %></span>
+          <% end %>
+        <% else %>
+          <%= button_to organization_reorganization_path(@organization), class: "me-item", role: "menuitem", data: { action: "menu#close" },
+            form: { data: reorganization_confirm(@organization) } do %>
+            <%= icon(:spark) %><%= t(".propose") %><span class="beta-badge"><%= t("organizations.reorganizations.changes.beta") %></span>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
     <%= render "shared/me", faq: "search" %>
   </div>
 
@@ -32,7 +50,8 @@
   </section>
 
   <%= render "topics/list", topics: @topics, organization: @organization %>
-  <%= render "organizations/reorganizations/offer", organization: @organization, topics: @topics, reorganization: @reorganization, reorganized: @reorganized %>
+  <%= render "organizations/reorganizations/offer", organization: @organization, topics: @topics, reorganization: @reorganization, reorganized: @reorganized,
+    closed: cookies[reorganization_offer_cookie(@organization)].present? %>
 
   <%= render "organizations/details", organization: @organization %>
   <%= render "organizations/image", organization: @organization, kind: :logo %>

@@ -36,6 +36,8 @@ apart, so the other app signs you out mid-flow and Proponer fails with a bad CSR
    → The form opens with the proposal's change in it, not the card from before.
    Add a line anywhere and wait for "Guardado automáticamente", then open the card.
    → The card has both the proposal's change and the new line.
+   TODO: try steps 7 again — would change "Guardado automáticamente" to "Guardado", which now shows in the time's
+   place for a moment.
 8. Another proposal from step 3, then Descartar.
    → The card as it was, with the note offering a proposal again.
 9. Delete the card (Editar, ⋮ → "Eliminar tarjeta").

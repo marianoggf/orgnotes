@@ -231,8 +231,7 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
       assert_select ".saved-at", count: 0
       assert_select "form[action='#{topic_undo_path(topics(:new_draft))}'] button[disabled][aria-label=Deshacer]"
       assert_select "form[action='#{topic_redo_path(topics(:new_draft))}'] button[disabled][aria-label=Rehacer]"
-      assert_select "form[action='#{topic_versions_path(topics(:new_draft))}'] button.card-save[aria-label=Guardar][data-action='flush#go'] svg.t-ico"
-      assert_select "form[action='#{topic_versions_path(topics(:new_draft))}'] input[name=button][value=true]"
+      assert_select "form[action='#{topic_versions_path(topics(:new_draft))}']", 0
     end
   end
 
@@ -336,8 +335,9 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     topics(:new_draft).save_card
     get edit_topic_url(topics(:new_draft))
     assert_select "#card_publication .publish-split" do
-      assert_select "form[action='#{topic_publication_path(topics(:new_draft))}'] + .publish-help #publish_tip[role=tooltip]"
-      assert_select "button.publish", "Publicar"
+      assert_select "form[action='#{topic_publication_path(topics(:new_draft))}'] + #publish_tip[role=tooltip]", /solo vos la ves/
+      assert_select "button.publish[aria-describedby=publish_tip]", "Publicar"
+      assert_select ".publish-help", 0
     end
     assert_select "#card_history .saved-at", /\AGuardada \d\d:\d\d · Borrador\z/
 

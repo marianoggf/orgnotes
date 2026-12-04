@@ -205,10 +205,35 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".entries + .reorganization-offer" do
       assert_select "strong", "¿Querés que el asistente proponga cómo ordenar las tarjetas de Aldea S.A.?"
       assert_select "form[action='#{organization_reorganization_path(organizations(:aldea))}'] button", "Proponer"
-      assert_select "form[data-confirm-title='Antes de proponer'][data-confirm-button='Proponer igual']"
-      assert_select "form[data-turbo-confirm*='no es para pelotudear'][data-confirm-tone=warning][data-confirm-html*='confirm-lead']"
+      assert_select "form[data-confirm-title='Proponer cambios'][data-confirm-button='Proponer']"
+      assert_select "form[data-turbo-confirm*='no es para pelotudear'][data-confirm-html*='confirm-cost']"
+      assert_select "form[data-confirm-html*='¿Querés que el asistente proponga cómo ordenar las tarjetas de Aldea S.A.?']"
+      assert_select ".offer-x[data-action='dismiss#remember']"
     end
+    assert_select ".reorganization-offer[data-controller=dismiss][data-dismiss-cookie-value='reorganization_offer_closed_#{organizations(:aldea).id}'][data-dismiss-days-value='15']"
     assert_select "dialog#confirm-modal .confirm-yes", "Seguir"
+  end
+
+  test "once its × closed the offer to tidy up, the note stays away while the cookie lasts, and the three dots still offer it" do
+    3.times { |index| organizations(:aldea).topics.create!(draft: false, title: "Otra #{index}") }
+    cookies["reorganization_offer_closed_#{organizations(:aldea).id}"] = "1"
+
+    get organization_url(organizations(:aldea))
+
+    assert_select ".reorganization-offer", 0
+    assert_select ".page-top .card-menu form[action='#{organization_reorganization_path(organizations(:aldea))}'][data-confirm-title='Proponer cambios'] button.me-item", /Proponer cambios/
+    assert_select ".page-top .card-menu .me-item .beta-badge", "Beta"
+  end
+
+  test "a closed offer doesn't hide a proposal waiting: the note and the three dots lead back to it" do
+    Organization::Reorganization.start(organizations(:aldea), users(:mariano))
+    cookies["reorganization_offer_closed_#{organizations(:aldea).id}"] = "1"
+
+    get organization_url(organizations(:aldea))
+
+    assert_select ".reorganization-offer a[href='#{organization_reorganization_path(organizations(:aldea))}']", "Ver propuesta"
+    assert_select ".reorganization-offer[data-controller=dismiss]", 0
+    assert_select ".page-top .card-menu a.me-item[href='#{organization_reorganization_path(organizations(:aldea))}']", /Ver la propuesta/
   end
 
   test "while a proposal to tidy up waits, the note leads back to it" do
