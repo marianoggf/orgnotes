@@ -375,6 +375,9 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       assert_select ".faq-demo-steps li", 4
       assert_select ".faq-demo-form .faq-demo-top .saved-at", "Guardada 16:24 · Borrador"
       assert_select ".faq-demo-form .publish-split .add-card.publish[data-cursor='87%~ 89%']", "Publicar"
+      assert_select ".faq-demo-form .publish-help", 0
+      assert_select ".faq-demo-page .page-top .add-card", 0, "a card is added from the three dots"
+      assert_select ".faq-demo-page .page-top .card-menu .me-item", "Agregar tarjeta"
       assert_select ".faq-demo-shown .page-top .back", "← El Ombú"
       assert_select ".faq-demo-shown .page-top .show-edit", "Editar"
       assert_select ".faq-demo-shown .card h2", "Alquiler del local"
@@ -541,7 +544,8 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       assert_select scenes[0], "[data-cursor]", false, "nothing to press in the first scene"
       assert_select scenes[1], ".intro-video-home li:first-child .row.intro-video-hover[data-cursor]", 1, "the first company is pressed"
       assert_select scenes[1], "[data-cursor]", 1
-      assert_select scenes[2], ".faq-demo-page .add-card[data-cursor='9%']"
+      assert_select scenes[2], ".faq-demo-page .card-more[data-cursor='5.5%']"
+      assert_select scenes[2], ".faq-demo-page .me-menu .me-item[data-cursor='9%']", "Agregar tarjeta"
       assert_select scenes[2], ".faq-demo-form .part-grip[data-cursor='65%~ 67% 80%~']"
       assert_select scenes[2], ".faq-demo-page .entry[data-cursor]", 3, "it wanders over the company's cards"
       assert_select scenes[8], ".faq-link[data-cursor$='~']", 1

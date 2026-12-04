@@ -497,9 +497,7 @@ es:
       saved_on: Guardada el %{date}
       undo: Deshacer
       redo: Rehacer
-      save: Guardar
       saved_auto: Guardado
-      saved_button: Guardado
 
   animations:
     player:

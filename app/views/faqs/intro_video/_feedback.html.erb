@@ -17,7 +17,7 @@
 <div class="intro-video-desk">
   <%= render layout: "faqs/demo_contanos", locals: { idea: t("faqs.show.video.feedback.idea") } do %>
     <div class="faq-demo-over">
-      <div class="page-top"><span class="back"><%= t("organizations.show.back") %></span><span class="add-card"><%= t("organizations.show.add_topic") %></span></div>
+      <div class="page-top"><span class="back"><%= t("organizations.show.back") %></span><span class="card-more"><%= icon(:more) %></span></div>
       <% if (organization = @organizations.first) %>
         <div class="intro-video-company">
           <span class="monogram <%= "has-image" if organization.logo.attached? %>" style="<%= look_style(organization, :logo) %>"><%= organization.initials %></span>

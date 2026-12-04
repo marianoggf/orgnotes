@@ -1445,7 +1445,7 @@ closed button and a line under the field.
   right away, the same save the form makes by itself every 10 seconds (decision 35), so "Guardada 14:00" updates.
   The card still saves itself: the button is for whoever wants to be sure. While it saves, the disk turns into a
   spinner. The FAQ no longer says there's no save button.
-- **The disk went away** (MAR-7's branch): the form saves itself, so the top row has no button to save, and the
+- **The disk went away** (MAR-7's branch): the form saves itself, so the top row has no button to save (nor Claude's view of the card), and the
   FAQ no longer mentions one. > "Quitá este botón"
 - **The note is "Guardado", in the time's place**: it no longer says "automáticamente", and for its seconds it takes
   the place of "Guardada 18:35 · Borrador", which fades out and comes back as it goes. > "Que el guardado
@@ -2992,7 +2992,10 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
   in warm colours with a sign, and went back to a plain modal with the banner. > "Qué el modal no sea más worning.
   Que tenga esto (unque quede repetido) y un banner con el tema de que no es gratis"
 - **The company's three dots**, by the profile and the help, hold "Agregar tarjeta" (the white pill that was there)
-  and "Proponer cambios" (Beta). > "Mové agregar tarjeta a los tres puntos"
+  and "Proponer cambios" (Beta). The FAQ's demo of adding a card, which the introductory video plays too, opens them
+  and presses "Agregar tarjeta"; the video's company page at the feedback shows the three dots. Claude's list of
+  related cards (mcp/_cards) keeps its "+ Agregar tarjeta", since there it asks Claude for the card, and so does
+  the Claude video that shows it. > "Mové agregar tarjeta a los tres puntos"
 - **The note's × keeps the offer away for 15 days**, in that browser (a cookie the page reads), since the three dots
   still offer it. Only the offer to propose: the note leading back to one waiting, or offering to undo, still shows.
   > "la x, guarde en el explorador que se hizo la acción de cerrarlo y no mostrarlo más por 15 días"

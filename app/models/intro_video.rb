@@ -47,7 +47,8 @@ class IntroVideo
   # the voice takes: a card is added when the voice says to add one. A demo whose keyframes change needs its
   # percents here changed with them.
   CUES = {
-    # The company's page waits while the voice says what a card is. Then + Agregar tarjeta (9), the title (16 to
+    # The company's page waits while the voice says what a card is. Then its three dots (5.5, on the way) and
+    # Agregar tarjeta (9), the title (16 to
     # 25), which saves the draft (28), a text (29.5 to 42), a person (45.5 to 50), the person dragged above the text
     # (67 to 82), "Guardada" lit (84), and Publicar (89), which opens the card, published (91).
     "cards" => { "" => 0, "tocás" => 4, "agregar#2" => 9, "agregar#2+0.75" => 13.2, "título-0.4" => 15.5, "título" => 16,

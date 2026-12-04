@@ -9,6 +9,8 @@ signed in, Haiku picked on the slider. The development database holds the real c
 another checkout's server also runs on `localhost`, open this one at `127.0.0.1:<port>`: cookies don't keep ports
 apart, so the other app signs you out mid-flow and Proponer fails with a bad CSRF token.
 
+TODO: try step 1 — would read "⋮ → Agregar tarjeta": the pill moved into the company's three dots.
+
 1. In any organization, "+ Agregar tarjeta". Write a title and a paragraph that mixes several facts (a bank, an
    address, something to do), then ⋮ → "Guardar y ver completo".
    → Under the card, before "¿Una idea o algo que anda mal?", a note as wide as the card: "¿Querés que el asistente

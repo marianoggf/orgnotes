@@ -1173,8 +1173,8 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 /* The form's three dots, a white circle like the pill beside it, opening the card's menu (the avatar's, smaller). */
 .card-menu { position: relative; flex: none; }
 
-/* A new card's "Publicar" in the form's top row: one soft-blue pill, "Publicar | ?", whose "?" says what a borrador
-   is in a tooltip (decision 65), on hover or on focus, which a tap gives too. Before it, "Guardada 16:24 · Borrador". */
+/* A new card's "Publicar" in the form's top row: a soft-blue pill whose tooltip says what a borrador is (decision 65),
+   on hover or on focus. Before it, "Guardada 16:24 · Borrador". */
 .saved-at .unpublished { font-size: inherit; }
 .card-publication { display: contents; }
 .card-publication form { display: contents; }
@@ -1196,13 +1196,6 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .card-more:hover, .card-more[aria-expanded="true"] { color: var(--text); box-shadow: 0 3px 10px rgba(30,30,20,.08); }
 .card-more:focus-visible { outline: 3px solid var(--h-bg); outline-offset: 1px; }
 .card-menu .me-menu { width: 240px; }
-.card-save .t-ico { width: 17px; height: 17px; }
-/* While it saves, the disk turns into a spinner (Turbo marks the form busy). */
-.history form[aria-busy="true"] .card-save .t-ico { display: none; }
-.history form[aria-busy="true"] .card-save::after {
-  content: ""; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--h-fg);
-  animation: ai-spin .8s linear infinite;
-}
 /* "Guardado", right after a save, in the time's own place: "Guardada 18:35 · Borrador" fades out as it fades in, and
    comes back as it goes, within seconds. It floats over the time, so nothing moves. */
 .history { position: relative; }
@@ -2284,7 +2277,9 @@ html:has(.modal[open]) { overflow: hidden; }
 .faq-demo-scenes > * { grid-area: 1 / 1; align-self: start; }
 .faq-demo-page { visibility: hidden; animation: faq-add-page var(--clock) infinite both; }
 .faq-demo-page .page-top { margin-bottom: 16px; }
-.faq-demo-page .add-card { animation: faq-add-press var(--clock) infinite both; }
+.faq-demo-page .card-more { animation: faq-add-more var(--clock) infinite both; }
+.faq-demo-page .me-menu { visibility: hidden; animation: faq-add-menu var(--clock) infinite both; }
+.faq-demo-page .faq-demo-new-topic { animation: faq-add-press var(--clock) infinite both; }
 .faq-demo-form { animation: faq-add-form var(--clock) infinite both; }
 .faq-demo-form .faq-demo-top { gap: 10px; }
 .faq-demo-draft { animation: faq-add-draft var(--clock) infinite both; }
@@ -2356,9 +2351,20 @@ html:has(.modal[open]) { overflow: hidden; }
   89% { filter: brightness(.95); transform: scale(.94); }
 }
 @keyframes faq-add-toast { 0%, 91% { opacity: 0; transform: translateY(12px); } 92.5%, 100% { opacity: 1; transform: none; } }
+/* The three dots are pressed (5.5), their menu opens, Agregar tarjeta is pressed (9) and the menu closes. */
+@keyframes faq-add-more {
+  0%, 4%, 10%, 100% { color: var(--muted); box-shadow: 0 1px 2px rgba(30,30,20,.06); transform: none; }
+  4.8%, 5.2%, 6%, 9.6% { color: var(--text); box-shadow: 0 3px 10px rgba(30,30,20,.08); transform: none; }
+  5.5% { color: var(--text); box-shadow: 0 3px 10px rgba(30,30,20,.08); transform: scale(.9); }
+}
+@keyframes faq-add-menu {
+  0%, 5.8% { visibility: hidden; opacity: 0; transform: translateY(-4px); }
+  6.4%, 9.6% { visibility: visible; opacity: 1; transform: none; }
+  9.9%, 100% { visibility: hidden; opacity: 0; transform: none; }
+}
 @keyframes faq-add-press {
-  0%, 4% { color: var(--muted); transform: none; } 6%, 8% { color: var(--text); box-shadow: 0 3px 10px rgba(30,30,20,.08); transform: none; }
-  9% { color: var(--text); transform: scale(.94); } 10.5%, 100% { color: var(--text); transform: none; }
+  0%, 7.4% { background: transparent; transform: none; } 8%, 8.7%, 9.4%, 100% { background: var(--hover); transform: none; }
+  9% { background: var(--hover); transform: scale(.97); }
 }
 @keyframes faq-add-placeholder { 0%, 16% { opacity: 1; } 16.01%, 100% { opacity: 0; } }
 @keyframes faq-add-title { 0%, 16% { clip-path: inset(0 100% 0 0); } 25%, 100% { clip-path: inset(0); } }
@@ -2579,8 +2585,6 @@ html:has(.modal[open]) { overflow: hidden; }
   .faq-demo { padding: 14px; margin-left: -10px; margin-right: -10px; }
   .faq-demo .builder { padding: 16px 18px 14px 28px; }
   .faq-demo .entry { padding: 12px 12px 12px 14px; gap: 12px; }
-  .faq-demo-publish .publish-help { display: none; }
-  .faq-demo-publish.publish-split .add-card.publish { border-radius: 999px; padding-right: 14px; }
   .faq-demo .show .section { padding: 18px 20px 20px; }
   .faq-demo .entry-when { display: none; }
 }

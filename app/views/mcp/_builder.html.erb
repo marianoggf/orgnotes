@@ -1,20 +1,17 @@
 <%# The card in Claude's chat as its form in the app shows it (decision 82), from the same partials: the top row with
-    when it was saved, the disk and "Publicar", then its kind, its title and its parts, each with its grip, its × and
+    when it was saved and "Publicar" (its tooltip says what a borrador is), then its kind, its title and its parts, each with its grip, its × and
     the + above it. The view (mcp/card_view) makes it work there, saving through the connector's tools. Pictures,
     videos and documents live behind the app's sign-in: their names stand in for them. %>
 <div class="page-top">
   <a class="back" href="<%= organization_url %>">← <%= topic.organization.name %></a>
   <div class="history">
     <span class="saved-at"><%= topic.updated_at.today? ? t("topics.history.saved_at", time: l(topic.updated_at, format: "%H:%M")) : t("topics.history.saved_on", date: l(topic.updated_at.to_date, format: "%-d/%-m")) %><% unless topic.published? %> · <span class="unpublished"><%= t("topics.unpublished") %></span><% end %></span>
-    <form class="button_to"><button class="card-more card-save" type="submit" title="<%= t("topics.history.save") %>" aria-label="<%= t("topics.history.save") %>"><%= icon(:save) %></button></form>
   </div>
   <div class="card-publication">
     <% if publish %>
       <span class="publish-split">
-        <button class="add-card publish" type="button"><%= t("topics.publication.publish") %></button>
-        <span class="publish-help" tabindex="0" role="button" aria-label="<%= t("topics.publication.help") %>" aria-describedby="publish_tip">
-          <%= icon(:faq) %><span class="publish-tip" id="publish_tip" role="tooltip"><%= t("topics.publication.tip") %></span>
-        </span>
+        <button class="add-card publish" type="button" aria-describedby="publish_tip"><%= t("topics.publication.publish") %></button>
+        <span class="publish-tip" id="publish_tip" role="tooltip"><%= t("topics.publication.tip") %></span>
       </span>
     <% end %>
   </div>

@@ -34,6 +34,8 @@ for recording the voice again.
    título", and then "Guardada 16:24 · Borrador" and a blue "Publicar" with a "?" show over the card. The "+" adds
    a text at "un texto" and a person at "personas", and the person is dragged above the text by its dots, the
    arrow staying on them. "Guardada 16:24" turns blue at "se guarda sola".
+   TODO: try the cards scene — would say the pointer presses the page's three dots, their menu opens and "Agregar
+   tarjeta" is pressed at "Agregar tarjeta" (no "+ Agregar tarjeta" pill), and that "Publicar" shows without a "?".
    → Publicar is pressed as the voice says "Publicar": the card's page takes the form's place without sliding,
    with the clock and "Editar" in its top row and "← " and the first company's name, and under the card a green
    "Publicada. Ahora la ven todos." The fourth of the numbers over the picture is lit.
@@ -114,6 +116,8 @@ for recording the voice again.
    pressed, the list of cards slides away to the left and the card's form comes in from the right, inside the grey
    box. At the end Publicar is pressed, the card's page shows with "← El Ombú" and "Publicada. Ahora la ven
    todos.", and it slides away to the right as the list of cards comes back.
+   TODO: try it — would say the three dots open their menu and "Agregar tarjeta" is pressed, instead of "+ Agregar
+   tarjeta".
 12. Open "Usar desde Claude" and play "Cómo instalarlo" with the sound on, through to the end.
    → The music plays under the voice. The pointer presses what the voice names as it names it ("Personalizar",
    "Sincronizar", "Continuar", "Permitir"), and the video ends on Claude's empty chat with a round arrow.
