@@ -2460,6 +2460,9 @@ html:has(.modal[open]) { overflow: hidden; }
 @keyframes faq-widget-chat { 0%, 6.9% { opacity: 1; } 7%, 85.9% { opacity: 0; } 86%, 100% { opacity: 1; } }
 @keyframes faq-widget-x { 0%, 6.9% { opacity: 0; } 7%, 85.9% { opacity: 1; } 86%, 100% { opacity: 0; } }
 @keyframes faq-widget-placeholder { 0%, 11% { opacity: 1; } 11.01%, 31.99% { opacity: 0; } 32%, 100% { opacity: 1; } }
+/* In the video the question is written as the voice says it, whole: the field grows a line at a time. */
+.faq-demo-input > .intro-video-asked { white-space: normal; line-height: 1.35; animation: intro-video-gone .01s var(--sent) forwards; }
+.intro-video-asked i { font-style: normal; }
 @keyframes faq-widget-ask {
   0%, 12% { clip-path: inset(0 100% 0 0); } 28%, 31.99% { clip-path: inset(0); } 32%, 100% { clip-path: inset(0 100% 0 0); }
 }
@@ -2496,7 +2499,7 @@ html:has(.modal[open]) { overflow: hidden; }
 }
 .faq-demo-contanos .faq-demo-send { display: inline-grid; animation: faq-contanos-send var(--clock) infinite both; }
 .faq-demo-contanos .faq-demo-send > * { grid-area: 1 / 1; }
-.faq-demo-contanos .faq-demo-send > :last-child { display: none; animation: faq-contanos-sending var(--clock) infinite both; }
+.faq-demo-contanos .faq-demo-send > :last-child { font-size: 0; opacity: 0; animation: faq-contanos-sending var(--clock) infinite both; }
 .faq-demo-contanos .faq-demo-send > :first-child { animation: faq-contanos-send-label var(--clock) infinite both; }
 .faq-demo-done { animation: faq-contanos-done var(--clock) infinite both; }
 .faq-demo-foot { align-self: end; margin: 0 0 14px; }
@@ -2522,8 +2525,8 @@ html:has(.modal[open]) { overflow: hidden; }
 @keyframes faq-contanos-spinner { 0%, 46.9%, 59%, 100% { opacity: 0; } 47%, 58.9% { opacity: 1; } }
 @keyframes faq-contanos-send { 0%, 43%, 47%, 100% { transform: none; } 45% { transform: scale(.94); } }
 /* One word at a time, so the button is as wide as the one it says, as the app's is. */
-@keyframes faq-contanos-send-label { 0%, 46.9%, 59%, 100% { display: inline; } 47%, 58.9% { display: none; } }
-@keyframes faq-contanos-sending { 0%, 46.9%, 59%, 100% { display: none; } 47%, 58.9% { display: inline; } }
+@keyframes faq-contanos-send-label { 0%, 46.9%, 59%, 100% { font-size: 1em; opacity: 1; } 47%, 58.9% { font-size: 0; opacity: 0; } }
+@keyframes faq-contanos-sending { 0%, 46.9%, 59%, 100% { font-size: 0; opacity: 0; } 47%, 58.9% { font-size: 1em; opacity: 1; } }
 @keyframes faq-contanos-done { 0%, 78%, 82%, 100% { transform: none; } 80% { transform: scale(.94); } }
 
 /* The thumbs (16 seconds): the line under a card's field. A thumb up opens its card, a comment is typed and sent, and
@@ -2610,6 +2613,9 @@ html:has(.modal[open]) { overflow: hidden; }
   --leaves: intro-video-scene-out; --leaves-for: var(--fade); --leaves-ease: ease-in-out; --leaves-at: calc(var(--length) - var(--fade));
 }
 .intro-video-scene[data-enters] { --enters-for: var(--slide); --enters-ease: var(--slide-ease); }
+/* A scene that goes on from the one before (IntroVideo::JOINS): no fade, the one is cut to the other at once. */
+.intro-video-scene[data-joins] { --enters-for: .01s; }
+.intro-video-scene:has(+ .intro-video-scene[data-joins]) { --leaves-for: .01s; --leaves-at: var(--length); }
 /* The first one is there from the start: it is what the video stands on before it is played. */
 .intro-video-scene:first-of-type { --enters: none; }
 .intro-video-scene[data-enters=in] { --enters: intro-video-from-right; }
@@ -2748,6 +2754,13 @@ html:has(.modal[open]) { overflow: hidden; }
     ai-field-pulse 1.4s ease-out var(--press) var(--pulses) both;
 }
 .intro-video-aloud .ai-field-mic .t-ico { grid-area: 1 / 1; }
+.intro-video-aloud .ai-field-mic { position: relative; isolation: isolate; }
+/* While the voice says the microphone can be used, it glows: it comes up slowly and goes before the press. */
+.intro-video-aloud .ai-field-mic::before {
+  content: ""; position: absolute; z-index: -1; inset: -6px; border-radius: 50%; background: var(--ai-mix); filter: blur(7px); opacity: 0;
+  animation: intro-video-glow var(--glows) ease-in-out var(--glow) both; pointer-events: none;
+}
+@keyframes intro-video-glow { 0%, 100% { opacity: 0; scale: .7; } 45%, 60% { opacity: .55; scale: 1.15; } }
 .intro-video-aloud .ai-field-mic .t-ico:first-child { animation: intro-video-off var(--listens) var(--press) both; }
 .intro-video-aloud .ai-field-mic .t-ico:last-child { display: block; opacity: 0; animation: intro-video-on var(--listens) var(--press) both; }
 .intro-video-aloud .intro-video-seeking { animation: search-bar 1.3s ease-in-out infinite, intro-video-on var(--seeks) var(--stop) both; }
@@ -2772,9 +2785,21 @@ html:has(.modal[open]) { overflow: hidden; }
    beside him. At --throws the sheet goes to the bin and his arms come down. Then what he says, one bubble and,
    when it is gone, another, each from its own --at. The pointer goes to a corner and leaves (.intro-video-rest). */
 .intro-video-desk { position: relative; }
+/* The owner's pictures take all the height the stage has, however tall another scene makes it: the scene is a
+   column and its picture the rest of it, the drawing scaled to fill it and cut at the sides (IntroVideo::JOINS
+   needs both pictures the same, so both do it). */
+.intro-video-scene:has(> .intro-video-fill) { display: flex; flex-direction: column; container-type: inline-size; }
+.intro-video-fill { flex: 1 0 auto; }
+.intro-video-opening.intro-video-fill { height: auto; min-height: 430px; }
+/* No taller than about square, so a narrow stage, as a phone's, doesn't cut the room down to the owner alone. */
+.intro-video-opening.intro-video-fill > .intro-video-ending { position: absolute; inset: -4px; width: auto; max-height: 105cqw; margin-block: auto; }
+.intro-video-reader > .intro-video-ending { align-self: center; justify-self: stretch; height: 100%; max-height: 105cqw; }
+:is(.intro-video-reader, .intro-video-fill) > .intro-video-ending svg { height: 100%; }
+.intro-video-opening.intro-video-fill .intro-video-room { transform: translateX(-885px); }
+/* The owner comes in slowly over the modal's thanks, the one going as the other comes, so the thanks is read. */
 .intro-video-reader {
   position: absolute; inset: -4px; z-index: 1; display: grid; place-items: center; background: var(--bg);
-  animation-name: intro-video-scene;
+  animation-name: intro-video-scene; animation-duration: 1.6s; animation-timing-function: ease-in-out;
 }
 .intro-video-ending { position: relative; width: 100%; border-radius: 14px; overflow: hidden; }
 .intro-video-ending svg { display: block; width: 100%; }

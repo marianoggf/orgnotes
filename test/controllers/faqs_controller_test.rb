@@ -467,8 +467,11 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     search = IntroVideo.new.scenes.index_by(&:key)["search"]
     heard = I18n.t("faqs.show.video.search.heard")
     assert_select ".faq-welcome .intro-video-scene" do |scenes|
-      assert_select scenes[5], ".faq-demo-search.intro-video-aloud[style*='--press: #{search.at("micrófono#2")}s'][style*='--found: #{search.at("encontrar#3")}s']", 1
-      assert_select scenes[5], ".ai-field .ai-field-mic[data-cursor$=' #{search.at("micrófono#2")} #{search.at("luis$+0.3")}']", 1, "the microphone is pressed, and pressed again to stop"
+      assert_select scenes[5], ".faq-demo-search.intro-video-aloud[style*='--press: #{search.at("ejemplo")}s'][style*='--found: #{search.at("encontrar#3")}s']", 1
+      glow = scenes[5].at_css(".faq-demo-search")["style"]
+      assert_equal search.at("además"), glow[/--glow: ([\d.]+)s/, 1].to_f, "the microphone glows as the voice says it can be used"
+      assert_operator glow[/--glow: ([\d.]+)s/, 1].to_f + glow[/--glows: ([\d.]+)s/, 1].to_f, :<, search.at("ahorrás"), "and is done before ahorrás"
+      assert_select scenes[5], ".ai-field .ai-field-mic[data-cursor$=' #{search.at("ejemplo")} #{search.at("luis$+0.3")}']", 1, "the microphone is pressed at por ejemplo, and pressed again to stop"
       words = css_select(scenes[5], ".ai-field-live .ai-field-words i.intro-video-word")
       assert_equal "buscame información del gordo borracho medio ciruja que trabaja", words.first(9).map(&:text).join(" "), "what is said, as it is said"
       assert_equal "Luis", words.last.text, "without the quotes or the comma around it"
@@ -527,7 +530,15 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       assert_select scenes[6], ".intro-video-under > .faq-demo-widget .ai-me", words.dig(:widget, :question)
       assert_select scenes[6], ".faq-demo-widget .ai-it", words.dig(:widget, :answer)
       assert_select scenes[6], ".faq-demo-widget .faq-demo-placeholder", "Preguntame sobre #{Organization.alphabetically.second.name}"
+      widget = IntroVideo.new.scenes.index_by(&:key)["widget"]
+      asked = css_select(scenes[6], ".faq-demo-widget .intro-video-asked i.intro-video-word")
+      assert_equal words.dig(:widget, :question), asked.map(&:text).join.strip, "the field writes the question whole"
+      assert_equal widget.said("qué#2", "paso").map { |_, at| "--at: #{at}s" }, asked.map { |word| word["style"] }, "each word as the voice says it"
+      assert_select scenes[6], ".faq-demo-widget .intro-video-asked[style='--sent: #{widget.at("paso$+0.4")}s']", 1
+      assert_select scenes[6], ".faq-demo-widget .faq-demo-ask", false
     end
+    assert_select ".faq-panel[data-id=widget] .faq-demo-ask", I18n.t("faqs.show.questions.widget.demo.question")
+    assert_select ".faq-panel[data-id=widget] .intro-video-asked", false
     assert_select ".faq-panel[data-id=search] .faq-demo-ask", I18n.t("faqs.show.questions.search.demo.query")
     assert_select ".faq-panel[data-id=widget] .ai-me", I18n.t("faqs.show.questions.widget.demo.question")
     assert_select ".faq-panel[data-id=widget] .faq-demo-placeholder", "Preguntame sobre El Ombú"
@@ -556,6 +567,8 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       scenes[1..-2].each { |scene| assert_select scene, "[data-cursor]", { minimum: 1 }, "every scene between the first and the last has the pointer on something" }
       assert_select scenes[9], ".intro-video-rest[data-cursor$='~']", 1, "it leaves when the owner shows"
       assert_select scenes[10], "[data-cursor]", false
+      assert_equal [ "closing" ], IntroVideo::JOINS
+      assert_equal [ scenes[10] ], scenes.select { |scene| scene["data-joins"] }, "only the last scene goes on from the one before, with no fade"
     end
   end
 

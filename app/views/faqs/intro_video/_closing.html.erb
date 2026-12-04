@@ -1,12 +1,12 @@
-<%# The end: the owner again, whole, in his living room, and this time it is the narrator's voice that he speaks
+<%# The end: the owner again, whole, in his living room, by the bin where the scene before left him (IntroVideo::JOINS), and this time it is the narrator's voice that he speaks
     with, so the voice turns out to have been his all along. His mouth moves while the voice speaks, and the
     picture closes in on his face as he goes. When he is done the picture gives way to a sign as the welcome's: his
     thanks, a big heart, "Los quiero", a word on how new the app is and the ask for feedback, which the video ends on (IntroVideo::LINGERS).
     Nothing to press: the pointer is gone since the scene before. %>
 <% leaves = scene.at("$+0.7") %>
-<div class="intro-video-opening">
+<div class="intro-video-opening intro-video-fill">
   <div class="intro-video-ending" style="--leaves: <%= leaves %>s">
-    <svg viewBox="0 0 560 420" aria-hidden="true">
+    <svg viewBox="0 0 560 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <g class="intro-video-zoom" style="--at: <%= scene.at("") %>s; --for: <%= scene.at("$") %>s">
         <%= render "faqs/intro_video/room" %>
         <%= render "faqs/intro_video/mariano", talks: scene.phrases %>

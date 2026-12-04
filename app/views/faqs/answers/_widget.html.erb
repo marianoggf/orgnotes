@@ -2,7 +2,8 @@
     opens, a question is typed and sent, the dots show while it thinks, and its answer arrives naming the card it read.
     Then the button closes it. It loops; with reduced motion it stays open at the answer. The data-cursor marks are for the introductory video's pointer (faqs/_intro_video): how far into the loop it is
     on each thing the demo presses. %>
-<%# The video gives it its own question, answer and company, for the voice says what is asked. %>
+<%# The video gives it its own question, answer and company, for the voice says what is asked, and the question's
+    words with the second each is said at (said), written in the field as they are said until it is sent (sent). %>
 <% demo = "faqs.show.questions.widget.demo" %>
 <% question = local_assigns.fetch(:question) { t("#{demo}.question") } %>
 <% answer = local_assigns.fetch(:answer) { t("#{demo}.answer") } %>
@@ -23,7 +24,11 @@
           <span class="ai-field-badge"><%= icon(:spark) %></span>
           <span class="faq-demo-input">
             <span class="faq-demo-placeholder"><%= t("assistant.ask_placeholder", organization: organization) %></span>
-            <span class="faq-demo-ask" style="--chars: <%= question.length %>"><%= question %></span>
+            <% if (said = local_assigns[:said]) %>
+              <span class="intro-video-asked" style="--sent: <%= sent %>s"><% said.each do |word, at| %><i class="intro-video-move intro-video-word" style="--at: <%= at %>s"><%= word %> </i><% end %></span>
+            <% else %>
+              <span class="faq-demo-ask" style="--chars: <%= question.length %>"><%= question %></span>
+            <% end %>
           </span>
           <span class="ai-field-mic"><%= icon(:mic) %><%= icon(:stop) %></span>
         </div>

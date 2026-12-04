@@ -1843,6 +1843,20 @@ a made-up subject, with two voices, before building it.
   word at a time, so it is as wide as the app's button. > "Asegurate que esas diferencias no pasen más"
 - **The closing sign**: the thanks, a heart, "Los quiero", that the app is new and lacks a lot, and that feedback
   helps a lot. The voice says "podés apretar el micrófono", no longer where it is.
+- **Second round on the video** (MAR-7's branch):
+  - The three dots' menu in the cards' scene stays open about a second and a half: the dots are pressed at
+    "agregar más información" and Agregar tarjeta as "tocás en Agregar tarjeta" ends. > "esta parte pasa
+    demasiado rápido"
+  - The search's microphone glows while the voice says it can be used, gone before "ahorrás"; the voice then says
+    just "Por ejemplo:" before what is said aloud ("…que trabaja en el campo de San Luis"), and the microphone is
+    pressed there.
+  - The widget's question is the voice's own words, written a word at a time as they are said, whole, the box
+    growing instead of cutting it with "…".
+  - Enviar says "Enviando…" while it sends, as the app's does (Turbo's submits-with); it was showing nothing, a
+    bare circle, because an element hidden with display none doesn't run its animations.
+  - The owner comes in slowly over the modal's thanks, so it is read; the last scene goes on from the idea's with no
+    fade (`IntroVideo::JOINS`), the owner by the same bin; and both his pictures are as tall as the stage, the
+    drawing scaled and cut at the sides, no taller than about square on a phone. The video is as long as before.
 
 ## 72. Eleven kinds, each saying on hover what goes in it, and the card's page shows its kind
 

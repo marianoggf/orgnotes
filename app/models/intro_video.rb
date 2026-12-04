@@ -47,11 +47,12 @@ class IntroVideo
   # the voice takes: a card is added when the voice says to add one. A demo whose keyframes change needs its
   # percents here changed with them.
   CUES = {
-    # The company's page waits while the voice says what a card is. Then its three dots (5.5, on the way) and
-    # Agregar tarjeta (9), the title (16 to
+    # The company's page waits while the voice says what a card is. Then its three dots, pressed (5.5) as it says
+    # "cada vez que quieras agregar más información", their menu open while it says "tocás en Agregar tarjeta", and
+    # Agregar tarjeta pressed (9) as it ends, the title (16 to
     # 25), which saves the draft (28), a text (29.5 to 42), a person (45.5 to 50), the person dragged above the text
     # (67 to 82), "Guardada" lit (84), and Publicar (89), which opens the card, published (91).
-    "cards" => { "" => 0, "tocás" => 4, "agregar#2" => 9, "agregar#2+0.75" => 13.2, "título-0.4" => 15.5, "título" => 16,
+    "cards" => { "" => 0, "agregar" => 4, "información#3" => 5.5, "agregar#2+0.4" => 9, "agregar#2+1.1" => 13.2, "título-0.4" => 15.5, "título" => 16,
       "título+1.3" => 25, "título+1.7" => 28, "texto" => 29.5, "texto+0.4" => 34, "lista$" => 42, "personas" => 45.5,
       "personas+0.5" => 50, "fechas" => 62, "fechas+0.3" => 65, "fechas+0.5" => 67, "fotos$" => 78, "guarda-0.1" => 82,
       "guarda" => 84, "nadie" => 85, "tocás#2" => 86, "publicar" => 89, "publicar+0.3" => 91, "publicar+0.7" => 93, "$" => 96 },
@@ -69,10 +70,10 @@ class IntroVideo
       "seguro+0.4" => 22, "siempre+0.1" => 30, "estar" => 40, "historial" => 44, "historial+0.35" => 47, "tarjeta#2-0.15" => 52,
       "tarjeta#2" => 54, "tarjeta#2+0.4" => 57, "antes-0.3" => 68, "antes" => 70, "antes+0.6" => 75, "$" => 90 },
     # The list waits while the voice says why to search. The question is typed as the voice says it (6 to 24) and
-    # sent (28), and the cards found show (44) and stay until the microphone is pressed: there the demo goes to
+    # sent (28), and the cards found show (44) and stay until the microphone is pressed, at "por ejemplo": there the demo goes to
     # the end of its loop, the box empty over the whole list (88 to 96), and the scene's own moves take over.
     "search" => { "" => 0, "escribí-0.6" => 4, "escribí" => 5, "che" => 6, "catastro$" => 24, "catastro$+0.2" => 28, "trae+0.6" => 44,
-      "trae+1.4" => 50, "micrófono#2-0.1" => 87, "micrófono#2+0.15" => 96 },
+      "trae+1.4" => 50, "ejemplo-0.1" => 87, "ejemplo+0.15" => 96 },
     # The round button is pressed (5.5) and the panel opens, the question is typed as the voice says it (12 to 28)
     # and sent (32), the dots show (35 to 50) and the answer comes (51.5). The panel stays open.
     "widget" => { "" => 0, "tocá-0.6" => 4.5, "tocá" => 5.5, "tocá+0.6" => 9, "preguntale" => 11, "qué#2" => 12, "paso$" => 28,
@@ -82,6 +83,10 @@ class IntroVideo
     "feedback" => { "" => 0, "contanos-0.4" => 3, "tocalo" => 6, "escribí-0.15" => 10, "escribí" => 14, "mandalo-0.1" => 36, "mandalo+0.2" => 45,
       "mandalo+0.5" => 47, "mandalo+1.1" => 59, "$" => 75 }
   }
+
+  # The scenes whose picture goes on from the one before: the scene before cuts to it with no fade, as if both were
+  # one. The owner, by his bin when the idea's scene ends, is where the last scene starts.
+  JOINS = %w[ closing ].freeze
 
   # How many companies the video shows: the family's four, and four they will stay for a long time (decision 76).
   COMPANIES = 4

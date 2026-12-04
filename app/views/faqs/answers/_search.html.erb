@@ -4,7 +4,8 @@
     on each thing the demo presses. %>
 <%# The video gives it its own words (demo), for the voice says what is asked. flood: more cards for the end of the
     list, each with the second of the scene it shows at. heard: the same search asked aloud, after the demo's, in
-    the video's own time and not the loop's: the seconds the microphone is pressed at (press) and stopped at
+    the video's own time and not the loop's: the second the microphone starts glowing at and for how long (glow,
+    glows), the seconds it is pressed at (press) and stopped at
     (stop), each word with the second it is heard at (words), and the cards found (cards) with when they show
     (found). %>
 <% demo = local_assigns.fetch(:demo, "faqs.show.questions.search.demo") %>
@@ -13,7 +14,7 @@
 <%# The rows' kinds wear the seeded kinds' colours and icons, in the order of the cards in es.yml. %>
 <% cards = t("#{demo}.cards").zip([ [ "#b83280", :decision ], [ "#6b6b66", :info ], [ "#9c5b2e", :house ], [ "#2c7a7b", :stamp ] ]) %>
 <%= tag.div class: [ "faq-demo faq-demo-search", ("intro-video-aloud" if heard) ], aria: { hidden: true },
-      style: ("--press: #{heard[:press]}s; --listens: #{(heard[:stop] - heard[:press]).round(3)}s; --stop: #{heard[:stop]}s; --seeks: #{(heard[:found] - heard[:stop]).round(3)}s; --found: #{heard[:found]}s; --pulses: #{((heard[:stop] - heard[:press]) / 1.4).floor}" if heard) do %>
+      style: ("--glow: #{heard[:glow]}s; --glows: #{heard[:glows]}s; --press: #{heard[:press]}s; --listens: #{(heard[:stop] - heard[:press]).round(3)}s; --stop: #{heard[:stop]}s; --seeks: #{(heard[:found] - heard[:stop]).round(3)}s; --found: #{heard[:found]}s; --pulses: #{((heard[:stop] - heard[:press]) / 1.4).floor}" if heard) do %>
   <div class="ai-field">
     <span class="ai-field-badge"><%= icon(:spark) %></span>
     <span class="faq-demo-input" data-cursor="5%" data-cursor-x="0.85">

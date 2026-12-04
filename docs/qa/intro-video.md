@@ -29,13 +29,14 @@ for recording the voice again.
    to the first company, which turns grey under it, and presses it, with a ring around its tip. The companies
    slide away to the left while the company's cards come in from the right, as the app does when a company is
    opened, and the arrow stays where it was.
-   → The company's page has five cards. They stay for about sixteen seconds, the pointer going over three of them, and "+ Agregar tarjeta" is
-   pressed as the voice says "Agregar tarjeta": the card's form slides in the same way. The title is typed at "un
-   título", and then "Guardada 16:24 · Borrador" and a blue "Publicar" with a "?" show over the card. The "+" adds
+   → The company's page has five cards. They stay for about fifteen seconds, the pointer going over three of them.
+   At "agregar más información" the pointer presses the page's three dots and their menu opens, "Agregar tarjeta"
+   and "Proponer cambios" (Beta), and stays open while the voice says "tocás en Agregar tarjeta", long enough to
+   read it; "Agregar tarjeta" is pressed as it ends, the menu closes and the card's form slides in the same way.
+   The title is typed at "un título", and then "Guardada 16:24 · Borrador" and a blue "Publicar" show over the
+   card. The "+" adds
    a text at "un texto" and a person at "personas", and the person is dragged above the text by its dots, the
    arrow staying on them. "Guardada 16:24" turns blue at "se guarda sola".
-   TODO: try the cards scene — would say the pointer presses the page's three dots, their menu opens and "Agregar
-   tarjeta" is pressed at "Agregar tarjeta" (no "+ Agregar tarjeta" pill), and that "Publicar" shows without a "?".
    → Publicar is pressed as the voice says "Publicar": the card's page takes the form's place without sliding,
    with the clock and "Editar" in its top row and "← " and the first company's name, and under the card a green
    "Publicada. Ahora la ven todos." The fourth of the numbers over the picture is lit.
@@ -56,14 +57,16 @@ for recording the voice again.
    reaching down to the bar with no empty band under them; before "por
    suerte" it scrolls back up in a blink, to the box. Then the search types "Che, buscame tarjetas relacionadas
    con reclamos a catastro" as the voice says it, and finds two cards.
-   → At "apretar el micrófono" the arrow presses the microphone at the right of the box: it turns
+   → From "Además, también podés usar el micrófono" the microphone at the right of the box glows, slowly, and the
+   glow is gone before "ahorrás de tipear". At "por ejemplo" the arrow presses it: it turns
    violet with a square in it, a small wave shows beside the badge, and what the voice says from "buscame
-   información…" to "San Luis" is written in the box a word at a time, as each is said, the box growing to four
+   información…" to "el campo de San Luis" is written in the box a word at a time, as each is said, the box growing to four
    lines. The arrow presses it again, a line works under the box, and at "encontrar" two cards take the list's
    place: "Mauricio González" and "Rubio borracho queda detenido". The other scenes fade in. The page under the
    video doesn't move.
    → In the scene after it the round button is in the corner of that same list of cards. It is pressed at "tocá
-   el botón del asistente", and its box says "Preguntame sobre" and the second company the home page lists. The question about the property is typed as the voice asks it, and the answer comes at
+   el botón del asistente", and its box says "Preguntame sobre" and the second company the home page lists. The question about the property is written in the box a word at a
+   time, each as the voice says it, whole and with no "…", the box growing a line at a time; the answer comes at
    "un resumen", whole, with the question still showing over it.
    → "Seguridad" starts with an open padlock in a blue circle, in the middle. It shuts at "preocupes", a ring
    going out from it, and goes faint at "seguridad". From there to "así" small white cards, each a
@@ -86,10 +89,10 @@ for recording the voice again.
    → After the list of questions, as the sidebar has it (Bienvenida, then the short names, with the arrow on
    "Tarjetas"), comes the first company's page: its logo and name over four cards, and under
    them "¿Una idea o algo que anda mal? Contanos". Contanos is pressed at "tocalo" and its modal opens over the
-   cards, which go dim; "Un botón de editar en cada tarjeta" is typed and sent, and it says "¡Gracias! Le llegó a
-   Mariano."
-   → At "recibir" the page gives way to a living room with a drawn man standing whole in its middle, before a
-   sofa: dark hair pulled back with grey in it, a full dark beard greying at the chin, thin glasses, a wide smile,
+   cards, which go dim; "Un botón de editar en cada tarjeta" is typed and sent, "Enviar" saying "Enviando…" while
+   it goes, and it says "¡Gracias! Le llegó a Mariano."
+   → At "recibir" a living room comes in slowly over the modal, the thanks still readable as it goes, with a drawn
+   man standing whole in its middle, before a sofa, the picture as tall as the video: dark hair pulled back with grey in it, a full dark beard greying at the chin, thin glasses, a wide smile,
    and "Mariano" on a small tag on his chest. The arrow goes to a corner
    and is gone. A sheet of paper flies to his hands, and his eyes go along it while the voice says "leer con
    detenimiento". At "interés" he looks up, and while the voice goes on, "Porque tu opinión es muy valiosa…", he
@@ -97,7 +100,8 @@ for recording the voice again.
    he stays in the middle, until a bin is beside him. The sheet flies into it and his arms come down.
    → A bubble comes out beside his head, "¡Ésta que lo voy a hacer!"; it goes, and as the voice says "porque esa
    es su prioridad" another says "Estos hippies se creen que soy su empleado", which stays until the picture fades.
-   → The picture fades to the same man in the same room, whole, with no bubble: his mouth opens and shuts while
+   → With no fade, only the title changing to "Eso es todo" and the bubble gone, the same man stays by the same bin:
+   his mouth opens and shuts while
    the voice says "Y ahí estamos…", and the picture closes in on him until his face fills it at "Chau".
    → It fades to a sign as the welcome's: "¡Gracias por bancarse el video!", a big grey heart under it, "Los
    quiero.", "Tengan en cuenta que la app es muy nueva…" and last "Así que me re sirve que manden feedback.". It stays six and a half seconds, and there the

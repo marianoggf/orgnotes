@@ -791,8 +791,8 @@ es:
               acordarse de nada de memoria, o palabras exactas. Escribí en el buscador como si le estuvieras hablando
               a alguien, tipo: "Che, buscame tarjetas relacionadas con reclamos a catastro", y te trae las tarjetas
               que están relacionadas a lo que le pediste. Además, también podés usar el micrófono y así hasta te
-              ahorrás de tipear. Por ejemplo, podés apretar el micrófono y decirle algo como: "buscame información del gordo, borracho, medio ciruja que trabaja en San Luis", y te va a
-              encontrar las tarjetas relacionadas. Magia negra.
+              ahorrás de tipear. Por ejemplo: "buscame información del gordo, borracho, medio ciruja que trabaja en el
+              campo de San Luis", y te va a encontrar las tarjetas relacionadas. Magia negra.
           widget:
             title: Preguntale al asistente
             says: >-
@@ -942,7 +942,8 @@ es:
             - ¡Ésta que lo voy a hacer!
             - Estos hippies se creen que soy su empleado
         widget:
-          question: ¿Qué medidas de seguridad se implementaron en el predio de la Juan José Paso?
+          # What the voice asks, word for word: the field writes each word as the voice says it.
+          question: ¿Qué medidas de seguridad se han implementado hasta ahora en el predio de la Juan José Paso?
           answer: >-
             Encontré dos tarjetas que hablan de eso. En resumen: se puso una alarma, se sumaron cámaras y se cambió
             el candado del portón. Está en las tarjetas Seguridad del predio y Reunión de socios.

@@ -12,7 +12,7 @@
   <div class="intro-video-stage" data-intro-video-target="stage" data-action="click->intro-video#toggle" aria-hidden="true">
     <% video.scenes.each do |scene| %>
       <section class="intro-video-scene" data-intro-video-target="scene" data-start="<%= scene.start %>" style="--length: <%= scene.length %>s"
-               <%= tag.attributes(data: { enters: scene.enters, leaves: scene.leaves, cues: scene.cues&.to_json }) %>>
+               <%= tag.attributes(data: { enters: scene.enters, leaves: scene.leaves, joins: (true if IntroVideo::JOINS.include?(scene.key)), cues: scene.cues&.to_json }) %>>
         <h3 class="intro-video-title"><%= scene.title %></h3>
         <% if lookup_context.exists?(scene.key, [ video.views ], true) %>
           <%= render "#{video.views}/#{scene.key}", scene: scene %>
