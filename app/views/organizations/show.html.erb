@@ -32,6 +32,7 @@
   </section>
 
   <%= render "topics/list", topics: @topics, organization: @organization %>
+  <%= render "organizations/reorganizations/offer", organization: @organization, topics: @topics, reorganization: @reorganization, reorganized: @reorganized %>
 
   <%= render "organizations/details", organization: @organization %>
   <%= render "organizations/image", organization: @organization, kind: :logo %>

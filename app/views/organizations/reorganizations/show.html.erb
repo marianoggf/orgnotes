@@ -1,0 +1,59 @@
+<% content_for :title, t(".title", organization: @organization.name) %>
+<% content_for :depth, 2 %>
+
+<%= turbo_stream_from Current.user, @reorganization %>
+
+<%# The assistant's proposal to tidy up the company's cards (MAR-7), on a page of its own: what it found in a line, then
+    one change a row, each with its reason, the cards before and after in miniature, and Sí / No, all on Sí at first.
+    "Ver al lado" opens a change that moves parts beside the cards as they are now, as a card's proposal shows
+    (decision 63). Under them the assistant's field asks it for changes to the list, and the foot applies the ones on
+    Sí, or throws it all away. While the assistant writes, the list is locked and the bar says what it's doing; × or
+    Esc stops it, as on the card form. %>
+<div class="company show reorganization-page" data-controller="modal">
+  <div class="page-top">
+    <%= link_to "← #{@organization.name}", @organization, class: "back" %>
+    <span class="proposal-badge"><%= icon(:spark) %><%= t(".badge") %></span>
+    <%= render "shared/me", faq: "assistant" %>
+  </div>
+
+  <div data-controller="instruction reorganization" data-action="keydown.esc@document->instruction#interrupt"
+    data-instruction-placeholder-value="<%= t(".ask") %>" data-instruction-answer-value="<%= t("topics.edit.answer") %>"
+    data-instruction-state-url-value="<%= organization_reorganization_instruction_path(@organization) %>"
+    data-reorganization-count-value="<%= t(".count", on: "%{on}", total: "%{total}") %>" data-reorganization-apply-one-value="<%= t(".apply_one") %>"
+    data-reorganization-apply-other-value="<%= t(".apply_other", count: "%{count}") %>" data-reorganization-apply-none-value="<%= t(".apply_none") %>">
+    <%= render "organizations/reorganizations/changes", reorganization: @reorganization %>
+
+    <%= form_with url: assistant_messages_path, class: "instruction", data: { instruction_target: "form", action: "submit->instruction#send" } do |form| %>
+      <%= form.hidden_field :reorganization_id, value: @reorganization.id, id: nil %>
+      <% if (waiting = @conversation&.waiting) %>
+        <%= render "assistant/messages/question", text: waiting.text, file_request: waiting.file_request %>
+      <% else %>
+        <%= render "assistant/messages/question" %>
+      <% end %>
+      <%= render layout: "shared/ai_field" do %>
+        <%= form.text_area :text, rows: 1, placeholder: t("organizations.reorganizations.show.ask"), autocomplete: "off", id: nil,
+          aria: { label: t("organizations.reorganizations.show.ask") }, data: { instruction_target: "input", action: "keydown.enter->instruction#enter" } %>
+        <%= tag.button icon(:remove), type: "button", class: "ai-field-stop", title: t("assistant.stop"), aria: { label: t("assistant.stop") },
+          data: { action: "instruction#interrupt" } %>
+      <% end %>
+      <%= form.file_field :file, hidden: true, id: nil, data: { instruction_target: "file", action: "change->instruction#send" } %>
+    <% end %>
+    <% if @conversation&.state == :working %>
+      <%= render "assistant/messages/bar", state: :working, text: t("assistant.steps.propose_reorganization") %>
+    <% else %>
+      <%= render "assistant/messages/bar" %>
+    <% end %>
+
+    <div class="proposal-actions reorganization-actions">
+      <span class="reorganization-count" data-reorganization-target="count"></span>
+      <%= button_to t(".discard"), organization_reorganization_path(@organization), method: :delete, class: "btn", form: { style: "display: contents" } %>
+      <%= form_with url: organization_reorganization_path(@organization), method: :patch, id: "reorganization-apply", style: "display: contents" do %>
+        <button type="submit" class="btn primary" data-reorganization-target="apply"><%= t(".apply_other", count: @reorganization.proposed.size) %></button>
+      <% end %>
+    </div>
+  </div>
+
+  <%= render layout: "shared/modal", locals: { id: "picture-modal", title: "", style: "width: min(980px, 100vw - 32px)" } do %>
+    <div class="modal-body"><img class="pic-big" alt="" data-modal-target="picture"></div>
+  <% end %>
+</div>

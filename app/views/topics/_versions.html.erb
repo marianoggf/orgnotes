@@ -15,7 +15,8 @@
             <button type="button" class="version-row" aria-pressed="<%= version == picked %>"
               data-versions-target="row" data-action="versions#pick" data-versions-index-param="<%= index %>">
               <span class="version-when"><%= saved_when(version.created_at) %></span>
-              <% if version.user %><span class="version-by"><%= version.user.first_name %></span><% end %>
+              <%# A reorganization's version says so after who applied it (MAR-7). %>
+              <% if version.user %><span class="version-by"><%= version.user.first_name %><% if version.reorganization_id %> <span class="version-tag"><%= t("topics.versions.reorganization") %></span><% end %></span><% end %>
               <% if (previous = versions[index + 1]) %>
                 <span class="version-title"><%= version_changes(version.changes_since(previous)) %></span>
               <% else %>

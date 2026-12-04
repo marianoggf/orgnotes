@@ -5,6 +5,13 @@ es:
   untitled: Sin título
   close: Cerrar
 
+  # How a list of titles reads in a sentence: «A», «B» y «C».
+  support:
+    array:
+      words_connector: ", "
+      two_words_connector: " y "
+      last_word_connector: " y "
+
   saved_when:
     today: Hoy
     yesterday: Ayer
@@ -236,6 +243,65 @@ es:
       initials_colours: [ Blanco, Negro, Azul, Lila, Verde, Durazno ]
       initials_auto: Automático
       save: Guardar
+    # The assistant's proposal to tidy up a company's cards (MAR-7).
+    reorganizations:
+      instruction: Proponé cómo ordenar las tarjetas de esta empresa.
+      show:
+        title: Ordenar · %{organization}
+        heading: Ordenar %{organization}
+        badge: Propuesta del asistente
+        ask: Pedile cambios a la propuesta
+        count: "%{on} de %{total} cambios"
+        apply_one: Aplicar 1 cambio
+        apply_other: Aplicar %{count} cambios
+        apply_none: Nada para aplicar
+        discard: Descartar todo
+      changes:
+        looking:
+          one: Miro la tarjeta de la empresa…
+          other: Miro las %{count} tarjetas de la empresa…
+      verbs:
+        merge: Juntar
+        split: Partir
+        create: Crear
+        rename: Renombrar
+        reorder: Reordenar
+        delete: Borrar
+      change:
+        "yes": Sí
+        "no": "No"
+        apply_it: "Aplicar: %{what}"
+        stale: Algo cambió en estas tarjetas. Pedile que rehaga la propuesta.
+        delete_yours: "No se elimina sola: si aceptás, le queda un aviso en la tarjeta, y la eliminás desde sus tres puntos."
+        delete_theirs: "La creó %{name}, y solo quien creó una tarjeta puede eliminarla. Si aceptás, le queda a %{name} un aviso en la tarjeta: «El asistente sugiere eliminarla»."
+        emptied:
+          one: "%{titles} queda vacía, con un aviso para que quien la creó decida si eliminarla."
+          other: "%{titles} quedan vacías, con un aviso para que quien las creó decida si eliminarlas."
+        beside: Ver al lado ›
+        now: Ahora
+        now_leaves: Ahora · queda vacía
+        from: de «%{title}»
+        more:
+          one: y una parte más
+          other: y %{count} partes más
+        empty: Vacía
+      offer:
+        label: Ordenar las tarjetas
+        ask: ¿Querés que el asistente proponga cómo ordenar las tarjetas de %{organization}?
+        what: Puede juntar, partir, crear, renombrar, reordenar o sugerir borrar. No cambia nada hasta que aceptes.
+        go: Proponer
+        waiting: El asistente tiene una propuesta para ordenar las tarjetas.
+        see: Ver propuesta
+        applied: Reorganizaste las tarjetas %{ago}.
+        applied_what: Un solo botón las vuelve todas atrás, mientras ninguna cambie.
+        undo: Deshacer
+      update:
+        applied:
+          one: Se aplicó 1 cambio.
+          other: Se aplicaron %{count} cambios.
+      undos:
+        create:
+          undone: Se deshizo la reorganización.
 
   topics:
     unpublished: Borrador
@@ -336,6 +402,7 @@ es:
       title: Historial
       current: Actual
       restore: Volver a esta versión
+      reorganization: Reorganización
       # What a version changed from the one before it, under its time in the history.
       changes:
         title: Cambió el nombre
@@ -363,6 +430,13 @@ es:
       remove_file: Quitar %{name}
       wrong_kind: "«%{name}» no es una foto ni un PDF"
       too_big: "«%{name}» pesa más de %{limit}"
+    # Over a card a reorganization emptied or suggests deleting (MAR-7).
+    deletion_suggestion:
+      delete: El asistente sugiere eliminarla.
+      merged_html: El asistente la juntó en %{titles}.
+      moved_html: El asistente pasó lo que tenía a %{titles}.
+      emptied: El asistente pasó lo que tenía a otras tarjetas.
+      what: Si ya no hace falta, quien la creó puede eliminarla.
     delete:
       title: Eliminar tarjeta
       confirm: "“%{title}” se elimina con todas sus versiones. ¿Estás seguro?"
@@ -493,6 +567,7 @@ es:
     offer:
       update: Actualizar «%{title}»
       create: Crear tarjeta
+      reorganize: Ver la propuesta para ordenar
     close_question: Cerrar
     stop: Interrumpir
     stopped: Interrumpiste al asistente.
@@ -541,6 +616,7 @@ es:
       remove_block: Saco una parte
       read_organization: Miro otra empresa
       request_file: Te pido un archivo
+      propose_reorganization: Armo la propuesta
 
   faqs:
     show:
@@ -1110,6 +1186,12 @@ es:
             <span class="faq-btn">Proponer</span>. Ves la tarjeta como está al lado de su propuesta, con lo que cambia
             marcado, le pedís cambios si querés, y la aceptás o la descartás. Hasta que la aceptás, la tarjeta no
             cambia.</p>
+            <p>Y te puede proponer cómo ordenar todas las tarjetas de una empresa: juntar dos que hablan de lo mismo,
+            partir una que mezcla temas, crear la que falta, renombrarlas, reordenarlas o sugerir eliminar alguna. En
+            una empresa con varias tarjetas, tocá <span class="faq-btn">Proponer</span> debajo de la lista, o
+            pedíselo al asistente de la empresa. Elegís cambio por cambio cuáles aplicar, y un solo
+            <span class="faq-btn">Deshacer</span> los vuelve todos atrás mientras ninguna de esas tarjetas cambie.
+            Nunca elimina una tarjeta: le deja un aviso a quien la creó.</p>
             <p class="faq-note">Y por las dudas, todas las noches se hace una copia de seguridad de todo, que se guarda también fuera del servidor.</p>
         claude:
           question: ¿Puedo usar la app desde Claude?

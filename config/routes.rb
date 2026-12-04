@@ -16,8 +16,19 @@ Rails.application.routes.draw do
   # it into the card, destroyed to discard it.
   # A search is what the user sends from the box over an organization's cards: Claude picks the cards it means.
   # A publication is "Publicar" on an unpublished card's page, the ones that come from the connector.
+  # A reorganization is the assistant's proposal to tidy up an organization's cards (MAR-7), the user's own: created by
+  # asking for it, updated to apply the changes picked, destroyed to discard it. Its instruction is where the field
+  # under it stands, and destroying it stops the assistant; its undo takes back the last one applied.
   resources :organizations, only: %i[ index show update ] do
     resources :searches, only: :create
+    scope module: :organizations do
+      resource :reorganization, only: %i[ show create update destroy ] do
+        scope module: :reorganizations do
+          resource :instruction, only: %i[ show destroy ]
+          resource :undo, only: :create
+        end
+      end
+    end
     resources :topics, only: %i[ create show edit update destroy ], shallow: true do
       resources :blocks, only: %i[ create update destroy ], shallow: true
       scope module: :topics do
@@ -27,6 +38,8 @@ Rails.application.routes.draw do
         resource :instruction, only: %i[ show destroy ]
         resource :proposal, only: %i[ show create update destroy ]
         resource :publication, only: :create
+        # The notice a reorganization left on a card it emptied or suggests deleting, put away with its ×.
+        resource :deletion_suggestion, only: :destroy
         resources :animations, only: %i[ show create update destroy ]
         # The card's own video, removed to make a new one from nothing, and what a user says of it (decision 95).
         resource :card_video, only: :destroy

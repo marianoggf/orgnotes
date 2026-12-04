@@ -1,0 +1,63 @@
+<%# One change: what it does, coloured by its verb, with Sí / No (on Sí at first), its reason, and the cards before and
+    after in miniature, what comes from another card or is written anew in italics. A change that moves parts opens
+    beside the cards as they are now ("Ver al lado"). One whose cards changed since it was proposed can't be applied. %>
+<% scope = "organizations.reorganizations.change" %>
+<% stale = change.stale? %>
+<article class="reorganization-change" data-verb="<%= change.verb %>" data-reorganization-target="change">
+  <div class="change-top">
+    <span class="change-verb"><%= t("organizations.reorganizations.verbs.#{change.verb}") %></span>
+    <span class="change-what"><%= change.what %></span>
+    <% if stale %>
+      <span class="change-stale"><%= t("#{scope}.stale") %></span>
+    <% else %>
+      <span class="change-toggle" role="group" aria-label="<%= t("#{scope}.apply_it", what: change.what) %>">
+        <%= check_box_tag "accepted[]", change.index, true, id: nil, hidden: true, form: "reorganization-apply", data: { reorganization_target: "box" } %>
+        <button type="button" aria-pressed="true" data-action="reorganization#accept"><%= t("#{scope}.yes") %></button>
+        <button type="button" aria-pressed="false" data-action="reorganization#reject"><%= t("#{scope}.no") %></button>
+      </span>
+    <% end %>
+  </div>
+  <% if change.why.present? %><p class="change-why"><%= change.why %></p><% end %>
+
+  <% case change.verb %>
+  <% when "reorder" %>
+    <ol class="change-order">
+      <% change.ordered_titles.each do |title| %><li><%= title.presence || t("untitled") %></li><% end %>
+    </ol>
+  <% when "delete" %>
+    <% if (doomed = change.doomed) %>
+      <p class="change-note change-warn">
+        <% if doomed.deletable_by?(Current.user) %>
+          <%= t("#{scope}.delete_yours") %>
+        <% else %>
+          <%= t("#{scope}.delete_theirs", name: doomed.creator.first_name) %>
+        <% end %>
+      </p>
+    <% end %>
+  <% when "rename" %>
+  <% else %>
+    <div class="change-flow">
+      <% if change.before.any? %>
+        <div class="change-stack">
+          <% change.before.each do |topic| %>
+            <%= render "organizations/reorganizations/mini", title: topic.title, kind: topic.kind, parts: topic.blocks.map { |block| [ block, false ] }, side: :before %>
+          <% end %>
+        </div>
+        <span class="change-arrow" aria-hidden="true">→</span>
+      <% end %>
+      <div class="change-stack">
+        <% change.filled.each do |result| %>
+          <%= render "organizations/reorganizations/mini", title: result.name, kind: result.shown_kind,
+            parts: result.parts.map { |block, source| [ block, source.nil? || source != result.topic ] }, side: :after %>
+        <% end %>
+      </div>
+    </div>
+    <% if (emptied = change.emptied).any? %>
+      <p class="change-note"><%= t("#{scope}.emptied", count: emptied.size, titles: emptied.map { |topic| "«#{topic.title.presence || t("untitled")}»" }.to_sentence) %></p>
+    <% end %>
+    <% if change.detailed? %>
+      <button type="button" class="change-beside" data-action="modal#open" data-modal-id-param="change-<%= change.index %>"><%= t("#{scope}.beside") %></button>
+      <%= render "organizations/reorganizations/beside", change: change %>
+    <% end %>
+  <% end %>
+</article>

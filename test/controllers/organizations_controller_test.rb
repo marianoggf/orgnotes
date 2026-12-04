@@ -191,6 +191,45 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#details-modal input[name='organization[name]'][value='Aldea S.A.']"
   end
 
+  test "a company with few cards isn't offered to tidy them up" do
+    get organization_url(organizations(:aldea))
+
+    assert_select ".reorganization-offer", 0
+  end
+
+  test "a company with enough cards is offered to tidy them up, under its list" do
+    3.times { |index| organizations(:aldea).topics.create!(draft: false, title: "Otra #{index}") }
+
+    get organization_url(organizations(:aldea))
+
+    assert_select ".entries + .reorganization-offer" do
+      assert_select "strong", "¿Querés que el asistente proponga cómo ordenar las tarjetas de Aldea S.A.?"
+      assert_select "form[action='#{organization_reorganization_path(organizations(:aldea))}'] button", "Proponer"
+    end
+  end
+
+  test "while a proposal to tidy up waits, the note leads back to it" do
+    Organization::Reorganization.start(organizations(:aldea), users(:mariano))
+
+    get organization_url(organizations(:aldea))
+
+    assert_select ".reorganization-offer a[href='#{organization_reorganization_path(organizations(:aldea))}']", "Ver propuesta"
+  end
+
+  test "after one is applied, and while it can be undone, the note offers to undo it" do
+    reorganization = Organization::Reorganization.create!(organization: organizations(:aldea), user: users(:mariano))
+    reorganization.propose("x", [ { "verb" => "rename", "what" => "x", "why" => "y", "cards" => [ { "topic_id" => topics(:about).id.to_s, "title" => "Qué hacen" } ] } ])
+    reorganization.apply([ 0 ])
+
+    get organization_url(organizations(:aldea))
+    assert_select ".reorganization-offer strong", "Reorganizaste las tarjetas hoy."
+    assert_select ".reorganization-offer form[action='#{organization_reorganization_undo_path(organizations(:aldea))}'] button", "Deshacer"
+
+    topics(:about).revise { topics(:about).update!(title: "Otra") }
+    get organization_url(organizations(:aldea))
+    assert_select ".reorganization-offer", 0
+  end
+
   test "each row in the list shows its card's kind: its icon in the tile and its name beside the title" do
     topics(:papers).update!(kind: kinds(:decisions))
 

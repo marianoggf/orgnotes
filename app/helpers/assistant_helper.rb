@@ -20,15 +20,23 @@ module AssistantHelper
   # field, to send if they want.
   def assistant_offers(message)
     offers = message.offers
-    return if offers.empty?
+    reorganization = message.reorganization_offer
+    return if offers.empty? && reorganization.nil?
 
     organization = message.conversation.organization
     tag.div class: "ai-offers" do
-      safe_join(offers.map do |offer|
+      buttons = offers.map do |offer|
         topic = offer[:topic]
         label = topic ? t("assistant.offer.update", title: topic.title.presence || t("untitled")) : t("assistant.offer.create")
         button_to label, organization_topics_path(organization), params: { original_id: topic&.id, instruction: offer[:instruction] }.compact, class: "btn ai-offer"
-      end)
+      end
+      # The proposal to tidy up the cards (MAR-7), which opens with what the user asked for.
+      if reorganization
+        buttons << button_to(organization_reorganization_path(organization), params: { instruction: reorganization.presence }.compact, class: "btn ai-offer") do
+          safe_join([ icon(:spark), t("assistant.offer.reorganize") ])
+        end
+      end
+      safe_join(buttons)
     end
   end
 end

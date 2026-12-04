@@ -76,6 +76,20 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a version a reorganization saved says so after who applied it" do
+    reorganization = Organization::Reorganization.create!(organization: organizations(:aldea), user: users(:mariano))
+    reorganization.propose("x", [ { "verb" => "rename", "what" => "x", "why" => "y", "cards" => [ { "topic_id" => topics(:people).id.to_s, "title" => "Gente" } ] } ])
+    reorganization.apply([ 0 ])
+
+    get topic_url(topics(:people))
+
+    assert_select "#versions-modal .version-row", 2 do |rows|
+      assert_select rows.first, ".version-by", "Mariano Reorganización"
+      assert_select rows.first, ".version-by .version-tag", "Reorganización"
+      assert_select rows.last, ".version-tag", 0
+    end
+  end
+
   test "a card with no versions has no history" do
     get topic_url(topics(:people))
 

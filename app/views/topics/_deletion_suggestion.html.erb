@@ -1,0 +1,28 @@
+<%# Over a card a reorganization left empty, or suggests deleting (MAR-7): where its parts went, or why, and "Eliminar
+    tarjeta", which opens the same modal as the three dots (decision 86), so only whoever created it deletes it. × puts
+    the notice away for good, and the card stays. %>
+<% suggestion = topic.deletion_suggestion %>
+<% scope = "topics.deletion_suggestion" %>
+<div class="deletion-suggestion" role="note">
+  <%= icon(:spark) %>
+  <div class="offer-text">
+    <% if suggestion["verb"] == "delete" %>
+      <strong><%= t("#{scope}.delete") %></strong>
+      <% if suggestion["why"].present? %><span><%= suggestion["why"] %></span><% end %>
+    <% else %>
+      <% into = topic.emptied_into(Current.user) %>
+      <strong>
+        <% if into.any? %>
+          <%= t("#{scope}.#{suggestion["verb"] == "merge" ? "merged" : "moved"}_html",
+            titles: to_sentence(into.map { |card| link_to("«#{card.title.presence || t("untitled")}»", card) })) %>
+        <% else %>
+          <%= t("#{scope}.emptied") %>
+        <% end %>
+      </strong>
+      <span><%= t("#{scope}.what") %></span>
+    <% end %>
+  </div>
+  <button class="btn" type="button" data-action="modal#open" data-modal-id-param="delete-modal"><%= t("topics.delete.title") %></button>
+  <%= button_to icon(:remove), topic_deletion_suggestion_path(topic), method: :delete, class: "offer-x", title: t("topics.show.offer_close"),
+    aria: { label: t("topics.show.offer_close") }, form: { style: "display: contents" } %>
+</div>

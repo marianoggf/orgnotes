@@ -18,6 +18,8 @@ class Assistant::MessagesController < ApplicationController
       if params[:topic_id].present?
         topic = Topic.where(draft: true).find(params[:topic_id])
         topic.conversations.find_or_create_by!(user: Current.user, organization: topic.organization)
+      elsif params[:reorganization_id].present?
+        Organization::Reorganization.pending.where(user: Current.user).find(params[:reorganization_id]).conversation
       elsif params[:conversation_id].present?
         Current.user.conversations.where(topic: nil).find(params[:conversation_id])
       elsif params[:faq].present?

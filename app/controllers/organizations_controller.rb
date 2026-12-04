@@ -7,6 +7,9 @@ class OrganizationsController < ApplicationController
 
   def show
     @topics = @organization.topics.saved.visible_to(Current.user).ordered.includes(:kind, blocks: { files_attachments: :blob })
+    @reorganization = @organization.reorganizations.pending.find_by(user: Current.user)
+    @reorganized = @organization.reorganizations.applied.where(user: Current.user).order(:applied_at).last
+    @reorganized = nil unless @reorganized&.undoable?
   end
 
   # The details form, and the logo and cover: a colour, or an image (an empty one removes it). A blank name keeps

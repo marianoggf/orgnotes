@@ -1308,6 +1308,80 @@ body:has(.proposal-page) .wrap { max-width: 1240px; }
 @media (max-width: 860px) { .proposal-cols { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .company.locked .proposal-card::after { animation: none; } }
 
+/* The assistant's proposal to tidy up a company's cards (MAR-7), from the design page on the ticket: under the list,
+   the card proposal's quiet note, resting there. On its page, what it found in a line, then a change a row, its verb
+   in its own colour, Sí / No at its end, its reason, and the cards before and after in miniature, before faded with
+   their titles struck through, after on the AI's palest lilac. "Ver al lado" opens it as a card's proposal shows. The
+   foot counts what's on Sí and applies it, in the AI's gradient. A card it emptied says so over the card. */
+.offer.reorganization-offer { position: static; }
+.reorganization-head { display: flex; align-items: center; gap: 12px; }
+.reorganization-head h1 { margin: 0; font-size: 26px; letter-spacing: -.01em; }
+.reorganization-mono { width: 40px; height: 40px; border-radius: 12px; font-weight: 700; }
+.reorganization-summary { margin: 6px 0 16px; color: var(--muted); max-width: 720px; }
+.reorganization-change {
+  --verb: #6b6b66; margin-top: 12px; padding: 16px 18px; border-radius: 18px; background: var(--surface);
+  box-shadow: var(--shadow), 0 0 0 1px color-mix(in srgb, var(--verb) 22%, white); transition: opacity .2s, box-shadow .2s;
+}
+.reorganization-change[data-verb="merge"] { --verb: #7c74d9; }
+.reorganization-change[data-verb="split"] { --verb: #3f8f8a; }
+.reorganization-change[data-verb="create"] { --verb: #4c8a3f; }
+.reorganization-change[data-verb="rename"] { --verb: #b08524; }
+.reorganization-change[data-verb="delete"] { --verb: #b5543c; }
+.reorganization-change.off { opacity: .45; box-shadow: var(--shadow); }
+.change-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.change-verb {
+  font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 3px 9px; border-radius: 6px;
+  color: var(--verb); background: color-mix(in srgb, var(--verb) 11%, white);
+}
+.change-what { flex: 1; min-width: 0; font-weight: 600; }
+.change-toggle { display: inline-flex; flex: none; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
+.change-toggle button {
+  all: unset; cursor: pointer; padding: 5px 12px; font-size: 13px; font-weight: 600; color: var(--muted); background: var(--surface);
+}
+.change-toggle button:focus-visible { outline: 2px solid #e6e1fb; outline-offset: -2px; }
+.change-toggle button:first-of-type[aria-pressed="true"] { background: var(--ai-violet); color: #fff; }
+.change-toggle button:last-of-type[aria-pressed="true"] { background: #ecece7; color: var(--text); }
+.change-stale { font-size: 13px; color: #7a3d2a; }
+.change-why { margin: 6px 0 12px; font-size: 14px; color: var(--muted); }
+.change-flow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.change-stack { display: flex; flex-direction: column; gap: 8px; }
+.change-arrow { font-size: 22px; color: var(--faint); }
+.change-mini { min-width: 180px; max-width: 260px; padding: 9px 11px; border-radius: 12px; font-size: 13px; box-shadow: 0 0 0 1px var(--line); }
+.change-mini[data-side="before"] { opacity: .6; }
+.change-mini[data-side="before"] .change-mini-title { text-decoration: line-through; text-decoration-color: #c9c9c2; }
+.change-mini[data-side="after"] { background: #f7f5fe; box-shadow: 0 0 0 1px #ddd5fb; }
+.change-mini-head { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; font-weight: 600; font-size: 13.5px; }
+.change-mini-head .entry-tile { width: 22px; height: 22px; border-radius: 6px; }
+.change-mini-head .entry-tile .t-ico { width: 13px; height: 13px; }
+.change-mini ul { margin: 0; padding-left: 16px; color: #45453f; }
+.change-mini li { margin: 1px 0; overflow-wrap: anywhere; }
+.change-mini li .t-ico { width: 12px; height: 12px; margin-right: 4px; vertical-align: -1px; }
+.change-mini-more, .change-mini-empty { color: var(--faint); list-style: none; margin: 0; }
+.change-order { margin: 0; padding-left: 22px; font-size: 14px; color: #45453f; }
+.change-note { margin: 10px 0 0; padding: 8px 12px; border-radius: 10px; font-size: 13px; background: #eef5ec; color: #2f5a27; }
+.change-note.change-warn { background: #fbf3ee; color: #7a3d2a; }
+.change-beside {
+  all: unset; cursor: pointer; display: inline-block; margin-top: 10px; font-size: 13px; color: var(--ai-violet);
+  text-decoration: underline; text-decoration-color: #d6ccf8; text-underline-offset: 3px;
+}
+.change-beside:hover { text-decoration-color: currentColor; }
+.change-beside-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.change-beside-now, .change-beside-new { display: flex; flex-direction: column; gap: 12px; }
+.change-beside-now .card { opacity: .7; }
+.change-beside-cols .card .proposal-label { margin-left: 0; }
+.change-from { display: block; margin-top: 4px; font-size: 12px; color: var(--faint); }
+.reorganization-actions { align-items: center; }
+.reorganization-count { margin-right: auto; font-size: 14px; color: var(--muted); }
+.reorganization-actions .btn.primary { background: var(--ai-mix); }
+.deletion-suggestion {
+  display: flex; align-items: center; gap: 12px; margin: 0 0 16px; padding: 12px 10px 12px 18px; border-radius: 20px;
+  background: var(--surface); font-size: 14px; line-height: 1.4; box-shadow: var(--shadow), 0 0 0 1px #ece9f6;
+}
+.deletion-suggestion > .t-ico { flex: none; width: 18px; height: 18px; color: var(--ai-violet); }
+.deletion-suggestion .offer-text a { color: inherit; }
+.version-tag { margin-left: 4px; padding: 1px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; color: var(--ai-violet); background: #f3f0fe; }
+@media (max-width: 760px) { .change-beside-cols { grid-template-columns: minmax(0, 1fr); } .deletion-suggestion { flex-wrap: wrap; } }
+
 /* ---------- the assistant on the card form (a proof of concept) ----------
    A chat widget, like Intercom's: a round button in the bottom-right corner opens a panel with the conversation
    (what you said on the right, its answers on the left) and, at its foot, a microphone, a place to type and a send

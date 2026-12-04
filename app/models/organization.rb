@@ -6,6 +6,8 @@ class Organization < ApplicationRecord
 
   has_many :topics, dependent: :destroy
   has_many :conversations, class_name: "Assistant::Conversation", dependent: :destroy
+  # The assistant's proposals to tidy up its cards (MAR-7), waiting or applied.
+  has_many :reorganizations, dependent: :destroy
   # Shown through a lighter copy, at most the size it's drawn at on a sharp screen (decision 98).
   has_one_attached :logo do |logo|
     logo.variant :display, resize_to_limit: [ 400, 400 ], format: :webp
@@ -36,8 +38,8 @@ class Organization < ApplicationRecord
 
   # The organization the way the assistant reads it: its profile, then every saved topic `user` sees, in order (their
   # own unpublished ones too, and who made the ones they can't delete), leaving out the topic `except` names.
-  def to_assistant(user:, except: nil)
-    profile.merge(topics: topics.saved.visible_to(user).where.not(id: except).ordered.includes(:kind, :creator, blocks: { files_attachments: :blob }).map { |topic| topic.to_assistant(user) })
+  def to_assistant(user:, except: nil, block_ids: false)
+    profile.merge(topics: topics.saved.visible_to(user).where.not(id: except).ordered.includes(:kind, :creator, blocks: { files_attachments: :blob }).map { |topic| topic.to_assistant(user, block_ids: block_ids) })
   end
 
   # When it last changed, for its page: its details, or the last of its published cards saved, whichever is later.

@@ -1,6 +1,6 @@
-<%# On the card's field nothing shows until the assistant takes its first step: the field's badge turns into a
-    spinner while it works. %>
-<% unless @conversation.on_form? %>
+<%# On the card's field, and the reorganization's, nothing shows until the assistant takes its first step: the field's
+    badge turns into a spinner while it works. %>
+<% unless @conversation.on_field? %>
   <%= turbo_stream.append "assistant_thread", partial: "assistant/messages/message", locals: { message: @message } %>
   <%= turbo_stream.replace "assistant_conversation", partial: "assistant/messages/conversation", locals: { conversation: @conversation } %>
 <% end %>

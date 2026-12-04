@@ -2935,6 +2935,42 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
   keeps them for good.
 - **The assistant isn't touched**: it gets a file's bytes from storage, never through a link.
 
+## 115. The assistant proposes how to tidy up a company's cards: a list of changes, applied together, undone together
+
+> "esta sería una re-loca. Que proponga mergear, separar, borrar, crear, etc. tarjetas de una empresa" (MAR-7). Built
+> from the design page made for the ticket (`~/Desktop/index.html`), with juntar and partir in the same branch
+> ("Phases 1 and 2").
+
+- **It's asked for, never offered by itself.** Under a company's list, the card proposal's quiet note (decision 63)
+  asks "¿Querés que el asistente proponga cómo ordenar las tarjetas de …?", from 6 cards up
+  (`Organization::Reorganization::FEWEST`). The widget offers it too, with a button, when asked to tidy up the cards
+  (`offer_reorganization`, beside `offer_card`, decision 60): the widget still writes nothing. The assistant noticing
+  two cards alike and offering it on its own is for later.
+- **Its own page: one change a row.** What it found in a line, then each change with its verb in its own colour
+  (Juntar, Partir, Crear, Renombrar, Reordenar, Borrar), why, the cards before (faded, struck through) and after (on
+  the AI's palest lilac) in miniature, and Sí / No, all on Sí at first. "Ver al lado" opens a change that moves parts
+  as a card's proposal shows, what comes from another card saying "de «…»". Under them, "Pedile cambios a la
+  propuesta" asks the assistant to redo the list, as on a card's proposal. "Aplicar N cambios" and "Descartar todo".
+- **A change says how each card it touches ends up.** A part it keeps is named by its id and moves as it is, with its
+  files: that's the new way to take a picture, a video or a document from one card to another, and the only one, since
+  the assistant can't write files. Every part with files of a card it rewrites has to go somewhere, or the assistant
+  is told and tries again. A part it rewrites (two lists joined) it writes anew. A card's parts change in one change
+  at most, and its title in one at most, so the changes picked never step on each other.
+- **It never deletes a card** (decision 86): a card a merge or a split leaves empty keeps its title, and gets a
+  notice over it, "El asistente la juntó en «…»", with "Eliminar tarjeta" (the same modal, so only its creator
+  deletes it) and ×. "Borrar" leaves the same notice with the reason. Deleting is still its creator's to do.
+- **Applied together, undone together.** Applying saves one version of each card it touches, as an edit does, tied to
+  the reorganization and tagged "Reorganización" in the history. While none of those cards has changed or been
+  deleted since, the note under the list offers "Deshacer", which takes them all back, takes away the cards it made
+  and its notices, and puts the order back. After that, each card goes back from its own history.
+- **A card it makes is published**, unlike a new card (decision 65): what goes in it comes from cards everyone sees.
+- **It's its user's alone**, one waiting per user and company, and it sees what they see: someone else's
+  unpublished card is never in it.
+- **It thinks harder**: `medium` effort, for this request only, since it compares every card at once (the rest of the
+  assistant stays `low`). It doesn't search the web.
+- Not now: moving cards between companies, a part on its own as a change, and the connector (Claude can already do
+  most of it by asking).
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

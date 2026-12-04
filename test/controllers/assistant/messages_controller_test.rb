@@ -18,6 +18,20 @@ class Assistant::MessagesControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-stream[target=assistant_conversation] input[value='#{conversation.id}']"
   end
 
+  test "from a reorganization's field it's its conversation, and only its user's" do
+    conversation = Organization::Reorganization.start(organizations(:aldea), users(:mariano)).conversation
+
+    assert_enqueued_with(job: Assistant::ReplyJob) do
+      post assistant_messages_url, params: { reorganization_id: conversation.reorganization_id, text: "No juntes nada" }, as: :turbo_stream
+    end
+    assert_match "No juntes nada", conversation.messages.last.content.last["text"]
+    assert_select "turbo-stream[target=assistant_thread]", 0
+
+    sign_in_as users(:ana)
+    post assistant_messages_url, params: { reorganization_id: conversation.reorganization_id, text: "Hola" }, as: :turbo_stream
+    assert_response :not_found
+  end
+
   test "later messages go on in the same conversation" do
     conversation = assistant_conversations(:on_aldea)
 
