@@ -29,6 +29,7 @@
       <%= yield %>
     </main>
     <%= render "feedbacks/footer" if authenticated? %>
+    <%= render "shared/confirm" if authenticated? %>
     <% if authenticated? %>
       <%# The videos being made follow the user to every page, and say how they ended (decision 94). %>
       <%= turbo_stream_from Current.user, :animation_notices %>

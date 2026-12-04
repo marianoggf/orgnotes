@@ -1,7 +1,7 @@
 <%# Under the company's list, the quiet note of a card's proposal (decision 63) offers the assistant's proposal to tidy up
     the cards (MAR-7), when there are Organization::Reorganization::FEWEST or more. While one waits, it leads back to it.
     After one is applied, and while none of the cards it changed has changed since, it offers to undo it instead. × puts
-    it away until the page is opened again. %>
+    it away until the page is opened again. Proponer asks first, in a modal, since it costs. %>
 <% scope = "organizations.reorganizations.offer" %>
 <% if reorganized || reorganization || topics.size >= Organization::Reorganization::FEWEST %>
   <dialog class="offer reorganization-offer" open aria-label="<%= t("#{scope}.label") %>">
@@ -14,7 +14,7 @@
       <%= link_to t("#{scope}.see"), organization_reorganization_path(organization), class: "btn" %>
     <% else %>
       <div class="offer-text"><strong><%= t("#{scope}.ask", organization: organization.name) %></strong><span><%= t("#{scope}.what") %></span></div>
-      <%= button_to t("#{scope}.go"), organization_reorganization_path(organization), class: "btn", form: { style: "display: contents" } %>
+      <%= button_to t("#{scope}.go"), organization_reorganization_path(organization), class: "btn", form: { style: "display: contents", data: reorganization_confirm } %>
     <% end %>
     <form method="dialog"><%= tag.button icon(:remove), class: "offer-x", title: t("topics.show.offer_close"), aria: { label: t("topics.show.offer_close") } %></form>
   </dialog>

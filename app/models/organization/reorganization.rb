@@ -42,6 +42,11 @@ class Organization::Reorganization < ApplicationRecord
     @cards ||= organization.topics.saved.visible_to(user).ordered.includes(:kind, :creator, blocks: { files_attachments: :blob }).index_by { |topic| topic.id.to_s }
   end
 
+  # What the assistant reads of its cards' files (Files): blocks for the first message, read once for each run.
+  def files
+    @files ||= Files.new(cards.values).content
+  end
+
   def changes_proposed
     proposed.each_with_index.map { |data, index| Change.new(self, index, data) }
   end

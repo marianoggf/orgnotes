@@ -261,8 +261,18 @@ class Assistant::Conversation < ApplicationRecord
         system_: [ { type: "text", text: system_prompt, cache_control: { type: "ephemeral" } } ],
         cache_control: { type: "ephemeral" },
         tools: tool_definitions.presence,
-        messages: messages.for_claude.map(&:to_api)
+        messages: claude_messages
       }.compact.merge(AiModel.fallbacks)
+    end
+
+    # On a reorganization, the cards' files go first in the first message, the same on every request, so they're read
+    # from the cache after the first one.
+    def claude_messages
+      sent = messages.for_claude.map(&:to_api)
+      if on_reorganization? && sent.any? && reorganization.files.any?
+        sent.first[:content] = reorganization.files + sent.first[:content]
+      end
+      sent
     end
 
     def system_prompt

@@ -205,7 +205,10 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".entries + .reorganization-offer" do
       assert_select "strong", "¿Querés que el asistente proponga cómo ordenar las tarjetas de Aldea S.A.?"
       assert_select "form[action='#{organization_reorganization_path(organizations(:aldea))}'] button", "Proponer"
+      assert_select "form[data-confirm-title='Antes de proponer'][data-confirm-button='Proponer igual']"
+      assert_select "form[data-turbo-confirm*='lo paga Mariano']"
     end
+    assert_select "dialog#confirm-modal .confirm-yes", "Seguir"
   end
 
   test "while a proposal to tidy up waits, the note leads back to it" do

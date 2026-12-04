@@ -32,7 +32,8 @@ module AssistantHelper
       end
       # The proposal to tidy up the cards (MAR-7), which opens with what the user asked for.
       if reorganization
-        buttons << button_to(organization_reorganization_path(organization), params: { instruction: reorganization.presence }.compact, class: "btn ai-offer") do
+        buttons << button_to(organization_reorganization_path(organization), params: { instruction: reorganization.presence }.compact, class: "btn ai-offer",
+          form: { data: reorganization_confirm }) do
           safe_join([ icon(:spark), t("assistant.offer.reorganize") ])
         end
       end

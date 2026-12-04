@@ -121,6 +121,7 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
 
     form = streams.sole.at_css(".ai-it .ai-offers form[action='/organizations/aldea/reorganization']")
     assert_equal "Ver la propuesta para ordenar", form.at_css("button.ai-offer").text
+    assert_match "lo paga Mariano", form["data-turbo-confirm"]
     assert_equal "Ordená las tarjetas", form.at_css("input[name=instruction]")["value"]
     assert_nil @questions.messages.last.offers.first
   end
@@ -178,6 +179,25 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
     assert_match "You propose how to tidy up the cards of Aldea S.A.", request[:system_].first[:text]
     assert_match %("block_id":"#{blocks(:papers_picture).id}"), request[:system_].first[:text]
     assert_match %(<proposal>\n{"summary":"Antes"), instruction.content.last["text"]
+  end
+
+  test "on a reorganization, the cards' files go first in the first message, each after its line, on every request" do
+    instruction = Organization::Reorganization.start(organizations(:aldea), users(:mariano))
+    conversation = instruction.conversation
+
+    fake = claude_answers(conversation,
+      claude_message(:tool_use, { type: "tool_use", id: "t1", name: "propose_reorganization", input: { summary: "Nada.", changes: [] } }),
+      claude_message(:end_turn, { type: "text", text: "Listo." }))
+    conversation.reply_to(instruction)
+
+    firsts = fake.requests.map { |request| request[:messages].first[:content] }
+    assert_equal 2, firsts.size
+    assert_equal firsts.first, firsts.last
+    line, picture = firsts.first.first(2)
+    assert_equal %(Card "Papeles" (topic_id #{topics(:papers).id}), block #{blocks(:papers_picture).id}, file "photo.jpg":), line[:text]
+    assert_equal "image", picture[:type]
+    assert_equal "image/jpeg", picture[:source][:media_type]
+    assert_no_match "photo.jpg", instruction.reload.content.to_json
   end
 
   test "a reorganization the assistant can't apply comes back to it as an error" do

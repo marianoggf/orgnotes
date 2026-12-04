@@ -1327,7 +1327,12 @@ body:has(.proposal-page) .wrap { max-width: 1240px; }
 }
 .reorganization-beta > strong { display: flex; align-items: center; gap: 5px; color: var(--text); font-weight: 600; }
 .reorganization-beta > strong .t-ico { width: 13px; height: 13px; color: var(--ai-violet); }
-.reorganization-beta li strong { color: var(--text); font-weight: 600; }
+/* The first point, set apart: it costs. In the colours of a change's warning. */
+.reorganization-beta li:first-child {
+  list-style: none; margin: 6px 0 6px -18px; padding: 8px 12px; border-radius: 10px; background: #fbf3ee; color: #7a3d2a;
+  font-size: 13.5px;
+}
+.reorganization-beta li:first-child strong { font-weight: 700; }
 .reorganization-beta ul { margin: 4px 0 0; padding-left: 18px; }
 .reorganization-beta li + li { margin-top: 2px; }
 .reorganization-change {

@@ -263,12 +263,18 @@ es:
         # What to keep in mind, under the title with its Beta tag, as a card's video says it (MAR-82).
         beta: Beta
         beta_note: Qué tener en cuenta
+        # The first, set apart: it reads every file, and that costs.
         beta_points_html:
-          - "Lee el texto de las tarjetas y el nombre de sus archivos, pero no abre los PDF, los Word ni las fotos: dos documentos iguales con nombres distintos le parecen distintos. <strong>Podría leerlos, y también escuchar audios: no lo hace ahora solo para gastar menos mientras está en beta. Si se usa, se puede sumar.</strong>"
-          - Solo ve las tarjetas que ves vos, y no busca en internet.
+          - "<strong>Usalo con moderación.</strong> Lee todas las tarjetas de la empresa con sus PDF, sus Word y sus fotos, y eso gasta muchos tokens: no es gratis, y lo paga Mariano."
+          - "Solo ve las tarjetas que ves vos. No escucha audios, no mira videos y no busca en internet. Si hay muchos archivos, de los que no entran ve solo el nombre."
           - "Nunca elimina una tarjeta: cuando sugiere borrar una, le deja un aviso, y la elimina quien la creó."
           - Por ahora no mueve tarjetas a otra empresa.
           - "Puede equivocarse: revisá cada cambio antes de aplicarlo. «Deshacer» vuelve todo atrás mientras nadie haya tocado esas tarjetas."
+      # The modal before asking for one, from the note under the list and the assistant's button: it isn't free.
+      confirm:
+        title: Antes de proponer
+        message: "Para proponer, el asistente lee todas las tarjetas de la empresa, con sus PDF, sus Word y sus fotos. Eso consume muchos tokens y no es gratis para nada: lo paga Mariano. Usalo con moderación y responsabilidad."
+        button: Proponer igual
       verbs:
         merge: Juntar
         split: Partir
@@ -1200,7 +1206,9 @@ es:
             una empresa con varias tarjetas, tocá <span class="faq-btn">Proponer</span> debajo de la lista, o
             pedíselo al asistente de la empresa. Elegís cambio por cambio cuáles aplicar, y un solo
             <span class="faq-btn">Deshacer</span> los vuelve todos atrás mientras ninguna de esas tarjetas cambie.
-            Nunca elimina una tarjeta: le deja un aviso a quien la creó.</p>
+            Nunca elimina una tarjeta: le deja un aviso a quien la creó. Para proponer lee todas las tarjetas con sus
+            PDF, sus Word y sus fotos, y eso gasta muchos tokens: antes de empezar te lo avisa, y conviene usarlo con
+            moderación.</p>
             <p class="faq-note">Y por las dudas, todas las noches se hace una copia de seguridad de todo, que se guarda también fuera del servidor.</p>
         claude:
           question: ¿Puedo usar la app desde Claude?
@@ -1341,6 +1349,11 @@ es:
       image: Foto
       save: Guardar
   shared:
+    # The modal a form asks in before it is sent (shared/confirm), when the form says no other words.
+    confirm:
+      title: ¿Seguro?
+      cancel: Cancelar
+      "yes": Seguir
     dev_panel:
       title: Desarrollo
       landscape: Paisaje

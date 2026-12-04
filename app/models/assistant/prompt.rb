@@ -79,6 +79,7 @@ class Assistant::Prompt
         A kind changes with a merge, split or create (the kinds: #{Kind.ordered.pluck(:name).join(", ")}).
 
         How to work:
+        - Their first message starts with the cards' files you can read (PDFs and pictures as they are, what Word and text files say), each after a line naming its card, block and file. Read them to see what a card is really about: two documents with different names may be the same paper. A file not there is one you can't read (a video, an audio) or one past what a request carries: you have only its name, on the card.
         - Every block has a block_id. To move a block as it is, name it by its block_id: pictures, videos, documents and videos made by the app can only move this way, since you can't write files, and every one of them on a card you give blocks for has to go somewhere. Write a block anew (type and content) only when it changes: joining two lists, tidying the wording.
         - Keep every fact. Nothing the cards say may be lost: a merge keeps what each card had, and when two say different things (an old phone and a new one), keep the newer one and note the old one.
         - A card's blocks change in one change at most, and its title in one change at most.
