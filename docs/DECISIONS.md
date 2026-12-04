@@ -2945,8 +2945,12 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
 > tarjeta o nombrar las tarjetas en el texto." (MAR-87)
 
 - **The server can't tell whether the chat shows the view**: it's stateless (decision 54), so what the client says in
-  `initialize` is gone when a tool answers. Through `mcp-remote` in claude.ai, and in Claude Code, there's only text.
-  So the words Claude is given to say hold in both cases, and never point "ahí arriba".
+  `initialize` is gone when a tool answers. Tried: claude.ai's chat says it shows views
+  (`capabilities.extensions["io.modelcontextprotocol/ui"]`), Claude Code says nothing of the kind, and a
+  `tools/call` carries neither, only a `com.anthropic/session` in `_meta`. claude.ai also opens other connections
+  with the same token that don't say it ("Anthropic/Toolbox"), so keeping the last `initialize` per token would guess
+  wrong. Through `mcp-remote` in claude.ai, and in Claude Code, there's only text. So the words Claude is given to say
+  hold in both cases, and never point "ahí arriba".
 - **After a card is written**, the line still has the card's title as its link, and the question ends "¿Querés que
   cambie algo? También podés cambiarla vos desde el link.".
 - **With the related cards**, the question names each one as a link (> picked from options: "Linked titles in the
@@ -2954,6 +2958,11 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
   desde su link y cambiarla vos." Where the list shows, the titles show twice; a line per card with why it's related
   was set aside, since it repeats the whole list there.
 - **The intro video for Claude says the same**, on screen; its voice never said "ahí arriba", so it isn't recorded again.
+- **claude.ai is tried against the app on the Mac through a tunnel** (`docs/qa/mcp.md`, step 9), so it doesn't wait
+  on Claude Desktop's local connector, which stops after a failure and only comes back with a restart by hand. The
+  tunnel is public and the development sign-in is a button, so the app it reaches runs on a database of its own with
+  made-up data only (> "Parece que el riesgo es demasiado bajo"), and the tunnel goes down when the tries end. A code
+  to sign in through the tunnel was set aside as overkill.
 
 ## Standing rules that came out of all this
 

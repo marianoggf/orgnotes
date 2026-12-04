@@ -73,11 +73,25 @@ destroy it after.
    localhost:3007. No form shows in the chat: only text.
    In the same chat, a question about "Affari Ferrari" without "local".
    → It uses affari-ferrari, production.
-   TODO: try "/affari-ferrari-local quiero agregar algo sobre <a card>" and creating a card there — would add that,
-   with only text, Claude names the related cards as links and points to the card's link, never "ahí arriba" (MAR-87).
    TODO: try a second ask after the first one fails, then the app on 3007 and Settings → Developer → Restart on
    affari-ferrari-local in Claude Desktop — would add that after a failure the local connector can stop and show as
    unavailable, and that starting the app is then not enough without that restart.
+9. claude.ai against the app on this Mac, without Claude Desktop, through a tunnel. The tunnel is public, so the app
+   runs on a database of its own with only made-up data, never the real one: `export DATABASE_URL=postgres:///orgnotes_tunnel ORGNOTES_SEED_DIR=/nonexistent`,
+   `bin/rails db:create db:schema:load db:seed`, the made-up company with two cards about honey, then
+   `RAILS_DEVELOPMENT_HOSTS=.ngrok.app bin/rails server -p 3009 -P tmp/pids/tunnel-3009.pid` and `ngrok http 3009`.
+   In claude.ai, Plugins → Add → Add custom connector, `https://<tunnel>/mcp`, named "Affari Ferrari local (túnel)",
+   and sign in with "Entrar como … (desarrollo)" and Permitir. Then "En Affari Ferrari local (túnel), quiero agregar
+   algo sobre la miel en <company>".
+   → The list shows in the chat with both cards, and under it "¿Lo sumo a <card> o a <card>, o hago una tarjeta
+   nueva? También podés abrir una desde su link y cambiarla vos. Y contame qué querés agregar.", each title a link.
+   "Hacé una nueva: este año sacamos 300 kilos de miel".
+   → The card's form shows, and the answer ends "¿Querés que cambie algo? También podés cambiarla vos desde el
+   link.", never "ahí arriba".
+   The same two asks from a client that shows only text: `claude -p "…" --mcp-config <file>` with the server at
+   `http://localhost:3009/mcp` and a token from `OAuth::Token.issue` in its `Authorization` header.
+   → The cards are named with their links, and the new card's answer ends the same way.
+   After: remove the connector in claude.ai, stop ngrok and the server.
 
 TODO: try the rest of the card's view in claude.ai (decision 82): change its kind and a list item, add a part from
 the +, then press Publicar on a made-up company's card — would add to step 7 that each save leaves a version in its
