@@ -67,15 +67,15 @@ destroy it after.
    `~/Library/Application Support/Claude/claude_desktop_config.json` (3007 here), fixed when Desktop starts it: plain
    `bin/dev` (port 3000) isn't seen, and neither Claude nor the skill can pick another port in the chat.
    → The call fails ("fetch failed") and Claude says the local connector doesn't answer; it doesn't use production.
-   Start the app on that port (`bin/dev -p 3007 -P tmp/pids/mcp-3007.pid`) and ask again, then ask it to create a card
-   in the made-up company and add a date.
-   → The tools run "Linked to <this Mac>", the companies are the local ones, and the card's link goes to
-   localhost:3007. No form shows in the chat: only text.
+   Ask again in the same chat, with the app still off.
+   → It fails again, now as "servidor no disponible": the first failure stopped the connector.
+   Start the app on that port (`bin/dev -p 3007 -P tmp/pids/mcp-3007.pid`) and ask again in the same chat, then ask it
+   to create a card in the made-up company and add a date.
+   → It answers with no restart in Claude Desktop: Desktop starts the connector again at each ask. The tools run
+   "Linked to <this Mac>", the companies are the local ones, and the card's link goes to localhost:3007. No form shows
+   in the chat: only text.
    In the same chat, a question about "Affari Ferrari" without "local".
    → It uses affari-ferrari, production.
-   TODO: try a second ask after the first one fails, then the app on 3007 and Settings → Developer → Restart on
-   affari-ferrari-local in Claude Desktop — would add that after a failure the local connector can stop and show as
-   unavailable, and that starting the app is then not enough without that restart.
 9. claude.ai against the app on this Mac, without Claude Desktop, through a tunnel. The tunnel is public, so the app
    runs on a database of its own with only made-up data, never the real one. Once:
    `export DATABASE_URL=postgres:///orgnotes_tunnel ORGNOTES_SEED_DIR=/nonexistent`,
