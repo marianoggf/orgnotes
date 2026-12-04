@@ -203,7 +203,7 @@ class MCP::ServerTest < ActiveSupport::TestCase
     assert_nil tools["read_card"][:_meta]
   end
 
-  test "show_cards lists the cards Claude picked as the app does, each with why, and says to write nothing yet" do
+  test "show_cards lists the cards Claude picked as the app does, each with why, and asks with their links, writing nothing yet" do
     shown = call("show_cards", cards: [ { card_id: topics(:shed).id, reason: "Ya tiene los datos del galpón" }, { card_id: topics(:idea).id, reason: "" } ])
     list = shown.dig(:structuredContent, :list_html)
 
@@ -216,13 +216,23 @@ class MCP::ServerTest < ActiveSupport::TestCase
     assert_match "+ Agregar tarjeta", list
     assert_match %(href="http://orgnotes.test/organizations/#{organizations(:bosque).to_param}">← Bosque SAS), list
     text = shown.dig(:content, 0, :text)
-    assert_match "word for word:\n\n¿Lo sumo a una de estas o hago una tarjeta nueva? También podés abrir una ahí arriba y cambiarla vos.", text
+    assert_match "word for word:\n\n¿Lo sumo a [El galpón](http://orgnotes.test/topics/#{topics(:shed).id}) o a " \
+      "[Una idea suelta](http://orgnotes.test/topics/#{topics(:idea).id}), o hago una tarjeta nueva? También podés abrir una " \
+      "desde su link y cambiarla vos.", text
+    assert_no_match "ahí arriba", text
     assert_match "If they haven't said yet what they want to add, end it with: \"Y contame qué querés agregar.\"", text
     assert_match "Write nothing until they answer.", text
 
     from_two = call("show_cards", cards: [ { card_id: topics(:shed).id, reason: "Galpón" }, { card_id: topics(:about).id, reason: "Campo" } ])
     assert_no_match "← ", from_two.dig(:structuredContent, :list_html)
     assert_equal "http://orgnotes.test/", from_two.dig(:structuredContent, :url)
+    one = call("show_cards", cards: [ { card_id: topics(:shed).id, reason: "Galpón" } ]).dig(:content, 0, :text)
+    assert_match "¿Lo sumo a [El galpón](http://orgnotes.test/topics/#{topics(:shed).id}) o hago una tarjeta nueva? " \
+      "También podés abrirla desde su link y cambiarla vos.", one
+    three = call("show_cards", cards: [ { card_id: topics(:shed).id, reason: "a" }, { card_id: topics(:idea).id, reason: "b" },
+      { card_id: topics(:about).id, reason: "c" } ]).dig(:content, 0, :text)
+    assert_match "¿Lo sumo a [El galpón](http://orgnotes.test/topics/#{topics(:shed).id}), a [Una idea suelta](http://orgnotes.test/topics/" \
+      "#{topics(:idea).id}) o a [#{topics(:about).title}](http://orgnotes.test/topics/#{topics(:about).id}), o hago", three
     assert_match "Someone else's unpublished cards", error("show_cards", cards: [ { card_id: topics(:others_idea).id, reason: "Suya" } ])
     assert_match "at least one card", error("show_cards", cards: [])
   end
@@ -248,7 +258,7 @@ class MCP::ServerTest < ActiveSupport::TestCase
     assert_match "Borrador", view[:html]
     assert_match %(class="add-card publish"), view[:html]
     assert_match %(href="http://orgnotes.test/topics/#{Topic.last.id}"), view[:html]
-    assert_match "word for word:\n\nTarjeta [Seguro](http://orgnotes.test/topics/#{Topic.last.id}) sin publicar creada en Aldea S.A.\n\n¿Querés que cambie algo? También podés cambiarla ahí arriba.", created.dig(:content, 0, :text)
+    assert_match "word for word:\n\nTarjeta [Seguro](http://orgnotes.test/topics/#{Topic.last.id}) sin publicar creada en Aldea S.A.\n\n¿Querés que cambie algo? También podés cambiarla vos desde el link.", created.dig(:content, 0, :text)
 
     edited = call("edit_card", card_id: topics(:shed).id, title: "El galpón grande")
     assert_nil edited.dig(:structuredContent, :publish_key)
