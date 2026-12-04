@@ -2207,7 +2207,10 @@ ticket's open questions, the answers picked:
   tab said "Empresas", and a company's page says "Aldebaran S.A. · Affari Ferrari".
 - **The favicon is the app's icon from the intro video:** the sky tile with the mountains, the snowy peak, the sun
   and the condor, in `public/icon.svg`, and drawn by Chrome into the 512px `public/icon.png` (ImageMagick leaves out
-  the sky's gradient). It replaces the red circle Rails ships.
+  the sky's gradient). It replaces the red circle Rails ships. The layout takes both from `app/assets/images`, at
+  digested addresses: production serves `public/` with a year's cache, so a browser that had seen Rails' red circle
+  at `/icon.png` kept showing it in the tab. The copies in `public/` stay for the error pages, which can't know the
+  digests, and for `/favicon.ico`.
 - **The intro video writes it under the app's icon,** small and grey like the names under the other pictures
   (> "de forma sutil y únicamente escrita, que diga el nombre de la app, así no cambiamos el audio"). The voice
   doesn't say it, so nothing was recorded again.
