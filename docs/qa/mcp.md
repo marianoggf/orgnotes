@@ -49,9 +49,9 @@ destroy it after.
 7. Press Publicar.
    → The page comes back without "Publicar" and without "Borrador"; the card is everyone's now.
 
-7. In claude.ai, on the account with the affari-ferrari plugin installed, a new chat:
-   "/affari-ferrari Anotá en <company> una tarjeta "PRUEBA (borrar)" con un texto". This is production: delete the
-   card from its ⋮ in the app afterwards.
+8. In claude.ai, on the account with the affari-ferrari plugin installed, a new chat:
+   "/affari-ferrari Anotá en <company> una tarjeta "PRUEBA (borrar)" con una lista: pala, rastrillo, carretilla".
+   This is production: delete the card from its ⋮ in the app afterwards ("se elimina con todas sus versiones").
    → It searches first, then the card shows in the chat as its form in the app: "← <company>", "Guardada <time> ·
    Borrador", Publicar. Under it, the link to the card on affariferrari.family and that only you see it.
    Ask it to add a date to the card.
@@ -59,10 +59,26 @@ destroy it after.
    Change the title in that form and wait about 10 seconds.
    → "Guardada <time>" moves to the current minute. Asked what the card is called now, Claude reads the form ("Check
    the app on screen") and says the new title.
-   In a new chat, "/affari-ferrari quiero agregar algo sobre <that card>".
-   → The company's list shows in the chat with that card, its pill, "Borrador" and why it's there, and Claude asks
-   whether to add to it or make a new one.
-8. Still in claude.ai, "/affari-ferrari-local ¿Qué empresas hay?", with Claude Desktop open on this Mac and nothing
+   In the form, change its kind from the pill, change a list item, and add a part from the + under the last one.
+   → Each change saves on its own, and each save leaves a version in the card's Historial in the app ("Cambió el
+   tipo · Cambió: Lista", then "Cambió: Lista"). A part added from the + and left empty isn't kept.
+   Press Publicar.
+   → "Publicar" and "Borrador" go away, leaving "Guardada <time>". Asked whether it's still a draft, Claude reads the
+   form and says it's published, that everyone sees it, and what changed since it made it.
+   In a new chat, "/affari-ferrari quiero agregar algo sobre <the card's subject> de <company>", not its title (named
+   by its title, Claude reads that card and asks what to add, with no list).
+   → The company's list shows in the chat, "← <company>" and "+ Agregar tarjeta" on top, each related card with its
+   pill, when it changed and why it's there. Claude asks whether to add to one or make a new one, and writes nothing.
+   Open the test card's row and change a list item.
+   → Its form, with "← Volver" in place of the company. "Guardada <time>" moves and the app has the change.
+   Press "← Volver".
+   → The same list again.
+   Press "+ Agregar tarjeta".
+   → claude.ai asks whether "affari-ferrari" may send Claude a message, "Hacé una tarjeta nueva con esto.", with
+   Decline and Allow once.
+   TODO: try Allow once on that ask — would add what Claude does with it (asks what to put in the new card, or makes
+   one).
+9. Still in claude.ai, "/affari-ferrari-local ¿Qué empresas hay?", with Claude Desktop open on this Mac and nothing
    on the port its config gives the local connector. The port is the one in `mcp-remote`'s URL in
    `~/Library/Application Support/Claude/claude_desktop_config.json` (3007 here), fixed when Desktop starts it: plain
    `bin/dev` (port 3000) isn't seen, and neither Claude nor the skill can pick another port in the chat.
@@ -71,21 +87,19 @@ destroy it after.
    in the made-up company and add a date.
    → The tools run "Linked to <this Mac>", the companies are the local ones, and the card's link goes to
    localhost:3007. No form shows in the chat: only text.
+   In a new chat, "/affari-ferrari-local quiero agregar algo sobre <that card's subject> de <made-up company>".
+   → Claude asks in text whether to add to one of them or make a new one. No list shows, though its answer still
+   says to open one "ahí arriba".
    In the same chat, a question about "Affari Ferrari" without "local".
    → It uses affari-ferrari, production.
    TODO: try a second ask after the first one fails, then the app on 3007 and Settings → Developer → Restart on
    affari-ferrari-local in Claude Desktop — would add that after a failure the local connector can stop and show as
    unavailable, and that starting the app is then not enough without that restart.
 
-TODO: try the rest of the card's view in claude.ai (decision 82): change its kind and a list item, add a part from
-the +, then press Publicar on a made-up company's card — would add to step 7 that each save leaves a version in its
-history and Publicar takes "Borrador" away and Claude knows.
-TODO: try "/affari-ferrari-local quiero agregar algo sobre …" in Claude Desktop with cards about it, open one from the
-list, change it, press "← Volver" and "+ Agregar tarjeta" — would add a step saying the related cards show as the
-company's list with why each one, Claude asks and writes nothing, a row opens its form, and "+ Agregar tarjeta" asks
-Claude for a new one.
-TODO: try installing the plugin from Claude (Plugins → + → Add marketplace → marianoggf/affari-ferrari → Install →
-Connect) once this is deployed — would add the steps that install it and use /affari-ferrari, and replace adding the
-connector by hand.
+TODO: try "/affari-ferrari-local quiero agregar algo sobre …" in Claude Desktop, where claude.ai shows no list — would
+add whether Desktop shows the company's list and the card's form for the local connector.
+TODO: try installing the plugin from Claude on an account that doesn't have it (Plugins → + → Add marketplace →
+marianoggf/affari-ferrari → Install → Connect) — would add the steps that install it and use /affari-ferrari, and
+replace adding the connector by hand.
 
 After: `bin/rails runner 'Organization.find_by!(slug: "estancia-de-prueba-mcp").destroy'`.
