@@ -91,7 +91,8 @@ destroy it after.
    The same two asks from a client that shows only text: `claude -p "…" --mcp-config <file>` with the server at
    `http://localhost:3009/mcp` and a token from `OAuth::Token.issue` in its `Authorization` header.
    → The cards are named with their links, and the new card's answer ends the same way.
-   After: remove the connector in claude.ai, stop ngrok and the server.
+   After: remove the connector in claude.ai (Remove asks to confirm in a dialog that a page snapshot doesn't show:
+   look at a screenshot and press Delete), stop ngrok and the server.
 
 TODO: try the rest of the card's view in claude.ai (decision 82): change its kind and a list item, add a part from
 the +, then press Publicar on a made-up company's card — would add to step 7 that each save leaves a version in its
