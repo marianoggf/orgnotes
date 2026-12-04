@@ -19,6 +19,3 @@ Before: `rclone` installed (`brew install rclone`), and at least one night uploa
 4. Open a card that has pictures.
    → Its text and every picture show, as in production.
 5. Stop the server, `dropdb orgnotes_restore`, and delete `/tmp/restore`: it holds the family's real data.
-
-TODO: try restoring on a new VM (`pg_restore` into the `db` accessory, the files into the `orgnotes_storage` volume,
-then deploy) — would add the steps for losing the server, which this checklist doesn't cover yet.
