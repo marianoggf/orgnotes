@@ -1755,7 +1755,13 @@ html:has(.modal[open]) { overflow: hidden; }
 .modal.warning .modal-title { color: #7a3d2a; }
 .modal.warning .confirm-text { display: flex; gap: 14px; align-items: flex-start; }
 .modal.warning .confirm-text > .t-ico { display: block; flex: none; width: 30px; height: 30px; color: #c2562b; }
-.modal.warning .confirm-message { color: var(--text); }
+.modal.warning .confirm-message p { color: var(--text); }
+.modal.warning .confirm-message p + p { margin-top: 10px; }
+.modal.warning .confirm-message strong { font-weight: 600; color: #7a3d2a; }
+.modal.warning .confirm-message .confirm-lead { font-size: 17px; font-weight: 600; line-height: 1.4; color: #7a3d2a; }
+.modal.warning .confirm-message .confirm-ask {
+  padding: 8px 12px; border-radius: 10px; background: #fbf3ee; font-weight: 600; color: #7a3d2a;
+}
 .modal.warning .confirm-yes { background: #b4532a; }
 .export-files {
   display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; padding: 12px 14px;

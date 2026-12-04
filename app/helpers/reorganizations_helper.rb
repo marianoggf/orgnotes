@@ -13,6 +13,7 @@ module ReorganizationsHelper
   # every card and its files, and that costs.
   def reorganization_confirm
     scope = "organizations.reorganizations.confirm"
-    { turbo_confirm: t("#{scope}.message"), confirm_title: t("#{scope}.title"), confirm_button: t("#{scope}.button"), confirm_tone: "warning" }
+    { turbo_confirm: t("#{scope}.message"), confirm_title: t("#{scope}.title"), confirm_button: t("#{scope}.button"), confirm_tone: "warning",
+      confirm_html: t("#{scope}.message_html") }
   end
 end
