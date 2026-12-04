@@ -2363,6 +2363,10 @@ exists in development, so the PIN (77) only got in the way there.
 - **Restoring** starts with `bin/rails "backup:download[folder]"`, which brings back the latest night (or the one
   named) decrypted: `database.dump` and `storage/`. `docs/qa/restore.md` has the steps; on 2026-12-03 a copy went up
   to R2 and came back identical, and the app opened on it with its pictures.
+- **Restoring on a new server isn't rehearsed,** on purpose (MAR-86): the hard part (downloading, decrypting, the
+  dump and the files opening in the app) is what the laptop run proves. On a new VM it's plain Kamal: `kamal setup`,
+  `pg_restore` into the `db` accessory, the files into the `orgnotes_storage` volume, a deploy, and the domain pointed
+  at it. Rehearsing that meant a second VM and the real domain away from production for a while.
 - A copy for each user to keep is decision 91.
 - The FAQ's security list and "Recuperar cambios" say the copy also lives off the server.
 
