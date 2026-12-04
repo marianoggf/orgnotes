@@ -278,7 +278,7 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
 
     get faq_url
 
-    assert_select ".faq-welcome h2 + figure.intro-video + .faq-answer .faq-note", 1, "the video under the title, where else to ask under it"
+    assert_select ".faq-welcome .faq-sky + figure.intro-video + .faq-answer .faq-note", 1, "the video under the greeting, where else to ask under it"
     assert_select ".faq-welcome figure.intro-video[data-controller='intro-video'][data-state='idle']" do
       assert_select "[data-intro-video-audio-value=?]", @controller.helpers.audio_path("intro_video.mp3")
       assert_select "[data-intro-video-length-value=?]", video.length.to_s
