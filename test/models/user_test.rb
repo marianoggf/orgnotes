@@ -48,13 +48,15 @@ class UserTest < ActiveSupport::TestCase
     assert_equal "Ana", users(:ana).first_name
   end
 
-  test "leaving leaves their versions without an author" do
+  test "leaving leaves their versions and what the others heard of them without an author" do
     topics(:papers).keep_version(user: users(:ana))
     version = topics(:papers).versions.last
+    activity = topics(:papers).activities.last
 
     users(:ana).destroy
 
     assert_nil version.reload.user
+    assert_nil activity.reload.user
   end
 
   test "the PIN is four numbers, typed twice the same, and only its hash is kept" do

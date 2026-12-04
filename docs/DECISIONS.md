@@ -2966,6 +2966,48 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
   agent and config beside Smile's, so it never touches the work one (> "que no me interrumpa o influya de ninguna
   manera en mi trabajo diario con Smile"); its fixed address lets the connector in claude.ai stay added.
 
+## 116. A bell between the ? and the avatar lists what the others did to the cards, by day
+
+> "Que el sistema muestre notificaciones de quién editó cada cosa. Es decir, un menú tipo campanita, donde el usuario
+> puede ver una lista de todos los cambios" ([MAR-88](https://linear.app/marianoggf/issue/MAR-88))
+
+- **Where the bell goes** (`~/general/notifications-bell-alternatives`, 10 options plus "Now", on the home page): 1 in
+  the capsule between the ? and the avatar, 2 its own disc with a count, 3 a count on the avatar and the list in its
+  menu, 4 a sentence under the greeting, 5 floating bottom right, 6 a "4 novedades" pill, 7 beside the app's name, 8
+  a strip over the companies, 9 the faces of who changed things, 10 a count on each company's row.
+
+  **Picked 1, "En la cápsula"**, picked from 10 proposals: the app's bell in the accent blue, inside the white
+  capsule between the ? and the avatar, on every page; an orange dot on it when there's something new. On the
+  frequent questions' own page, which has no ?, the capsule holds the bell and the avatar.
+- **The list, open** (`~/general/notifications-list-alternatives`, 10 options plus "Now"): 1 the avatar menu's twin,
+  2 by company, 3 by day like the history, 4 a drawer on the right, 5 the app's modal, 6 the assistant's summary
+  first, 7 by person, 8 with before and after, 9 a page of its own, 10 a compact log.
+
+  **Picked 3, "Por día, como el historial"**, picked from 10 proposals: under the capsule like the avatar's menu,
+  each day under its heading (Hoy, Ayer, "Martes 1"), and on a line down its side each thing done with its time,
+  "Mauricio editó **Alquiler a Supercanal**", and under it the company and how many saves it took. The new ones
+  have an orange dot on the line. The rounds caught the footer painted over the open list: the page (`.wrap`) and
+  the footer are each a layer of their own (their `view-transition-name`), so the page now goes over.
+- Of the ticket's open questions, the answers picked (each > the recommended one, but the last):
+  - **Only cards**: published, edited and deleted. Not the companies, the files or the videos.
+  - **All the cards one sees**, not only the ones they made or edited, and **not their own changes**.
+  - **Read when it opens**: the list loads the first time the bell opens, shows what's new with its dot, and from then
+    on it's read. No "Marcar todo como leído".
+  - **The last 30 days.** What's older is still in each card's history.
+  - **On the page's load**, not live; live updates stay with [MAR-68](https://linear.app/marianoggf/issue/MAR-68).
+  - **A line opens the card's history** (> "Al historial"), or the card when it has only one version.
+- **What the others hear of is a `Topic::Activity`**, a row kept when it happens, not worked out from the versions:
+  publishing and deleting make no version, and a card keeps only its last 20. Only published cards make them, since
+  nobody else sees an unpublished one, so a card is first heard of when it's published ("publicó"), never as
+  "creó". A deleted card shows as "Mauricio eliminó una tarjeta", with no title and no link (decision 86), and what
+  was done to it before goes from the list with it. The assistant's and the connector's edits are in the name of
+  whoever asked, as their versions are (decision 80); undo, redo and "Volver a esta versión" make none, as they make
+  no version.
+- **A run of saves is one line**: a save by the same person on the same card within an hour of their last one adds to
+  it ("4 guardados") and brings it up the list, new again to whoever had read it.
+- When the bell was last opened is kept on the user (`news_read_at`). Everything is new to someone who never opened
+  it.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

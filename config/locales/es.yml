@@ -25,6 +25,7 @@ es:
 
   date:
     abbr_month_names: [~, ene, feb, mar, abr, may, jun, jul, ago, sep, oct, nov, dic]
+    day_names: [domingo, lunes, martes, miércoles, jueves, viernes, sábado]
     formats:
       short: "%-d %b %Y"
 
@@ -72,6 +73,7 @@ es:
     faq: Preguntas frecuentes
     sign_out: Cerrar sesión
     export: Descargar todo
+    news: Novedades
     export_modal:
       title: Descargar todo
       yours: La información es de todos, y te la podés llevar cuando quieras.
@@ -80,6 +82,17 @@ es:
       files_note: Baja un zip con todo, ordenado en una carpeta por empresa. Puede pesar mucho y tardar unos minutos, mejor con wifi.
       cancel: Cancelar
       download: Descargar
+
+  # The bell beside the avatar (decision 116).
+  news:
+    show:
+      empty: Nadie cambió nada en los últimos 30 días.
+      published: "%{who} publicó"
+      edited: "%{who} editó"
+      deleted: "%{who} eliminó una tarjeta"
+      saves:
+        one: un guardado
+        other: "%{count} guardados"
 
   exports:
     cards_file: Tarjetas.csv
@@ -1013,7 +1026,7 @@ es:
             <li>Mientras la escribís, arriba a la derecha dice <b>Guardada 16:24 · Borrador</b>.</li>
             <li>Cuando esté lista, tocá <span class="faq-btn">Publicar</span> ahí mismo, o en la tarjeta. El
             <span class="faq-btn faq-btn-round">%{faq}</span> de al lado te lo recuerda.</li>
-            <li>Listo: desde ese momento la ven todos.</li>
+            <li>Listo: desde ese momento la ven todos, y a los demás les aparece en la campanita de arriba.</li>
             </ol>
           more_html: >-
             <p>Lo que Claude anota desde el conector también arranca como Borrador, y se publica igual. Una tarjeta

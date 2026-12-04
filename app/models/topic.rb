@@ -30,6 +30,8 @@ class Topic < ApplicationRecord
   has_many :versions, -> { order(:id) }, dependent: :destroy
   # The videos asked for of it (decision 92), on it or not.
   has_many :animations, dependent: :destroy
+  # What was done to it, for the bell (decision 116).
+  has_many :activities, dependent: :destroy
 
   scope :saved, -> { where(draft: false) }
   scope :not_deleted, -> { where(deleted_at: nil) }
@@ -193,6 +195,7 @@ class Topic < ApplicationRecord
       card.draft_copy&.destroy!
       card.proposal_copy&.destroy!
       card.update_columns(deleted_at: Time.current)
+      Topic::Activity.record(card, "deleted")
     end
   end
 
@@ -200,6 +203,7 @@ class Topic < ApplicationRecord
   def make_public
     self.published = true
     save!(touch: false)
+    Topic::Activity.record(self, "published")
   end
 
   # Changes a card in place from outside its form (the connector's edit_card): what the block does is one version, to
@@ -232,10 +236,11 @@ class Topic < ApplicationRecord
 
   # A version of the card as it is now, made by `user`: whoever saves it, or nobody for the card as it was before its
   # first version, who made it isn't known. Only the last Version::KEPT stay. Each file once: a card's video shares the
-  # card's pictures it shows.
+  # card's pictures it shows. A version someone made is an edit the others hear of, once the card is published.
   def keep_version(user: Current.user)
     versions.create!(title: title, kind: kind, blocks: blocks.map(&:to_version), files: blocks.flat_map { |block| block.files.blobs }.uniq, user: user)
     versions.reorder(id: :desc).offset(Version::KEPT).destroy_all
+    Topic::Activity.record(self, "edited", user: user)
   end
 
   # Who made the card as it is now: its last version's author, which undo and "Volver a esta versión" move with it.

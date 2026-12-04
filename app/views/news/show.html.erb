@@ -1,0 +1,29 @@
+<%# The bell's list (decision 116, "Por día, como el historial", picked from 10 proposals): each day under its heading,
+    and on a line down its side each thing the others did, with its time, who, and the card, under it the company and
+    how many saves it took. What came since the bell was last opened has an orange dot. A line opens the card's
+    history, or the card when it has none yet; a deleted card says no title and opens nothing. %>
+<%= turbo_frame_tag "news" do %>
+  <% if @news.empty? %>
+    <p class="news-empty"><%= t(".empty") %></p>
+  <% else %>
+    <% @news.group_by { |activity| activity.updated_at.to_date }.each do |day, activities| %>
+      <p class="news-day"><%= news_day(day) %></p>
+      <ol class="news-line">
+        <% activities.each do |activity| %>
+          <% topic = activity.topic %>
+          <%= tag.li class: { "is-new": activity.new_to?(Current.user) } do %>
+            <%= content_tag activity.action == "deleted" ? :div : :a, class: "news-item",
+              href: (topic_path(topic, anchor: ("versions-modal" if topic.versions.many?)) unless activity.action == "deleted") do %>
+              <time datetime="<%= activity.updated_at.iso8601 %>"><%= l(activity.updated_at, format: "%H:%M") %></time>
+              <span>
+                <span><%= t(".#{activity.action}", who: activity.user.first_name) %>
+                  <% unless activity.action == "deleted" %><strong><%= topic.title.presence || t("untitled") %></strong><% end %></span>
+                <small><%= topic.organization.name %><% if activity.saves > 1 %> · <%= t(".saves", count: activity.saves) %><% end %></small>
+              </span>
+            <% end %>
+          <% end %>
+        <% end %>
+      </ol>
+    <% end %>
+  <% end %>
+<% end %>
