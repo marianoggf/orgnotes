@@ -94,9 +94,7 @@ es:
         title: Tarjeta eliminada
         body: "“%{title}”, de %{organization}, ya no está en la app porque la eliminó %{who}. Pero no se perdió: si la necesitás, pedile a Mariano que la recupere."
         ok: Entendido
-      saves:
-        one: un guardado
-        other: "%{count} guardados"
+      new: Nuevo
 
   exports:
     cards_file: Tarjetas.csv

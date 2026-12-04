@@ -6,12 +6,14 @@ class Topic::ActivityTest < ActiveSupport::TestCase
     Current.set(user: user) { draft.update!(title: title) && draft.save_card }
   end
 
-  test "an edit to a published card is an activity of whoever saved it, and a run of saves is one" do
+  test "an edit to a published card is an activity of whoever saved it, and a run of saves is one, brought up to the last" do
     save topics(:papers), "Uno", user: users(:ana)
+    travel 10.minutes
     save topics(:papers), "Dos", user: users(:ana)
 
     activity = topics(:papers).activities.sole
-    assert_equal [ "edited", users(:ana), 2 ], [ activity.action, activity.user, activity.saves ]
+    assert_equal [ "edited", users(:ana) ], [ activity.action, activity.user ]
+    assert_in_delta Time.current, activity.updated_at, 1.second
 
     save topics(:papers), "Tres", user: users(:mariano)
     assert_equal [ users(:ana), users(:mariano) ], topics(:papers).activities.order(:id).map(&:user), "someone else starts their own"
@@ -22,7 +24,7 @@ class Topic::ActivityTest < ActiveSupport::TestCase
     travel Topic::Activity::RUN + 1.minute
     save topics(:papers), "Dos", user: users(:ana)
 
-    assert_equal [ 1, 1 ], topics(:papers).activities.order(:id).map(&:saves)
+    assert_equal 2, topics(:papers).activities.count
   end
 
   test "an unpublished card makes none until it's published, which is one" do

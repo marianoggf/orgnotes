@@ -22,7 +22,7 @@ class NewsControllerTest < ActionDispatch::IntegrationTest
     topics(:people).keep_version
     topics(:people).keep_version
     users(:mariano).update!(news_read_at: 1.day.ago)
-    topics(:people).activities.create!(user: users(:ana), action: "edited", saves: 3, updated_at: 1.hour.ago)
+    topics(:people).activities.create!(user: users(:ana), action: "edited", updated_at: 1.hour.ago)
     topics(:shed).activities.create!(user: users(:ana), action: "published", updated_at: 2.days.ago)
     topics(:papers).activities.create!(user: users(:ana), action: "deleted", updated_at: 2.days.ago)
     topics(:papers).update_columns(deleted_at: 2.days.ago)
@@ -34,12 +34,16 @@ class NewsControllerTest < ActionDispatch::IntegrationTest
       assert_equal [ "Hoy", "Miércoles 2" ], css_select(".news-day").map(&:text)
       assert_select ".news-line li", 3
       assert_select ".news-line li.is-new", 1
-      assert_select "li.is-new a.news-item[href='#{topic_path(topics(:people), anchor: "versions-modal")}']" do
+      assert_select ".news-new", 1
+      assert_select "li.is-edited.is-new a.news-item[href='#{topic_path(topics(:people), anchor: "versions-modal")}']" do
+        assert_select ".news-icon svg"
         assert_select "time", "16:00"
-        assert_select "span", /Ana editó\s+Con quién hablar/
-        assert_select "small", "Aldea S.A. · 3 guardados"
+        assert_select ".news-new", "Nuevo"
+        assert_select ".news-what", /Ana editó\s+Con quién hablar/
+        assert_select "small", "Aldea S.A."
       end
-      assert_select "a.news-item[href='#{topic_path(topics(:shed))}']", /Ana publicó\s+El galpón/
+      assert_select "li.is-published a.news-item[href='#{topic_path(topics(:shed))}']", /Ana publicó\s+El galpón/
+      assert_select "li.is-deleted .news-icon svg"
       modal = "deleted-card-#{topics(:papers).activities.sole.id}"
       assert_select "button.news-item[data-action='modal#open'][data-modal-id-param='#{modal}']", /Ana eliminó\s+Papeles/
       assert_select "dialog##{modal}" do

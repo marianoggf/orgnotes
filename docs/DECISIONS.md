@@ -2985,8 +2985,7 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
 
   **Picked 3, "Por día, como el historial"**, picked from 10 proposals: under the capsule like the avatar's menu,
   each day under its heading (Hoy, Ayer, "Martes 1"), and on a line down its side each thing done with its time,
-  "Mauricio editó **Alquiler a Supercanal**", and under it the company and how many saves it took. The new ones
-  have an orange dot on the line. The rounds caught the footer painted over the open list: the page (`.wrap`) and
+  "Mauricio editó **Alquiler a Supercanal**", and under it the company. The rounds caught the footer painted over the open list: the page (`.wrap`) and
   the footer are each a layer of their own (their `view-transition-name`), so the page now goes over.
 - Of the ticket's open questions, the answers picked (each > the recommended one, but the last):
   - **Only cards**: published, edited and deleted. Not the companies, the files or the videos.
@@ -3005,8 +3004,19 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
   lost and to ask Mariano to bring it back. What was done to it before goes from the list with it. The assistant's and the connector's edits are in the name of
   whoever asked, as their versions are (decision 80); undo, redo and "Volver a esta versión" make none, as they make
   no version.
-- **A run of saves is one line**: a save by the same person on the same card within an hour of their last one adds to
-  it ("4 guardados") and brings it up the list, new again to whoever had read it.
+- **What each line did, at a glance** (> "más fácil de captar los casos como Publicó en verde, editó en azul, eliminó
+  en rojo. Que lo de 'X guardados' ni lo diga"). Three rounds on the real list:
+  - `~/general/news-timeline-alternatives`, 10 ways to colour the action (a tinted verb, a pill, a bar, the node in
+    its colour…). **Picked 4, "Icon on the line"**, picked from 10 proposals: the node becomes the action's icon in
+    a circle of its colour, a check in green for publicó, a pencil in blue for editó, a bin in red for eliminó.
+  - `~/general/news-timeline-icon-alternatives` and `-seen-alternatives`, 10 variations each on how a new one stands
+    out (> "es claro el tema del visto. No me gusta que sea rojo"). **Picked 8, "Nuevo label"**, picked from 10
+    proposals, with the icon of the first round: a new one's icon is solid in its colour and has a small blue
+    "Nuevo" under its time; once read the icon is tinted and the label goes. The orange dot stays on the bell only.
+  - `~/general/news-timeline-width-alternatives`, a slider for the list's width: **440px**, up from 380, still the
+    screen's width less 32px on a phone.
+- **A run of saves is one line**: a save by the same person on the same card within an hour of their last one
+  brings it up the list, new again to whoever had read it. How many saves it took isn't said, so it isn't kept.
 - When the bell was last opened is kept on the user (`news_read_at`). Everything is new to someone who never opened
   it.
 

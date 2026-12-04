@@ -217,7 +217,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_200000) do
     t.bigint "topic_id", null: false
     t.bigint "user_id"
     t.string "action", null: false
-    t.integer "saves", default: 1, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["topic_id"], name: "index_topic_activities_on_topic_id"

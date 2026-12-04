@@ -1,7 +1,7 @@
 # What someone did to a card everyone sees, for the bell of everyone else (decision 116): published it, edited it or
 # deleted it. A card that isn't published yet makes none, since only its creator sees it: publishing it is what the
-# others hear of first. A run of saves by one person, each within RUN of the one before, is one activity that counts
-# its saves, so five minutes of editing is one line and not one per save.
+# others hear of first. A run of saves by one person, each within RUN of the one before, is one activity, brought up
+# to the last of them, so five minutes of editing is one line and not one per save.
 class Topic::Activity < ApplicationRecord
   ACTIONS = %w[ published edited deleted ].freeze
   # How far back the bell looks.
@@ -15,13 +15,13 @@ class Topic::Activity < ApplicationRecord
 
   validates :action, inclusion: { in: ACTIONS }
 
-  # `user` did `action` to the published `topic`. A save right after their last one on it adds to that one.
+  # `user` did `action` to the published `topic`. A save right after their last one on it brings that one up.
   def self.record(topic, action, user: Current.user)
     return unless user && topic.published?
 
     last = topic.activities.order(:updated_at).last
     if action == "edited" && last&.action == "edited" && last.user_id == user.id && last.updated_at > RUN.ago
-      last.update!(saves: last.saves + 1)
+      last.touch
     else
       topic.activities.create!(action: action, user: user)
     end

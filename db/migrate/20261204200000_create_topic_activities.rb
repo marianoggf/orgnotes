@@ -1,12 +1,11 @@
 class CreateTopicActivities < ActiveRecord::Migration[8.1]
   def change
     # What someone did to a published card, for the bell of everyone else (decision 116): published, edited or
-    # deleted it. A run of saves by one person is one activity, with how many saves it took.
+    # deleted it. A run of saves by one person is one activity.
     create_table :topic_activities do |t|
       t.references :topic, null: false, foreign_key: true
       t.references :user, foreign_key: true
       t.string :action, null: false
-      t.integer :saves, null: false, default: 1
       t.timestamps
     end
     add_index :topic_activities, :updated_at
