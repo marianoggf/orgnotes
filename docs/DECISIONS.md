@@ -2153,7 +2153,8 @@ ticket's open questions, the answers picked:
 - **Claude is told what the user did** in the view (`ui/update-model-context`), so the chat goes on from the card as
   it is.
 - **Claude's answer is one line**, since the card is right above it: "Tarjeta [Colmenas y miel](link) sin publicar
-  creada en …", and one follow-up question ("¿Querés que cambie algo? También podés cambiarla ahí arriba."). More only
+  creada en …", and one follow-up question ("¿Querés que cambie algo? También podés cambiarla vos desde el link.",
+  decision 115). More only
   for what isn't on the card or isn't obvious. > "Qué el output sea corto, al menos que hay algo que decir que no
   esté en la tarjeta o que sea obvio." Said in the connector's instructions, Claude Desktop kept answering at length,
   so `create_card`'s and `edit_card`'s answers say it too, with the line already written.
@@ -2162,8 +2163,8 @@ ticket's open questions, the answers picked:
   editarlas u ofrezca crear una nueva. Que use la interfaz del index de las tarjetas."): Claude no longer adds to the
   card that seems to fit. It calls `show_cards` with the related cards, each with why, and the chat shows them as the
   company's list in the app (`mcp/_cards`, from `topics/_entry`), the reason where a search shows the matching line,
-  with the way back to the company and "+ Agregar tarjeta" on top. Claude asks one question ("¿Lo sumo a una de estas
-  o hago una tarjeta nueva?") and writes nothing until the user answers. A row opens that card's form right there
+  with the way back to the company and "+ Agregar tarjeta" on top. Claude asks one question, naming the cards with
+  their links (decision 115), and writes nothing until the user answers. A row opens that card's form right there
   (`open_card`, visible to the view alone, since Claude reads cards with `read_card` and shows nothing), with "←
   Volver" back to the list. "+ Agregar tarjeta" can't create the card itself, since what goes in it is in the chat, so
   it sends the user's message asking Claude for one (`ui/message`). Claude shows the list even before the user has said
@@ -2246,7 +2247,10 @@ ticket's open questions, the answers picked:
   tab said "Empresas", and a company's page says "Aldebaran S.A. · Affari Ferrari".
 - **The favicon is the app's icon from the intro video:** the sky tile with the mountains, the snowy peak, the sun
   and the condor, in `public/icon.svg`, and drawn by Chrome into the 512px `public/icon.png` (ImageMagick leaves out
-  the sky's gradient). It replaces the red circle Rails ships.
+  the sky's gradient). It replaces the red circle Rails ships. The layout takes both from `app/assets/images`, at
+  digested addresses: production serves `public/` with a year's cache, so a browser that had seen Rails' red circle
+  at `/icon.png` kept showing it in the tab. The copies in `public/` stay for the error pages, which can't know the
+  digests, and for `/favicon.ico`.
 - **The intro video writes it under the app's icon,** small and grey like the names under the other pictures
   (> "de forma sutil y únicamente escrita, que diga el nombre de la app, así no cambiamos el audio"). The voice
   doesn't say it, so nothing was recorded again.
@@ -2398,6 +2402,10 @@ exists in development, so the PIN (77) only got in the way there.
 - **Restoring** starts with `bin/rails "backup:download[folder]"`, which brings back the latest night (or the one
   named) decrypted: `database.dump` and `storage/`. `docs/qa/restore.md` has the steps; on 2026-12-03 a copy went up
   to R2 and came back identical, and the app opened on it with its pictures.
+- **Restoring on a new server isn't rehearsed,** on purpose (MAR-86): the hard part (downloading, decrypting, the
+  dump and the files opening in the app) is what the laptop run proves. On a new VM it's plain Kamal: `kamal setup`,
+  `pg_restore` into the `db` accessory, the files into the `orgnotes_storage` volume, a deploy, and the domain pointed
+  at it. Rehearsing that meant a second VM and the real domain away from production for a while.
 - A copy for each user to keep is decision 91.
 - The FAQ's security list and "Recuperar cambios" say the copy also lives off the server.
 
@@ -2974,7 +2982,88 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
   keeps them for good.
 - **The assistant isn't touched**: it gets a file's bytes from storage, never through a link.
 
-## 115. The assistant proposes how to tidy up a company's cards: a list of changes, applied together, undone together
+## 115. Claude's answers after a card or the related cards work whether or not the chat shows them
+
+> "Claude dice "ahí arriba" aunque el chat no muestre ni la tarjeta ni la lista […] Debería ofrecer el link a la
+> tarjeta o nombrar las tarjetas en el texto." (MAR-87)
+
+- **The server can't tell whether the chat shows the view**: it's stateless (decision 54), so what the client says in
+  `initialize` is gone when a tool answers. Tried: claude.ai's chat says it shows views
+  (`capabilities.extensions["io.modelcontextprotocol/ui"]`), Claude Code says nothing of the kind, and a
+  `tools/call` carries neither, only a `com.anthropic/session` in `_meta`. claude.ai also opens other connections
+  with the same token that don't say it ("Anthropic/Toolbox"), so keeping the last `initialize` per token would guess
+  wrong. Through `mcp-remote` in claude.ai, and in Claude Code, there's only text. So the words Claude is given to say
+  hold in both cases, and never point "ahí arriba".
+- **After a card is written**, the line still has the card's title as its link, and the question ends "¿Querés que
+  cambie algo? También podés cambiarla vos desde el link.".
+- **With the related cards**, the question names each one as a link (> picked from options: "Linked titles in the
+  question"): "¿Lo sumo a [Seguro del galpón](…) o a [El galpón](…), o hago una tarjeta nueva? También podés abrir una
+  desde su link y cambiarla vos." Where the list shows, the titles show twice; a line per card with why it's related
+  was set aside, since it repeats the whole list there.
+- **The intro video for Claude says the same**, on screen; its voice never said "ahí arriba", so it isn't recorded again.
+- **claude.ai is tried against the app on the Mac through a tunnel** (`docs/qa/mcp.md`, step 9), so it doesn't wait
+  on Claude Desktop's local connector, which stops after a failure and only comes back with a restart by hand. The
+  tunnel is public and the development sign-in is a button, so the app it reaches runs on a database of its own with
+  made-up data only (> "Parece que el riesgo es demasiado bajo"), and the tunnel goes down when the tries end. A code
+  to sign in through the tunnel was set aside as overkill. The tunnel is a free personal ngrok account, with its own
+  agent and config beside Smile's, so it never touches the work one (> "que no me interrumpa o influya de ninguna
+  manera en mi trabajo diario con Smile"); its fixed address lets the connector in claude.ai stay added.
+
+## 116. A bell between the ? and the avatar lists what the others did to the cards, by day
+
+> "Que el sistema muestre notificaciones de quién editó cada cosa. Es decir, un menú tipo campanita, donde el usuario
+> puede ver una lista de todos los cambios" ([MAR-88](https://linear.app/marianoggf/issue/MAR-88))
+
+- **Where the bell goes** (`~/general/notifications-bell-alternatives`, 10 options plus "Now", on the home page): 1 in
+  the capsule between the ? and the avatar, 2 its own disc with a count, 3 a count on the avatar and the list in its
+  menu, 4 a sentence under the greeting, 5 floating bottom right, 6 a "4 novedades" pill, 7 beside the app's name, 8
+  a strip over the companies, 9 the faces of who changed things, 10 a count on each company's row.
+
+  **Picked 1, "En la cápsula"**, picked from 10 proposals: the app's bell in the accent blue, inside the white
+  capsule between the ? and the avatar, on every page; an orange dot on it when there's something new. On the
+  frequent questions' own page, which has no ?, the capsule holds the bell and the avatar.
+- **The list, open** (`~/general/notifications-list-alternatives`, 10 options plus "Now"): 1 the avatar menu's twin,
+  2 by company, 3 by day like the history, 4 a drawer on the right, 5 the app's modal, 6 the assistant's summary
+  first, 7 by person, 8 with before and after, 9 a page of its own, 10 a compact log.
+
+  **Picked 3, "Por día, como el historial"**, picked from 10 proposals: under the capsule like the avatar's menu,
+  each day under its heading (Hoy, Ayer, "Martes 1"), and on a line down its side each thing done with its time,
+  "Mauricio editó **Alquiler a Supercanal**", and under it the company. The rounds caught the footer painted over the open list: the page (`.wrap`) and
+  the footer are each a layer of their own (their `view-transition-name`), so the page now goes over.
+- Of the ticket's open questions, the answers picked (each > the recommended one, but the last):
+  - **Only cards**: published, edited and deleted. Not the companies, the files or the videos.
+  - **All the cards one sees**, not only the ones they made or edited, and **not their own changes**.
+  - **Read when it opens**: the list loads the first time the bell opens, shows what's new with its dot, and from then
+    on it's read. No "Marcar todo como leído".
+  - **The last 30 days.** What's older is still in each card's history.
+  - **On the page's load**, not live; live updates stay with [MAR-68](https://linear.app/marianoggf/issue/MAR-68).
+  - **A line opens the card's history** (> "Al historial"), or the card when it has only one version.
+- **What the others hear of is a `Topic::Activity`**, a row kept when it happens, not worked out from the versions:
+  publishing and deleting make no version, and a card keeps only its last 20. Only published cards make them, since
+  nobody else sees an unpublished one, so a card is first heard of when it's published ("publicó"), never as
+  "creó". A deleted card shows as "Mauricio eliminó **Alquiler a Supercanal**", an exception to decision 86 (> "se
+  puede hacer una excepción ahí, y mostrar el título? aunque no sea clickeable? Que levante un modal que diga que se
+  comunique con mariano para recuperarla"): its line opens the app's modal, "Tarjeta eliminada", which says it isn't
+  lost and to ask Mariano to bring it back. What was done to it before goes from the list with it. The assistant's and the connector's edits are in the name of
+  whoever asked, as their versions are (decision 80); undo, redo and "Volver a esta versión" make none, as they make
+  no version.
+- **What each line did, at a glance** (> "más fácil de captar los casos como Publicó en verde, editó en azul, eliminó
+  en rojo. Que lo de 'X guardados' ni lo diga"). Three rounds on the real list:
+  - `~/general/news-timeline-alternatives`, 10 ways to colour the action (a tinted verb, a pill, a bar, the node in
+    its colour…). **Picked 4, "Icon on the line"**, picked from 10 proposals: the node becomes the action's icon in
+    a circle of its colour, a check in green for publicó, a pencil in blue for editó, a bin in red for eliminó.
+  - `~/general/news-timeline-icon-alternatives` and `-seen-alternatives`, 10 variations each on how a new one stands
+    out (> "es claro el tema del visto. No me gusta que sea rojo"). **Picked 8, "Nuevo label"**, picked from 10
+    proposals, with the icon of the first round: a new one's icon is solid in its colour and has a small blue
+    "Nuevo" under its time; once read the icon is tinted and the label goes. The orange dot stays on the bell only.
+  - `~/general/news-timeline-width-alternatives`, a slider for the list's width: **440px**, up from 380, still the
+    screen's width less 32px on a phone.
+- **A run of saves is one line**: a save by the same person on the same card within an hour of their last one
+  brings it up the list, new again to whoever had read it. How many saves it took isn't said, so it isn't kept.
+- When the bell was last opened is kept on the user (`news_read_at`). Everything is new to someone who never opened
+  it.
+
+## 117. The assistant proposes how to tidy up a company's cards: a list of changes, applied together, undone together
 
 > "esta sería una re-loca. Que proponga mergear, separar, borrar, crear, etc. tarjetas de una empresa" (MAR-7). Built
 > from the design page made for the ticket (`~/Desktop/index.html`), with juntar and partir in the same branch

@@ -38,16 +38,27 @@ class MCP::Tools::ShowCards < MCP::Tool
     found = picks.map { |pick| [ card(pick["card_id"]), pick["reason"].to_s.strip ] }.uniq(&:first)
     html = ApplicationController.render(partial: "mcp/cards", locals: { found: found, organization_url: organization_url(found) })
 
-    { text: "#{found.size == 1 ? "This card is" : "These cards are"} shown in the chat, as the app lists them: " \
-        "#{found.map { |topic, _| "\"#{topic.title}\" (#{topic.id})" }.join(", ")}. The user can open one there and change it " \
-        "themselves, or press \"+ Agregar tarjeta\" to ask you for a new one. Your whole answer to the user, word for word:\n\n" \
-        "¿Lo sumo a #{found.size == 1 ? "esta tarjeta" : "una de estas"} o hago una tarjeta nueva? También podés abrir " \
-        "#{found.size == 1 ? "la tarjeta" : "una"} ahí arriba y cambiarla vos.\n\nIf they haven't said yet what they want to " \
-        "add, end it with: \"Y contame qué querés agregar.\"\n\nWrite nothing until they answer.",
+    { text: "Where the chat can show it, #{found.size == 1 ? "this card is" : "these cards are"} shown there, as the app lists " \
+        "them: #{found.map { |topic, _| "\"#{topic.title}\" (#{topic.id})" }.join(", ")}. The user can open one there and change " \
+        "it themselves, or press \"+ Agregar tarjeta\" to ask you for a new one. Your whole answer to the user, word for word:" \
+        "\n\n#{question(found)}\n\nIf they haven't said yet what they want to add, end it with: \"Y contame qué querés " \
+        "agregar.\"\n\nWrite nothing until they answer.",
       structuredContent: { list_html: html, url: organization_url(found) || "#{@base_url}/", cards: found.map { |topic, reason| { card_id: topic.id, title: topic.title, reason: reason } } } }
   end
 
   private
+    # The question names each card with its link, since the server can't tell whether the chat shows the list (MAR-87):
+    # "¿Lo sumo a [Seguro](…), a [Galpón](…) o a [Campo](…), o hago una tarjeta nueva?"
+    def question(found)
+      links = found.map { |topic, _| "[#{topic.title}](#{card_url(topic)})" }
+        .to_sentence(words_connector: ", a ", two_words_connector: " o a ", last_word_connector: " o a ")
+      if found.one?
+        "¿Lo sumo a #{links} o hago una tarjeta nueva? También podés abrirla desde su link y cambiarla vos."
+      else
+        "¿Lo sumo a #{links}, o hago una tarjeta nueva? También podés abrir una desde su link y cambiarla vos."
+      end
+    end
+
     # The company's page, when all the cards are from one company: the list's way back, as in the app.
     def organization_url(found)
       organizations = found.map { |topic, _| topic.organization }.uniq

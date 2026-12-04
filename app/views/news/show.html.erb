@@ -1,0 +1,49 @@
+<%# The bell's list (decision 116, "Por día, como el historial", picked from 10 proposals): each day under its heading,
+    and on a line down its side each thing the others did, with its time, who, and the card, under it the company.
+    On the line sits its icon in its action's colour, green published, blue edited, red deleted: solid, with "Nuevo"
+    under its time, when it came since the bell was last opened, and tinted once read. A line opens the card's
+    history, or the card when it has none yet. A deleted card's line says its title, though the card is gone for
+    everyone (decision 86), and opens the app's modal: it isn't lost, and Mariano brings it back. %>
+<%= turbo_frame_tag "news" do %>
+  <% if @news.empty? %>
+    <p class="news-empty"><%= t(".empty") %></p>
+  <% else %>
+    <% @news.group_by { |activity| activity.updated_at.to_date }.each do |day, activities| %>
+      <p class="news-day"><%= news_day(day) %></p>
+      <ol class="news-line">
+        <% activities.each do |activity| %>
+          <% topic = activity.topic %>
+          <% title = topic.title.presence || t("untitled") %>
+          <% fresh = activity.new_to?(Current.user) %>
+          <% line = capture do %>
+            <span class="news-icon"><%= { "published" => icon(:check), "edited" => edit_icon, "deleted" => icon(:trash) }.fetch(activity.action) %></span>
+            <span class="news-when">
+              <time datetime="<%= activity.updated_at.iso8601 %>"><%= l(activity.updated_at, format: "%H:%M") %></time>
+              <% if fresh %><span class="news-new"><%= t(".new") %></span><% end %>
+            </span>
+            <span class="news-what">
+              <span><%= t(".#{activity.action}", who: activity.user.first_name) %> <strong><%= title %></strong></span>
+              <small><%= topic.organization.name %></small>
+            </span>
+          <% end %>
+          <%= tag.li class: [ "is-#{activity.action}", { "is-new": fresh } ] do %>
+            <% if activity.action == "deleted" %>
+              <% modal = "deleted-card-#{activity.id}" %>
+              <button class="news-item" type="button" aria-haspopup="dialog" data-action="modal#open" data-modal-id-param="<%= modal %>"><%= line %></button>
+              <%= render layout: "shared/modal", locals: { id: modal, title: t("news.show.deleted_modal.title") } do %>
+                <div class="modal-body">
+                  <p><%= t("news.show.deleted_modal.body", who: activity.user.first_name, title: title, organization: topic.organization.name) %></p>
+                </div>
+                <div class="modal-foot">
+                  <button class="btn primary" type="button" data-action="modal#close"><%= t("news.show.deleted_modal.ok") %></button>
+                </div>
+              <% end %>
+            <% else %>
+              <%= link_to line, topic_path(topic, anchor: ("versions-modal" if topic.versions.many?)), class: "news-item" %>
+            <% end %>
+          <% end %>
+        <% end %>
+      </ol>
+    <% end %>
+  <% end %>
+<% end %>
