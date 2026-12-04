@@ -346,6 +346,11 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
         "the questions as the sidebar lists them"
       assert_equal css_select(".faq-side .faq-link").map(&:inner_html), css_select(scenes[8], ".intro-video-questions .faq-link").map(&:inner_html),
         "with the same marks, Claude's included"
+      outro = IntroVideo.new.scenes.index_by(&:key)["outro"]
+      assert_select scenes[8], ".intro-video-help > .intro-video-faq-ai .ai-launcher.intro-video-press[style='--at: #{outro.at("tocás")}s'][data-cursor$=' #{outro.at("tocás")}']", 1,
+        "the assistant's round button, there all along, is pressed when the voice says to"
+      assert_select scenes[8], ".intro-video-faq-ai .ai-panel .ai-intro h3", I18n.t("assistant.intro.faq.title"), "and opens empty, as the page's"
+      assert_select scenes[8], ".intro-video-faq-ai .ai-panel .faq-demo-placeholder", I18n.t("assistant.faq_placeholder")
       assert_select scenes[9], ".faq-demo-contanos .site-foot-link", "Contanos"
       closing = IntroVideo.new.scenes.last
       assert_select scenes[10], ".intro-video-ending svg > .intro-video-zoom[style*='--for: #{closing.at("$")}s'] > .intro-video-room", 1, "it ends on the owner, in his living room"

@@ -1857,6 +1857,12 @@ a made-up subject, with two voices, before building it.
   - The owner comes in slowly over the modal's thanks, so it is read; the last scene goes on from the idea's with no
     fade (`IntroVideo::JOINS`), the owner by the same bin; and both his pictures are as tall as the stage, the
     drawing scaled and cut at the sides, no taller than about square on a phone. The video is as long as before.
+- **The questions' scene shows the assistant**: once the voice has said what the page has, it says the assistant
+  is right there and knows the questions; its round button, in the corner the whole scene, is pressed, and its
+  panel opens empty, from the page's own partial (assistant/_intro). Then Mariano and the balls. The closing sign
+  stands in the middle of the picture's height. > "que después mencione el asistente que está en el mismo menú de
+  preguntas frecuentes… que el botón para abrir el widget esté siempre presente, pero no se menciona hasta el
+  momento que se explica"
 
 ## 72. Eleven kinds, each saying on hover what goes in it, and the card's page shows its kind
 

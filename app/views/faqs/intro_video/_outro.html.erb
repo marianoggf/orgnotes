@@ -1,5 +1,9 @@
 <%# Where the rest is: the questions of this page, listed as its sidebar lists them (faq_label), one after the other, with the
-    pointer on the first. %>
+    pointer on the first. In the corner, as on the page, the assistant's round button, there all along; it is pressed
+    when the voice says to ("tocás"), and its panel opens empty, as the page's does, saying it knows the questions
+    (assistant/_intro), and stays open. %>
+<% press = scene.at("tocás") %>
+<div class="intro-video-help intro-video-fill">
 <div class="card intro-video-questions">
   <span class="faq-link on intro-video-move intro-video-rise" style="--at: <%= scene.at("+0.12") %>s"><%= t("faqs.show.welcome.label") %></span>
   <hr class="faq-divider intro-video-move intro-video-rise" style="--at: <%= scene.at("+0.12") %>s">
@@ -7,4 +11,22 @@
     <%= tag.span faq_label(key), class: "faq-link intro-video-move intro-video-rise", style: "--at: #{scene.at("+#{(0.3 + index * 0.18).round(2)}")}s",
           data: { cursor: ("#{scene.at("preguntas")}~" if index.zero?) } %>
   <% end %>
+</div>
+<div class="ai intro-video-faq-ai">
+  <section class="ai-panel intro-video-move intro-video-rise" style="--at: <%= (press + 0.15).round(3) %>s">
+    <header class="ai-head"><%= icon(:spark) %><%= t("assistant.name") %></header>
+    <div class="ai-thread"><%= render "assistant/intro", organization: nil, open_topic: nil %></div>
+    <div class="ai-bar">
+      <div class="ai-field">
+        <span class="ai-field-badge"><%= icon(:spark) %></span>
+        <span class="faq-demo-input"><span class="faq-demo-placeholder"><%= t("assistant.faq_placeholder") %></span></span>
+        <span class="ai-field-mic"><%= icon(:mic) %></span>
+      </div>
+    </div>
+  </section>
+  <span class="ai-launcher intro-video-move intro-video-press" style="--at: <%= press %>s" data-cursor="<%= (press - 0.7).round(3) %>~ <%= press %>">
+    <span class="ai-chat intro-video-move intro-video-gone" style="--at: <%= press %>s"><%= icon(:spark) %></span>
+    <span class="ai-x intro-video-move intro-video-rise" style="--at: <%= press %>s"><%= icon(:remove) %></span>
+  </span>
+</div>
 </div>

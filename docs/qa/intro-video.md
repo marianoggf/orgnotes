@@ -86,8 +86,10 @@ for recording the voice again.
 7. Press play, and while it talks click "¿Qué es una tarjeta?" on the list.
    → The voice stops. Back on "Bienvenida", the video is paused at the second it was left at.
 8. Jump near the end and let it finish.
-   → After the list of questions, as the sidebar has it (Bienvenida, then the short names, with the arrow on
-   "Tarjetas"), comes the first company's page: its logo and name over four cards, and under
+   → The list of questions shows as the sidebar has it (Bienvenida, then the short names, with the arrow on
+   "Tarjetas"), the assistant's round button in the corner all along. At "tocás el botón" the arrow presses it, it
+   turns into an ×, and its panel opens over the list, empty: "¿En qué te ayudo?" and "Preguntame cómo se usa".
+   It stays open while the voice goes on to "le preguntás al Mariano". Then comes the first company's page: its logo and name over four cards, and under
    them "¿Una idea o algo que anda mal? Contanos". Contanos is pressed at "tocalo" and its modal opens over the
    cards, which go dim; "Un botón de editar en cada tarjeta" is typed and sent, "Enviar" saying "Enviando…" while
    it goes, and it says "¡Gracias! Le llegó a Mariano."

@@ -2667,7 +2667,7 @@ html:has(.modal[open]) { overflow: hidden; }
 }
 .intro-video-welcome b { font-size: 30px; line-height: 1.15; letter-spacing: -.02em; color: var(--text); }
 .intro-video-welcome span { max-width: 32ch; font-size: 16px; color: var(--muted); }
-.intro-video-thanks { gap: 8px; padding-top: 28px; }
+.intro-video-thanks { gap: 8px; place-content: center; padding: 0 10%; }
 .intro-video-thanks svg { width: 120px; height: 120px; margin: 6px 0; fill: #9a9a96; }
 .intro-video-thanks p { max-width: 40ch; margin: 4px 0 0; font-size: 15px; line-height: 1.45; color: var(--muted); text-wrap: pretty; }
 /* The last scene's sign, as the welcome's: the picture before it leaves at --leaves and the sign shows at --at. */
@@ -2723,6 +2723,15 @@ html:has(.modal[open]) { overflow: hidden; }
 /* Room for the question and the whole answer, which are longer than the ones of the question about the widget. */
 .intro-video-under .ai-thread { height: 270px; }
 .intro-video-questions { display: flex; flex-direction: column; gap: 1px; max-width: 310px; padding: 12px; border-radius: 20px; }
+/* The scene of the questions: the assistant in the corner, as on the page, its panel floating over the list. */
+.intro-video-help { position: relative; min-height: 430px; }
+.intro-video-faq-ai.ai { position: absolute; right: 0; bottom: 0; z-index: 1; }
+.intro-video-faq-ai .ai-panel { display: flex; width: 330px; max-width: calc(100cqw - 8px); height: auto; bottom: 68px; }
+.intro-video-faq-ai .ai-thread { height: 230px; }
+.intro-video-faq-ai .ai-launcher .ai-x { display: grid; }
+.intro-video-faq-ai .ai-launcher > * { grid-area: 1 / 1; display: grid; }
+.intro-video-faq-ai .faq-demo-placeholder { opacity: 1; }
+.intro-video-gone { animation-name: intro-video-gone; animation-duration: .01s; }
 /* A page that scrolls in a window (faqs/intro_video/_search): the window takes all the height the stage has left
    under the title, however tall another scene makes the stage, so no band of it stays empty under the page. The
    page inside it goes down to its end, stays there while it grows, and at --back comes up again in a blink.
