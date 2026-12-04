@@ -9,6 +9,7 @@ class User < ApplicationRecord
   before_destroy { created_topics.where(published: false).destroy_all }
   has_many :created_topics, class_name: "Topic", foreign_key: :creator_id, inverse_of: :creator, dependent: :nullify
   has_many :topic_versions, class_name: "Topic::Version", dependent: :nullify
+  has_many :topic_activities, class_name: "Topic::Activity", dependent: :nullify
   has_many :topic_animations, class_name: "Topic::Animation", dependent: :destroy
   has_one_attached :avatar do |avatar|
     avatar.variant :display, resize_to_limit: [ 400, 400 ], format: :webp

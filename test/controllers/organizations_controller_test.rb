@@ -327,7 +327,7 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
 
   test "beside the avatar, a ? opens the frequent questions on their welcome, and a company's on finding things" do
     get root_url
-    assert_select ".me > a.me-faq[href='#{faq_path(anchor: "bienvenida")}'][aria-label='Preguntas frecuentes'] + .me-btn"
+    assert_select ".me > a.me-faq[href='#{faq_path(anchor: "bienvenida")}'][aria-label='Preguntas frecuentes'] + .me-news + .me-btn"
     assert_select ".me-faq .me-faq-tip", "Preguntas frecuentes"
 
     get organization_url(organizations(:aldea))

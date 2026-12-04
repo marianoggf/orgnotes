@@ -37,6 +37,9 @@ Rails.application.routes.draw do
   # The notice of the cards' videos, at the foot of every page (decision 94): how they're going, and one closed.
   resources :animation_notices, only: %i[ index destroy ]
   resource :settings, only: %i[ show update ]
+  # The bell beside the avatar (decision 116): the list of what the others did, shown when it opens, and read once it
+  # was shown.
+  resource :news, only: %i[ show update ]
   # How the app is used, from the avatar menu.
   resource :faq, only: :show
   # Every company's cards as a CSV, from the avatar menu (decision 62).

@@ -83,6 +83,12 @@ module ApplicationHelper
     "#{day} #{l(time, format: "%H:%M")}"
   end
 
+  # A day of the bell's list (decision 116): "Hoy", "Ayer", or its weekday and number, "Martes 1".
+  def news_day(date)
+    days = (Date.current - date).to_i
+    days.zero? ? t("saved_when.today") : days == 1 ? t("saved_when.yesterday") : l(date, format: "%A %-d").upcase_first
+  end
+
   # What a version changed (Topic::Version#changes_since), in one line: "Cambió el nombre · Cambió: Texto, Fechas".
   def version_changes(changes)
     return t("topics.versions.changes.none") if changes.empty?

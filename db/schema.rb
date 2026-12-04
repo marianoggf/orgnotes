@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_210000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -196,6 +196,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_210000) do
     t.index ["user_id"], name: "index_sessions_on_user_id"
   end
 
+  create_table "topic_activities", force: :cascade do |t|
+    t.bigint "topic_id", null: false
+    t.bigint "user_id"
+    t.string "action", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["topic_id"], name: "index_topic_activities_on_topic_id"
+    t.index ["updated_at"], name: "index_topic_activities_on_updated_at"
+    t.index ["user_id"], name: "index_topic_activities_on_user_id"
+  end
+
   create_table "topic_animations", force: :cascade do |t|
     t.bigint "topic_id", null: false
     t.bigint "user_id", null: false
@@ -255,6 +266,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_210000) do
     t.datetime "welcome_closed_at"
     t.string "theme", default: "classic", null: false
     t.string "pin_digest"
+    t.datetime "news_read_at"
     t.index ["email"], name: "index_users_on_email", unique: true
   end
 
@@ -275,6 +287,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_210000) do
   add_foreign_key "oauth_tokens", "oauth_clients", column: "client_id"
   add_foreign_key "oauth_tokens", "users"
   add_foreign_key "sessions", "users"
+  add_foreign_key "topic_activities", "topics"
+  add_foreign_key "topic_activities", "users"
   add_foreign_key "topic_animations", "topic_animations", column: "based_on_id"
   add_foreign_key "topic_animations", "topics"
   add_foreign_key "topic_animations", "users"

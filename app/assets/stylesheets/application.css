@@ -546,12 +546,13 @@ body:has(.landscape[data-sky="night"]) .greeting:not(.faq-sky *) { color: #eef1f
 }
 .me-btn:hover > .me-av, .me-btn[aria-expanded="true"] > .me-av { box-shadow: 0 0 0 4px var(--hover); }
 /* The ? to the frequent questions, in one white capsule with the avatar ("Shared capsule", picked from 10 proposals),
-   35px tall like the pills beside it, on every page ("Capsule to pills", picked from 4 proposals). */
-.me:has(.me-faq) {
+   35px tall like the pills beside it, on every page ("Capsule to pills", picked from 4 proposals). The bell sits
+   between them (decision 116), so on the frequent questions' own page the capsule holds the bell and the avatar. */
+.me:has(.me-faq, .me-news) {
   display: flex; align-items: center; gap: 2px; padding: 2px; background: var(--surface); border-radius: 999px;
   box-shadow: 0 1px 3px rgba(30,30,20,.08);
 }
-.me:has(.me-faq) .me-btn > .me-av { width: 31px; height: 31px; font-size: 12px; }
+.me:has(.me-faq, .me-news) .me-btn > .me-av { width: 31px; height: 31px; font-size: 12px; }
 .me-faq { display: inline-grid; place-items: center; width: 31px; height: 31px; border-radius: 999px; color: var(--accent); transition: background .15s; }
 .me-faq:hover { background: var(--hover); }
 .me-faq:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 2px; }
@@ -587,6 +588,55 @@ body:has(.landscape[data-sky="night"]) .greeting:not(.faq-sky *) { color: #eef1f
 }
 .me-item .t-ico { color: var(--muted); }
 .me-item:hover, .me-item:focus-visible { background: var(--hover); }
+/* The bell, between the ? and the avatar ("En la cápsula", picked from 10 proposals, decision 116): an orange dot when
+   the others did something since it was last opened. */
+.me-news { display: contents; }
+.me-bell {
+  all: unset; box-sizing: border-box; position: relative; display: inline-grid; place-items: center; width: 31px; height: 31px;
+  border-radius: 999px; color: var(--accent); cursor: pointer; transition: background .15s;
+}
+.me-bell:hover, .me-bell[aria-expanded="true"] { background: var(--hover); }
+.me-bell:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 2px; }
+.me-bell .t-ico { width: 18px; height: 18px; }
+.me-bell-dot { position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 999px; background: #d9623b; box-shadow: 0 0 0 2px var(--surface); }
+/* Its list, under the capsule like the avatar's menu ("Por día, como el historial", picked from 10 proposals): each
+   day under its heading, and on a line down its side what the others did. On the line, each one's icon in its
+   action's colour ("Icon on the line", picked from 10 proposals): solid when it's new, with "Nuevo" under its time
+   ("Nuevo label", picked from 10 proposals), tinted once read. 440px wide, picked on a slider. */
+.news-menu {
+  position: absolute; z-index: 60; top: calc(100% + 8px); right: 0; width: min(440px, 100vw - 32px); max-height: min(620px, 100vh - 120px); overflow: auto;
+  padding: 6px; background: var(--surface); border-radius: 16px;
+  box-shadow: 0 12px 40px rgba(30,30,20,.12), 0 1px 3px rgba(30,30,20,.06); animation: me-in .14s ease-out;
+}
+.news-menu[hidden] { display: none; }
+.news-head { padding: 10px 10px 2px; font-size: 15px; }
+.news-head strong { font-weight: 600; }
+.news-empty { margin: 6px 10px 12px; font-size: 14px; color: var(--muted); }
+.news-day { margin: 12px 10px 6px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.news-line { list-style: none; margin: 0 10px 4px 14px; padding: 0 0 0 10px; border-left: 2px solid var(--line); }
+.news-line li { position: relative; }
+.news-line li.is-published { --act: #2f7d4f; --act-bg: #e3f1e7; }
+.news-line li.is-edited { --act: #3d5a80; --act-bg: #e8edf3; }
+.news-line li.is-deleted { --act: #b3261e; --act-bg: #fbe8e6; }
+.news-icon {
+  position: absolute; left: -22px; top: 6px; display: grid; width: 22px; height: 22px; padding: 5px; box-sizing: border-box;
+  border-radius: 999px; background: var(--act-bg); color: var(--act); box-shadow: 0 0 0 3px var(--surface);
+}
+.news-icon svg { display: block; width: 100%; height: 100%; stroke-width: 2.2; }
+.news-line li.is-new .news-icon { background: var(--act); color: #fff; }
+.news-item { display: flex; gap: 12px; padding: 6px 8px 6px 10px; border-radius: 10px; font-size: 14px; line-height: 1.35; color: var(--muted); }
+button.news-item { box-sizing: border-box; width: 100%; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+.news-item:is(a, button):hover { background: var(--hover); }
+.news-line li.is-new .news-item { color: var(--text); }
+.news-when { flex: none; width: 40px; padding-top: 1px; }
+.news-when time { display: block; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--faint); }
+.news-new {
+  display: block; width: max-content; margin-top: 4px; padding: 0 6px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 600; line-height: 17px;
+}
+.news-what { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.news-item strong { font-weight: 600; color: var(--text); }
+.news-item small { font-size: 12.5px; color: var(--faint); }
 /* the settings page: who you are, changing your picture, and Log out */
 .settings { --h-fg: var(--accent); --h-bg: var(--accent-soft); }
 .settings h1 { margin-bottom: 24px; }
@@ -1112,6 +1162,8 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .entry .unpublished { color: var(--h-fg, var(--accent)); }
 .add-card.publish { background: var(--h-bg); color: var(--h-fg); font-weight: 500; }
 .add-card.publish:hover { color: var(--h-fg); filter: brightness(.97); }
+/* The round buttons of the top row keep their size on a phone, where the back pill shortens instead. */
+.page-top .card-more { flex: none; }
 /* A card's history, from the clock before "Editar": its versions on the left, the one picked as it was on the right. */
 .page-top .card-more .t-ico { width: 18px; height: 18px; }
 .versions {
@@ -1812,6 +1864,9 @@ html:has(.modal[open]) { overflow: hidden; }
 @keyframes slide-out-right { to { transform: translateX(100vw); } }
 @keyframes slide-in-from-left { from { transform: translateX(-100vw); } }
 .wrap { view-transition-name: page; }
+/* The page and its footer are each their own layer (their view-transition-name): the page goes over, so a menu that
+   opens past its end, like the bell's list, covers the footer instead of going under it. */
+.wrap { position: relative; z-index: 1; }
 /* While it slides, what overflows the content (shadows, the avatar) is cut 16px out, so its picture is the content's
    own box: otherwise the picture sat 2px off and the page jumped when the slide ended. Only then, so a menu that
    opens past the content's end is never cut. */
