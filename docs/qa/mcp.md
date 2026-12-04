@@ -61,7 +61,9 @@ destroy it after.
    → The company's list shows in the chat with that card, its pill, "Borrador" and why it's there, and Claude asks
    whether to add to it or make a new one.
 8. Still in claude.ai, "/affari-ferrari-local ¿Qué empresas hay?", with Claude Desktop open on this Mac and nothing
-   on the port its config gives the local connector (3007).
+   on the port its config gives the local connector. The port is the one in `mcp-remote`'s URL in
+   `~/Library/Application Support/Claude/claude_desktop_config.json` (3007 here), fixed when Desktop starts it: plain
+   `bin/dev` (port 3000) isn't seen, and neither Claude nor the skill can pick another port in the chat.
    → The call fails ("fetch failed") and Claude says the local connector doesn't answer; it doesn't use production.
    Start the app on that port (`bin/dev -p 3007 -P tmp/pids/mcp-3007.pid`) and ask again, then ask it to create a card
    in the made-up company and add a date.
@@ -69,6 +71,9 @@ destroy it after.
    localhost:3007. No form shows in the chat: only text.
    In the same chat, a question about "Affari Ferrari" without "local".
    → It uses affari-ferrari, production.
+   TODO: try a second ask after the first one fails, then the app on 3007 and Settings → Developer → Restart on
+   affari-ferrari-local in Claude Desktop — would add that after a failure the local connector can stop and show as
+   unavailable, and that starting the app is then not enough without that restart.
 
 TODO: try the rest of the card's view in claude.ai (decision 82): change its kind and a list item, add a part from
 the +, then press Publicar on a made-up company's card — would add to step 7 that each save leaves a version in its
