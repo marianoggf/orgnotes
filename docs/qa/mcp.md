@@ -77,22 +77,28 @@ destroy it after.
    affari-ferrari-local in Claude Desktop — would add that after a failure the local connector can stop and show as
    unavailable, and that starting the app is then not enough without that restart.
 9. claude.ai against the app on this Mac, without Claude Desktop, through a tunnel. The tunnel is public, so the app
-   runs on a database of its own with only made-up data, never the real one: `export DATABASE_URL=postgres:///orgnotes_tunnel ORGNOTES_SEED_DIR=/nonexistent`,
-   `bin/rails db:create db:schema:load db:seed`, the made-up company with two cards about honey, then
-   `RAILS_DEVELOPMENT_HOSTS=.ngrok.app bin/rails server -p 3009 -P tmp/pids/tunnel-3009.pid` and `ngrok http 3009`.
-   In claude.ai, Plugins → Add → Add custom connector, `https://<tunnel>/mcp`, named "Affari Ferrari local (túnel)",
-   and sign in with "Entrar como … (desarrollo)" and Permitir. Then "En Affari Ferrari local (túnel), quiero agregar
-   algo sobre la miel en <company>".
-   → The list shows in the chat with both cards, and under it "¿Lo sumo a <card> o a <card>, o hago una tarjeta
-   nueva? También podés abrir una desde su link y cambiarla vos. Y contame qué querés agregar.", each title a link.
+   runs on a database of its own with only made-up data, never the real one. Once:
+   `export DATABASE_URL=postgres:///orgnotes_tunnel ORGNOTES_SEED_DIR=/nonexistent`,
+   `bin/rails db:create db:schema:load db:seed`, and the made-up company with two cards about honey. The tunnel is
+   the personal ngrok account (marianoggf@gmail.com, free), apart from Smile's: its own agent in
+   `~/.local/share/ngrok-personal/ngrok` (the free plan wants 3.30 or newer; Smile's stays as it is) and its own config in
+   `~/Library/Application Support/ngrok-personal/ngrok.yml`, with the account's fixed address. In claude.ai the
+   connector "Affari Ferrari local (túnel)" stays added, at `https://refuse-observant-spilt.ngrok-free.dev/mcp`.
+   Each time: `DATABASE_URL=postgres:///orgnotes_tunnel RAILS_DEVELOPMENT_HOSTS=.ngrok-free.dev bin/rails server -p 3009 -P tmp/pids/tunnel-3009.pid`
+   and `~/.local/share/ngrok-personal/ngrok http 3009 --config "$HOME/Library/Application Support/ngrok-personal/ngrok.yml" --url https://refuse-observant-spilt.ngrok-free.dev`.
+   When claude.ai asks to sign in again, ngrok first shows "You are about to visit…": press Visit Site, then
+   "Entrar como … (desarrollo)" and Permitir. Then "En Affari Ferrari local (túnel), quiero agregar algo sobre la
+   miel en <company>".
+   → The list shows in the chat with the cards, and under it "¿Lo sumo a <card>, a <card> o a <card>, o hago una
+   tarjeta nueva? También podés abrir una desde su link y cambiarla vos. Y contame qué querés agregar.", each title
+   a link.
    "Hacé una nueva: este año sacamos 300 kilos de miel".
    → The card's form shows, and the answer ends "¿Querés que cambie algo? También podés cambiarla vos desde el
    link.", never "ahí arriba".
    The same two asks from a client that shows only text: `claude -p "…" --mcp-config <file>` with the server at
    `http://localhost:3009/mcp` and a token from `OAuth::Token.issue` in its `Authorization` header.
    → The cards are named with their links, and the new card's answer ends the same way.
-   After: remove the connector in claude.ai (Remove asks to confirm in a dialog that a page snapshot doesn't show:
-   look at a screenshot and press Delete), stop ngrok and the server.
+   After: stop ngrok and the server. The connector stays; it just doesn't answer while the tunnel is down.
 
 TODO: try the rest of the card's view in claude.ai (decision 82): change its kind and a list item, add a part from
 the +, then press Publicar on a made-up company's card — would add to step 7 that each save leaves a version in its

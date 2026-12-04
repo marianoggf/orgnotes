@@ -2962,7 +2962,9 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
   on Claude Desktop's local connector, which stops after a failure and only comes back with a restart by hand. The
   tunnel is public and the development sign-in is a button, so the app it reaches runs on a database of its own with
   made-up data only (> "Parece que el riesgo es demasiado bajo"), and the tunnel goes down when the tries end. A code
-  to sign in through the tunnel was set aside as overkill.
+  to sign in through the tunnel was set aside as overkill. The tunnel is a free personal ngrok account, with its own
+  agent and config beside Smile's, so it never touches the work one (> "que no me interrumpa o influya de ninguna
+  manera en mi trabajo diario con Smile"); its fixed address lets the connector in claude.ai stay added.
 
 ## Standing rules that came out of all this
 
