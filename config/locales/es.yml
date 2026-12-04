@@ -263,8 +263,8 @@ es:
         # What to keep in mind, under the title with its Beta tag, as a card's video says it (MAR-82).
         beta: Beta
         beta_note: Qué tener en cuenta
-        beta_points:
-          - "Lee el texto de las tarjetas y el nombre de sus archivos, pero no abre los PDF, los Word ni las fotos: dos documentos iguales con nombres distintos le parecen distintos."
+        beta_points_html:
+          - "Lee el texto de las tarjetas y el nombre de sus archivos, pero no abre los PDF, los Word ni las fotos: dos documentos iguales con nombres distintos le parecen distintos. <strong>Podría leerlos, y también escuchar audios: no lo hace ahora solo para gastar menos mientras está en beta. Si se usa, se puede sumar.</strong>"
           - Solo ve las tarjetas que ves vos, y no busca en internet.
           - "Nunca elimina una tarjeta: cuando sugiere borrar una, le deja un aviso, y la elimina quien la creó."
           - Por ahora no mueve tarjetas a otra empresa.

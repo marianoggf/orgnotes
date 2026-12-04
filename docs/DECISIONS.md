@@ -2972,6 +2972,11 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
   proposal cost $0.05 for 7 cards and some $0.12 for 20, and a change asked from the field $0.02 to $0.03: it reads
   the cards' text and their files' names, never the files. A video reads its PDFs and cost from $0.10 to $1.50.
   > "esto de la propuesta que sea libre"
+- **A beta, and it says what it can't do yet**: a Beta tag by the page's title, as on a card's video, and under it
+  "Qué tener en cuenta" in a white box with the AI's gradient for a border ("Borde degradado", picked from 10
+  proposals). Its first point says it doesn't open the files, and in bold that it could, audios too, and doesn't only
+  to spend less while it's a beta. > "Lo importante es que se entienda que se puede hacer y que no se hace ahora
+  solamente para economizar porque está en beta."
 - Not now: moving cards between companies, a part on its own as a change, and the connector (Claude can already do
   most of it by asking).
 

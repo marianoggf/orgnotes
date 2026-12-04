@@ -7,11 +7,12 @@
     <h1><%= t("organizations.reorganizations.show.heading", organization: organization.name) %></h1>
     <span class="beta-badge"><%= t("organizations.reorganizations.changes.beta") %></span>
   </div>
-  <%# What a beta can't do yet, in a small banner under the title, as a card's video lists it (MAR-82). %>
+  <%# What a beta can't do yet, in a small banner under the title, as a card's video lists it (MAR-82): the first says
+      it could read the files, and doesn't only to spend less. %>
   <aside class="reorganization-beta">
-    <strong><%= t("organizations.reorganizations.changes.beta_note") %></strong>
+    <strong><%= icon(:spark) %><%= t("organizations.reorganizations.changes.beta_note") %></strong>
     <ul>
-      <% t("organizations.reorganizations.changes.beta_points").each do |point| %>
+      <% t("organizations.reorganizations.changes.beta_points_html").each do |point| %>
         <li><%= point %></li>
       <% end %>
     </ul>
