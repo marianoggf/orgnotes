@@ -2999,8 +2999,10 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
 - **What the others hear of is a `Topic::Activity`**, a row kept when it happens, not worked out from the versions:
   publishing and deleting make no version, and a card keeps only its last 20. Only published cards make them, since
   nobody else sees an unpublished one, so a card is first heard of when it's published ("publicó"), never as
-  "creó". A deleted card shows as "Mauricio eliminó una tarjeta", with no title and no link (decision 86), and what
-  was done to it before goes from the list with it. The assistant's and the connector's edits are in the name of
+  "creó". A deleted card shows as "Mauricio eliminó **Alquiler a Supercanal**", an exception to decision 86 (> "se
+  puede hacer una excepción ahí, y mostrar el título? aunque no sea clickeable? Que levante un modal que diga que se
+  comunique con mariano para recuperarla"): its line opens the app's modal, "Tarjeta eliminada", which says it isn't
+  lost and to ask Mariano to bring it back. What was done to it before goes from the list with it. The assistant's and the connector's edits are in the name of
   whoever asked, as their versions are (decision 80); undo, redo and "Volver a esta versión" make none, as they make
   no version.
 - **A run of saves is one line**: a save by the same person on the same card within an hour of their last one adds to

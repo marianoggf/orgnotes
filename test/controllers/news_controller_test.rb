@@ -40,8 +40,13 @@ class NewsControllerTest < ActionDispatch::IntegrationTest
         assert_select "small", "Aldea S.A. · 3 guardados"
       end
       assert_select "a.news-item[href='#{topic_path(topics(:shed))}']", /Ana publicó\s+El galpón/
-      assert_select "div.news-item", /Ana eliminó una tarjeta/
-      assert_select "div.news-item strong", false
+      modal = "deleted-card-#{topics(:papers).activities.sole.id}"
+      assert_select "button.news-item[data-action='modal#open'][data-modal-id-param='#{modal}']", /Ana eliminó\s+Papeles/
+      assert_select "dialog##{modal}" do
+        assert_select ".modal-title", "Tarjeta eliminada"
+        assert_select ".modal-body", "“Papeles”, de Aldea S.A., ya no está en la app porque la eliminó Ana. Pero no se perdió: si la necesitás, pedile a Mariano que la recupere."
+      end
+      assert_select "a.news-item[href*='#{topic_path(topics(:papers))}']", false
     end
   end
 

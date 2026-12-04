@@ -89,7 +89,11 @@ es:
       empty: Nadie cambió nada en los últimos 30 días.
       published: "%{who} publicó"
       edited: "%{who} editó"
-      deleted: "%{who} eliminó una tarjeta"
+      deleted: "%{who} eliminó"
+      deleted_modal:
+        title: Tarjeta eliminada
+        body: "“%{title}”, de %{organization}, ya no está en la app porque la eliminó %{who}. Pero no se perdió: si la necesitás, pedile a Mariano que la recupere."
+        ok: Entendido
       saves:
         one: un guardado
         other: "%{count} guardados"

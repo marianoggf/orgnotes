@@ -619,7 +619,8 @@ body:has(.landscape[data-sky="night"]) .greeting:not(.faq-sky *) { color: #eef1f
 }
 .news-line li.is-new::before { background: #d9623b; box-shadow: 0 0 0 2px var(--surface); }
 .news-item { display: flex; gap: 12px; padding: 6px 8px 6px 10px; border-radius: 10px; font-size: 14px; line-height: 1.35; color: var(--muted); }
-a.news-item:hover { background: var(--hover); }
+button.news-item { box-sizing: border-box; width: 100%; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+.news-item:is(a, button):hover { background: var(--hover); }
 .news-line li.is-new .news-item { color: var(--text); }
 .news-item time { flex: none; width: 40px; padding-top: 1px; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--faint); }
 .news-item > span { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
