@@ -2917,6 +2917,24 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
 - **What comes after "Quizá luego" stays as it was**: the tease, the trip to your avatar, the pointing and
   the way back.
 
+## 114. An uploaded file opens only with a session, open and not waiting for the PIN
+
+> "Los archivos subidos se sirven por fuera del chequeo de sesión: cualquiera con el link de un archivo lo descarga
+> sin entrar. La FAQ ya dice que los archivos piden haber entrado." (MAR-36)
+
+- **Active Storage's own controllers take the app's `Authentication`**, all of them, from an initializer: the
+  redirect and the proxy, for files and for their lighter copies, and the disk's address the redirect sends to. A
+  file asks for what every page asks for: without a session it sends to the sign-in, with one waiting for the PIN to
+  the PIN, and opening one counts as use. The addresses stay the ones Rails makes, so no view changes.
+- **Not short-lived signed links**: the disk's address already lasts five minutes, but whoever has it within those
+  five minutes opens the file, and the page's address never expired. The session is what the FAQ promises.
+- **Links already passed around keep their address**: they open for whoever is signed in, and send anyone else to
+  the sign-in.
+- **The proxy's copies are the browser's alone** (`private`, decision 98 said it would be needed): with `public`,
+  Thruster kept a copy and handed it out without asking Rails, so the session wouldn't be checked. The browser still
+  keeps them for good.
+- **The assistant isn't touched**: it gets a file's bytes from storage, never through a link.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

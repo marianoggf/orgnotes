@@ -284,7 +284,7 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     get path
     assert_response :success
     assert_equal "image/webp", response.media_type
-    assert_equal "max-age=#{100.years.to_i}, public, immutable", response.headers["Cache-Control"]
+    assert_equal "max-age=#{100.years.to_i}, private, immutable", response.headers["Cache-Control"]
   end
 
   test "the list and a company's page say how deep they are, for the slide between pages" do
