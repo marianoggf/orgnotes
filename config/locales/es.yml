@@ -791,8 +791,7 @@ es:
               acordarse de nada de memoria, o palabras exactas. Escribí en el buscador como si le estuvieras hablando
               a alguien, tipo: "Che, buscame tarjetas relacionadas con reclamos a catastro", y te trae las tarjetas
               que están relacionadas a lo que le pediste. Además, también podés usar el micrófono y así hasta te
-              ahorrás de tipear. Por ejemplo, podés apretar el botón del micrófono a la derecha del buscador y decirle
-              algo como: "buscame información del gordo, borracho, medio ciruja que trabaja en San Luis", y te va a
+              ahorrás de tipear. Por ejemplo, podés apretar el micrófono y decirle algo como: "buscame información del gordo, borracho, medio ciruja que trabaja en San Luis", y te va a
               encontrar las tarjetas relacionadas. Magia negra.
           widget:
             title: Preguntale al asistente
@@ -932,9 +931,8 @@ es:
           thanks:
             title: ¡Gracias por bancarse el video!
             text: Los quiero.
-            note: >-
-              Pero fuera de joda, tengan en cuenta que la app es muy nueva y le faltan un montón de cosas. No dejen
-              de decirme lo que les gusta o no, o lo que quieren que agregue o saque.
+            note: Tengan en cuenta que la app es muy nueva y le faltan un montón de cosas.
+            ask: Así que me re sirve que manden feedback.
         # The idea the scene sends, the name on the chest of the one who gets it, and what he says once he has
         # thrown it away, one thing and then the other.
         feedback:

@@ -29,7 +29,7 @@ for recording the voice again.
    to the first company, which turns grey under it, and presses it, with a ring around its tip. The companies
    slide away to the left while the company's cards come in from the right, as the app does when a company is
    opened, and the arrow stays where it was.
-   → The company's page has seven cards. They stay for about sixteen seconds, the pointer going over three of them, and "+ Agregar tarjeta" is
+   → The company's page has five cards. They stay for about sixteen seconds, the pointer going over three of them, and "+ Agregar tarjeta" is
    pressed as the voice says "Agregar tarjeta": the card's form slides in the same way. The title is typed at "un
    título", and then "Guardada 16:24 · Borrador" and a blue "Publicar" with a "?" show over the card. The "+" adds
    a text at "un texto" and a person at "personas", and the person is dragged above the text by its dots, the
@@ -52,10 +52,11 @@ for recording the voice again.
    picked, and beside them the card with its text as it was, which lights up at "antes".
    → The search's list of cards comes in from the left while the card slides away to the right, as going back does
    in the app. At "con el tiempo" cards start to show at the end of the list, faster and faster until they can't
-   be read, and the page scrolls down after them, sharp, the search's box going out at the top; before "por
+   be read, and the page scrolls down after them, sharp, the search's box going out at the top, the cards
+   reaching down to the bar with no empty band under them; before "por
    suerte" it scrolls back up in a blink, to the box. Then the search types "Che, buscame tarjetas relacionadas
    con reclamos a catastro" as the voice says it, and finds two cards.
-   → At "apretar el botón del micrófono" the arrow presses the microphone at the right of the box: it turns
+   → At "apretar el micrófono" the arrow presses the microphone at the right of the box: it turns
    violet with a square in it, a small wave shows beside the badge, and what the voice says from "buscame
    información…" to "San Luis" is written in the box a word at a time, as each is said, the box growing to four
    lines. The arrow presses it again, a line works under the box, and at "encontrar" two cards take the list's
@@ -98,8 +99,8 @@ for recording the voice again.
    es su prioridad" another says "Estos hippies se creen que soy su empleado", which stays until the picture fades.
    → The picture fades to the same man in the same room, whole, with no bubble: his mouth opens and shuts while
    the voice says "Y ahí estamos…", and the picture closes in on him until his face fills it at "Chau".
-   → It fades to a sign as the welcome's: a big grey heart, under it "¡Gracias por bancarse el video!" and "Los
-   quiero.", and under them "Pero fuera de joda, tengan en cuenta…". It stays six and a half seconds, and there the
+   → It fades to a sign as the welcome's: "¡Gracias por bancarse el video!", a big grey heart under it, "Los
+   quiero.", "Tengan en cuenta que la app es muy nueva…" and last "Así que me re sirve que manden feedback.". It stays six and a half seconds, and there the
    video ends. The play button turns into a round arrow that starts it
    again.
 9. On a phone, or with the window about 400px wide, play it.

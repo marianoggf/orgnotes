@@ -2496,7 +2496,7 @@ html:has(.modal[open]) { overflow: hidden; }
 }
 .faq-demo-contanos .faq-demo-send { display: inline-grid; animation: faq-contanos-send var(--clock) infinite both; }
 .faq-demo-contanos .faq-demo-send > * { grid-area: 1 / 1; }
-.faq-demo-contanos .faq-demo-send > :last-child { opacity: 0; animation: faq-contanos-sending var(--clock) infinite both; }
+.faq-demo-contanos .faq-demo-send > :last-child { display: none; animation: faq-contanos-sending var(--clock) infinite both; }
 .faq-demo-contanos .faq-demo-send > :first-child { animation: faq-contanos-send-label var(--clock) infinite both; }
 .faq-demo-done { animation: faq-contanos-done var(--clock) infinite both; }
 .faq-demo-foot { align-self: end; margin: 0 0 14px; }
@@ -2521,8 +2521,9 @@ html:has(.modal[open]) { overflow: hidden; }
 @keyframes faq-contanos-busy { 0%, 46.9% { visibility: visible; } 47%, 100% { visibility: hidden; } }
 @keyframes faq-contanos-spinner { 0%, 46.9%, 59%, 100% { opacity: 0; } 47%, 58.9% { opacity: 1; } }
 @keyframes faq-contanos-send { 0%, 43%, 47%, 100% { transform: none; } 45% { transform: scale(.94); } }
-@keyframes faq-contanos-send-label { 0%, 46.9%, 59%, 100% { opacity: 1; } 47%, 58.9% { opacity: 0; } }
-@keyframes faq-contanos-sending { 0%, 46.9%, 59%, 100% { opacity: 0; } 47%, 58.9% { opacity: 1; } }
+/* One word at a time, so the button is as wide as the one it says, as the app's is. */
+@keyframes faq-contanos-send-label { 0%, 46.9%, 59%, 100% { display: inline; } 47%, 58.9% { display: none; } }
+@keyframes faq-contanos-sending { 0%, 46.9%, 59%, 100% { display: none; } 47%, 58.9% { display: inline; } }
 @keyframes faq-contanos-done { 0%, 78%, 82%, 100% { transform: none; } 80% { transform: scale(.94); } }
 
 /* The thumbs (16 seconds): the line under a card's field. A thumb up opens its card, a comment is typed and sent, and
@@ -2661,8 +2662,8 @@ html:has(.modal[open]) { overflow: hidden; }
 .intro-video-welcome b { font-size: 30px; line-height: 1.15; letter-spacing: -.02em; color: var(--text); }
 .intro-video-welcome span { max-width: 32ch; font-size: 16px; color: var(--muted); }
 .intro-video-thanks { gap: 8px; padding-top: 28px; }
-.intro-video-thanks svg { width: 120px; height: 120px; margin-bottom: 6px; fill: #9a9a96; }
-.intro-video-thanks p { max-width: 40ch; margin: 8px 0 0; font-size: 15px; line-height: 1.45; color: var(--muted); text-wrap: pretty; }
+.intro-video-thanks svg { width: 120px; height: 120px; margin: 6px 0; fill: #9a9a96; }
+.intro-video-thanks p { max-width: 40ch; margin: 4px 0 0; font-size: 15px; line-height: 1.45; color: var(--muted); text-wrap: pretty; }
 /* The last scene's sign, as the welcome's: the picture before it leaves at --leaves and the sign shows at --at. */
 .intro-video-opening > .intro-video-ending { animation: intro-video-leave .6s ease var(--leaves) both; }
 .intro-video-thanks { animation: intro-video-scene .6s ease var(--at) both; }
@@ -2716,12 +2717,14 @@ html:has(.modal[open]) { overflow: hidden; }
 /* Room for the question and the whole answer, which are longer than the ones of the question about the widget. */
 .intro-video-under .ai-thread { height: 270px; }
 .intro-video-questions { display: flex; flex-direction: column; gap: 1px; max-width: 310px; padding: 12px; border-radius: 20px; }
-/* A page that scrolls in a window (faqs/intro_video/_search): the window is as tall as the stage has room for, and
-   the page inside it goes down to its end, stays there while it grows, and at --back comes up again in a blink.
+/* A page that scrolls in a window (faqs/intro_video/_search): the window takes all the height the stage has left
+   under the title, however tall another scene makes the stage, so no band of it stays empty under the page. The
+   page inside it goes down to its end, stays there while it grows, and at --back comes up again in a blink.
    A card that grows into a list (.intro-video-grow) opens from nothing. */
-.intro-video-scroll { height: 488px; margin: 0 -12px -12px; padding: 0 12px 12px; overflow: hidden; }
+.intro-video-scene:has(> .intro-video-scroll) { display: flex; flex-direction: column; }
+.intro-video-scroll { flex: 1 0 0; min-height: 420px; margin: 0 -12px -12px; padding: 0 12px 12px; overflow: hidden; container-type: size; }
 .intro-video-scroll > div {
-  --end: translateY(min(0px, calc(476px - 100%)));
+  --end: translateY(min(0px, calc(100cqh - 100%)));
   animation: intro-video-scroll-down var(--for) var(--at) both, intro-video-scroll-up .5s cubic-bezier(.3, 0, .1, 1) var(--back) forwards;
 }
 @keyframes intro-video-scroll-down { 0% { transform: none; } 10%, 100% { transform: var(--end); } }

@@ -1,10 +1,10 @@
-<%# Where the rest is: the questions of this page, listed as its sidebar lists them, one after the other, with the
+<%# Where the rest is: the questions of this page, listed as its sidebar lists them (faq_label), one after the other, with the
     pointer on the first. %>
 <div class="card intro-video-questions">
   <span class="faq-link on intro-video-move intro-video-rise" style="--at: <%= scene.at("+0.12") %>s"><%= t("faqs.show.welcome.label") %></span>
   <hr class="faq-divider intro-video-move intro-video-rise" style="--at: <%= scene.at("+0.12") %>s">
-  <% t("faqs.show.questions").each_value.with_index do |question, index| %>
-    <%= tag.span question[:label], class: "faq-link intro-video-move intro-video-rise", style: "--at: #{scene.at("+#{(0.3 + index * 0.18).round(2)}")}s",
+  <% t("faqs.show.questions").each_key.with_index do |key, index| %>
+    <%= tag.span faq_label(key), class: "faq-link intro-video-move intro-video-rise", style: "--at: #{scene.at("+#{(0.3 + index * 0.18).round(2)}")}s",
           data: { cursor: ("#{scene.at("preguntas")}~" if index.zero?) } %>
   <% end %>
 </div>

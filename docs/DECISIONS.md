@@ -1832,6 +1832,17 @@ a made-up subject, with two voices, before building it.
   kept in `lib/intro_video`, out of the assets so neither is served alone. Recording mixes at its end;
   `bin/rails intro_video:mix` mixes alone, so another track or volume costs no new recording. ffmpeg is needed
   only on the machine that records, never where the app runs.
+- **The stage is no taller than it needs** (MAR-7's branch): it is as tall as the tallest moment of any scene, so
+  one tall scene leaves an empty band under all the others. The cards' scene showed seven cards and was the
+  tallest by far (659px against 385 to 584); it shows five, and the stage went down to 584px, set by the
+  assistant's growing answer. The search's window takes whatever height is left under its title, so its cards
+  always reach the bar. > "no se aprovecha el alto del espacio del reproductor… revisalo completo para ver cuál de
+  las 2 opciones conviene"
+- **The video's copies say what the page says**: the scene of the questions lists them with the sidebar's own
+  helper (`faq_label`), Claude's mark included, and a test compares the two; Enviar in the Contanos modal shows one
+  word at a time, so it is as wide as the app's button. > "Asegurate que esas diferencias no pasen más"
+- **The closing sign**: the thanks, a heart, "Los quiero", that the app is new and lacks a lot, and that feedback
+  helps a lot. The voice says "podés apretar el micrófono", no longer where it is.
 
 ## 72. Eleven kinds, each saying on hover what goes in it, and the card's page shows its kind
 

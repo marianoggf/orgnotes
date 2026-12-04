@@ -10,6 +10,12 @@ module FaqsHelper
     KINDS.fetch(name)
   end
 
+  # A question's name as the sidebar lists it, with its mark where it has one (Claude's). The video's scene of the
+  # questions lists them with it too.
+  def faq_label(key)
+    faq_t("faqs.show.questions.#{key}.label_html", default: t("faqs.show.questions.#{key}.label"))
+  end
+
   def faq_t(key, **options)
     t(key, **options, edit: edit_icon, claude: claude_mark, **ICONS.index_with { |name| icon(name) })
   end
