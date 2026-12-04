@@ -1318,6 +1318,15 @@ body:has(.proposal-page) .wrap { max-width: 1240px; }
 .reorganization-head h1 { margin: 0; font-size: 26px; letter-spacing: -.01em; }
 .reorganization-mono { width: 40px; height: 40px; border-radius: 12px; font-weight: 700; }
 .reorganization-summary { margin: 6px 0 16px; color: var(--muted); max-width: 720px; }
+/* Its Beta tag by the title, and what to keep in mind under it, small and quiet, in the AI's colours (decision 23). */
+.reorganization-head .beta-badge { font-size: 10px; align-self: center; }
+.reorganization-beta {
+  margin: 12px 0 4px; padding: 10px 14px; max-width: 720px; border-radius: 12px; font-size: 13px; color: var(--muted);
+  background: rgb(255 255 255 / .85); border: 1px solid color-mix(in srgb, var(--ai-violet) 22%, transparent);
+}
+.reorganization-beta strong { color: var(--text); font-weight: 600; }
+.reorganization-beta ul { margin: 4px 0 0; padding-left: 18px; }
+.reorganization-beta li + li { margin-top: 2px; }
 .reorganization-change {
   --verb: #6b6b66; margin-top: 12px; padding: 16px 18px; border-radius: 18px; background: var(--surface);
   box-shadow: var(--shadow), 0 0 0 1px color-mix(in srgb, var(--verb) 22%, white); transition: opacity .2s, box-shadow .2s;

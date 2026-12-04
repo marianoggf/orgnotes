@@ -260,6 +260,15 @@ es:
         looking:
           one: Miro la tarjeta de la empresa…
           other: Miro las %{count} tarjetas de la empresa…
+        # What to keep in mind, under the title with its Beta tag, as a card's video says it (MAR-82).
+        beta: Beta
+        beta_note: Qué tener en cuenta
+        beta_points:
+          - "Lee el texto de las tarjetas y el nombre de sus archivos, pero no abre los PDF, los Word ni las fotos: dos documentos iguales con nombres distintos le parecen distintos."
+          - Solo ve las tarjetas que ves vos, y no busca en internet.
+          - "Nunca elimina una tarjeta: cuando sugiere borrar una, le deja un aviso, y la elimina quien la creó."
+          - Por ahora no mueve tarjetas a otra empresa.
+          - "Puede equivocarse: revisá cada cambio antes de aplicarlo. «Deshacer» vuelve todo atrás mientras nadie haya tocado esas tarjetas."
       verbs:
         merge: Juntar
         split: Partir

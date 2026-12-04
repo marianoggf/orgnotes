@@ -45,6 +45,9 @@ class Organizations::ReorganizationsControllerTest < ActionDispatch::Integration
 
     assert_response :success
     assert_select "h1", "Ordenar Aldea S.A."
+    assert_select ".reorganization-head .beta-badge", "Beta"
+    assert_select ".reorganization-beta li", 5
+    assert_select ".reorganization-beta li", /no abre los PDF/
     assert_select ".reorganization-looking", "Miro las 3 tarjetas de la empresa…"
     assert_select ".instruction-bar[data-state=working]"
     assert_select "form.instruction input[name=reorganization_id][value='#{reorganization.id}']"

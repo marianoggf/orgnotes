@@ -5,7 +5,17 @@
   <div class="reorganization-head">
     <span class="entry-tile reorganization-mono"><%= organization.initials %></span>
     <h1><%= t("organizations.reorganizations.show.heading", organization: organization.name) %></h1>
+    <span class="beta-badge"><%= t("organizations.reorganizations.changes.beta") %></span>
   </div>
+  <%# What a beta can't do yet, in a small banner under the title, as a card's video lists it (MAR-82). %>
+  <aside class="reorganization-beta">
+    <strong><%= t("organizations.reorganizations.changes.beta_note") %></strong>
+    <ul>
+      <% t("organizations.reorganizations.changes.beta_points").each do |point| %>
+        <li><%= point %></li>
+      <% end %>
+    </ul>
+  </aside>
   <% if reorganization.summary.present? %>
     <p class="reorganization-summary"><%= reorganization.summary %></p>
   <% else %>
