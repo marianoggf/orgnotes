@@ -273,13 +273,13 @@ es:
       # The modal before asking for one, from the note under the list and the assistant's button: it isn't free.
       confirm:
         title: Antes de proponer
-        message: "Para proponer, el asistente lee todas las tarjetas de la empresa, con sus PDF, sus Word y sus fotos. Eso consume muchos tokens y no es gratis para nada: lo paga Mariano. Usalo con moderación y responsabilidad."
+        message: "Para proponer, el asistente lee todas las tarjetas de la empresa, con sus PDF, sus Word y sus fotos. Eso consume tokens. Usalo tranquilo, pero no es para pelotudear. Usalo con moderación y responsabilidad."
         button: Proponer igual
         # The same, with a little style, for the modal: what it costs first, and the ask apart at the end.
         message_html: >-
           <p class="confirm-lead">Esto no es gratis.</p>
           <p>Para proponer, el asistente lee todas las tarjetas de la empresa, con sus PDF, sus Word y sus fotos. Eso
-          consume <strong>muchos tokens</strong>, y no es gratis para nada: <strong>lo paga Mariano</strong>.</p>
+          consume tokens. Usalo tranquilo, pero <strong>no es para pelotudear</strong>.</p>
           <p class="confirm-ask">Usalo con moderación y responsabilidad.</p>
       verbs:
         merge: Juntar

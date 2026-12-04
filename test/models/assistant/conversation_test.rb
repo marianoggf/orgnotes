@@ -121,7 +121,7 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
 
     form = streams.sole.at_css(".ai-it .ai-offers form[action='/organizations/aldea/reorganization']")
     assert_equal "Ver la propuesta para ordenar", form.at_css("button.ai-offer").text
-    assert_match "lo paga Mariano", form["data-turbo-confirm"]
+    assert_match "no es para pelotudear", form["data-turbo-confirm"]
     assert_equal "Ordená las tarjetas", form.at_css("input[name=instruction]")["value"]
     assert_nil @questions.messages.last.offers.first
   end
