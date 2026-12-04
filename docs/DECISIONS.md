@@ -2991,6 +2991,8 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
   (data-turbo-confirm) shown in the app's modal (shared/confirm) instead of the browser's. It began as a warning,
   in warm colours with a sign, and went back to a plain modal with the banner. > "Qué el modal no sea más worning.
   Que tenga esto (unque quede repetido) y un banner con el tema de que no es gratis"
+- **The company's three dots**, by the profile and the help, hold "Agregar tarjeta" (the white pill that was there)
+  and "Proponer cambios" (Beta). > "Mové agregar tarjeta a los tres puntos"
 - **The note's × keeps the offer away for 15 days**, in that browser (a cookie the page reads), since the three dots
   still offer it. Only the offer to propose: the note leading back to one waiting, or offering to undo, still shows.
   > "la x, guarde en el explorador que se hizo la acción de cerrarlo y no mostrarlo más por 15 días"

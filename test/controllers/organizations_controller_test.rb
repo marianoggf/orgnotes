@@ -223,6 +223,8 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".reorganization-offer", 0
     assert_select ".page-top .card-menu form[action='#{organization_reorganization_path(organizations(:aldea))}'][data-confirm-title='Proponer cambios'] button.me-item", /Proponer cambios/
     assert_select ".page-top .card-menu .me-item .beta-badge", "Beta"
+    assert_select ".page-top > form .add-card", 0
+    assert_select ".page-top .card-menu form[action='#{organization_topics_path(organizations(:aldea))}'] button.me-item:first-child", "Agregar tarjeta"
   end
 
   test "a closed offer doesn't hide a proposal waiting: the note and the three dots lead back to it" do

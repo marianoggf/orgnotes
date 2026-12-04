@@ -220,6 +220,7 @@ es:
     show:
       back: ← Todas las empresas
       add_topic: + Agregar tarjeta
+      new_topic: Agregar tarjeta
       more: Más opciones
       propose: Proponer cambios
       see_proposal: Ver la propuesta
@@ -1015,7 +1016,8 @@ es:
                 note: Entrada por el portón de atrás
           steps_html: >-
             <ol class="faq-steps">
-            <li>En la página de la empresa, tocá <span class="faq-btn">+ Agregar tarjeta</span>. Para cambiar una que ya
+            <li>En la página de la empresa, tocá <span class="faq-btn faq-btn-round">%{more}</span> y
+            <span class="faq-btn">%{plus}Agregar tarjeta</span>. Para cambiar una que ya
             existe, entrá y tocá <span class="faq-btn">%{edit}Editar</span>.</li>
             <li>Ponele un título y sumá partes con el <span class="faq-btn faq-btn-round">%{plus}</span> que aparece
             entre ellas.</li>
@@ -1171,7 +1173,8 @@ es:
             el asistente lo escribe en la tarjeta por vos.</p>
             <ol class="faq-steps">
             <li>Abrí la tarjeta con <span class="faq-btn">%{edit}Editar</span>, o creá una con
-            <span class="faq-btn">+ Agregar tarjeta</span>.</li>
+            <span class="faq-btn">%{plus}Agregar tarjeta</span>, en los tres puntos <span class="faq-btn faq-btn-round">%{more}</span>
+            de la empresa.</li>
             <li>Debajo está el campo <span class="faq-field"><i>%{spark}</i>Decime qué agregar o cambiar</span>.
             Escribile, o tocá el micrófono <span class="faq-btn faq-btn-round faq-btn-ai">%{mic}</span> y decíselo
             (en Chrome o Safari).</li>
