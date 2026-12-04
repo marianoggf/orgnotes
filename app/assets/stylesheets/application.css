@@ -1309,11 +1309,11 @@ body:has(.proposal-page) .wrap { max-width: 1240px; }
 @media (prefers-reduced-motion: reduce) { .company.locked .proposal-card::after { animation: none; } }
 
 /* The assistant's proposal to tidy up a company's cards (MAR-7), from the design page on the ticket: under the list,
-   the card proposal's quiet note, resting there. On its page, what it found in a line, then a change a row, its verb
+   the card proposal's quiet note, floating at the window's foot as it does until the list's end scrolls into view.
+   On its page, what it found in a line, then a change a row, its verb
    in its own colour, Sí / No at its end, its reason, and the cards before and after in miniature, before faded with
    their titles struck through, after on the AI's palest lilac. "Ver al lado" opens it as a card's proposal shows. The
    foot counts what's on Sí and applies it, in the AI's gradient. A card it emptied says so over the card. */
-.offer.reorganization-offer { position: static; }
 .reorganization-head { display: flex; align-items: center; gap: 12px; }
 .reorganization-head h1 { margin: 0; font-size: 26px; letter-spacing: -.01em; }
 .reorganization-mono { width: 40px; height: 40px; border-radius: 12px; font-weight: 700; }
