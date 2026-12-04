@@ -1243,6 +1243,8 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .offer-text strong { display: block; font-weight: 600; }
 .offer-text span { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); }
 .offer .btn { flex: none; padding: 8px 16px; background: var(--ai-mix); color: #fff; }
+/* Its gradient stays on hover, a little brighter, as a primary button does: the plain button's grey would hide it. */
+.offer .btn:hover { background: var(--ai-mix); filter: brightness(1.08); }
 .offer form[method="dialog"] { display: contents; }
 .offer-x {
   all: unset; box-sizing: border-box; cursor: pointer; flex: none; display: grid; place-items: center; width: 30px; height: 30px;
