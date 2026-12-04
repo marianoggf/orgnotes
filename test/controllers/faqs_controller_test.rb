@@ -564,7 +564,7 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     get faq_url
 
     assert_response :success
-    assert_select ".faq-welcome h2", "Arrancá por acá"
+    assert_select ".faq-welcome h2", false, "the welcome has no title over the video"
     assert_select ".faq-welcome .intro-video", false
   ensure
     I18n.reload!

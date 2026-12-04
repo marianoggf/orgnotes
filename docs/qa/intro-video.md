@@ -8,7 +8,7 @@ Before: `bin/dev` running, signed in. No key is needed to watch it; `elevenlabs.
 for recording the voice again.
 
 1. Open "Preguntas frecuentes" from the avatar menu.
-   → Right under "Arrancá por acá", and over the
+   → Right under the greeting's mountains, with no title, and over the
    grey note "¿No está lo que buscás?…", the video stands on its welcome: "¡Bienvenido!" alone,
    over a round play button, with no pointer on it. The bar says "0:00" and how long the video is, a little
    over four minutes.

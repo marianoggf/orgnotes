@@ -642,7 +642,6 @@ es:
       back: ← Todas las empresas
       welcome:
         label: Bienvenida
-        title: Arrancá por acá
         # Under the introductory video.
         note_html: >-
           <p class="faq-note">¿No está lo que buscás? Preguntale al asistente, abajo a la derecha, o contanos desde el
