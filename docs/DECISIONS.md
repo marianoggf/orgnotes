@@ -2968,6 +2968,10 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
   unpublished card is never in it.
 - **It thinks harder**: `medium` effort, for this request only, since it compares every card at once (the rest of the
   assistant stays `low`). It doesn't search the web.
+- **No limit on how many**, unlike a card's video (5 a month, decision 92). Tried on Opus with real companies, a
+  proposal cost $0.05 for 7 cards and some $0.12 for 20, and a change asked from the field $0.02 to $0.03: it reads
+  the cards' text and their files' names, never the files. A video reads its PDFs and cost from $0.10 to $1.50.
+  > "esto de la propuesta que sea libre"
 - Not now: moving cards between companies, a part on its own as a change, and the connector (Claude can already do
   most of it by asking).
 
