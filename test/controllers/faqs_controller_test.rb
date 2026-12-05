@@ -1,6 +1,8 @@
 require "test_helper"
 
 class FaqsControllerTest < ActionDispatch::IntegrationTest
+  include ActiveJob::TestHelper
+
   test "the frequent questions have their page, with the avatar menu" do
     sign_in_as users(:mariano)
 
@@ -618,5 +620,13 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     get faq_url
 
     assert_select ".me-faq", false
+  end
+
+  test "opening the frequent questions counts a visit in PostHog" do
+    sign_in_as users(:mariano)
+
+    freeze_time do
+      assert_enqueued_with(job: PageViewJob, args: [ users(:mariano), "faq", { organization_id: nil, topic_id: nil, at: Time.current } ]) { get faq_url }
+    end
   end
 end

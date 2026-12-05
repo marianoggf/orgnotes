@@ -3140,6 +3140,27 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
 - Not now: moving cards between companies, a part on its own as a change, and the connector (Claude can already do
   most of it by asking).
 
+## 118. PostHog counts which pages each user opens, with only numbers
+
+> "Crear una tarjeta para ver la forma de tener registro de qué usuario visitó más qué página" (MAR-93). After the
+> comparison in `docs/page-visits.html`: "PostHog es gratis? Porque lo de la faq es que es privado los temas de la
+> empresa, no analitics" · "Entrá a Posthug y creemos la cuenta" · "seguí hasta que esté todo"
+
+- **PostHog's US cloud, free plan**: one project, a year of data, a million events a month, far more than four
+  people make. The account is Mariano's personal Google one, organization "Affari Ferrari". Only Product Analytics:
+  no session replay, no heatmaps, no web vitals, no autocapture, and "Discard client IP data" on.
+- **Sent from the server, not a script in the browser**: the `show` of a company, a card and the FAQ queue a
+  `PageViewJob`, which posts to PostHog's capture API with `Net::HTTP` (`Posthog`), as `Linear` does. No gem, no
+  JavaScript; Turbo visits are counted as they reach the server, and Turbo's prefetch (`X-Sec-Purpose: prefetch`)
+  is not. A slow PostHog never slows a page.
+- **Only numbers leave the app**: the user's id, the kind of page (`organization`, `topic`, `faq`) and the ids of
+  its company and card, plus the user's name so PostHog lists people by it. Never a title, a text, a URL or a
+  company's name: the FAQ's privacy promise is about what's on the cards. GeoIP is off (`$geoip_disable`), since
+  PostHog would place every visit in São Paulo, where the server is.
+- **Only in production**, with `posthog.project_token` in the credentials (a write-only token, safe to share).
+- Not counted: drafts (they redirect to the editor), the companies' list, and what Claude reads through the connector,
+  which isn't a person opening a page. Showing each user their most-visited cards is for later.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

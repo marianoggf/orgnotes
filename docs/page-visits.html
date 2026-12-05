@@ -36,7 +36,15 @@
     nada todavía: esto sirve para elegir.</p>
 
   <div class="box pick">
-    <strong>1. Recomendación: una tabla propia en Postgres, escrita desde el servidor.</strong>
+    <strong>0. Elegido: 2c con PostHog, desde el servidor y solo con números (decisión 118).</strong>
+    <p>Plan gratis de PostHog (1 millón de eventos por mes, un año de datos). El servidor le avisa de cada visita
+      con el número del usuario, de la empresa y de la tarjeta y el nombre del usuario: sin script en el navegador,
+      sin URL, sin títulos, sin IP ni ubicación. Lo privado del FAQ es el contenido de las empresas, y eso no
+      sale.</p>
+  </div>
+
+  <div class="box">
+    <strong>1. Recomendación inicial: una tabla propia en Postgres, escrita desde el servidor.</strong>
     <p>Una fila por usuario y página, con la cantidad de visitas y la última, sumada con un
       <code>upsert</code> en el <code>show</code> de empresas, tarjetas y FAQ. Sin gemas, sin JavaScript, sin sacar
       datos de la app, y ve igual las visitas de Turbo. Es lo que piden <code>CLAUDE.md</code> (lo que Rails trae,
@@ -72,8 +80,9 @@
       <tr>
         <td><strong>2c. Servicio externo</strong><br>Plausible, PostHog, Umami, Google Analytics</td>
         <td>Un script en el <code>&lt;head&gt;</code> manda cada visita a otro servidor, que muestra tableros.</td>
-        <td class="yes">Tableros listos, sin escribir consultas. Umami y Plausible se pueden alojar en el propio
-          servidor de Oracle.</td>
+        <td class="yes">Tableros listos, sin escribir consultas. PostHog es gratis hasta 1 millón de eventos por
+          mes, y se le puede avisar desde el servidor en vez de con un script. Umami y Plausible se pueden alojar en
+          el propio servidor de Oracle.</td>
         <td class="no">Las páginas (nombres de empresas y tarjetas en la URL o el título) salen a un tercero: choca
           con “Nadie más que nosotros”. Necesita escuchar <code>turbo:load</code>. Los bloqueadores de anuncios lo
           frenan. Para saber <em>qué usuario</em> hay que mandarle quién es, que es justo lo que estos servicios
