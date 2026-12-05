@@ -22,6 +22,8 @@ class Topics::AnimationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#animation-modal .animation-body textarea[name=instructions]"
     assert_select ".animation-body", text: /crédito/, count: 0
     assert_select ".animation-body .animation-none-left", count: 0
+    assert_select "#animation-ask .animation-cost + textarea[name=instructions]"
+    assert_select ".animation-body .animation-cost strong", "Esto no es gratis."
   end
 
   test "the month's limit is ten" do
@@ -290,6 +292,8 @@ class Topics::AnimationsControllerTest < ActionDispatch::IntegrationTest
     end
     assert_select ".animation-body #animation-ask", count: 0
     assert_select ".animation-change", text: /crédito/, count: 0
+    assert_select ".animation-change .animation-cost + textarea[name=instructions]"
+    assert_select ".animation-change .animation-cost", /Esto no es gratis\. Cada video, y cada cambio/
     assert_select ".animation-body button[data-modal-id-param=animation-delete-modal]", "Eliminarlo y hacer uno nuevo"
     assert_select "dialog#animation-delete-modal" do
       assert_select "p", /lo recuperás desde el historial/

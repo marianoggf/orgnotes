@@ -1793,6 +1793,7 @@ html:has(.modal[open]) { overflow: hidden; }
   line-height: 1.5;
 }
 .confirm-cost strong { font-weight: 600; }
+.modal-body .animation-cost { margin: 0 0 10px; }
 .export-files {
   display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; padding: 12px 14px;
   border: 1px solid var(--line); border-radius: 12px; cursor: pointer; line-height: 1.5;

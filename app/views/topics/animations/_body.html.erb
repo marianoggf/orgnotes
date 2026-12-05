@@ -73,6 +73,7 @@
           <div class="animation-ask-head">
             <%= form.label :instructions, t("topics.animations.instructions_label"), for: "animation-instructions" %>
           </div>
+          <p class="confirm-cost animation-cost"><%= t("topics.animations.cost_html") %></p>
           <%# What was asked of the one that failed is there to ask again. %>
           <%= form.text_area :instructions, id: "animation-instructions", rows: 3, value: (animation.instructions if animation&.failed?),
                 placeholder: t("topics.animations.instructions_placeholder") %>

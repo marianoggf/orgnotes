@@ -2,7 +2,8 @@
 
 TODO: try steps 1, 4 and 10 with MAR-92 — would drop the dots, "N de 5 créditos este mes", "Cada video que pedís
 gasta 1 crédito." and "Cada cambio hace otro video…" from them, and make step 10 "until the month's 10 are used",
-with the modal then showing only "Llegaste a los 10 créditos de este mes…".
+with the modal then showing only "Llegaste a los 10 créditos de este mes…", and add the "Esto no es gratis." banner
+before the field in steps 1 and 4.
 
 "Hacer un video", a beta (decisions 92 to 96). The tests stub Claude, Piper and Linear; this is what they can't see:
 a real video made and played, at its one size, the notice that follows the user from page to page, both finding out
