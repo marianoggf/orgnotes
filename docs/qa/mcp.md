@@ -62,6 +62,10 @@ destroy it after.
    In a new chat, "/affari-ferrari quiero agregar algo sobre <that card>".
    → The company's list shows in the chat with that card, its pill, "Borrador" and why it's there, and Claude asks
    whether to add to it or make a new one.
+   Press its row, change a text in the form that opens, and press "← Volver".
+   → The form has "← Volver" where the company was; the change saves, and Volver brings the list back.
+   Press "+ Agregar tarjeta" and accept claude.ai's confirmation.
+   → A message from the app ("Hacé una tarjeta nueva con esto.") reaches Claude, which asks what the new card says.
    Back in the form: change its kind from the pill, change a list item, and add a text from the + under the parts.
    → Each change saves on its own ("Guardada <time>") and leaves a version in the card's history.
    Press Publicar in the form, then ask Claude whether the card is published and what it has.
@@ -104,10 +108,8 @@ destroy it after.
    → The cards are named with their links, and the new card's answer ends the same way.
    After: stop ngrok and the server. The connector stays; it just doesn't answer while the tunnel is down.
 
-TODO: try "/affari-ferrari-local quiero agregar algo sobre …" in Claude Desktop with cards about it, open one from the
-list, change it, press "← Volver" and "+ Agregar tarjeta" — would add a step saying the related cards show as the
-company's list with why each one, Claude asks and writes nothing, a row opens its form, and "+ Agregar tarjeta" asks
-Claude for a new one.
+TODO: try "/affari-ferrari-local quiero agregar algo sobre …" in Claude Desktop — would say whether the list, its
+rows and "+ Agregar tarjeta" work there as in claude.ai (step 7), or that Desktop shows only text.
 TODO: try installing the plugin from Claude (Plugins → + → Add marketplace → marianoggf/affari-ferrari → Install →
 Connect) once this is deployed — would add the steps that install it and use /affari-ferrari, and replace adding the
 connector by hand.
