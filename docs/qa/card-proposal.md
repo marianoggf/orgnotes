@@ -39,3 +39,5 @@ apart, so the other app signs you out mid-flow and Proponer fails with a bad CSR
 8. Another proposal from step 3, then Descartar.
    → The card as it was, with the note offering a proposal again.
 9. Delete the card (Editar, ⋮ → "Eliminar tarjeta").
+
+TODO: try steps 6, 7 and 9 with Editar in the three dots (decision 119) — would change "the clock before Editar" to the clock and the three dots, and "Editar" to "⋮ → Editar" or the pencil in the card's corner.

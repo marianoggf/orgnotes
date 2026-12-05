@@ -139,11 +139,11 @@ class Topics::ProposalsControllerTest < ActionDispatch::IntegrationTest
       @card.reload.proposal_copy
     end
 
-  test "beside the avatar, a ? opens the frequent question on the assistant writing a card" do
+  test "the proposal has no ? beside the avatar: only the home page does" do
     @card.propose(users(:mariano))
 
     get topic_proposal_url(@card)
 
-    assert_select ".page-top .me > a.me-faq[href='#{faq_path(anchor: "assistant")}']"
+    assert_select ".me-faq", 0
   end
 end

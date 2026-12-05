@@ -1,4 +1,4 @@
-<%# Editing a card, and its history: the card the second scene added, on its page. Editar is pressed and the form
+<%# Editing a card, and its history: the card the second scene added, on its page. Its three dots are pressed, Editar in their menu, and the form
     slides in, as the app's pages do; its text is picked and written again, and the form says it saved. Back on the
     card, which reads the new text, the clock is pressed and the history opens on the version before, with the text
     as it was. A loop as the questions' demos are, played once: it follows the voice (IntroVideo::CUES), and the
@@ -11,7 +11,7 @@
   <div class="faq-demo-scenes">
     <div class="show intro-video-edit-card">
       <%= render "faqs/demo_card", organization: @organizations.first&.name, title: title, kind: t("#{card}.kind"), person: person, role: role,
-            cursor: { history: "54%", edit: "8%~ 10%" },
+            cursor: { history: "54%", more: "5%", edit: "8%~ 10%" },
             updated: tag.span(safe_join([ t("ago.days", count: 3), t("ago.today") ].map { |ago| tag.span(t("topics.show.updated", ago: ago)) }), class: "intro-video-swap"),
             text: tag.span(safe_join([ tag.span(was), tag.span(now) ]), class: "intro-video-swap") %>
     </div>

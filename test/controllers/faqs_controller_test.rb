@@ -410,7 +410,7 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       assert_select ".faq-demo-page .page-top .add-card", 0, "a card is added from the three dots"
       assert_select ".faq-demo-page .page-top .card-menu .me-item", "Agregar tarjeta"
       assert_select ".faq-demo-shown .page-top .back", "← El Ombú"
-      assert_select ".faq-demo-shown .page-top .show-edit", "Editar"
+      assert_select ".faq-demo-shown .page-top .card-menu .me-item.show-edit", "Editar"
       assert_select ".faq-demo-shown .card h2", "Alquiler del local"
       assert_select ".faq-demo-shown .card .card-part", 2
       assert_select ".faq-demo-shown .toast", "Publicada. Ahora la ven todos."
@@ -426,8 +426,9 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     card, words = I18n.t("faqs.show.questions.cards.demo"), I18n.t("faqs.show.video.edit")
     assert_select ".faq-welcome .intro-video-scene" do |scenes|
       assert_select scenes[4], ".intro-video-edit-card .page-top .back", "← #{Organization.alphabetically.first.name}"
-      assert_select scenes[4], ".intro-video-edit-card .show-edit[data-cursor='8%~ 10%']", "Editar"
-      assert_select scenes[4], ".intro-video-edit-card .card-more[data-cursor='54%']", 1, "the history's clock"
+      assert_select scenes[4], ".intro-video-edit-card .card-menu .show-more[data-cursor='5%']", 1, "the three dots"
+      assert_select scenes[4], ".intro-video-edit-card .card-menu .me-item.show-edit[data-cursor='8%~ 10%']", "Editar"
+      assert_select scenes[4], ".intro-video-edit-card .show-clock[data-cursor='54%']", 1, "the history's clock"
       assert_equal [ card[:text], words[:text] ], css_select(scenes[4], ".intro-video-edit-card .notes .intro-video-swap > span").map(&:text), "the card as it was and as it is"
       assert_equal [ card[:text], words[:text] ], css_select(scenes[4], ".intro-video-edit-form .intro-video-edit-text[data-cursor] .intro-video-swap > span").map(&:text)
       assert_select scenes[4], ".intro-video-edit-form .saved-at", "Guardada 16:31"

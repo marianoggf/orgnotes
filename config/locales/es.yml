@@ -358,6 +358,7 @@ es:
       published: Publicada. Ahora la ven todos.
       see_picture: Ver la imagen
       history: Historial
+      see_history: Ver historial
       offer: ¿Querés que el asistente proponga mejoras generales?
       offer_what: Puede revisar la redacción, el título y el orden de las partes, juntar lo que se repite, pasar datos a listas, fechas o tareas, y sumar lo que sabe de otras tarjetas de la empresa.
       offer_go: Proponer
@@ -1028,7 +1029,8 @@ es:
             <ol class="faq-steps">
             <li>En la página de la empresa, tocá <span class="faq-btn faq-btn-round">%{more}</span> y
             <span class="faq-btn">%{plus}Agregar tarjeta</span>. Para cambiar una que ya
-            existe, entrá y tocá <span class="faq-btn">%{edit}Editar</span>.</li>
+            existe, entrá, tocá <span class="faq-btn faq-btn-round">%{more}</span> y
+            <span class="faq-btn">%{edit}Editar</span>.</li>
             <li>Ponele un título y sumá partes con el <span class="faq-btn faq-btn-round">%{plus}</span> que aparece
             entre ellas.</li>
             <li>Ordenalas como quieras, arrastrándolas de los puntitos <span class="faq-btn faq-btn-round">%{grip}</span>
@@ -1142,8 +1144,9 @@ es:
             text: Lleva los balances y presenta las declaraciones juradas.
           more_html: >-
             <p>Si ya saliste de la edición, entrá a la tarjeta y tocá el relojito
-            <span class="faq-btn faq-btn-round">%{history}</span> que está antes de
-            <span class="faq-btn">%{edit}Editar</span>. Es el <b>Historial</b>: las últimas 20 versiones, cada una con
+            <span class="faq-btn faq-btn-round">%{history}</span> de arriba, o
+            <span class="faq-btn">%{history}Ver historial</span> en sus tres puntos
+            <span class="faq-btn faq-btn-round">%{more}</span>. Es el <b>Historial</b>: las últimas 20 versiones, cada una con
             su día, su hora, quién la guardó y qué cambió. Elegí la que querías y tocá <span class="faq-btn">Volver a esta versión</span>.</p>
         widget:
           question: ¿Le puedo preguntar algo al asistente sobre una empresa?
@@ -1173,7 +1176,7 @@ es:
             tarjeta, o para crear una nueva si no hay ninguna que sirva. El botón abre la tarjeta con lo que le contaste
             ya escrito en el campo del asistente: lo mandás con <kbd>Enter</kbd> si te parece bien.</p>
             <p class="faq-tip">%{info}Acá solo responde: no cambia ninguna tarjeta. Para que escriba en una, abrila con
-            <span class="faq-btn">%{edit}Editar</span> y pedíselo en el campo de abajo. Lo cerrás con la
+            <span class="faq-btn">%{edit}Editar</span>, en sus tres puntos <span class="faq-btn faq-btn-round">%{more}</span>, y pedíselo en el campo de abajo. Lo cerrás con la
             <span class="faq-btn faq-btn-round">%{remove}</span>, con <kbd>Esc</kbd> o tocando afuera.</p>
         assistant:
           question: ¿Puede el asistente escribir en una tarjeta por mí?
@@ -1182,9 +1185,9 @@ es:
             <p class="faq-lead">¡Sí, y está muy bueno! Le decís lo que querés, como se lo dirías a una persona, y
             el asistente lo escribe en la tarjeta por vos.</p>
             <ol class="faq-steps">
-            <li>Abrí la tarjeta con <span class="faq-btn">%{edit}Editar</span>, o creá una con
-            <span class="faq-btn">%{plus}Agregar tarjeta</span>, en los tres puntos <span class="faq-btn faq-btn-round">%{more}</span>
-            de la empresa.</li>
+            <li>Abrí la tarjeta con <span class="faq-btn">%{edit}Editar</span>, en sus tres puntos
+            <span class="faq-btn faq-btn-round">%{more}</span>, o creá una con
+            <span class="faq-btn">%{plus}Agregar tarjeta</span>, en los de la empresa.</li>
             <li>Debajo está el campo <span class="faq-field"><i>%{spark}</i>Decime qué agregar o cambiar</span>.
             Escribile, o tocá el micrófono <span class="faq-btn faq-btn-round faq-btn-ai">%{mic}</span> y decíselo
             (en Chrome o Safari).</li>

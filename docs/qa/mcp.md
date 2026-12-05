@@ -122,3 +122,5 @@ destroy it after.
    After: stop ngrok and the server. The connector stays; it just doesn't answer while the tunnel is down.
 
 After: `bin/rails runner 'Organization.find_by!(slug: "estancia-de-prueba-mcp").destroy'`.
+
+TODO: try step 5 with Editar in the three dots (decision 119) — would drop "Editar" from the top row and add "Editar" and "Ver historial" to the ⋮ menu.

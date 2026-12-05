@@ -52,9 +52,9 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     assert users(:mariano).reload.avatar.attached?
   end
 
-  test "beside the avatar, a ? opens the frequent question on who sees all this" do
+  test "settings have no ? beside the avatar: only the home page does" do
     get settings_url
 
-    assert_select ".page-top .me > a.me-faq[href='#{faq_path(anchor: "privacy")}']"
+    assert_select ".me-faq", 0
   end
 end

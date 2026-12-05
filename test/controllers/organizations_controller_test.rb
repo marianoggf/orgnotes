@@ -396,13 +396,13 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".ai-intro p", "Leo sus 3 tarjetas y busco en internet lo que falte."
   end
 
-  test "beside the avatar, a ? opens the frequent questions on their welcome, and a company's on finding things" do
+  test "beside the avatar, a ? opens the frequent questions on their welcome, only on the home page" do
     get root_url
     assert_select ".me > a.me-faq[href='#{faq_path(anchor: "bienvenida")}'][aria-label='Preguntas frecuentes'] + .me-news + .me-btn"
     assert_select ".me-faq .me-faq-tip", "Preguntas frecuentes"
 
     get organization_url(organizations(:aldea))
-    assert_select ".page-top .me > a.me-faq[href='#{faq_path(anchor: "search")}']"
+    assert_select ".me-faq", 0
   end
 
   test "opening a company counts a visit in PostHog, with only its number" do

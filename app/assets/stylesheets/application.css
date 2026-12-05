@@ -1144,9 +1144,22 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .kind-tag:focus-visible { outline: 3px solid color-mix(in srgb, var(--kind) 25%, white); }
 .show .section p.show-updated, .show .section p.show-authors { margin: 2px 0 0; }
 .show .card-part + .card-part { margin-top: 24px; }
-/* A card's "Editar", with its pencil, just before you. */
-.show-edit { display: inline-flex; align-items: center; gap: 6px; }
-.show-edit svg { width: 15px; height: 15px; }
+/* A card's "Editar", first in its three dots (decision 119), its pencil the size and tone of the menu's icons. */
+/* And its round pencil in the card's top-right corner, as the company's cover has: shown on hovering the card, always
+   on touch screens. */
+.card-edit-form { position: absolute; top: 16px; right: 16px; margin: 0; }
+.card-edit {
+  all: unset; box-sizing: border-box; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px;
+  background: rgba(255,255,255,.92); color: var(--text); box-shadow: 0 2px 8px rgba(30,30,20,.16); cursor: pointer;
+  opacity: 0; transition: opacity .15s, box-shadow .15s;
+}
+.card-edit svg { width: 16px; height: 16px; }
+.card:hover .card-edit, .card-edit:focus-visible { opacity: 1; }
+.card-edit:hover { box-shadow: 0 4px 14px rgba(30,30,20,.2); }
+.card-edit:focus-visible { outline: 3px solid var(--h-bg); outline-offset: 1px; }
+@media (hover: none) { .card-edit { opacity: 1; } }
+.card:has(> .card-edit-form) .show-head { padding-right: 36px; }
+.me-item.show-edit svg { flex: none; width: 18px; height: 18px; padding: 1.5px; box-sizing: border-box; color: var(--muted); }
 /* An unpublished card, which only its creator sees (decision 54): a quiet word after its kind in the list and after
    "Actualizada" on its page, and "Publicar" in the page's top row, in the page's soft blue. */
 .unpublished { flex: none; font-size: 12px; font-weight: 500; color: var(--faint); white-space: nowrap; }
@@ -2344,6 +2357,7 @@ html:has(.modal[open]) { overflow: hidden; }
 /* The card's page, as it opens once published: tighter than the app's, to fit the demo's box. */
 .faq-demo-shown { visibility: hidden; animation: faq-add-shown var(--clock) infinite both; }
 .faq-demo .show .page-top { margin-bottom: 16px; }
+.faq-demo .show .me-menu { visibility: hidden; animation: none; }
 .faq-demo .show .section { padding: 22px 30px 26px; }
 .faq-demo .show .show-title h2 { font-size: 22px; }
 .faq-demo .show .show-head { margin-bottom: 16px; }
@@ -2994,8 +3008,10 @@ html:has(.modal[open]) { overflow: hidden; }
 }
 .intro-video-edit-card { animation: intro-video-edit-card var(--clock) infinite both; }
 .intro-video-edit-form { visibility: hidden; animation: intro-video-edit-form var(--clock) infinite both; }
+.intro-video-edit .show-more { animation: intro-video-edit-more var(--clock) infinite both; }
+.faq-demo .intro-video-edit-card .me-menu { animation: intro-video-edit-menu var(--clock) infinite both; }
 .intro-video-edit .show-edit { animation: intro-video-edit-press var(--clock) infinite both; }
-.intro-video-edit .card-more { animation: intro-video-edit-clock var(--clock) infinite both; }
+.intro-video-edit .show-clock { animation: intro-video-edit-clock var(--clock) infinite both; }
 .intro-video-swap { display: inline-grid; grid-template-columns: minmax(0, 1fr); }
 .intro-video-swap > * { grid-area: 1 / 1; }
 .intro-video-edit-card .intro-video-swap > :first-child { opacity: 0; animation: intro-video-edit-was var(--clock) infinite both; }
@@ -3020,9 +3036,19 @@ html:has(.modal[open]) { overflow: hidden; }
   13%, 44% { visibility: visible; transform: none; animation-timing-function: var(--slide-ease); }
   47%, 100% { visibility: hidden; transform: translateX(var(--away)); }
 }
+@keyframes intro-video-edit-more {
+  0%, 4%, 11%, 100% { color: var(--muted); box-shadow: 0 1px 2px rgba(30,30,20,.06); transform: none; }
+  4.6%, 5.6%, 10.4% { color: var(--text); box-shadow: 0 3px 10px rgba(30,30,20,.08); transform: none; }
+  5% { color: var(--text); box-shadow: 0 3px 10px rgba(30,30,20,.08); transform: scale(.9); }
+}
+@keyframes intro-video-edit-menu {
+  0%, 5.2% { visibility: hidden; opacity: 0; transform: translateY(-4px); }
+  5.8%, 10.6% { visibility: visible; opacity: 1; transform: none; }
+  11%, 100% { visibility: hidden; opacity: 0; transform: none; }
+}
 @keyframes intro-video-edit-press {
-  0%, 6% { color: var(--muted); transform: none; } 8%, 9.4% { color: var(--text); box-shadow: 0 3px 10px rgba(30,30,20,.08); transform: none; }
-  10% { color: var(--text); transform: scale(.94); } 11.5%, 100% { color: var(--muted); transform: none; }
+  0%, 7% { background: transparent; transform: none; } 8%, 9.4% { background: var(--hover); transform: none; }
+  10% { background: var(--hover); transform: scale(.97); } 10.6%, 100% { background: var(--hover); transform: none; }
 }
 @keyframes intro-video-edit-clock {
   0%, 50% { color: var(--muted); transform: none; } 52%, 53.4% { color: var(--text); box-shadow: 0 3px 10px rgba(30,30,20,.08); transform: none; }

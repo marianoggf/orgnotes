@@ -11,3 +11,5 @@ Principio" in Crisnama SAS).
    → Each video shows its first frame and its controls, with its length; it plays.
 2. Press "Editar", then "Guardar y ver completo".
    → In the editor and back on the card, each video shows its first frame and plays.
+
+TODO: try step 2 with Editar in the three dots (decision 119) — would change "Press Editar" to "Press ⋮ → Editar, or the pencil in the card's corner".
