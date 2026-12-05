@@ -3167,6 +3167,7 @@ html:has(.modal[open]) { overflow: hidden; }
 .claude-chat .claude-composer { align-self: center; }
 .claude-msg-user { align-self: flex-end; max-width: 72%; margin: 6px 0; padding: 9px 13px; border-radius: 14px; background: #f0ede4; }
 .claude-msg { max-width: 92%; margin: 6px 0; line-height: 1.55; }
+.claude-link { text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: 3px; }
 .claude-used { display: flex; align-items: center; gap: 7px; margin: 6px 0; color: var(--c-muted); font-size: 12.5px; }
 .claude-thinking { display: inline-flex; gap: 3px; }
 .claude-thinking i { width: 4px; height: 4px; border-radius: 50%; background: var(--c-faint); }

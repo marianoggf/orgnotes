@@ -65,6 +65,29 @@ class Organization::ReorganizationTest < ActiveSupport::TestCase
     assert_equal [ @reorganization ], created.versions.map(&:reorganization)
   end
 
+  test "the bell tells the others what it changed: an edit of each card, and a card it made as published" do
+    propose merge, { "verb" => "create", "what" => "«Nueva»", "why" => "z", "cards" => [ { "new_card" => "n1", "title" => "Nueva", "blocks" => [ { "type" => "text", "text" => "Algo." } ] } ] }
+
+    @reorganization.apply([ 0, 1 ])
+
+    created = @aldea.topics.find_by!(title: "Nueva")
+    assert_equal [ [ [ "edited", users(:mariano) ] ] ] * 2, [ @papers, @people ].map { |topic| topic.activities.map { |activity| [ activity.action, activity.user ] } }
+    assert_equal [ "published" ], created.activities.map(&:action)
+  end
+
+  test "undoing it takes back what the bell told the others, and leaves an edit of its user's own it only brought up" do
+    earlier = Topic::Activity.create!(topic: @papers, user: users(:mariano), action: "edited", created_at: 10.minutes.ago, updated_at: 10.minutes.ago)
+    mine = Topic::Activity.create!(topic: @about, user: users(:mariano), action: "edited")
+    propose merge
+    @reorganization.apply([ 0 ])
+
+    @reorganization.undo
+
+    assert_equal [ earlier ], @papers.activities.reload
+    assert_empty @people.activities.reload
+    assert_equal [ mine ], @about.activities.reload, "a card it didn't touch keeps its own"
+  end
+
   test "a card renamed in one change and refilled in another is saved once" do
     @reorganization.propose("Dos cambios", [
       { "verb" => "merge", "what" => "«Papeles» + «Con quién hablar»", "why" => "x",

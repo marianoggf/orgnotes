@@ -237,6 +237,16 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".faq-panel[data-id='claude'] .notes", text: /Segunda\. Cubre/
   end
 
+  test "in the video of how to use it, Claude names the related cards as links, as the connector's question does" do
+    sign_in_as users(:mariano)
+
+    get faq_url
+
+    related = I18n.t("faqs.show.claude_video.chat.related")
+    assert_equal related[:cards].pluck(:title), css_select(".faq-panel[data-id='claude'] .claude-msg .claude-link").map(&:text)
+    assert_select ".faq-panel[data-id='claude'] .claude-msg", related[:answer]
+  end
+
   test "neither of the question about Claude's videos shows while its recording says something else" do
     sign_in_as users(:mariano)
     said = I18n.t("faqs.show.questions.claude.use.scenes.claude_ask.says")

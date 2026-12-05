@@ -95,11 +95,14 @@ class Organization::Reorganization < ApplicationRecord
   end
 
   # Takes back what it applied: every card it changed goes back to the version before, a card it made goes, the
-  # notices it left go, and the list gets its order back. Returns false when it can't any more.
+  # notices it left go, and the list gets its order back. What the bell told the others goes too, since none of it
+  # happened in the end: the edits it recorded from its first version on (a card it made takes its own along). An
+  # edit of its user's own that it only brought up stays. Returns false when it can't any more.
   def undo
     return false unless undoable?
 
     transaction do
+      Topic::Activity.where(topic_id: versions.select(:topic_id), user: user, created_at: versions.minimum(:created_at)..).delete_all
       versions.includes(:topic).to_a.each do |version|
         topic = version.topic
         if (previous = topic.versions.active.where(id: ...version.id).last)
@@ -119,8 +122,9 @@ class Organization::Reorganization < ApplicationRecord
   private
     def write(result, kept)
       # A card it makes is everyone's to see, as the cards its parts come from are: it's made empty, so its first
-      # version is what it gets, and undoing takes it away.
-      topic = result.topic || organization.topics.create!(draft: false, published: true, creator: user)
+      # version is what it gets, and undoing takes it away. It's made public once filled, so the bell says it was
+      # published, as a card made in the app, not edited.
+      topic = result.topic || organization.topics.create!(draft: false, published: false, creator: user)
       changed = topic.revise do
         if kept
           topic.fill(result.title || topic.title, result.kind || topic.kind, kept)
@@ -129,6 +133,7 @@ class Organization::Reorganization < ApplicationRecord
         end
       end
       topic.versions.last.update!(reorganization: self) if changed
+      topic.make_public unless topic.published?
       topic
     end
 

@@ -3132,6 +3132,11 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
   the video doesn't show. The assistant's demo no longer sends the pointer to Deshacer as the scene ends, which
   looked like it was leaving early for the next scene's corner. > "las montañas con el sol, para que dé una mejor
   primera impresión, y las montañas abajo" · "que no se adelante el mouse"
+- **The bell, for a proposal applied and undone**: a card it makes is made public once filled, so the others hear
+  it was published, as a card made in the app, and not that it was edited; the cards it changes are an edit each.
+  Undoing it takes back what the bell told them, since in the end none of it happened; an edit of its user's own
+  from before, which the applying only brought up, stays. In the Claude video, the cards Claude names are links, as
+  the connector's question gives them since main changed it. > "Dale 1 y 2"
 - Not now: moving cards between companies, a part on its own as a change, and the connector (Claude can already do
   most of it by asking).
 
