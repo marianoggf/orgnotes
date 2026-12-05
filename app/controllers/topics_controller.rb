@@ -16,6 +16,7 @@ class TopicsController < ApplicationController
 
     @organization = @topic.organization
     @proposal = @topic.proposal_copy
+    record_page_view "topic", organization: @organization, topic: @topic
   end
 
   def edit

@@ -1,6 +1,8 @@
 require "test_helper"
 
 class TopicsControllerTest < ActionDispatch::IntegrationTest
+  include ActiveJob::TestHelper
+
   setup { sign_in_as users(:mariano) }
 
   test "a topic's page shows it in full, with Editar at the top" do
@@ -567,5 +569,20 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
 
     get edit_topic_url(topics(:new_draft))
     assert_select ".page-top .me > a.me-faq[href='#{faq_path(anchor: "drafts")}']"
+  end
+
+  test "opening a card counts a visit in PostHog, with only its company's and its own number" do
+    sign_in_as users(:mariano)
+    topic = topics(:about)
+
+    freeze_time do
+      assert_enqueued_with(job: PageViewJob, args: [ users(:mariano), "topic", { organization_id: topic.organization_id, topic_id: topic.id, at: Time.current } ]) { get topic_url(topic) }
+    end
+  end
+
+  test "Turbo asking for a card ahead of a click is not a visit" do
+    sign_in_as users(:mariano)
+
+    assert_no_enqueued_jobs(only: PageViewJob) { get topic_url(topics(:about)), headers: { "X-Sec-Purpose" => "prefetch" } }
   end
 end

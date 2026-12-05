@@ -10,6 +10,7 @@ class OrganizationsController < ApplicationController
     @reorganization = @organization.reorganizations.pending.find_by(user: Current.user)
     @reorganized = @organization.reorganizations.applied.where(user: Current.user).order(:applied_at).last
     @reorganized = nil unless @reorganized&.undoable?
+    record_page_view "organization", organization: @organization
   end
 
   # The details form, and the logo and cover: a colour, or an image (an empty one removes it). A blank name keeps

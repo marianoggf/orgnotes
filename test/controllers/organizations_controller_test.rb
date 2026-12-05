@@ -1,6 +1,8 @@
 require "test_helper"
 
 class OrganizationsControllerTest < ActionDispatch::IntegrationTest
+  include ActiveJob::TestHelper
+
   setup { sign_in_as users(:mariano) }
 
   test "the list has every organization, alphabetically" do
@@ -401,5 +403,14 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
 
     get organization_url(organizations(:aldea))
     assert_select ".page-top .me > a.me-faq[href='#{faq_path(anchor: "search")}']"
+  end
+
+  test "opening a company counts a visit in PostHog, with only its number" do
+    sign_in_as users(:mariano)
+    organization = organizations(:aldea)
+
+    freeze_time do
+      assert_enqueued_with(job: PageViewJob, args: [ users(:mariano), "organization", { organization_id: organization.id, topic_id: nil, at: Time.current } ]) { get organization_url(organization) }
+    end
   end
 end

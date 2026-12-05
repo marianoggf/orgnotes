@@ -1309,6 +1309,8 @@ es:
               text: No se puede falsificar ni leer desde JavaScript.
             - title: Sesiones auditadas y revocables del lado del servidor.
               text: Cada una queda registrada con su user agent y su IP, se bloquea sola tras 20 minutos sin uso, sin perder nada de lo escrito, y pide el PIN para seguir. Cerrar sesión la invalida en el servidor.
+            - title: Las visitas se cuentan sin contenido.
+              text: Para saber qué páginas se visitan más, la app le avisa a PostHog (un servicio de analítica) cada vez que alguien abre una empresa, una tarjeta o estas preguntas. Le manda solo tu nombre y números, nunca títulos, textos ni nombres de empresas, y sin IP, ubicación ni grabaciones de pantalla.
             - title: Protección contra CSRF.
               text: Cada formulario lleva un token que otro sitio no puede obtener, y el login y el logout también van por POST, así nadie puede actuar en tu nombre desde otra página.
             - title: Defensas contra inyección (XSS, SQL injection, mass assignment).
