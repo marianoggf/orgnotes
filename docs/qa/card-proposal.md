@@ -29,15 +29,13 @@ apart, so the other app signs you out mid-flow and Proponer fails with a bad CSR
    → The card as it was, with a note: "El asistente tiene una propuesta para esta tarjeta." and "Ver propuesta",
    which goes back to it.
 6. Aceptar.
-   → The card's page with the proposal in it, "Actualizada hoy", and the clock before Editar. The clock's history
+   → The card's page with the proposal in it, "Actualizada hoy", and the clock before the three dots. The clock's history
    has the version from before, as one step.
-7. Editar, change a word, and once "Guardado" shows for a moment in the time's place, leave with "← <organization>" (the form's draft
+7. ⋮ → Editar, change a word, and once "Guardado" shows for a moment in the time's place, leave with "← <organization>" (the form's draft
    stays). Another proposal from step 3, ask for a visible change ("ordená la lista"), then Aceptar y editar.
    → The form opens with the proposal's change in it, not the card from before.
    Add a line anywhere and wait for "Guardado", then open the card.
    → The card has both the proposal's change and the new line.
 8. Another proposal from step 3, then Descartar.
    → The card as it was, with the note offering a proposal again.
-9. Delete the card (Editar, ⋮ → "Eliminar tarjeta").
-
-TODO: try steps 6, 7 and 9 with Editar in the three dots (decision 119) — would change "the clock before Editar" to the clock and the three dots, and "Editar" to "⋮ → Editar" or the pencil in the card's corner.
+9. Delete the card (⋮ → "Eliminar tarjeta").

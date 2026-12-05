@@ -42,8 +42,8 @@ destroy it after.
    its tile dashed with a pencil on its corner.
 5. Open the card.
    → Under the title, "Actualizada hoy · Borrador". In the top row: the history clock (creating it and editing it
-   left two versions), "Editar", "Publicar" in the page's soft blue, and the three dots (⋮), whose menu has
-   "Eliminar tarjeta" in red, before your avatar.
+   left two versions), "Publicar" in the page's soft blue, and the three dots (⋮), whose menu has "Editar", "Ver
+   historial", "Hacer un video" and "Eliminar tarjeta" in red, before your avatar.
 6. Ask Claude to delete the card.
    → It answers that it can't delete cards and that you can, from the ⋮ on the card's page, with its link.
 7. Press Publicar.
@@ -122,5 +122,3 @@ destroy it after.
    After: stop ngrok and the server. The connector stays; it just doesn't answer while the tunnel is down.
 
 After: `bin/rails runner 'Organization.find_by!(slug: "estancia-de-prueba-mcp").destroy'`.
-
-TODO: try step 5 with Editar in the three dots (decision 119) — would drop "Editar" from the top row and add "Editar" and "Ver historial" to the ⋮ menu.
