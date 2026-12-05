@@ -24,7 +24,7 @@
   th, td { text-align: left; vertical-align: top; padding: 12px 14px; border-bottom: 1px solid var(--line); }
   th { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
   .yes { color: var(--good); } .no { color: var(--bad); }
-  ul { padding-left: 20px; } li { margin: 4px 0; }
+  ul { padding-left: 0; list-style: none; } li { margin: 4px 0; }
 </style>
 </head>
 <body>
@@ -36,7 +36,7 @@
     nada todavía: esto sirve para elegir.</p>
 
   <div class="box pick">
-    <strong>Recomendación: una tabla propia en Postgres, escrita desde el servidor.</strong>
+    <strong>1. Recomendación: una tabla propia en Postgres, escrita desde el servidor.</strong>
     <p>Una fila por usuario y página, con la cantidad de visitas y la última, sumada con un
       <code>upsert</code> en el <code>show</code> de empresas, tarjetas y FAQ. Sin gemas, sin JavaScript, sin sacar
       datos de la app, y ve igual las visitas de Turbo. Es lo que piden <code>CLAUDE.md</code> (lo que Rails trae,
@@ -44,12 +44,12 @@
       misma idea cambia a una fila por visita con su fecha, sin cambiar de tecnología.</p>
   </div>
 
-  <h2>Las cuatro alternativas</h2>
+  <h2>2. Las cuatro alternativas</h2>
   <table>
     <thead><tr><th>Alternativa</th><th>Cómo funciona</th><th>A favor</th><th>En contra</th></tr></thead>
     <tbody>
       <tr>
-        <td><strong>Tabla propia</strong><br>Postgres, sin gemas</td>
+        <td><strong>2a. Tabla propia</strong><br>Postgres, sin gemas</td>
         <td>Modelo <code>Visit</code> (usuario, página polimórfica, <code>count</code>, <code>last_visited_at</code>).
           Un método del modelo, por ejemplo <code>Visit.record(user, topic)</code>, llamado desde los
           <code>show</code>.</td>
@@ -60,7 +60,7 @@
           solo lo que se pensó contar.</td>
       </tr>
       <tr>
-        <td><strong>Gema <code>ahoy_matey</code></strong><br>en la propia base</td>
+        <td><strong>2b. Gema <code>ahoy_matey</code></strong><br>en la propia base</td>
         <td>Guarda cada visita (<code>ahoy_visits</code>) y cada evento (<code>ahoy_events</code>) en Postgres, desde
           el servidor (<code>ahoy.track</code>) o con su JavaScript.</td>
         <td class="yes">Hecha y probada. Guarda cada visita con fecha, navegador, IP y origen: da tendencias desde
@@ -70,7 +70,7 @@
           haciendo falta agrupar los eventos.</td>
       </tr>
       <tr>
-        <td><strong>Servicio externo</strong><br>Plausible, PostHog, Umami, Google Analytics</td>
+        <td><strong>2c. Servicio externo</strong><br>Plausible, PostHog, Umami, Google Analytics</td>
         <td>Un script en el <code>&lt;head&gt;</code> manda cada visita a otro servidor, que muestra tableros.</td>
         <td class="yes">Tableros listos, sin escribir consultas. Umami y Plausible se pueden alojar en el propio
           servidor de Oracle.</td>
@@ -80,7 +80,7 @@
           evitan. Alojado en casa, es otro servicio (y otra base) para mantener.</td>
       </tr>
       <tr>
-        <td><strong>Logs del servidor</strong><br>Rails / Kamal en Oracle</td>
+        <td><strong>2d. Logs del servidor</strong><br>Rails / Kamal en Oracle</td>
         <td>Cada pedido ya queda en el log de Rails con su ruta. Se lee con <code>bin/kamal logs</code>.</td>
         <td class="yes">Cero código.</td>
         <td class="no">El log no dice qué usuario hizo el pedido. Vive en el contenedor y se pierde al desplegar o
@@ -90,21 +90,21 @@
     </tbody>
   </table>
 
-  <h2>Lo que cambia la elección</h2>
+  <h2>3. Lo que cambia la elección</h2>
   <div class="box">
     <ul>
-      <li><strong>Para qué se usa.</strong> Si es para mostrarle a cada uno sus tarjetas más visitadas (atajos,
+      <li><strong>3a. Para qué se usa.</strong> Si es para mostrarle a cada uno sus tarjetas más visitadas (atajos,
         orden), alcanza con la tabla propia que cuenta. Si es para ver el uso de la app en el tiempo, hace falta una
         fila por visita: tabla propia con fecha, o <code>ahoy</code>.</li>
-      <li><strong>Turbo.</strong> Las tres opciones del servidor ven las visitas de Turbo sin hacer nada. Hay que no
+      <li><strong>3b. Turbo.</strong> Las tres opciones del servidor ven las visitas de Turbo sin hacer nada. Hay que no
         contar los pedidos de prefetch de Turbo (llevan el header <code>X-Sec-Purpose: prefetch</code>), o una
         tarjeta se contaría con solo pasar el mouse por el link.</li>
-      <li><strong>El conector de Claude (MCP).</strong> Leer una tarjeta por el conector no pasa por los
+      <li><strong>3c. El conector de Claude (MCP).</strong> Leer una tarjeta por el conector no pasa por los
         <code>show</code>; si debe contar, se llama al mismo método desde <code>read_card</code>. Sugerencia: no
         contarlas al principio, porque no son visitas de una persona.</li>
-      <li><strong>El FAQ.</strong> Cualquier opción hace que la app guarde algo nuevo de cada uno. La respuesta de
+      <li><strong>3d. El FAQ.</strong> Cualquier opción hace que la app guarde algo nuevo de cada uno. La respuesta de
         Privacidad y seguridad tiene que decir qué se guarda y quién lo ve.</li>
-      <li><strong>Escala.</strong> Cuatro usuarios: ninguna opción tiene problemas de volumen, así que no
+      <li><strong>3e. Escala.</strong> Cuatro usuarios: ninguna opción tiene problemas de volumen, así que no
         decide.</li>
     </ul>
   </div>
