@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cómo registrar qué páginas visita cada uno</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --surface: #fff; --text: #1d1d1b; --muted: #6b6b66; --line: #ecece7;
+    --accent: #3d5a80; --accent-soft: #e8edf3; --good: #2f7a4f; --good-soft: #e6f2ea; --bad: #a5513a; --bad-soft: #f6e9e4;
+    --shadow: 0 1px 3px rgba(30,30,20,.04), 0 8px 28px rgba(30,30,20,.05);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 1040px; margin: 0 auto; padding: 56px 16px 80px; }
+  code { font: 13px ui-monospace, Menlo, monospace; background: var(--accent-soft); color: var(--accent); padding: 1px 5px; border-radius: 5px; }
+  .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0 0 10px; }
+  h1 { font-size: clamp(28px, 5vw, 40px); line-height: 1.1; margin: 0 0 14px; }
+  h2 { font-size: 22px; margin: 48px 0 14px; }
+  .lead { font-size: 17px; color: var(--muted); max-width: 720px; }
+  .box { background: var(--surface); box-shadow: var(--shadow); border-radius: 18px; padding: 22px 24px; margin: 0 0 16px; }
+  .pick { border-left: 4px solid var(--good); }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); box-shadow: var(--shadow); border-radius: 18px; overflow: hidden; font-size: 14px; }
+  th, td { text-align: left; vertical-align: top; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .yes { color: var(--good); } .no { color: var(--bad); }
+  ul { padding-left: 20px; } li { margin: 4px 0; }
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">MAR-93 · investigación</p>
+  <h1>Cómo saber qué páginas visita más cada uno</h1>
+  <p class="lead">Cuatro formas de guardar las visitas de cada usuario a las empresas, las tarjetas y las preguntas
+    frecuentes, comparadas para una app de cuatro personas que promete que nadie más ve sus datos. No se construye
+    nada todavía: esto sirve para elegir.</p>
+
+  <div class="box pick">
+    <strong>Recomendación: una tabla propia en Postgres, escrita desde el servidor.</strong>
+    <p>Una fila por usuario y página, con la cantidad de visitas y la última, sumada con un
+      <code>upsert</code> en el <code>show</code> de empresas, tarjetas y FAQ. Sin gemas, sin JavaScript, sin sacar
+      datos de la app, y ve igual las visitas de Turbo. Es lo que piden <code>CLAUDE.md</code> (lo que Rails trae,
+      nada antes de que haga falta) y la respuesta de Privacidad del FAQ. Si más adelante hacen falta tendencias, la
+      misma idea cambia a una fila por visita con su fecha, sin cambiar de tecnología.</p>
+  </div>
+
+  <h2>Las cuatro alternativas</h2>
+  <table>
+    <thead><tr><th>Alternativa</th><th>Cómo funciona</th><th>A favor</th><th>En contra</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Tabla propia</strong><br>Postgres, sin gemas</td>
+        <td>Modelo <code>Visit</code> (usuario, página polimórfica, <code>count</code>, <code>last_visited_at</code>).
+          Un método del modelo, por ejemplo <code>Visit.record(user, topic)</code>, llamado desde los
+          <code>show</code>.</td>
+        <td class="yes">Nada nuevo para instalar ni mantener. Los datos quedan en la base de siempre, con su backup.
+          Turbo, prefetch y recargas se ven del lado del servidor. Consultas simples: “sus 5 tarjetas más
+          visitadas” es un <code>order(count: :desc).limit(5)</code>.</td>
+        <td class="no">Hay que escribirlo (una migración, un modelo, tres líneas en controladores, tests). Cuenta
+          solo lo que se pensó contar.</td>
+      </tr>
+      <tr>
+        <td><strong>Gema <code>ahoy_matey</code></strong><br>en la propia base</td>
+        <td>Guarda cada visita (<code>ahoy_visits</code>) y cada evento (<code>ahoy_events</code>) en Postgres, desde
+          el servidor (<code>ahoy.track</code>) o con su JavaScript.</td>
+        <td class="yes">Hecha y probada. Guarda cada visita con fecha, navegador, IP y origen: da tendencias desde
+          el primer día. Los datos no salen de la app.</td>
+        <td class="no">Una gema más, que hay que pedir (<code>CLAUDE.md</code>). Guarda mucho más de lo necesario
+          (IP, user agent, referer), lo que hay que explicar en el FAQ. Para “qué página visitó más cada uno” sigue
+          haciendo falta agrupar los eventos.</td>
+      </tr>
+      <tr>
+        <td><strong>Servicio externo</strong><br>Plausible, PostHog, Umami, Google Analytics</td>
+        <td>Un script en el <code>&lt;head&gt;</code> manda cada visita a otro servidor, que muestra tableros.</td>
+        <td class="yes">Tableros listos, sin escribir consultas. Umami y Plausible se pueden alojar en el propio
+          servidor de Oracle.</td>
+        <td class="no">Las páginas (nombres de empresas y tarjetas en la URL o el título) salen a un tercero: choca
+          con “Nadie más que nosotros”. Necesita escuchar <code>turbo:load</code>. Los bloqueadores de anuncios lo
+          frenan. Para saber <em>qué usuario</em> hay que mandarle quién es, que es justo lo que estos servicios
+          evitan. Alojado en casa, es otro servicio (y otra base) para mantener.</td>
+      </tr>
+      <tr>
+        <td><strong>Logs del servidor</strong><br>Rails / Kamal en Oracle</td>
+        <td>Cada pedido ya queda en el log de Rails con su ruta. Se lee con <code>bin/kamal logs</code>.</td>
+        <td class="yes">Cero código.</td>
+        <td class="no">El log no dice qué usuario hizo el pedido. Vive en el contenedor y se pierde al desplegar o
+          rotar. Contar visitas sería un script sobre texto. Sirve para mirar una vez, no para mostrar nada en la
+          app.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Lo que cambia la elección</h2>
+  <div class="box">
+    <ul>
+      <li><strong>Para qué se usa.</strong> Si es para mostrarle a cada uno sus tarjetas más visitadas (atajos,
+        orden), alcanza con la tabla propia que cuenta. Si es para ver el uso de la app en el tiempo, hace falta una
+        fila por visita: tabla propia con fecha, o <code>ahoy</code>.</li>
+      <li><strong>Turbo.</strong> Las tres opciones del servidor ven las visitas de Turbo sin hacer nada. Hay que no
+        contar los pedidos de prefetch de Turbo (llevan el header <code>X-Sec-Purpose: prefetch</code>), o una
+        tarjeta se contaría con solo pasar el mouse por el link.</li>
+      <li><strong>El conector de Claude (MCP).</strong> Leer una tarjeta por el conector no pasa por los
+        <code>show</code>; si debe contar, se llama al mismo método desde <code>read_card</code>. Sugerencia: no
+        contarlas al principio, porque no son visitas de una persona.</li>
+      <li><strong>El FAQ.</strong> Cualquier opción hace que la app guarde algo nuevo de cada uno. La respuesta de
+        Privacidad y seguridad tiene que decir qué se guarda y quién lo ve.</li>
+      <li><strong>Escala.</strong> Cuatro usuarios: ninguna opción tiene problemas de volumen, así que no
+        decide.</li>
+    </ul>
+  </div>
+</main>
+</body>
+</html>
