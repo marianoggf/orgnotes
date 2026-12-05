@@ -381,9 +381,7 @@ es:
         - La música no se elige, y todavía no tiene subtítulos.
       instructions_label: Instrucciones (opcional)
       instructions_placeholder: Por ejemplo, contalo en tres escenas o enfocalo en las fechas
-      left: "%{count} de %{of} créditos este mes"
       # Before the field: each video asked for, a change too, spends one of the month's credits (MAR-76).
-      ask_cost: Cada video que pedís gasta 1 crédito.
       none_left: "Llegaste a los %{of} créditos de este mes. ¿Querés más? Escribile a Mariano. No son gratis, pero si esto te resulta útil te da más con gusto: lo único que pide es tu opinión para mejorarlo."
       cancel: Cancelar
       make: Hacer el video
@@ -410,7 +408,6 @@ es:
         thanks: 🙌 ¡Gracias! Le llegó a Mariano.
       change_label: Pedir un cambio
       change_placeholder: Por ejemplo, que la voz cuente menos y muestre más
-      change_cost: "Cada cambio hace otro video y gasta 1 crédito: te quedan %{count} de %{of} este mes."
       change: Cambiar el video
       discard: Descartar
       accept: Ponerlo en la tarjeta
@@ -1044,7 +1041,7 @@ es:
             cuando está listo o si falló.
             Lo mirás antes, le podés pedir cambios, y si te gusta va primero en la tarjeta. Una tarjeta tiene un solo video:
             cuando ya lo tiene, ahí mismo le pedís un cambio, por ejemplo para ponerlo al día, o lo eliminás y hacés uno
-            nuevo. Cada uno tiene 5 créditos por mes: cada video, y cada cambio, gasta uno. La voz, por ahora, es una
+            nuevo. Cada uno tiene un límite de videos por mes, y cada cambio cuenta como uno más. La voz, por ahora, es una
             gratuita que suena a computadora: si los videos te sirven, contáselo a Mariano, que se puede pasar a una más
             natural, paga, como la de los videos de acá.</p>
           demo:

@@ -5,7 +5,7 @@ class Topics::AnimationsControllerTest < ActionDispatch::IntegrationTest
 
   setup { sign_in_as users(:mariano) }
 
-  LIMIT = "Llegaste a los 5 créditos de este mes. ¿Querés más? Escribile a Mariano. No son gratis, pero si esto te resulta útil te da más " \
+  LIMIT = "Llegaste a los 10 créditos de este mes. ¿Querés más? Escribile a Mariano. No son gratis, pero si esto te resulta útil te da más " \
     "con gusto: lo único que pide es tu opinión para mejorarlo."
 
   def ready_video(user = users(:mariano))
@@ -15,14 +15,17 @@ class Topics::AnimationsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the card's page has the button and its modal, with how many are left this month" do
+  test "the card's page has the button and its modal, which says nothing of the month's limit while some are left" do
     get topic_url(topics(:papers))
 
     assert_select "button.show-video .beta-badge", "Beta"
     assert_select "#animation-modal .animation-body textarea[name=instructions]"
-    assert_select ".animation-body .animation-left", "5 de 5 créditos este mes"
-    assert_select "#animation-ask .animation-cost + textarea[name=instructions]"
-    assert_select ".animation-body .animation-cost", "Cada video que pedís gasta 1 crédito."
+    assert_select ".animation-body", text: /crédito/, count: 0
+    assert_select ".animation-body .animation-none-left", count: 0
+  end
+
+  test "the month's limit is ten" do
+    assert_equal 10, Topic::Animation::PER_MONTH
   end
 
   test "before asking, the modal says what the video is and what comes next, and that it's a beta, with what to keep in mind folded under it, right over the field" do
@@ -110,7 +113,6 @@ class Topics::AnimationsControllerTest < ActionDispatch::IntegrationTest
     assert video.reload.failed?
     assert_select "turbo-stream[action=replace][target^=animation-body-] .animation-failed", "El video tardó demasiado y se canceló. No gastó ninguno de los tuyos; probá de nuevo."
     assert_select "turbo-stream textarea[name=instructions]"
-    assert_select "turbo-stream .animation-left", "5 de 5 créditos este mes"
   end
 
   test "a video that got stuck doesn't keep the card's page waiting, and another can be asked for" do
@@ -165,14 +167,14 @@ class Topics::AnimationsControllerTest < ActionDispatch::IntegrationTest
     assert video.reload.failed?
   end
 
-  test "a change says before its field what it spends, even with none left on a development machine" do
+  test "a change still asks with none left on a development machine, without saying what it spends" do
     ready_video
     (Topic::Animation::PER_MONTH - 1).times { Topic::Animation.create!(topic: topics(:people), user: users(:mariano), status: :accepted) }
     Rails.configuration.x.unlimited_videos = true
 
     get topic_url(topics(:papers))
 
-    assert_select ".animation-change .animation-cost", "Cada cambio hace otro video y gasta 1 crédito: te quedan 0 de 5 este mes."
+    assert_select ".animation-change", text: /crédito/, count: 0
     assert_select ".animation-change button", "Cambiar el video"
     assert_select ".animation-body .animation-none-left", count: 0
   ensure
@@ -247,19 +249,17 @@ class Topics::AnimationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-stream[target='animation-body-#{topics(:people).id}']", count: 0
   end
 
-  test "on a development machine the modal still asks once the month's are used up, saying what it spends, not that they ran out" do
+  test "on a development machine the modal still asks once the month's are used up, not saying that they ran out" do
     Topic::Animation::PER_MONTH.times { Topic::Animation.create!(topic: topics(:people), user: users(:mariano), status: :accepted) }
 
     get topic_url(topics(:papers))
     assert_select ".animation-body textarea[name=instructions]", count: 0
-    assert_select ".animation-body .animation-cost", count: 0
     assert_select ".animation-body .animation-none-left", LIMIT
 
     Rails.configuration.x.unlimited_videos = true
     get topic_url(topics(:papers))
     assert_select ".animation-body textarea[name=instructions]"
-    assert_select ".animation-body .animation-left", "0 de 5 créditos este mes"
-    assert_select ".animation-body .animation-cost", "Cada video que pedís gasta 1 crédito."
+    assert_select ".animation-body", text: /crédito/, count: 0
     assert_select ".animation-body .animation-none-left", count: 0
     assert_select "#animation-modal button[form=animation-ask]", "Hacer el video"
 
@@ -289,8 +289,7 @@ class Topics::AnimationsControllerTest < ActionDispatch::IntegrationTest
       assert_select "input[name=based_on_id]", count: 0
     end
     assert_select ".animation-body #animation-ask", count: 0
-    assert_select ".animation-change .animation-cost + textarea[name=instructions]"
-    assert_select ".animation-change .animation-cost", "Cada cambio hace otro video y gasta 1 crédito: te quedan 4 de 5 este mes."
+    assert_select ".animation-change", text: /crédito/, count: 0
     assert_select ".animation-body button[data-modal-id-param=animation-delete-modal]", "Eliminarlo y hacer uno nuevo"
     assert_select "dialog#animation-delete-modal" do
       assert_select "p", /lo recuperás desde el historial/

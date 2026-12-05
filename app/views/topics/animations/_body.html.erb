@@ -27,7 +27,7 @@
       <% end %>
       <%= render "animations/player", script: video.script, audio: video.audio.blob, title: topic.title %>
       <p class="animation-note"><%= t(on_card ? "topics.animations.replaces" : "topics.animations.first") %></p>
-      <%= render "topics/animations/change", topic: topic, remaining: remaining, can_ask: can_ask, based_on: video %>
+      <%= render "topics/animations/change", topic: topic, can_ask: can_ask, based_on: video %>
       <%= render "topics/animations/feedback", topic: topic %>
     </div>
     <div class="modal-foot">
@@ -41,7 +41,7 @@
       <% end %>
       <p class="animation-has"><%= t("topics.animations.has") %></p>
       <%= render "animations/player", script: on_card.content, audio: on_card.audio, title: topic.title %>
-      <%= render "topics/animations/change", topic: topic, remaining: remaining, can_ask: can_ask, based_on: nil,
+      <%= render "topics/animations/change", topic: topic, can_ask: can_ask, based_on: nil,
             instructions: (animation.instructions if animation&.failed?) %>
       <%= render "topics/animations/feedback", topic: topic %>
     </div>
@@ -69,15 +69,10 @@
       </div>
       <% if can_ask %>
         <%= form_with url: topic_animations_path(topic), id: "animation-ask" do |form| %>
+          <%# The month's limit isn't shown while there's some left, only once it's out (decision 92). %>
           <div class="animation-ask-head">
             <%= form.label :instructions, t("topics.animations.instructions_label"), for: "animation-instructions" %>
-            <%# What's left this month: a dot for each video of the month, filled while it can still be asked for. %>
-            <span class="animation-left">
-              <span class="animation-dots" aria-hidden="true"><% Topic::Animation::PER_MONTH.times do |index| %><i class="<%= "used" if index >= remaining %>"></i><% end %></span>
-              <%= t("topics.animations.left", count: remaining, of: Topic::Animation::PER_MONTH) %>
-            </span>
           </div>
-          <p class="animation-note animation-cost"><%= t("topics.animations.ask_cost") %></p>
           <%# What was asked of the one that failed is there to ask again. %>
           <%= form.text_area :instructions, id: "animation-instructions", rows: 3, value: (animation.instructions if animation&.failed?),
                 placeholder: t("topics.animations.instructions_placeholder") %>

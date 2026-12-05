@@ -30,7 +30,7 @@ class Topic::AnimationTest < ActiveSupport::TestCase
     with_piper_saying { |said, given| animation.make; yield fake, said, given if block_given? }
   end
 
-  test "each user asks for five a month, and a video that failed doesn't count" do
+  test "each user asks for ten a month, and a video that failed doesn't count" do
     travel_to Time.zone.local(2026, 12, 10) do
       animation(created_at: 1.month.ago)
       3.times { animation }
@@ -38,9 +38,9 @@ class Topic::AnimationTest < ActiveSupport::TestCase
       animation(status: :discarded, failure: "late")
       animation(user: users(:ana))
 
-      assert_equal 2, Topic::Animation.remaining_for(users(:mariano))
-      assert_equal 4, Topic::Animation.remaining_for(users(:ana))
-      2.times { animation }
+      assert_equal 7, Topic::Animation.remaining_for(users(:mariano))
+      assert_equal 9, Topic::Animation.remaining_for(users(:ana))
+      7.times { animation }
       assert_equal 0, Topic::Animation.remaining_for(users(:mariano))
     end
   end
@@ -365,7 +365,7 @@ class Topic::AnimationTest < ActiveSupport::TestCase
       stuck = animation(created_at: (Topic::Animation::LIMIT + 1.second).ago)
       going = animation(topic: topics(:people), created_at: (Topic::Animation::LIMIT - 1.second).ago)
 
-      assert_equal 4, Topic::Animation.remaining_for(users(:mariano)), "only the one still in time counts"
+      assert_equal 9, Topic::Animation.remaining_for(users(:mariano)), "only the one still in time counts"
       assert stuck.reload.failed?
       assert_equal "late", stuck.failure
       assert going.reload.working?
@@ -374,7 +374,7 @@ class Topic::AnimationTest < ActiveSupport::TestCase
       shown = Topic::Animation.current(topics(:people), users(:mariano))
       assert_equal going, shown
       assert shown.failed?
-      assert_equal 5, Topic::Animation.remaining_for(users(:mariano))
+      assert_equal 10, Topic::Animation.remaining_for(users(:mariano))
     end
   end
 
@@ -432,9 +432,9 @@ class Topic::AnimationTest < ActiveSupport::TestCase
     assert_equal 1, Topic::Animation.where(topic: topics(:papers)).count
 
     first.update!(status: :ready)
-    3.times { animation(topic: topics(:people), status: :accepted) }
-    assert Topic::Animation.ask(topics(:people), users(:mariano), instructions: ""), "the fifth"
-    assert_nil Topic::Animation.ask(topics(:shed), users(:mariano), instructions: ""), "the sixth"
+    8.times { animation(topic: topics(:people), status: :accepted) }
+    assert Topic::Animation.ask(topics(:people), users(:mariano), instructions: ""), "the tenth"
+    assert_nil Topic::Animation.ask(topics(:shed), users(:mariano), instructions: ""), "the eleventh"
   end
 
   test "asking again after one got stuck works: the stuck one failed and doesn't count" do
@@ -444,7 +444,7 @@ class Topic::AnimationTest < ActiveSupport::TestCase
 
     assert again.working?
     assert stuck.reload.discarded?, "the failed one is put aside by the new one"
-    assert_equal 4, Topic::Animation.remaining_for(users(:mariano))
+    assert_equal 9, Topic::Animation.remaining_for(users(:mariano))
   end
 
   test "a queue that doesn't take the video leaves it failed, not waiting for no one" do
