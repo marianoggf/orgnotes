@@ -49,7 +49,14 @@ destroy it after.
 7. Press Publicar.
    → The page comes back without "Publicar" and without "Borrador"; the card is everyone's now.
 
-7. In claude.ai, on the account with the affari-ferrari plugin installed, a new chat:
+7. The plugin, in Claude Desktop: Plugins → Add → Add marketplace → Add from a repository →
+   `marianoggf/affari-ferrari` → Sync ("This marketplace is already added" when it's there). Under "From your
+   marketplaces", affari-ferrari's + adds it; open it and press Connect on its connector, then Continue, Add.
+   → "Affari ferrari is added and ready to use"; Connect detects the sign-in and the client registration on its
+   own. Chrome opens claude.ai's "Finish connecting a connector?": you press Continue connecting, sign in and
+   Permitir. Back in Desktop, "/affari-ferrari ¿Qué empresas hay?" lists the companies from affari-ferrari.
+   To try it from scratch, remove it first from its ⋮ → Remove, ticking its connector too.
+   In claude.ai, on that account, a new chat:
    "/affari-ferrari Anotá en <company> una tarjeta "PRUEBA (borrar)" con un texto". This is production: delete the
    card from its ⋮ in the app afterwards.
    → It searches first, then the card shows in the chat as its form in the app: "← <company>", "Guardada <time> ·
@@ -113,9 +120,5 @@ destroy it after.
    `http://localhost:3009/mcp` and a token from `OAuth::Token.issue` in its `Authorization` header.
    → The cards are named with their links, and the new card's answer ends the same way.
    After: stop ngrok and the server. The connector stays; it just doesn't answer while the tunnel is down.
-
-TODO: try installing the plugin from Claude (Plugins → + → Add marketplace → marianoggf/affari-ferrari → Install →
-Connect) once this is deployed — would add the steps that install it and use /affari-ferrari, and replace adding the
-connector by hand.
 
 After: `bin/rails runner 'Organization.find_by!(slug: "estancia-de-prueba-mcp").destroy'`.
