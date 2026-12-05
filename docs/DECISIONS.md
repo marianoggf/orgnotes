@@ -1134,6 +1134,8 @@ The initials are part of how the circle looks, like its colour, so they're chang
 - **`/merge-and-close` warns about those TODOs before merging** and asks whether to go on, so an untried step isn't
   forgotten once the worktree is gone. It's written in the repo's `CLAUDE.md`, not in the skill, which serves other
   repos too.
+- **When the branch added the TODOs, it offers to address them first**: run those flows in Chrome and fix the
+  checklists, then merge. > "Update so /merge-and-close offers to address them, when added by the branch itself"
 
 ## 53. Anyone can send an idea or a problem from the footer of every page
 

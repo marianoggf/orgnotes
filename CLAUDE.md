@@ -35,7 +35,9 @@ screens.
   against the app running from the checkout). When it can't be run then, the only change allowed is a line
   `TODO: try … — would …` in the checklist, saying what to try and what it would change, add or remove. When
   `/merge-and-close` runs, before merging, tell the user about every such TODO (`grep -rn TODO docs/qa`), marking
-  the ones this branch added, and ask whether to merge anyway.
+  the ones this branch added, and ask whether to merge anyway. When the branch added any, the question's first
+  option is to address them now: run each of those flows in Chrome, fix its checklist in place of the TODO (or say
+  why it still can't be run), commit with `bin/ci` passing, and then go on with the merge.
 - The FAQ (`/faq`, `faqs.show` in `config/locales/es.yml`) tells the users how the app works and what it promises.
   A change to what users see or to what the FAQ promises (security, backups, the assistant, search, undo) updates
   the FAQ answer it makes wrong or incomplete, in the same branch, unless the branch already did. When
