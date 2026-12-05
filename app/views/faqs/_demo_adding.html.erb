@@ -4,15 +4,18 @@
     grip (3), and Publicar is pressed, which opens the card and says it is published (4). It loops; with reduced
     motion it stays at the form as it is before publishing. The data-cursor marks are for the introductory video's
     pointer (faqs/_intro_video): how far into the loop it is on each thing the demo presses.
-    The video gives it the company the card is of (organization) and the cards its page already has (existing). %>
+    The video gives it the company the card is of (organization) and the cards its page already has (existing), and
+    leaves out the numbers of the steps (steps: false), which belong to the answer's list it doesn't show. %>
 <% demo = "faqs.show.questions.cards.demo" %>
 <% title = t("#{demo}.title") %>
 <% text = t("#{demo}.text") %>
 <% person = t("#{demo}.person") %>
 <div class="faq-demo faq-demo-add" aria-hidden="true">
-  <ol class="faq-demo-steps">
-    <% 1.upto(4) do |step| %><li class="faq-demo-step-<%= step %>"><%= step %></li><% end %>
-  </ol>
+  <% unless local_assigns[:steps] == false %>
+    <ol class="faq-demo-steps">
+      <% 1.upto(4) do |step| %><li class="faq-demo-step-<%= step %>"><%= step %></li><% end %>
+    </ol>
+  <% end %>
   <div class="faq-demo-scenes">
     <div class="faq-demo-page">
       <div class="page-top">

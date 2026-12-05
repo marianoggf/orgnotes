@@ -7,9 +7,8 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     get faq_url
 
     assert_response :success
-    assert_select "h1", "Preguntas frecuentes"
-    assert_select ".app-title + h1", count: 1
-    assert_select ".app-title", "Affari Ferrari"
+    assert_select ".faq > .app-title", "Affari Ferrari"
+    assert_select ".faq > .app-title + h1", "Preguntas frecuentes"
     assert_select ".me-menu a.me-item[href='#{faq_path}']"
   end
 
@@ -336,8 +335,20 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       assert_equal companies.map(&:name), css_select(scenes[1], ".intro-video-home .row-name").map(&:text), "the home page's companies, as it lists them"
       assert_select scenes[1], ".intro-video-home .row .pill", companies.first.industry
       assert_select scenes[1], "li.intro-video-move[style^='--at: ']", companies.size
+      assert_select scenes[1], ".intro-video-landing" do
+        assert_select ".list-head .scene svg.cordillera .cordillera-sun", 1, "the home page's mountains, with the sun"
+        assert_select ".list-head .greeting", I18n.t("organizations.index.greeting.day"), "by day, whatever the hour"
+        assert_select ".list-head .app-title", I18n.t("app.name")
+        assert_select ".list-head h1[data-controller=pick]", I18n.t("organizations.index.questions").first, "one of its questions, picked as the page picks it"
+      end
+      %w[ far near ].each do |range|
+        assert_equal css_select(".landscape .landscape-#{range}").first["d"], css_select(scenes[1], ".intro-video-hills .landscape-#{range}").first["d"],
+          "the mountains at the foot of every page"
+      end
       assert_select scenes[2], ".faq-demo-add"
+      assert_select scenes[2], ".faq-demo-steps", false, "the numbers belong to the answer's steps, which the video doesn't show"
       assert_select scenes[3], ".faq-demo-assistant"
+      assert_select scenes[3], ".faq-demo-undo[data-cursor]", false, "the pointer stays on the ticked task until the next scene, never off to the corner first"
       assert_select scenes[4], ".intro-video-edit"
       assert_select scenes[5], ".faq-demo-search"
       assert_select scenes[6], ".faq-demo-widget"

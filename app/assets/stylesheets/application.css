@@ -60,7 +60,7 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
 /* The question is one of several, picked in the browser on each visit: hidden until picked, so the first never flashes. */
 .list-head h1[data-controller~=pick]:not(.picked) { visibility: hidden; }
 /* Over the night sky the question is white, like the greeting (decision 110). */
-body:has(.landscape[data-sky="night"]) .list-head h1 { color: #fff; text-shadow: 0 1px 8px rgba(25, 35, 80, .35); }
+body:has(.landscape[data-sky="night"]) .list-head h1:not(.intro-video-landing *) { color: #fff; text-shadow: 0 1px 8px rgba(25, 35, 80, .35); }
 /* The app's name over the question, and over the frequent questions' title: "Eyebrow", picked from 10 proposals
    (decision 84). Small, grey and spaced, so the question stays the page's title. No other page has it. */
 .app-title {
@@ -69,7 +69,7 @@ body:has(.landscape[data-sky="night"]) .list-head h1 { color: #fff; text-shadow:
 }
 .list-head .app-title { margin-bottom: -14px; }
 /* Over the night sky the grey is lost: it turns light, like the greeting's. */
-body:has(.landscape[data-sky="night"]) .app-title { color: rgba(238, 241, 251, .8); }
+body:has(.landscape[data-sky="night"]) .app-title:not(.intro-video-landing *) { color: rgba(238, 241, 251, .8); }
 
 /* ---------- the home page's sky: "The sky greets you", picked from 3 proposals (decision 27) ----------
    The Andes on the right of the header, and the greeting in a handwritten italic next to the sun. Day: a pale sun
@@ -99,7 +99,7 @@ body:has(.landscape[data-sky="night"]) .app-title { color: rgba(238, 241, 251, .
 /* Over the night sky behind every page (decision 66), the greeting is light like the moon. It follows the sky, not
    its own hour: the sky turns to night with the sun. The frequent questions' welcome keeps its greeting on the card's
    pale header, not on that sky, so it stays dark there. */
-body:has(.landscape[data-sky="night"]) .greeting:not(.faq-sky *) { color: #eef1fb; text-shadow: 0 1px 8px rgba(25, 35, 80, .35); }
+body:has(.landscape[data-sky="night"]) .greeting:not(.faq-sky *, .intro-video-landing *) { color: #eef1fb; text-shadow: 0 1px 8px rgba(25, 35, 80, .35); }
 /* The welcome (decision 56). The sun is a character: it starts as the usual one, seen from behind, turns round (its
    face slides in, sunglasses on), rises and grows, takes the glasses off, tilts its face and smiles slowly. Its
    bubbles come out under it. The steps are classes the welcome controller puts on the header; without it, only the
@@ -2711,6 +2711,17 @@ html:has(.modal[open]) { overflow: hidden; }
 @keyframes intro-video-rise { from { opacity: 0; transform: translateY(14px); } }
 @keyframes intro-video-pop { 0% { opacity: 0; transform: scale(.6); } 60% { opacity: 1; transform: scale(1.06); } }
 .intro-video-home { max-width: 520px; }
+/* The home page's scene, as the page looks by day: the day's sky behind its header, and the mountains at the foot
+   of every page under the companies, out to the picture's edges. The header's words stay dark over it whatever the
+   page's own sky (the night's light words are not for it). */
+.intro-video-landing { --sky: #e2eaf6; position: relative; display: flex; flex-direction: column; margin: 0 -22px -12px; padding: 0 22px 12px; }
+/* The sky goes up behind the scene's title, to the picture's top. */
+.intro-video-landing::before {
+  content: ""; position: absolute; z-index: -1; inset: -100px 0 auto; height: 360px; background: linear-gradient(var(--sky) 100px, transparent);
+}
+.intro-video-landing .list-head { margin-bottom: 18px; padding-top: 0; }
+.intro-video-landing .intro-video-home { position: relative; z-index: 1; }
+.intro-video-hills { position: absolute; left: 0; bottom: 0; width: 100%; height: 130px; }
 /* The first scene (faqs/intro_video/_intro). A welcome in the middle, which leaves at --at. Then where things were
    kept, each a picture with its name at --x and --y of the frame: it comes in at --at, grows and shrinks back when
    the voice names it (--named), and at --gathers goes into the app's icon, which shows in the middle at its own

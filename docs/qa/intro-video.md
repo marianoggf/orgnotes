@@ -24,8 +24,10 @@ for recording the voice again.
    "¿Qué era el edificio de Construcenter?", her mouth moving for a moment. Three dots show on the right, and as
    the voice says "contesta" they give way to the answer in a blue-violet bubble, "El de Colón y Brown, en Bahía
    Blanca…", which stays some five seconds before the next scene. No arrow yet.
-   → The picture fades to the home page's companies, with their logos, each row as wide as the frame, and the voice
-   says "La página principal…" right after them. An arrow moves over the picture as a mouse would: when that sentence ends it goes
+   → The picture fades to the home page as it looks by day, whatever the hour: a pale blue sky with the mountains,
+   the sun and "¡Buen día!", the app's name and one of the page's questions, then its companies, with their logos,
+   and the mountains at the foot of the page peeking out under them. The voice says "La página principal…" right
+   after them. An arrow moves over the picture as a mouse would: when that sentence ends it goes
    to the first company, which turns grey under it, and presses it, with a ring around its tip. The companies
    slide away to the left while the company's cards come in from the right, as the app does when a company is
    opened, and the arrow stays where it was.
@@ -39,13 +41,14 @@ for recording the voice again.
    arrow staying on them. "Guardada 16:24" turns blue at "se guarda sola".
    → Publicar is pressed as the voice says "Publicar": the card's page takes the form's place without sliding,
    with the clock and "Editar" in its top row and "← " and the first company's name, and under the card a green
-   "Publicada. Ahora la ven todos." The fourth of the numbers over the picture is lit.
+   "Publicada. Ahora la ven todos." There are no numbers over the picture.
 4. Let it run through the next five scenes.
    → The assistant's instruction, "Sumá las tareas que dice este PDF", is typed while the voice says what can be
    asked of it. At "algo" a card named "presupuesto-mudanza.pdf" shows over the form and the arrow carries it down
    to the field while the card blurs and the field opens into a dashed "Soltá acá para el asistente"; at "adjunto"
    it is dropped and waits over the instruction as a small page with a red PDF tag, until the list of tasks is
-   typed into the card.
+   typed into the card. The arrow ticks a task and stays on it until the next scene has started: it never goes
+   off to the top corner before.
    → "Editar una tarjeta" starts on the page of the card the second scene added. "Editar" is pressed as the voice
    says it and the form slides in from the right; its text is picked, in blue, and written again as "Vence el 5
    de cada mes, en efectivo.", and "Guardada 16:31" shows. At "historial" the form slides back to the card, which

@@ -3124,6 +3124,14 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
   proposals). Its first point stands apart, in a change's warning colours: "Usalo con moderación", since it reads
   every file and Mariano pays. > "el primer ítem debería de decir que se use con moderación. debería llamar más la
   atención que el resto de los ítems"
+- **The video's home page looks like the page, by day**: the sky over the header with the Andes and the sun, the
+  greeting, the app's name and one of the questions the page picks from, then the companies standing on the
+  mountains at the foot of every page (the same two ranges, `landscape_hill`). Always by day, whatever the hour,
+  since the moon is lost on that pale sky and the sun makes the better first look. The other scenes needn't copy the
+  app this closely. The cards' scene loses the numbers 1 to 4 over the demo: they number the answer's steps, which
+  the video doesn't show. The assistant's demo no longer sends the pointer to Deshacer as the scene ends, which
+  looked like it was leaving early for the next scene's corner. > "las montañas con el sol, para que dé una mejor
+  primera impresión, y las montañas abajo" · "que no se adelante el mouse"
 - Not now: moving cards between companies, a part on its own as a change, and the connector (Claude can already do
   most of it by asking).
 
