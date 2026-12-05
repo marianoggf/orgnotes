@@ -49,7 +49,14 @@ destroy it after.
 7. Press Publicar.
    → The page comes back without "Publicar" and without "Borrador"; the card is everyone's now.
 
-7. In claude.ai, on the account with the affari-ferrari plugin installed, a new chat:
+7. The plugin, in Claude Desktop: Plugins → Add → Add marketplace → Add from a repository →
+   `marianoggf/affari-ferrari` → Sync ("This marketplace is already added" when it's there). Under "From your
+   marketplaces", affari-ferrari's + adds it; open it and press Connect on its connector, then Continue, Add.
+   → "Affari ferrari is added and ready to use"; Connect detects the sign-in and the client registration on its
+   own. Chrome opens claude.ai's "Finish connecting a connector?": you press Continue connecting, sign in and
+   Permitir. Back in Desktop, "/affari-ferrari ¿Qué empresas hay?" lists the companies from affari-ferrari.
+   To try it from scratch, remove it first from its ⋮ → Remove, ticking its connector too.
+   In claude.ai, on that account, a new chat:
    "/affari-ferrari Anotá en <company> una tarjeta "PRUEBA (borrar)" con un texto". This is production: delete the
    card from its ⋮ in the app afterwards.
    → It searches first, then the card shows in the chat as its form in the app: "← <company>", "Guardada <time> ·
@@ -62,6 +69,14 @@ destroy it after.
    In a new chat, "/affari-ferrari quiero agregar algo sobre <that card>".
    → The company's list shows in the chat with that card, its pill, "Borrador" and why it's there, and Claude asks
    whether to add to it or make a new one.
+   Press its row, change a text in the form that opens, and press "← Volver".
+   → The form has "← Volver" where the company was; the change saves, and Volver brings the list back.
+   Press "+ Agregar tarjeta" and accept claude.ai's confirmation.
+   → A message from the app ("Hacé una tarjeta nueva con esto.") reaches Claude, which asks what the new card says.
+   Back in the form: change its kind from the pill, change a list item, and add a text from the + under the parts.
+   → Each change saves on its own ("Guardada <time>") and leaves a version in the card's history.
+   Press Publicar in the form, then ask Claude whether the card is published and what it has.
+   → "Publicar" and "Borrador" go away; Claude says it's published and lists the new kind, the item and the text.
 8. Still in claude.ai, "/affari-ferrari-local ¿Qué empresas hay?", with Claude Desktop open on this Mac and nothing
    on the port its config gives the local connector. The port is the one in `mcp-remote`'s URL in
    `~/Library/Application Support/Claude/claude_desktop_config.json` (3007 here), fixed when Desktop starts it: plain
@@ -76,6 +91,12 @@ destroy it after.
    in the chat: only text.
    In the same chat, a question about "Affari Ferrari" without "local".
    → It uses affari-ferrari, production.
+   In Claude Desktop itself, with two made-up cards about honey, a new chat: "/affari-ferrari-local quiero agregar
+   algo sobre la miel en <made-up company>".
+   → Unlike claude.ai, the list shows in the chat, each card with why it's there, and Claude asks and writes nothing.
+   Press a row, change its text, press "← Volver", then "+ Agregar tarjeta".
+   → The row opens its form and the change saves; Volver brings the list back. "+ Agregar tarjeta" puts "Hacé una
+   tarjeta nueva con esto." in the message box under a caution, for you to send; sent, Claude asks what the card says.
 9. claude.ai against the app on this Mac, without Claude Desktop, through a tunnel. The tunnel is public, so the app
    runs on a database of its own with only made-up data, never the real one. Once:
    `export DATABASE_URL=postgres:///orgnotes_tunnel ORGNOTES_SEED_DIR=/nonexistent`,
@@ -99,16 +120,5 @@ destroy it after.
    `http://localhost:3009/mcp` and a token from `OAuth::Token.issue` in its `Authorization` header.
    → The cards are named with their links, and the new card's answer ends the same way.
    After: stop ngrok and the server. The connector stays; it just doesn't answer while the tunnel is down.
-
-TODO: try the rest of the card's view in claude.ai (decision 82): change its kind and a list item, add a part from
-the +, then press Publicar on a made-up company's card — would add to step 7 that each save leaves a version in its
-history and Publicar takes "Borrador" away and Claude knows.
-TODO: try "/affari-ferrari-local quiero agregar algo sobre …" in Claude Desktop with cards about it, open one from the
-list, change it, press "← Volver" and "+ Agregar tarjeta" — would add a step saying the related cards show as the
-company's list with why each one, Claude asks and writes nothing, a row opens its form, and "+ Agregar tarjeta" asks
-Claude for a new one.
-TODO: try installing the plugin from Claude (Plugins → + → Add marketplace → marianoggf/affari-ferrari → Install →
-Connect) once this is deployed — would add the steps that install it and use /affari-ferrari, and replace adding the
-connector by hand.
 
 After: `bin/rails runner 'Organization.find_by!(slug: "estancia-de-prueba-mcp").destroy'`.
