@@ -122,12 +122,11 @@ for recording the voice again.
    open, the search's page doesn't scroll and nothing is said into its box, and no man shows after the idea is sent.
    The last scene is the man whole, still, his mouth shut, and no sign after him.
 11. Open "¿Qué es una tarjeta?" and watch its animation.
-   → Its list has four steps, the last one "Cuando esté lista, tocá Publicar…". After "+ Agregar tarjeta" is
-   pressed, the list of cards slides away to the left and the card's form comes in from the right, inside the grey
+   → Its list has four steps, the first one "En la página de la empresa, tocá ⋮ y Agregar tarjeta…", the last one
+   "Cuando esté lista, tocá Publicar…". The three dots open their menu, "Agregar tarjeta" and "Proponer cambios"
+   (Beta); after "Agregar tarjeta" is pressed, the list of cards slides away to the left and the card's form comes in from the right, inside the grey
    box. At the end Publicar is pressed, the card's page shows with "← El Ombú" and "Publicada. Ahora la ven
    todos.", and it slides away to the right as the list of cards comes back.
-   TODO: try it — would say the three dots open their menu and "Agregar tarjeta" is pressed, instead of "+ Agregar
-   tarjeta".
 12. Open "Usar desde Claude" and play "Cómo instalarlo" with the sound on, through to the end.
    → The music plays under the voice. The pointer presses what the voice names as it names it ("Personalizar",
    "Sincronizar", "Continuar", "Permitir"), and the video ends on Claude's empty chat with a round arrow.
