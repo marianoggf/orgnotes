@@ -63,10 +63,10 @@ class IntroVideo
     "assistant" => { "" => 0, "decís-0.5" => 4, "decís" => 4.5, "algo" => 10, "algo$" => 10.6, "documento$" => 16.5, "adjunto$" => 17.5,
       "persona$" => 20, "escribe" => 24.5, "vos#2$" => 36,
       "cualquiera" => 46, "editás-0.5" => 56.5, "editás" => 60, "editás+0.5" => 65, "corrija" => 76, "$" => 84 },
-    # Editar is pressed (10) and the form slides in (13), the text is picked (18 to 22) and written again (22 to
+    # The three dots are pressed (5), their menu opens, Editar is pressed (10) and the form slides in (13), the text is picked (18 to 22) and written again (22 to
     # 30), and the form says it saved (33). Back on the card (44 to 47), the clock is pressed (54), the history
     # opens (57), and the pointer goes to the version before (70), whose text lights up (75).
-    "edit" => { "" => 0, "editar-0.5" => 8, "editar" => 10, "editar+0.4" => 13, "seguro-0.2" => 18, "seguro+0.1" => 20,
+    "edit" => { "" => 0, "editar-1.3" => 4, "editar-1" => 5, "editar-0.5" => 8, "editar" => 10, "editar+0.4" => 13, "seguro-0.2" => 18, "seguro+0.1" => 20,
       "seguro+0.4" => 22, "siempre+0.1" => 30, "estar" => 40, "historial" => 44, "historial+0.35" => 47, "tarjeta#2-0.15" => 52,
       "tarjeta#2" => 54, "tarjeta#2+0.4" => 57, "antes-0.3" => 68, "antes" => 70, "antes+0.6" => 75, "$" => 90 },
     # The list waits while the voice says why to search. The question is typed as the voice says it (6 to 24) and

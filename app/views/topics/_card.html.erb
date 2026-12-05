@@ -1,6 +1,13 @@
 <%# The card as its page shows it, and as its view in Claude's chat does (decision 82): the same HTML in both. Each
-    part says its block, so the chat's view can let its texts and lists be fixed in place. %>
+    part says its block, so the chat's view can let its texts and lists be fixed in place. Its page passes `edit`, the
+    path that opens the card's form: a round pencil in its top-right corner, as the company's cover has (decision 119). %>
 <section class="card section <%= "card-new" if fresh %>">
+  <% if (edit = local_assigns[:edit]) %>
+    <%= button_to edit, params: { original_id: topic.id }, class: "card-edit", form_class: "card-edit-form",
+      title: t("topics.show.edit_button"), aria: { label: t("topics.show.edit", title: topic.title.presence || t("untitled")) } do %>
+      <%= edit_icon %>
+    <% end %>
+  <% end %>
   <%# Its kind, as in the list: its icon in its colour on the left, and its name in a pill after the title, which
       says on hover what goes in it (decision 72). %>
   <div class="show-head">

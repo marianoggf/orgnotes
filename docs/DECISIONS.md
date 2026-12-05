@@ -1134,6 +1134,8 @@ The initials are part of how the circle looks, like its colour, so they're chang
 - **`/merge-and-close` warns about those TODOs before merging** and asks whether to go on, so an untried step isn't
   forgotten once the worktree is gone. It's written in the repo's `CLAUDE.md`, not in the skill, which serves other
   repos too.
+- **When the branch added the TODOs, it offers to address them first**: run those flows in Chrome and fix the
+  checklists, then merge. > "Update so /merge-and-close offers to address them, when added by the branch itself"
 
 ## 53. Anyone can send an idea or a problem from the footer of every page
 
@@ -3168,6 +3170,23 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
 - **Only in production**, with `posthog.project_token` in the credentials (a write-only token, safe to share).
 - Not counted: drafts (they redirect to the editor), the companies' list, and what Claude reads through the connector,
   which isn't a person opening a page. Showing each user their most-visited cards is for later.
+
+## 119. The ? only on the home page, and a card's Editar in its three dots and its corner
+
+> "que el "?" solo esté en la página inicial." · "Qué el botón de editar esté en los tres puntitos" · "A los tres
+> puntitos ese del edit agregá: ver historial. Pero que el botón este [the clock] se quede" · "que aparezca el botón
+> de editar acá [the card's top-right corner], al estilo de [the pencil on a company's cover]"
+
+- **The ?** beside the avatar is only on the home page, opening the welcome with the video. Every other page loses
+  it (decision 75 had one on each, opening the question it was most about); the avatar menu keeps "Preguntas
+  frecuentes" on all of them.
+- **A card's page**: "Editar" leaves the top row. Its three dots open on Editar, then "Ver historial" (once the card
+  has versions, as the clock), "Hacer un video" and "Eliminar tarjeta". The clock stays in the top row, opening the
+  same history.
+- **A round pencil** in the card's top-right corner opens the form too: a white disc with a soft shadow, as the
+  company's cover has, shown on hovering the card and always on touch screens. Claude's view of the card has none.
+- The FAQ's answers say where Editar and Ver historial are now, and the introductory video's edit scene presses the
+  three dots, then Editar in their menu, before the form slides in. Its voice didn't change.
 
 ## Standing rules that came out of all this
 

@@ -5,14 +5,17 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
 
   setup { sign_in_as users(:mariano) }
 
-  test "a topic's page shows it in full, with Editar at the top" do
+  test "a topic's page shows it in full, with Editar first in its three dots" do
     get topic_url(topics(:people))
 
     assert_response :success
     assert_select ".show h2", "Con quién hablar"
     assert_select ".show-head > .entry-tile[style='--kind: #6b6b66'] + .show-head-main .show-title h2 + .kind-pill", /\AGeneral/
     assert_select ".show-title .kind-pill > .kind-tip[role=tooltip]", "Lo básico de la empresa."
-    assert_select ".page-top form[action='#{organization_topics_path(organizations(:aldea))}'] button.show-edit[aria-label='Editar Con quién hablar']", "Editar"
+    assert_select ".page-top .card-menu [role=menu] form:first-child[action='#{organization_topics_path(organizations(:aldea))}'] button.show-edit[role=menuitem][aria-label='Editar Con quién hablar']", "Editar"
+    assert_select ".page-top > form .show-edit", 0
+    assert_select ".card > form.card-edit-form[action='#{organization_topics_path(organizations(:aldea))}'] button.card-edit[aria-label='Editar Con quién hablar']"
+    assert_select "form.card-edit-form input[name=original_id][value='#{topics(:people).id}']"
     assert_select ".card .section-edit", 0
     assert_select ".people li", 2
     assert_select ".ai-bar .ai-field[data-controller=microphone] textarea[placeholder='Preguntame sobre esta tarjeta']"
@@ -22,7 +25,7 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-cable-stream-source[signed-stream-name='#{Turbo::StreamsChannel.signed_stream_name([ users(:mariano), organizations(:aldea) ])}']"
   end
 
-  test "a card with versions has a clock before Editar, opening its history with the one before its own picked" do
+  test "a card with versions has a clock, and Ver historial in its three dots, opening its history with the one before its own picked" do
     draft = topics(:people).edit_draft
     draft.update!(title: "Con quién")
     draft.publish
@@ -30,7 +33,8 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
 
     get topic_url(topics(:people))
 
-    assert_select ".page-top button.card-more[data-modal-id-param=versions-modal][aria-label=Historial]"
+    assert_select ".page-top > button.card-more[data-modal-id-param=versions-modal][aria-label=Historial]"
+    assert_select ".page-top .card-menu [role=menu] > form:first-child + button.show-history[role=menuitem][data-modal-id-param=versions-modal]", "Ver historial"
     assert_select "#versions-modal .version-row", 2
     assert_select "#versions-modal .version-row[aria-pressed=true] .version-title", "Con quién hablar"
     assert_select "#versions-modal .version-row .version-now", "Actual"
@@ -96,6 +100,7 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     get topic_url(topics(:people))
 
     assert_select ".page-top button.card-more[data-modal-id-param=versions-modal]", 0
+    assert_select ".show-history", 0
     assert_select "#versions-modal", 0
   end
 
@@ -155,13 +160,15 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".entry", text: /Papeles/, count: 0
   end
 
-  test "a card's page has three dots after Editar, with \"Hacer un video\" first and \"Eliminar tarjeta\", which asks first" do
+  test "a card's page has three dots with Editar, \"Hacer un video\" and \"Eliminar tarjeta\", which asks first" do
     get topic_url(topics(:people))
 
     assert_select ".page-top .show-video", count: 1
-    assert_select ".page-top form:has(button.show-edit) + .card-menu[data-controller=menu]" do
+    assert_select ".page-top .card-menu[data-controller=menu]" do
       assert_select "button.card-more[aria-haspopup=menu][aria-label='Más opciones']"
-      assert_select "[role=menu][hidden] button[role=menuitem]:first-child[data-modal-id-param=animation-modal]", text: "Hacer un videoBeta"
+      assert_select "[role=menu][hidden] > *", 3, "Ver historial only once there are versions"
+      assert_select "[role=menu][hidden] > form:first-child button.show-edit", "Editar"
+      assert_select "[role=menu][hidden] > form + button[role=menuitem][data-modal-id-param=animation-modal]", text: "Hacer un videoBeta"
       assert_select "[role=menu][hidden] button[role=menuitem][data-modal-id-param=delete-modal]", text: "Eliminar tarjeta"
     end
     assert_select "dialog#delete-modal" do
@@ -563,12 +570,12 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_not topics(:idea).published?
   end
 
-  test "beside the avatar, a ? opens the frequent question on cards, and the form's the one on who sees a draft" do
+  test "only the home page has a ? beside the avatar: not a card, nor its form" do
     get topic_url(topics(:people))
-    assert_select ".page-top .me > a.me-faq[href='#{faq_path(anchor: "cards")}']"
+    assert_select ".me-faq", 0
 
     get edit_topic_url(topics(:new_draft))
-    assert_select ".page-top .me > a.me-faq[href='#{faq_path(anchor: "drafts")}']"
+    assert_select ".me-faq", 0
   end
 
   test "opening a card counts a visit in PostHog, with only its company's and its own number" do

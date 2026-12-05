@@ -11,18 +11,23 @@
       <button class="card-more" type="button" title="<%= t(".history") %>" aria-label="<%= t(".history") %>"
         data-action="modal#open" data-modal-id-param="versions-modal"><%= icon(:history) %></button>
     <% end %>
-    <%= button_to organization_topics_path(@organization), params: { original_id: @topic.id }, class: "add-card show-edit", aria: { label: t(".edit", title: title) } do %>
-      <%= edit_icon %><span><%= t(".edit_button") %></span>
-    <% end %>
     <% unless @topic.published? %>
       <%= button_to t(".publish"), topic_publication_path(@topic), class: "add-card publish" %>
     <% end %>
-    <%# Three dots, as on the form, with "Hacer un video", a beta whose modal asks for the card's video and shows it
-        (decision 92), and "Eliminar tarjeta" (decision 86). %>
+    <%# Three dots, as on the form, with Editar and "Ver historial", the clock's twin (decision 119), "Hacer un video",
+        a beta whose modal asks for the card's video and shows it (decision 92), and "Eliminar tarjeta" (decision 86). %>
     <div class="card-menu" data-controller="menu" data-action="keydown.esc@document->menu#close click@document->menu#closeOutside">
       <button class="card-more" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="<%= t("topics.edit.more") %>"
         title="<%= t("topics.edit.more") %>" data-menu-target="button" data-action="menu#toggle"><%= icon(:more) %></button>
       <div class="me-menu" role="menu" hidden data-menu-target="menu">
+        <%= button_to organization_topics_path(@organization), params: { original_id: @topic.id }, class: "me-item show-edit", role: "menuitem", aria: { label: t(".edit", title: title) } do %>
+          <%= edit_icon %><%= t(".edit_button") %>
+        <% end %>
+        <% if @topic.versions.many? %>
+          <button class="me-item show-history" type="button" role="menuitem" data-action="menu#close modal#open" data-modal-id-param="versions-modal">
+            <%= icon(:history) %><%= t(".see_history") %>
+          </button>
+        <% end %>
         <button class="me-item show-video" type="button" role="menuitem" data-action="menu#close modal#open" data-modal-id-param="animation-modal">
           <%= icon(:video) %><%= t(".video") %><span class="beta-badge"><%= t("topics.animations.beta") %></span>
         </button>
@@ -31,7 +36,7 @@
         </button>
       </div>
     </div>
-    <%= render "shared/me", faq: "cards" %>
+    <%= render "shared/me" %>
   </div>
 
   <%# Just published: a toast says so, and goes on its own (decision 65). %>
@@ -39,7 +44,7 @@
     <p class="toast" role="status"><%= icon(:check) %><%= t(".published") %></p>
   <% end %>
   <%= render "deletion_suggestion", topic: @topic if @topic.deletion_suggestion %>
-  <%= render "card", topic: @topic, fresh: flash[:fresh] == @topic.id %>
+  <%= render "card", topic: @topic, fresh: flash[:fresh] == @topic.id, edit: organization_topics_path(@organization) %>
 
   <% if @proposal || (@topic.blocks.any? && !flash[:accepted]) %>
     <%# Under the card, a note offers the assistant's proposal (decision 63); while one waits, it leads back to it. Right

@@ -9,5 +9,5 @@ Principio" in Crisnama SAS).
 
 1. Open the company's page, then tap the card in its list.
    → Each video shows its first frame and its controls, with its length; it plays.
-2. Press "Editar", then "Guardar y ver completo".
+2. Press ⋮ → "Editar", then, in the form, ⋮ → "Guardar y ver completo".
    → In the editor and back on the card, each video shows its first frame and plays.
