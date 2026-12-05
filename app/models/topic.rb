@@ -183,6 +183,12 @@ class Topic < ApplicationRecord
     deleted_at?
   end
 
+  # The cards a reorganization moved its parts to, when it left it empty (MAR-7), the ones `user` sees.
+  def emptied_into(user)
+    ids = deletion_suggestion.to_h.fetch("into", [])
+    organization.topics.saved.visible_to(user).where(id: ids).ordered
+  end
+
   # "Eliminar tarjeta", on the card or on its form's draft: the card is gone for everyone, as if deleted, but stays
   # with its blocks, versions and conversations, the form's too, for Mariano to bring back by hand (decision 86). The
   # form's draft and a proposal waiting are working copies, not cards, so they go for good, and so does a new card's
@@ -256,9 +262,11 @@ class Topic < ApplicationRecord
 
   # The topic the way the assistant reads it. Read for `user`, someone else's card says who made it, since only they
   # may delete it (decision 86).
-  def to_assistant(user = nil)
+  # With `block_ids`, each block says its id, for the reorganization to name the parts it moves (MAR-7).
+  def to_assistant(user = nil, block_ids: false)
     { topic_id: id, title: title, kind: kind.name, updated: updated_at.to_date.iso8601, **(published? ? {} : { unpublished: true }),
-      **(user && !deletable_by?(user) ? { created_by: creator.name } : {}), blocks: blocks.map(&:to_assistant) }
+      **(user && !deletable_by?(user) ? { created_by: creator.name } : {}),
+      blocks: blocks.map { |block| block_ids ? { block_id: block.id.to_s, **block.to_assistant } : block.to_assistant } }
   end
 
   # One line of it for the organization's list: its first text, or else its first block's lines.

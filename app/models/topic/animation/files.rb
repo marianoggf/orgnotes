@@ -50,7 +50,7 @@ class Topic::Animation::Files
       elsif type.start_with?("text/") then written(blob.download.force_encoding(Encoding::UTF_8).scrub)
       end
     rescue StandardError => error
-      Rails.logger.warn("#{blob.filename} couldn't be read for the video of topic #{@topic.id}: #{error.class}")
+      Rails.logger.warn("#{blob.filename} couldn't be read for Claude: #{error.class}")
       nil
     end
 

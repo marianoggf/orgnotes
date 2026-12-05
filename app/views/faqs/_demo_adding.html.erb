@@ -1,21 +1,33 @@
 <%# Adding a card, played in CSS on copies of the company page, the card form and the card's page (decision 55), with
-    the step it plays lit above it: + Agregar tarjeta is pressed (1), a title is typed, which saves the card as a
+    the step it plays lit above it: the page's three dots open their menu and Agregar tarjeta is pressed (1), a title is typed, which saves the card as a
     draft, and two parts are added with the + after the last one (2), the second is dragged above the first by its
     grip (3), and Publicar is pressed, which opens the card and says it is published (4). It loops; with reduced
     motion it stays at the form as it is before publishing. The data-cursor marks are for the introductory video's
     pointer (faqs/_intro_video): how far into the loop it is on each thing the demo presses.
-    The video gives it the company the card is of (organization) and the cards its page already has (existing). %>
+    The video gives it the company the card is of (organization) and the cards its page already has (existing), and
+    leaves out the numbers of the steps (steps: false), which belong to the answer's list it doesn't show. %>
 <% demo = "faqs.show.questions.cards.demo" %>
 <% title = t("#{demo}.title") %>
 <% text = t("#{demo}.text") %>
 <% person = t("#{demo}.person") %>
 <div class="faq-demo faq-demo-add" aria-hidden="true">
-  <ol class="faq-demo-steps">
-    <% 1.upto(4) do |step| %><li class="faq-demo-step-<%= step %>"><%= step %></li><% end %>
-  </ol>
+  <% unless local_assigns[:steps] == false %>
+    <ol class="faq-demo-steps">
+      <% 1.upto(4) do |step| %><li class="faq-demo-step-<%= step %>"><%= step %></li><% end %>
+    </ol>
+  <% end %>
   <div class="faq-demo-scenes">
     <div class="faq-demo-page">
-      <div class="page-top"><span class="back"><%= t("organizations.show.back") %></span><span class="add-card" data-cursor="9%"><%= t("organizations.show.add_topic") %></span></div>
+      <div class="page-top">
+        <span class="back"><%= t("organizations.show.back") %></span>
+        <span class="card-menu">
+          <span class="card-more" data-cursor="5.5%"><%= icon(:more) %></span>
+          <span class="me-menu">
+            <span class="me-item faq-demo-new-topic" data-cursor="9%"><%= icon(:plus) %><%= t("organizations.show.new_topic") %></span>
+            <span class="me-item"><%= icon(:spark) %><%= t("organizations.show.propose") %><span class="beta-badge"><%= t("organizations.reorganizations.changes.beta") %></span></span>
+          </span>
+        </span>
+      </div>
       <ol class="entry-list">
         <%# The pointer wanders over three of them while the page waits. %>
         <% existing = local_assigns.fetch(:existing) { t("#{demo}.existing") } %>
@@ -31,7 +43,6 @@
         <span class="saved-at faq-demo-draft"><%= t("topics.history.saved_at", time: "16:24") %> · <span class="unpublished"><%= t("topics.unpublished") %></span></span>
         <span class="publish-split faq-demo-publish">
           <span class="add-card publish" data-cursor="87%~ 89%"><%= t("topics.publication.publish") %></span>
-          <span class="publish-help"><%= icon(:faq) %></span>
         </span>
       </div>
       <div class="card section builder">

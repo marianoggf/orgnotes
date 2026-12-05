@@ -8,16 +8,16 @@
     bubbles, one and then the other, while the voice still praises him: the last shows as the voice says "porque
     esa es su prioridad", and stays a little after it (IntroVideo::LINGERS). The pointer leaves (.intro-video-rest). %>
 <% kinds = [ [ "#b83280", :decision ], [ "#6b6b66", :info ], [ "#9c5b2e", :house ], [ "#2c7a7b", :stamp ] ] %>
-<% arrives, reads, looks, steps = scene.at("recibir"), scene.at("leer"), scene.at("interés$"), 7 %>
+<% arrives, reads, looks, steps = scene.at("recibir"), scene.at("leer"), scene.at("interés$"), 6 %>
 <%# Back from the last bubble, which shows at "porque esa es su prioridad": the first shows for 2.5 seconds before
     it, the throw takes 0.8 and ends before the first, and the walk ends just before the throw. %>
 <% says = [ scene.at("porque#2-2.6"), scene.at("porque#2") ] %>
 <% throws = (says.first - 0.9).round(3) %>
 <% walks = (throws - steps * 0.56 - 0.1).round(3) %>
-<div class="intro-video-desk">
+<div class="intro-video-desk intro-video-fill">
   <%= render layout: "faqs/demo_contanos", locals: { idea: t("faqs.show.video.feedback.idea") } do %>
     <div class="faq-demo-over">
-      <div class="page-top"><span class="back"><%= t("organizations.show.back") %></span><span class="add-card"><%= t("organizations.show.add_topic") %></span></div>
+      <div class="page-top"><span class="back"><%= t("organizations.show.back") %></span><span class="card-more"><%= icon(:more) %></span></div>
       <% if (organization = @organizations.first) %>
         <div class="intro-video-company">
           <span class="monogram <%= "has-image" if organization.logo.attached? %>" style="<%= look_style(organization, :logo) %>"><%= organization.initials %></span>
@@ -34,7 +34,7 @@
   <div class="intro-video-reader intro-video-move"
        style="--at: <%= arrives %>s; --reads: <%= reads %>s; --reading: <%= (looks - reads).round(3) %>s; --walks: <%= walks %>s; --steps: <%= steps %>; --throws: <%= throws %>s">
     <div class="intro-video-ending">
-      <svg viewBox="0 0 560 420" aria-hidden="true">
+      <svg viewBox="0 0 560 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <%= render "faqs/intro_video/room" %>
         <%= render "faqs/intro_video/mariano", sheet: true %>
       </svg>

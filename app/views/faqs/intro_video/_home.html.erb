@@ -1,5 +1,21 @@
-<%# The home page, with the companies as it lists them. It is looked at for a moment before the voice says what it is
-    (IntroVideo::WAITS). When the voice is done the pointer goes to the first company and presses it, and the next
-    scene slides in as that company's page does. %>
-<%= render "faqs/intro_video/companies", scene: scene, rise: "", hover: scene.at("$"),
-      cursor: "#{scene.at("$")}~ #{(scene.length - 0.15).round(3)}" %>
+<%# The home page, as it looks by day, whatever the hour, for the first look at the app: the sky over its header, with
+    the Andes, the sun and the greeting, the app's name and one of its questions, picked as the page picks it; then
+    the companies as it lists them, standing on the mountains at the foot of every page. It is looked at for a moment before the voice
+    says what it is (IntroVideo::WAITS). When the voice is done the pointer goes to the first company and presses it,
+    and the next scene slides in as that company's page does. %>
+<div class="intro-video-landing intro-video-fill">
+  <div class="list-head">
+    <div class="scene">
+      <%= render "organizations/cordillera", part: "day" %>
+      <p class="greeting"><%= t("organizations.index.greeting.day") %></p>
+    </div>
+    <p class="app-title"><%= t("app.name") %></p>
+    <%= tag.h1 t("organizations.index.questions").first, data: { controller: "pick", pick_options_value: t("organizations.index.questions") } %>
+  </div>
+  <%= render "faqs/intro_video/companies", scene: scene, rise: "", hover: scene.at("$"),
+        cursor: "#{scene.at("$")}~ #{(scene.length - 0.15).round(3)}" %>
+  <svg class="intro-video-hills" viewBox="0 0 1600 140" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path class="landscape-far" d="<%= landscape_hill(:far) %>"/>
+    <path class="landscape-near" d="<%= landscape_hill(:near) %>"/>
+  </svg>
+</div>

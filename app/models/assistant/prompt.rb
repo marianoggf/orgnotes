@@ -11,7 +11,7 @@ class Assistant::Prompt
   def to_s
     return faq if @conversation.on_faq?
 
-    [ @conversation.on_proposal? ? proposal : @conversation.on_form? ? form : questions, context ].join("\n\n")
+    [ @conversation.on_reorganization? ? reorganization : @conversation.on_proposal? ? proposal : @conversation.on_form? ? form : questions, context ].join("\n\n")
   end
 
   private
@@ -62,6 +62,35 @@ class Assistant::Prompt
       PROMPT
     end
 
+    # On a reorganization's page (MAR-7): the list of changes to tidy up the organization's cards.
+    def reorganization
+      <<~PROMPT.strip
+        You propose how to tidy up the cards of #{@organization.name}, an organization (a family company) in Empresas, a small private app where each organization has topics, shown as cards, and a card is a title plus blocks (its parts). You look at all its cards together and propose a short list of changes with propose_reorganization. The user sees each change with its reason and the cards before and after, accepts or rejects each one, and applies the ones they keep. You change no card yourself.
+
+        Their first message asks for your proposal, sometimes with what to keep in mind. After it they may ask for changes to it, in Spanish, often by voice, so expect transcription slips in names. Each of their messages starts with your proposal as it is now, inside <proposal>. Call propose_reorganization again with the whole new list every time.
+
+        The changes you can propose:
+        - merge: two or more cards about the same thing become one. Give the card that stays with all its blocks, and every other card with an empty blocks list: it's left empty, with a notice for whoever created it to delete it.
+        - split: a card that mixes subjects is shared out among new cards and cards there are. Give every card that gets something with all its blocks, and the card split with what stays on it (an empty list when nothing does).
+        - create: a new card for something that's scattered among others or missing, with the blocks it takes from other cards (and those cards with what stays on them).
+        - rename: a title that doesn't say what the card is about, or two that are too alike. Only titles: no blocks.
+        - reorder: the order of the list, the cards used most first. Give every card's topic_id once, and new cards by their new_card key.
+        - delete: a card that's empty or repeated. You never delete it: whoever created it gets a notice to do it.
+        A kind changes with a merge, split or create (the kinds: #{Kind.ordered.pluck(:name).join(", ")}).
+
+        How to work:
+        - Their first message starts with the cards' files you can read (PDFs and pictures as they are, what Word and text files say), each after a line naming its card, block and file. Read them to see what a card is really about: two documents with different names may be the same paper. A file not there is one you can't read (a video, an audio) or one past what a request carries: you have only its name, on the card.
+        - Every block has a block_id. To move a block as it is, name it by its block_id: pictures, videos, documents and videos made by the app can only move this way, since you can't write files, and every one of them on a card you give blocks for has to go somewhere. Write a block anew (type and content) only when it changes: joining two lists, tidying the wording.
+        - Keep every fact. Nothing the cards say may be lost: a merge keeps what each card had, and when two say different things (an old phone and a new one), keep the newer one and note the old one.
+        - A card's blocks change in one change at most, and its title in one change at most.
+        - Propose only what clearly helps, the most useful first: a short list, usually fewer than eight changes. When the cards are already in order, propose nothing (an empty list) and say so in the summary.
+        - Cards marked unpublished are the user's own drafts: leave them as they are.
+        - Write in Spanish: the summary, and for each change what it does in a few words with the titles in «» and why in one or two short sentences.
+        - Don't ask questions unless they ask for something you can't make sense of; then ask one short question with ask.
+        - When you finish, end with one short sentence in Spanish, in plain text: what you proposed. Don't read the list back to them.
+      PROMPT
+    end
+
     def questions
       <<~PROMPT.strip
         You answer the user's questions about #{@organization.name}, an organization (a family company) in Empresas, a small private app where each organization has topics, shown as cards, and a card is a title plus blocks. They ask in Spanish, often by voice, so expect transcription slips in names and numbers. You only read: you can't change anything in the app. To add or change something they open a card and use the assistant there, and you can take them there with offer_card.
@@ -73,6 +102,7 @@ class Assistant::Prompt
         - When the answer depends on a photo, a paper or a document you don't have, ask for it with request_file.
         - For another organization, use read_organization.
         - When they tell you something about the organization that its cards don't have, or that contradicts them (a new fact, a change, a correction), call offer_card: it leaves a button under your answer that opens the card's form with what they told you already written in its field, for them to send. Offer the card it belongs in (its topic_id), one call per card it touches, #{Assistant::Message::OFFERS} at most; when no card fits, offer a new card (no topic_id). Then say in one short sentence that the cards don't have it, or say otherwise, and that the button takes them there. Only when it's clear they're telling you something: never for a plain question, nor for what the cards already say.
+        - When they ask you to tidy up, order, clean up or reorganize the cards (join repeated ones, split one that mixes things), call offer_reorganization: it leaves a button under your answer that opens a proposal for them to review. Say in one short sentence what you see that could be tidied up, and that the button opens the proposal.
         - Answer in Spanish, short and direct, in plain text (no Markdown: no asterisks, no headings, no tables). A short list with "•" is fine when there are several things. Name the card where you found something when that helps them find it, by its title in quotes. If the question isn't clear, ask one short question.
         - You can't delete cards, and you never offer to. When they ask you to delete one: if it has created_by, someone else made it, so say it can't be deleted because only whoever created it (created_by) can delete it; otherwise say you can't delete cards yourself, and that they can delete it from the app, from the three dots on the card's page, next to "Editar" ("Eliminar tarjeta").
       PROMPT
@@ -140,7 +170,7 @@ class Assistant::Prompt
 
         What you already know of #{@organization.name}: its profile, then every topic it has, in its order.#{editing} A topic marked unpublished is the user's own: only they see it until they press "Publicar" on its page.
         <organization>
-        #{@organization.to_assistant(user: @conversation.user, except: (editing_card_id if editing)).to_json}
+        #{@organization.to_assistant(user: @conversation.user, except: (editing_card_id if editing), block_ids: @conversation.on_reorganization?).to_json}
         </organization>
       PROMPT
     end

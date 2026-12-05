@@ -1,0 +1,34 @@
+<%# "Ver al lado": a change that moves parts, in the modal the way a card's proposal shows (decision 63). The cards as
+    they are now on the left, faded; how they end up on the right with a lilac edge, each part that comes from another
+    card or is written anew tinted, the moved ones saying where they come from. %>
+<% scope = "organizations.reorganizations.change" %>
+<%= render layout: "shared/modal", locals: { id: "change-#{change.index}", title: change.what, style: "width: min(1080px, 100vw - 32px)" } do %>
+  <div class="modal-body change-beside-cols">
+    <div class="change-beside-now">
+      <% change.before.each do |topic| %>
+        <section class="card section">
+          <div class="proposal-label"><%= t(change.emptied.include?(topic) ? "#{scope}.now_leaves" : "#{scope}.now") %></div>
+          <h2><%= topic.title.presence || t("untitled") %></h2>
+          <% topic.blocks.each do |block| %>
+            <div class="card-part"><%= render "blocks/#{block.type_key}", block: block %></div>
+          <% end %>
+        </section>
+      <% end %>
+    </div>
+    <div class="change-beside-new">
+      <% change.filled.each do |result| %>
+        <section class="card section proposal-card">
+          <div class="proposal-label proposal-ai"><%= icon(:spark) %><%= t("topics.proposals.show.proposed") %></div>
+          <h2 class="<%= "proposed" if result.title %>"><%= result.name.presence || t("untitled") %></h2>
+          <% result.parts.each do |block, source| %>
+            <% from = source if source && source != result.topic %>
+            <div class="card-part <%= "proposed" if source.nil? || from %>">
+              <%= render "blocks/#{block.type_key}", block: block %>
+              <% if from %><span class="change-from"><%= t("#{scope}.from", title: from.title.presence || t("untitled")) %></span><% end %>
+            </div>
+          <% end %>
+        </section>
+      <% end %>
+    </div>
+  </div>
+<% end %>

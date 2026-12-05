@@ -5,12 +5,15 @@ module Assistant::Tools
 
   # The ones that change the card form, and its question; only a draft's conversation has them.
   FORM = %w[ SetTitle SetKind AddBlock AddPicture AttachFile ReplaceBlock RemoveBlock Ask ].freeze
-  # The tools that change the card, by name.
-  CHANGING = %w[ set_title set_kind add_block add_picture attach_file replace_block remove_block ].freeze
+  # The tools that change the card, by name, and the one that writes a reorganization's list of changes.
+  CHANGING = %w[ set_title set_kind add_block add_picture attach_file replace_block remove_block propose_reorganization ].freeze
   # What it may read, everywhere.
   READ = %w[ ReadOrganization RequestFile ].freeze
-  # What only the widget has: it changes nothing, but can offer a card to put what the user told on.
-  WIDGET = %w[ OfferCard ].freeze
+  # What only the widget has: it changes nothing, but can offer a card to put what the user told on, or a proposal to
+  # tidy up the cards.
+  WIDGET = %w[ OfferCard OfferReorganization ].freeze
+  # On a reorganization's page (MAR-7): its list of changes, and a question when what's asked isn't clear.
+  REORGANIZATION = %w[ ProposeReorganization Ask ].freeze
 
   # Anthropic runs these searches itself and hands back the results with their sources.
   WEB_SEARCH = {
@@ -40,7 +43,10 @@ module Assistant::Tools
   WRITABLE = %w[ text list todo people event link number place ].freeze
 
   def self.for(conversation)
-    names = conversation.on_form? ? READ + FORM : READ + WIDGET
+    names = if conversation.on_reorganization? then REORGANIZATION
+    elsif conversation.on_form? then READ + FORM
+    else READ + WIDGET
+    end
     names.map { |name| const_get(name).new(conversation) }
   end
 end

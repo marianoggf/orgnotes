@@ -1,6 +1,7 @@
 <%# Asking the assistant: the demo of its question, asking what the voice asks, over a company's list of cards, where
     the round button is in the app. The cards are the ones the search's scene just showed. The assistant is asked
-    about the second company the home page lists, not the first that the other scenes show. %>
+    about the second company the home page lists, not the first that the other scenes show. The question is written in
+    the field a word at a time, each as the voice says it, whole however long, and goes when it is sent. %>
 <% kinds = [ [ "#b83280", :decision ], [ "#6b6b66", :info ], [ "#9c5b2e", :house ], [ "#2c7a7b", :stamp ] ] %>
 <div class="intro-video-under">
   <ol class="entry-list">
@@ -8,6 +9,8 @@
       <%= render "faqs/demo_entry", card: card, color: color, icon_name: icon_name, peek: card[:peek] %>
     <% end %>
   </ol>
-  <%= render "faqs/answers/widget", question: t("faqs.show.video.widget.question"), answer: t("faqs.show.video.widget.answer"),
-        organization: (@organizations.second || @organizations.first)&.name %>
+  <% question = t("faqs.show.video.widget.question") %>
+  <% said = question.split.zip(scene.said("qué#2", "paso").map(&:last)) %>
+  <%= render "faqs/answers/widget", question: question, answer: t("faqs.show.video.widget.answer"),
+        organization: (@organizations.second || @organizations.first)&.name, said: said, sent: scene.at("paso$+0.4") %>
 </div>

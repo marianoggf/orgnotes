@@ -16,7 +16,7 @@
   </div>
 </div>
 <svg class="landscape-hills" viewBox="0 0 1600 140" preserveAspectRatio="xMidYMax slice">
-  <path class="landscape-far" d="M0 140 L0 96 L120 60 L210 88 L330 40 L430 84 L560 52 L700 92 L820 46 L940 80 L1060 30 L1180 78 L1300 56 L1420 90 L1520 62 L1600 80 L1600 140Z"/>
+  <path class="landscape-far" d="<%= landscape_hill(:far) %>"/>
   <ellipse class="landscape-mist" cx="0" cy="98" rx="260" ry="16"/>
   <ellipse class="landscape-mist" cx="0" cy="110" rx="200" ry="12"/>
   <%# The condor, back to front, its shapes coming from condor.css while it flies: the far wing and its band, gliding
@@ -25,6 +25,6 @@
   <g class="condor-dodge" data-landscape-target="dodge"><g class="condor" data-landscape-target="bird">
     <% %w[bw bb bw2 bb2 body ruff head fw fb fw2 fb2].each do |part| %><path class="condor-<%= part %>"/><% end %>
   </g></g>
-  <path class="landscape-near" d="M0 140 L0 116 L160 92 L300 118 L470 88 L640 120 L800 96 L980 122 L1140 90 L1320 118 L1480 100 L1600 112 L1600 140Z"/>
+  <path class="landscape-near" d="<%= landscape_hill(:near) %>"/>
 </svg>
 </div>

@@ -86,7 +86,7 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
 
     with_ai_model("opus") { @questions.reply_to(instruction) }
 
-    assert_equal %w[ read_organization request_file offer_card web_search ], fake.requests.first[:tools].map { |tool| tool[:name] }
+    assert_equal %w[ read_organization request_file offer_card offer_reorganization web_search ], fake.requests.first[:tools].map { |tool| tool[:name] }
     assert_match "$1.200.000", @questions.messages.where(role: "user").last.content.first["content"]
     assert_equal "Bosque alquila un galpón.", @questions.messages.last.text
   end
@@ -109,6 +109,112 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
     assert_equal [ "Actualizar «Con quién hablar»", "Crear tarjeta" ], forms.map { |form| form.at_css("button.ai-offer").text }
     assert_equal [ topics(:people).id.to_s, nil ], forms.map { |form| form.at_css("input[name=original_id]")&.[]("value") }
     assert_equal [ "Agregá que el contador es Juan Pérez", "Anotá que compramos un tractor" ], forms.map { |form| form.at_css("input[name=instruction]")["value"] }
+  end
+
+  test "asked to tidy up the cards, its answer carries a button that opens the proposal with what was asked" do
+    instruction = @questions.ask("Ordename las tarjetas, hay mucho lío")
+    claude_answers(@questions,
+      claude_message(:tool_use, { type: "tool_use", id: "t1", name: "offer_reorganization", input: { instruction: "Ordená las tarjetas" } }),
+      claude_message(:end_turn, { type: "text", text: "Veo dos tarjetas repetidas." }))
+
+    streams = capture_turbo_stream_broadcasts(@questions.stream) { @questions.reply_to(instruction) }
+
+    form = streams.sole.at_css(".ai-it .ai-offers form[action='/organizations/aldea/reorganization']")
+    assert_equal "Ver la propuesta para ordenar", form.at_css("button.ai-offer").text
+    assert_match "no es para pelotudear", form["data-turbo-confirm"]
+    assert_equal "Ordená las tarjetas", form.at_css("input[name=instruction]")["value"]
+    assert_nil @questions.messages.last.offers.first
+  end
+
+  test "on a reorganization, it writes the list of changes and draws it again, changing no card" do
+    instruction = Organization::Reorganization.start(organizations(:aldea), users(:mariano))
+    conversation = instruction.conversation
+    claude_answers(conversation,
+      claude_message(:tool_use, { type: "tool_use", id: "t1", name: "propose_reorganization", input: {
+        summary: "Una tarjeta con un nombre largo.",
+        changes: [ { verb: "rename", what: "«A qué se dedican» → «Qué hacen»", why: "Más corto.", cards: [ { topic_id: topics(:about).id.to_s, title: "Qué hacen" } ] } ]
+      } }),
+      claude_message(:end_turn, { type: "text", text: "Propuse un cambio." }))
+
+    streams = capture_turbo_stream_broadcasts(conversation.stream) { conversation.reply_to(instruction) }
+
+    assert_equal "Una tarjeta con un nombre largo.", conversation.reorganization.reload.summary
+    assert_equal "A qué se dedican", topics(:about).reload.title
+    redrawn = streams.select { |stream| stream["target"] == "reorganization_changes" }
+    assert_equal "Una tarjeta con un nombre largo.", redrawn.last.at_css(".reorganization-summary").text
+    assert_equal "«A qué se dedican» → «Qué hacen»", redrawn.last.at_css(".change-what").text
+    assert_equal "Armo la propuesta…", streams.find { |stream| stream["target"] == "instruction_bar" }.at_css("em").text
+    assert_equal "done", streams.select { |stream| stream["target"] == "instruction_bar" }.last.at_css(".instruction-bar")["data-state"]
+    assert streams.none? { |stream| stream["target"] == "assistant_thread" }
+  end
+
+  test "on a reorganization, the list it draws in the job says whose card it suggests deleting" do
+    topics(:papers).update_columns(creator_id: users(:ana).id)
+    instruction = Organization::Reorganization.start(organizations(:aldea), users(:mariano))
+    conversation = instruction.conversation
+    claude_answers(conversation,
+      claude_message(:tool_use, { type: "tool_use", id: "t1", name: "propose_reorganization", input: {
+        summary: "Una repetida.", changes: [ { verb: "delete", what: "«Papeles»", why: "Está repetida.", topic_id: topics(:papers).id.to_s } ]
+      } }),
+      claude_message(:end_turn, { type: "text", text: "Propuse un cambio." }))
+
+    streams = capture_turbo_stream_broadcasts(conversation.stream) { conversation.reply_to(instruction) }
+
+    redrawn = streams.select { |stream| stream["target"] == "reorganization_changes" }
+    assert_includes redrawn.last.at_css(".change-warn").text, users(:ana).first_name
+  end
+
+  test "on a reorganization, it thinks harder, reads the parts by their ids, gets its proposal with each message and doesn't search the web" do
+    reorganization = Organization::Reorganization.start(organizations(:aldea), users(:mariano)).conversation.reorganization
+    reorganization.update!(summary: "Antes", proposed: [ { "verb" => "delete", "what" => "«Papeles»", "why" => "x", "topic_id" => topics(:papers).id.to_s } ])
+    conversation = reorganization.conversation
+    instruction = conversation.ask("No borres nada")
+
+    fake = claude_answers(conversation, claude_message(:end_turn, { type: "text", text: "Listo." }))
+    conversation.reply_to(instruction)
+
+    request = fake.requests.sole
+    assert_equal :medium, request[:output_config][:effort]
+    assert_equal %w[ propose_reorganization ask ], request[:tools].map { |tool| tool[:name] }
+    assert_match "You propose how to tidy up the cards of Aldea S.A.", request[:system_].first[:text]
+    assert_match %("block_id":"#{blocks(:papers_picture).id}"), request[:system_].first[:text]
+    assert_match %(<proposal>\n{"summary":"Antes"), instruction.content.last["text"]
+  end
+
+  test "on a reorganization, the cards' files go first in the first message, each after its line, on every request" do
+    instruction = Organization::Reorganization.start(organizations(:aldea), users(:mariano))
+    conversation = instruction.conversation
+
+    fake = claude_answers(conversation,
+      claude_message(:tool_use, { type: "tool_use", id: "t1", name: "propose_reorganization", input: { summary: "Nada.", changes: [] } }),
+      claude_message(:end_turn, { type: "text", text: "Listo." }))
+    conversation.reply_to(instruction)
+
+    firsts = fake.requests.map { |request| request[:messages].first[:content] }
+    assert_equal 2, firsts.size
+    assert_equal firsts.first, firsts.last
+    line, picture = firsts.first.first(2)
+    assert_equal %(Card "Papeles" (topic_id #{topics(:papers).id}), block #{blocks(:papers_picture).id}, file "photo.jpg":), line[:text]
+    assert_equal "image", picture[:type]
+    assert_equal "image/jpeg", picture[:source][:media_type]
+    assert_no_match "photo.jpg", instruction.reload.content.to_json
+  end
+
+  test "a reorganization the assistant can't apply comes back to it as an error" do
+    instruction = Organization::Reorganization.start(organizations(:aldea), users(:mariano))
+    conversation = instruction.conversation
+    fake = claude_answers(conversation,
+      claude_message(:tool_use, { type: "tool_use", id: "t1", name: "propose_reorganization", input: {
+        summary: "x", changes: [ { verb: "delete", what: "x", why: "y", topic_id: topics(:shed).id.to_s } ]
+      } }),
+      claude_message(:end_turn, { type: "text", text: "Perdón." }))
+
+    conversation.reply_to(instruction)
+
+    result = fake.requests.last[:messages].last[:content].sole
+    assert result[:is_error]
+    assert_match "Give the topic_id of the card to suggest deleting", result[:content]
+    assert_empty conversation.reorganization.reload.proposed
   end
 
   test "an answer to a plain question, or to an earlier message's offers, carries no buttons" do

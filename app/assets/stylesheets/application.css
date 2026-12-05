@@ -60,7 +60,7 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 12px; l
 /* The question is one of several, picked in the browser on each visit: hidden until picked, so the first never flashes. */
 .list-head h1[data-controller~=pick]:not(.picked) { visibility: hidden; }
 /* Over the night sky the question is white, like the greeting (decision 110). */
-body:has(.landscape[data-sky="night"]) .list-head h1 { color: #fff; text-shadow: 0 1px 8px rgba(25, 35, 80, .35); }
+body:has(.landscape[data-sky="night"]) .list-head h1:not(.intro-video-landing *) { color: #fff; text-shadow: 0 1px 8px rgba(25, 35, 80, .35); }
 /* The app's name over the question, and over the frequent questions' title: "Eyebrow", picked from 10 proposals
    (decision 84). Small, grey and spaced, so the question stays the page's title. No other page has it. */
 .app-title {
@@ -69,7 +69,7 @@ body:has(.landscape[data-sky="night"]) .list-head h1 { color: #fff; text-shadow:
 }
 .list-head .app-title { margin-bottom: -14px; }
 /* Over the night sky the grey is lost: it turns light, like the greeting's. */
-body:has(.landscape[data-sky="night"]) .app-title { color: rgba(238, 241, 251, .8); }
+body:has(.landscape[data-sky="night"]) .app-title:not(.intro-video-landing *) { color: rgba(238, 241, 251, .8); }
 
 /* ---------- the home page's sky: "The sky greets you", picked from 3 proposals (decision 27) ----------
    The Andes on the right of the header, and the greeting in a handwritten italic next to the sun. Day: a pale sun
@@ -99,7 +99,7 @@ body:has(.landscape[data-sky="night"]) .app-title { color: rgba(238, 241, 251, .
 /* Over the night sky behind every page (decision 66), the greeting is light like the moon. It follows the sky, not
    its own hour: the sky turns to night with the sun. The frequent questions' welcome keeps its greeting on the card's
    pale header, not on that sky, so it stays dark there. */
-body:has(.landscape[data-sky="night"]) .greeting:not(.faq-sky *) { color: #eef1fb; text-shadow: 0 1px 8px rgba(25, 35, 80, .35); }
+body:has(.landscape[data-sky="night"]) .greeting:not(.faq-sky *, .intro-video-landing *) { color: #eef1fb; text-shadow: 0 1px 8px rgba(25, 35, 80, .35); }
 /* The welcome (decision 56). The sun is a character: it starts as the usual one, seen from behind, turns round (its
    face slides in, sunglasses on), rises and grows, takes the glasses off, tilts its face and smiles slowly. Its
    bubbles come out under it. The steps are classes the welcome controller puts on the header; without it, only the
@@ -1225,26 +1225,21 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 /* The form's three dots, a white circle like the pill beside it, opening the card's menu (the avatar's, smaller). */
 .card-menu { position: relative; flex: none; }
 
-/* A new card's "Publicar" in the form's top row: one soft-blue pill, "Publicar | ?", whose "?" says what a borrador
-   is in a tooltip (decision 65), on hover or on focus, which a tap gives too. Before it, "Guardada 16:24 · Borrador". */
+/* A new card's "Publicar" in the form's top row: a soft-blue pill whose tooltip says what a borrador is (decision 65),
+   on hover or on focus. Before it, "Guardada 16:24 · Borrador". */
 .saved-at .unpublished { font-size: inherit; }
 .card-publication { display: contents; }
 .card-publication form { display: contents; }
 .publish-split { position: relative; flex: none; display: inline-flex; align-items: stretch; border-radius: 999px;
   box-shadow: 0 1px 2px rgba(30,30,20,.06); }
-.publish-split .add-card.publish { border-radius: 999px 0 0 999px; padding-right: 12px; box-shadow: none; }
-.publish-help { position: relative; flex: none; display: grid; place-items: center; width: 34px; border-radius: 0 999px 999px 0;
-  background: var(--h-bg); color: var(--h-fg); border-left: 1px solid rgba(255,255,255,.85); cursor: help; outline: none; }
-.publish-help .t-ico { width: 17px; height: 17px; opacity: .75; transition: opacity .15s; }
-.publish-help:is(:hover, :focus) .t-ico { opacity: 1; }
-.publish-help:focus-visible { outline: 3px solid var(--h-bg); outline-offset: 1px; }
 .publish-tip {
   position: absolute; z-index: 70; top: calc(100% + 10px); right: -8px; width: 260px; display: none; padding: 9px 12px;
   border-radius: 10px; background: var(--text); color: var(--surface); font-size: 13.5px; line-height: 1.4;
   text-align: left; cursor: default; box-shadow: var(--shadow);
 }
 .publish-tip::after { content: ""; position: absolute; right: 16px; bottom: 100%; border: 6px solid transparent; border-bottom-color: var(--text); }
-.publish-help:is(:hover, :focus) .publish-tip { display: block; }
+/* Over "Publicar", what a borrador is. */
+.publish-split:is(:hover, :has(:focus-visible)) .publish-tip { display: block; }
 .card-more {
   all: unset; box-sizing: border-box; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 999px;
   cursor: pointer; color: var(--muted); background: var(--surface); box-shadow: 0 1px 2px rgba(30,30,20,.06);
@@ -1253,28 +1248,17 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .card-more:hover, .card-more[aria-expanded="true"] { color: var(--text); box-shadow: 0 3px 10px rgba(30,30,20,.08); }
 .card-more:focus-visible { outline: 3px solid var(--h-bg); outline-offset: 1px; }
 .card-menu .me-menu { width: 240px; }
-.history form:has(.card-save) { display: contents; }
-.card-save .t-ico { width: 17px; height: 17px; }
-/* While it saves, the disk turns into a spinner (Turbo marks the form busy). */
-.history form[aria-busy="true"] .card-save .t-ico { display: none; }
-.history form[aria-busy="true"] .card-save::after {
-  content: ""; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--h-fg);
-  animation: ai-spin .8s linear infinite;
-}
-/* "Guardado automáticamente" or "Guardado", by the time, right after a save: it shows, then fades within seconds. It
-   floats to the left of the time, so nothing moves when it goes. */
+/* "Guardado", right after a save, in the time's own place: "Guardada 18:35 · Borrador" fades out as it fades in, and
+   comes back as it goes, within seconds. It floats over the time, so nothing moves. */
 .history { position: relative; }
 .saved-note {
-  position: absolute; right: calc(100% + 10px); display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
-  font-size: 13px; color: var(--h-fg); pointer-events: none; animation: saved-note 3s ease-in forwards;
+  position: absolute; top: 0; bottom: 0; left: 0; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+  font-size: 13px; color: var(--h-fg); pointer-events: none; animation: saved-note 3s ease-in-out forwards;
 }
 .saved-note .t-ico { width: 14px; height: 14px; }
-/* On an unpublished card the row also holds "· Borrador" and "Publicar", and beside the time it ran into the back
-   button: there it goes under the time. */
-.history:has(.unpublished) .saved-note { top: calc(100% + 4px); right: auto; left: 0; }
-@keyframes saved-note { 0% { opacity: 0; transform: translateX(4px); } 8%, 60% { opacity: 1; transform: none; } 100% { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .saved-note { animation: saved-note-still 3s forwards; } }
-@keyframes saved-note-still { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+.history:has(.saved-note) .saved-at { animation: saved-at-away 3s ease-in-out forwards; }
+@keyframes saved-note { 0% { opacity: 0; } 12%, 72% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes saved-at-away { 0% { opacity: 1; } 12%, 72% { opacity: 0; } 100% { opacity: 1; } }
 .card-menu form, .card-view { display: contents; }
 .me-item.danger, .me-item.danger .t-ico { color: #b3261e; }
 
@@ -1295,6 +1279,8 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .offer-text strong { display: block; font-weight: 600; }
 .offer-text span { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); }
 .offer .btn { flex: none; padding: 8px 16px; background: var(--ai-mix); color: #fff; }
+/* Its gradient stays on hover, a little brighter, as a primary button does: the plain button's grey would hide it. */
+.offer .btn:hover { background: var(--ai-mix); filter: brightness(1.08); }
 .offer form[method="dialog"] { display: contents; }
 .offer-x {
   all: unset; box-sizing: border-box; cursor: pointer; flex: none; display: grid; place-items: center; width: 30px; height: 30px;
@@ -1359,6 +1345,97 @@ body:has(.proposal-page) .wrap { max-width: 1240px; }
 .company.locked .proposal-actions { opacity: .45; pointer-events: none; transition: opacity .2s; }
 @media (max-width: 860px) { .proposal-cols { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .company.locked .proposal-card::after { animation: none; } }
+
+/* The assistant's proposal to tidy up a company's cards (MAR-7), from the design page on the ticket: under the list,
+   the card proposal's quiet note, floating at the window's foot as it does until the list's end scrolls into view.
+   On its page, what it found in a line, then a change a row, its verb
+   in its own colour, Sí / No at its end, its reason, and the cards before and after in miniature, before faded with
+   their titles struck through, after on the AI's palest lilac. "Ver al lado" opens it as a card's proposal shows. The
+   foot counts what's on Sí and applies it, in the AI's gradient. A card it emptied says so over the card. */
+.reorganization-head { display: flex; align-items: center; gap: 12px; }
+.reorganization-head h1 { margin: 0; font-size: 26px; letter-spacing: -.01em; }
+.reorganization-mono { width: 40px; height: 40px; border-radius: 12px; font-weight: 700; }
+.reorganization-summary { margin: 6px 0 16px; color: var(--muted); max-width: 720px; }
+/* Its Beta tag by the title, and what to keep in mind under it, in a white box with the AI's gradient for a border and
+   its spark by the heading ("Borde degradado", picked from 10 proposals). */
+.reorganization-head .beta-badge { font-size: 10px; align-self: center; }
+.reorganization-beta {
+  margin: 12px 0 4px; padding: 10px 14px; max-width: 720px; border: 1px solid transparent; border-radius: 14px;
+  font-size: 13px; color: var(--muted); background: linear-gradient(#fff, #fff) padding-box, var(--ai-mix) border-box;
+}
+.reorganization-beta > strong { display: flex; align-items: center; gap: 5px; color: var(--text); font-weight: 600; }
+.reorganization-beta > strong .t-ico { width: 13px; height: 13px; color: var(--ai-violet); }
+/* The first point, set apart: it costs. In the colours of a change's warning. */
+.reorganization-beta li:first-child {
+  list-style: none; margin: 6px 0 6px -18px; padding: 8px 12px; border-radius: 10px; background: #fbf3ee; color: #7a3d2a;
+  font-size: 13.5px;
+}
+.reorganization-beta li:first-child strong { font-weight: 700; }
+.reorganization-beta ul { margin: 4px 0 0; padding-left: 18px; }
+.reorganization-beta li + li { margin-top: 2px; }
+.reorganization-change {
+  --verb: #6b6b66; margin-top: 12px; padding: 16px 18px; border-radius: 18px; background: var(--surface);
+  box-shadow: var(--shadow), 0 0 0 1px color-mix(in srgb, var(--verb) 22%, white); transition: opacity .2s, box-shadow .2s;
+}
+.reorganization-change[data-verb="merge"] { --verb: #7c74d9; }
+.reorganization-change[data-verb="split"] { --verb: #3f8f8a; }
+.reorganization-change[data-verb="create"] { --verb: #4c8a3f; }
+.reorganization-change[data-verb="rename"] { --verb: #b08524; }
+.reorganization-change[data-verb="delete"] { --verb: #b5543c; }
+.reorganization-change.off { opacity: .45; box-shadow: var(--shadow); }
+.change-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.change-verb {
+  font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 3px 9px; border-radius: 6px;
+  color: var(--verb); background: color-mix(in srgb, var(--verb) 11%, white);
+}
+.change-what { flex: 1; min-width: 0; font-weight: 600; }
+.change-toggle { display: inline-flex; flex: none; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
+.change-toggle button {
+  all: unset; cursor: pointer; padding: 5px 12px; font-size: 13px; font-weight: 600; color: var(--muted); background: var(--surface);
+}
+.change-toggle button:focus-visible { outline: 2px solid #e6e1fb; outline-offset: -2px; }
+.change-toggle button:first-of-type[aria-pressed="true"] { background: var(--ai-violet); color: #fff; }
+.change-toggle button:last-of-type[aria-pressed="true"] { background: #ecece7; color: var(--text); }
+.change-stale { font-size: 13px; color: #7a3d2a; }
+.change-why { margin: 6px 0 12px; font-size: 14px; color: var(--muted); }
+.change-flow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.change-stack { display: flex; flex-direction: column; gap: 8px; }
+.change-arrow { font-size: 22px; color: var(--faint); }
+.change-mini { min-width: 180px; max-width: 260px; padding: 9px 11px; border-radius: 12px; font-size: 13px; box-shadow: 0 0 0 1px var(--line); }
+.change-mini[data-side="before"] { opacity: .6; }
+.change-mini[data-side="before"] .change-mini-title { text-decoration: line-through; text-decoration-color: #c9c9c2; }
+.change-mini[data-side="after"] { background: #f7f5fe; box-shadow: 0 0 0 1px #ddd5fb; }
+.change-mini-head { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; font-weight: 600; font-size: 13.5px; }
+.change-mini-head .entry-tile { width: 22px; height: 22px; border-radius: 6px; }
+.change-mini-head .entry-tile .t-ico { width: 13px; height: 13px; }
+.change-mini ul { margin: 0; padding-left: 16px; color: #45453f; }
+.change-mini li { margin: 1px 0; overflow-wrap: anywhere; }
+.change-mini li .t-ico { width: 12px; height: 12px; margin-right: 4px; vertical-align: -1px; }
+.change-mini-more, .change-mini-empty { color: var(--faint); list-style: none; margin: 0; }
+.change-order { margin: 0; padding-left: 22px; font-size: 14px; color: #45453f; }
+.change-note { margin: 10px 0 0; padding: 8px 12px; border-radius: 10px; font-size: 13px; background: #eef5ec; color: #2f5a27; }
+.change-note.change-warn { background: #fbf3ee; color: #7a3d2a; }
+.change-beside {
+  all: unset; cursor: pointer; display: inline-block; margin-top: 10px; font-size: 13px; color: var(--ai-violet);
+  text-decoration: underline; text-decoration-color: #d6ccf8; text-underline-offset: 3px;
+}
+.change-beside:hover { text-decoration-color: currentColor; }
+.change-beside-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.change-beside-now, .change-beside-new { display: flex; flex-direction: column; gap: 12px; }
+.change-beside-now .card { opacity: .7; }
+.change-beside-cols .card .proposal-label { margin-left: 0; }
+.change-from { display: block; margin-top: 4px; font-size: 12px; color: var(--faint); }
+.reorganization-actions { align-items: center; }
+.reorganization-count { margin-right: auto; font-size: 14px; color: var(--muted); }
+.reorganization-actions .btn.primary { background: var(--ai-mix); }
+.deletion-suggestion {
+  display: flex; align-items: center; gap: 12px; margin: 0 0 16px; padding: 12px 10px 12px 18px; border-radius: 20px;
+  background: var(--surface); font-size: 14px; line-height: 1.4; box-shadow: var(--shadow), 0 0 0 1px #ece9f6;
+}
+.deletion-suggestion > .t-ico { flex: none; width: 18px; height: 18px; color: var(--ai-violet); }
+.deletion-suggestion .offer-text a { color: inherit; }
+.version-tag { margin-left: 4px; padding: 1px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; color: var(--ai-violet); background: #f3f0fe; }
+@media (max-width: 760px) { .change-beside-cols { grid-template-columns: minmax(0, 1fr); } .deletion-suggestion { flex-wrap: wrap; } }
 
 /* ---------- the assistant on the card form (a proof of concept) ----------
    A chat widget, like Intercom's: a round button in the bottom-right corner opens a panel with the conversation
@@ -1707,6 +1784,15 @@ html:has(.modal[open]) { overflow: hidden; }
 .modal-body p { margin: 0; line-height: 1.6; color: var(--muted); }
 .modal-body p + p { margin-top: 12px; }
 .modal-body .export-yours { color: var(--text); font-weight: 600; }
+/* The confirm modal (shared/confirm). Before a proposal (MAR-7), what it does, as the note under the list says it,
+   and under it a banner in a change's warning colours: it isn't free. */
+.confirm-offer { display: flex; gap: 12px; align-items: flex-start; font-size: 14px; line-height: 1.4; }
+.confirm-offer > .t-ico { flex: none; width: 18px; height: 18px; margin-top: 1px; color: var(--ai-violet); }
+.modal-body .confirm-cost {
+  margin-top: 16px; padding: 10px 14px; border-radius: 12px; background: #fbf3ee; color: #7a3d2a; font-size: 13.5px;
+  line-height: 1.5;
+}
+.confirm-cost strong { font-weight: 600; }
 .export-files {
   display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; padding: 12px 14px;
   border: 1px solid var(--line); border-radius: 12px; cursor: pointer; line-height: 1.5;
@@ -2246,7 +2332,9 @@ html:has(.modal[open]) { overflow: hidden; }
 .faq-demo-scenes > * { grid-area: 1 / 1; align-self: start; }
 .faq-demo-page { visibility: hidden; animation: faq-add-page var(--clock) infinite both; }
 .faq-demo-page .page-top { margin-bottom: 16px; }
-.faq-demo-page .add-card { animation: faq-add-press var(--clock) infinite both; }
+.faq-demo-page .card-more { animation: faq-add-more var(--clock) infinite both; }
+.faq-demo-page .me-menu { visibility: hidden; animation: faq-add-menu var(--clock) infinite both; }
+.faq-demo-page .faq-demo-new-topic { animation: faq-add-press var(--clock) infinite both; }
 .faq-demo-form { animation: faq-add-form var(--clock) infinite both; }
 .faq-demo-form .faq-demo-top { gap: 10px; }
 .faq-demo-draft { animation: faq-add-draft var(--clock) infinite both; }
@@ -2318,9 +2406,20 @@ html:has(.modal[open]) { overflow: hidden; }
   89% { filter: brightness(.95); transform: scale(.94); }
 }
 @keyframes faq-add-toast { 0%, 91% { opacity: 0; transform: translateY(12px); } 92.5%, 100% { opacity: 1; transform: none; } }
+/* The three dots are pressed (5.5), their menu opens, Agregar tarjeta is pressed (9) and the menu closes. */
+@keyframes faq-add-more {
+  0%, 4%, 10%, 100% { color: var(--muted); box-shadow: 0 1px 2px rgba(30,30,20,.06); transform: none; }
+  4.8%, 5.2%, 6%, 9.6% { color: var(--text); box-shadow: 0 3px 10px rgba(30,30,20,.08); transform: none; }
+  5.5% { color: var(--text); box-shadow: 0 3px 10px rgba(30,30,20,.08); transform: scale(.9); }
+}
+@keyframes faq-add-menu {
+  0%, 5.8% { visibility: hidden; opacity: 0; transform: translateY(-4px); }
+  6.4%, 9.6% { visibility: visible; opacity: 1; transform: none; }
+  9.9%, 100% { visibility: hidden; opacity: 0; transform: none; }
+}
 @keyframes faq-add-press {
-  0%, 4% { color: var(--muted); transform: none; } 6%, 8% { color: var(--text); box-shadow: 0 3px 10px rgba(30,30,20,.08); transform: none; }
-  9% { color: var(--text); transform: scale(.94); } 10.5%, 100% { color: var(--text); transform: none; }
+  0%, 7.4% { background: transparent; transform: none; } 8%, 8.7%, 9.4%, 100% { background: var(--hover); transform: none; }
+  9% { background: var(--hover); transform: scale(.97); }
 }
 @keyframes faq-add-placeholder { 0%, 16% { opacity: 1; } 16.01%, 100% { opacity: 0; } }
 @keyframes faq-add-title { 0%, 16% { clip-path: inset(0 100% 0 0); } 25%, 100% { clip-path: inset(0); } }
@@ -2416,6 +2515,9 @@ html:has(.modal[open]) { overflow: hidden; }
 @keyframes faq-widget-chat { 0%, 6.9% { opacity: 1; } 7%, 85.9% { opacity: 0; } 86%, 100% { opacity: 1; } }
 @keyframes faq-widget-x { 0%, 6.9% { opacity: 0; } 7%, 85.9% { opacity: 1; } 86%, 100% { opacity: 0; } }
 @keyframes faq-widget-placeholder { 0%, 11% { opacity: 1; } 11.01%, 31.99% { opacity: 0; } 32%, 100% { opacity: 1; } }
+/* In the video the question is written as the voice says it, whole: the field grows a line at a time. */
+.faq-demo-input > .intro-video-asked { white-space: normal; line-height: 1.35; animation: intro-video-gone .01s var(--sent) forwards; }
+.intro-video-asked i { font-style: normal; }
 @keyframes faq-widget-ask {
   0%, 12% { clip-path: inset(0 100% 0 0); } 28%, 31.99% { clip-path: inset(0); } 32%, 100% { clip-path: inset(0 100% 0 0); }
 }
@@ -2452,7 +2554,7 @@ html:has(.modal[open]) { overflow: hidden; }
 }
 .faq-demo-contanos .faq-demo-send { display: inline-grid; animation: faq-contanos-send var(--clock) infinite both; }
 .faq-demo-contanos .faq-demo-send > * { grid-area: 1 / 1; }
-.faq-demo-contanos .faq-demo-send > :last-child { opacity: 0; animation: faq-contanos-sending var(--clock) infinite both; }
+.faq-demo-contanos .faq-demo-send > :last-child { font-size: 0; opacity: 0; animation: faq-contanos-sending var(--clock) infinite both; }
 .faq-demo-contanos .faq-demo-send > :first-child { animation: faq-contanos-send-label var(--clock) infinite both; }
 .faq-demo-done { animation: faq-contanos-done var(--clock) infinite both; }
 .faq-demo-foot { align-self: end; margin: 0 0 14px; }
@@ -2477,8 +2579,9 @@ html:has(.modal[open]) { overflow: hidden; }
 @keyframes faq-contanos-busy { 0%, 46.9% { visibility: visible; } 47%, 100% { visibility: hidden; } }
 @keyframes faq-contanos-spinner { 0%, 46.9%, 59%, 100% { opacity: 0; } 47%, 58.9% { opacity: 1; } }
 @keyframes faq-contanos-send { 0%, 43%, 47%, 100% { transform: none; } 45% { transform: scale(.94); } }
-@keyframes faq-contanos-send-label { 0%, 46.9%, 59%, 100% { opacity: 1; } 47%, 58.9% { opacity: 0; } }
-@keyframes faq-contanos-sending { 0%, 46.9%, 59%, 100% { opacity: 0; } 47%, 58.9% { opacity: 1; } }
+/* One word at a time, so the button is as wide as the one it says, as the app's is. */
+@keyframes faq-contanos-send-label { 0%, 46.9%, 59%, 100% { font-size: 1em; opacity: 1; } 47%, 58.9% { font-size: 0; opacity: 0; } }
+@keyframes faq-contanos-sending { 0%, 46.9%, 59%, 100% { font-size: 0; opacity: 0; } 47%, 58.9% { font-size: 1em; opacity: 1; } }
 @keyframes faq-contanos-done { 0%, 78%, 82%, 100% { transform: none; } 80% { transform: scale(.94); } }
 
 /* The thumbs (16 seconds): the line under a card's field. A thumb up opens its card, a comment is typed and sent, and
@@ -2541,8 +2644,6 @@ html:has(.modal[open]) { overflow: hidden; }
   .faq-demo { padding: 14px; margin-left: -10px; margin-right: -10px; }
   .faq-demo .builder { padding: 16px 18px 14px 28px; }
   .faq-demo .entry { padding: 12px 12px 12px 14px; gap: 12px; }
-  .faq-demo-publish .publish-help { display: none; }
-  .faq-demo-publish.publish-split .add-card.publish { border-radius: 999px; padding-right: 14px; }
   .faq-demo .show .section { padding: 18px 20px 20px; }
   .faq-demo .entry-when { display: none; }
 }
@@ -2567,6 +2668,9 @@ html:has(.modal[open]) { overflow: hidden; }
   --leaves: intro-video-scene-out; --leaves-for: var(--fade); --leaves-ease: ease-in-out; --leaves-at: calc(var(--length) - var(--fade));
 }
 .intro-video-scene[data-enters] { --enters-for: var(--slide); --enters-ease: var(--slide-ease); }
+/* A scene that goes on from the one before (IntroVideo::JOINS): no fade, the one is cut to the other at once. */
+.intro-video-scene[data-joins] { --enters-for: .01s; }
+.intro-video-scene:has(+ .intro-video-scene[data-joins]) { --leaves-for: .01s; --leaves-at: var(--length); }
 /* The first one is there from the start: it is what the video stands on before it is played. */
 .intro-video-scene:first-of-type { --enters: none; }
 .intro-video-scene[data-enters=in] { --enters: intro-video-from-right; }
@@ -2607,6 +2711,17 @@ html:has(.modal[open]) { overflow: hidden; }
 @keyframes intro-video-rise { from { opacity: 0; transform: translateY(14px); } }
 @keyframes intro-video-pop { 0% { opacity: 0; transform: scale(.6); } 60% { opacity: 1; transform: scale(1.06); } }
 .intro-video-home { max-width: 520px; }
+/* The home page's scene, as the page looks by day: the day's sky behind its header, and the mountains at the foot
+   of every page under the companies, out to the picture's edges. The header's words stay dark over it whatever the
+   page's own sky (the night's light words are not for it). */
+.intro-video-landing { --sky: #e2eaf6; position: relative; display: flex; flex-direction: column; margin: 0 -22px -12px; padding: 0 22px 12px; }
+/* The sky goes up behind the scene's title, to the picture's top. */
+.intro-video-landing::before {
+  content: ""; position: absolute; z-index: -1; inset: -100px 0 auto; height: 360px; background: linear-gradient(var(--sky) 100px, transparent);
+}
+.intro-video-landing .list-head { margin-bottom: 18px; padding-top: 0; }
+.intro-video-landing .intro-video-home { position: relative; z-index: 1; }
+.intro-video-hills { position: absolute; left: 0; bottom: 0; width: 100%; height: 130px; }
 /* The first scene (faqs/intro_video/_intro). A welcome in the middle, which leaves at --at. Then where things were
    kept, each a picture with its name at --x and --y of the frame: it comes in at --at, grows and shrinks back when
    the voice names it (--named), and at --gathers goes into the app's icon, which shows in the middle at its own
@@ -2618,9 +2733,9 @@ html:has(.modal[open]) { overflow: hidden; }
 }
 .intro-video-welcome b { font-size: 30px; line-height: 1.15; letter-spacing: -.02em; color: var(--text); }
 .intro-video-welcome span { max-width: 32ch; font-size: 16px; color: var(--muted); }
-.intro-video-thanks { gap: 8px; padding-top: 28px; }
-.intro-video-thanks svg { width: 120px; height: 120px; margin-bottom: 6px; fill: #9a9a96; }
-.intro-video-thanks p { max-width: 40ch; margin: 8px 0 0; font-size: 15px; line-height: 1.45; color: var(--muted); text-wrap: pretty; }
+.intro-video-thanks { gap: 8px; place-content: center; padding: 0 10%; }
+.intro-video-thanks svg { width: 120px; height: 120px; margin: 6px 0; fill: #9a9a96; }
+.intro-video-thanks p { max-width: 40ch; margin: 4px 0 0; font-size: 15px; line-height: 1.45; color: var(--muted); text-wrap: pretty; }
 /* The last scene's sign, as the welcome's: the picture before it leaves at --leaves and the sign shows at --at. */
 .intro-video-opening > .intro-video-ending { animation: intro-video-leave .6s ease var(--leaves) both; }
 .intro-video-thanks { animation: intro-video-scene .6s ease var(--at) both; }
@@ -2674,12 +2789,23 @@ html:has(.modal[open]) { overflow: hidden; }
 /* Room for the question and the whole answer, which are longer than the ones of the question about the widget. */
 .intro-video-under .ai-thread { height: 270px; }
 .intro-video-questions { display: flex; flex-direction: column; gap: 1px; max-width: 310px; padding: 12px; border-radius: 20px; }
-/* A page that scrolls in a window (faqs/intro_video/_search): the window is as tall as the stage has room for, and
-   the page inside it goes down to its end, stays there while it grows, and at --back comes up again in a blink.
+/* The scene of the questions: the assistant in the corner, as on the page, its panel floating over the list. */
+.intro-video-help { position: relative; min-height: 430px; }
+.intro-video-faq-ai.ai { position: absolute; right: 0; bottom: 0; z-index: 1; }
+.intro-video-faq-ai .ai-panel { display: flex; width: 330px; max-width: calc(100cqw - 8px); height: auto; bottom: 68px; }
+.intro-video-faq-ai .ai-thread { height: 230px; }
+.intro-video-faq-ai .ai-launcher .ai-x { display: grid; }
+.intro-video-faq-ai .ai-launcher > * { grid-area: 1 / 1; display: grid; }
+.intro-video-faq-ai .faq-demo-placeholder { opacity: 1; }
+.intro-video-gone { animation-name: intro-video-gone; animation-duration: .01s; }
+/* A page that scrolls in a window (faqs/intro_video/_search): the window takes all the height the stage has left
+   under the title, however tall another scene makes the stage, so no band of it stays empty under the page. The
+   page inside it goes down to its end, stays there while it grows, and at --back comes up again in a blink.
    A card that grows into a list (.intro-video-grow) opens from nothing. */
-.intro-video-scroll { height: 488px; margin: 0 -12px -12px; padding: 0 12px 12px; overflow: hidden; }
+.intro-video-scene:has(> .intro-video-scroll) { display: flex; flex-direction: column; }
+.intro-video-scroll { flex: 1 0 0; min-height: 420px; margin: 0 -12px -12px; padding: 0 12px 12px; overflow: hidden; container-type: size; }
 .intro-video-scroll > div {
-  --end: translateY(min(0px, calc(476px - 100%)));
+  --end: translateY(min(0px, calc(100cqh - 100%)));
   animation: intro-video-scroll-down var(--for) var(--at) both, intro-video-scroll-up .5s cubic-bezier(.3, 0, .1, 1) var(--back) forwards;
 }
 @keyframes intro-video-scroll-down { 0% { transform: none; } 10%, 100% { transform: var(--end); } }
@@ -2703,6 +2829,13 @@ html:has(.modal[open]) { overflow: hidden; }
     ai-field-pulse 1.4s ease-out var(--press) var(--pulses) both;
 }
 .intro-video-aloud .ai-field-mic .t-ico { grid-area: 1 / 1; }
+.intro-video-aloud .ai-field-mic { position: relative; isolation: isolate; }
+/* While the voice says the microphone can be used, it glows: it comes up slowly and goes before the press. */
+.intro-video-aloud .ai-field-mic::before {
+  content: ""; position: absolute; z-index: -1; inset: -6px; border-radius: 50%; background: var(--ai-mix); filter: blur(7px); opacity: 0;
+  animation: intro-video-glow var(--glows) ease-in-out var(--glow) both; pointer-events: none;
+}
+@keyframes intro-video-glow { 0%, 100% { opacity: 0; scale: .7; } 45%, 60% { opacity: .55; scale: 1.15; } }
 .intro-video-aloud .ai-field-mic .t-ico:first-child { animation: intro-video-off var(--listens) var(--press) both; }
 .intro-video-aloud .ai-field-mic .t-ico:last-child { display: block; opacity: 0; animation: intro-video-on var(--listens) var(--press) both; }
 .intro-video-aloud .intro-video-seeking { animation: search-bar 1.3s ease-in-out infinite, intro-video-on var(--seeks) var(--stop) both; }
@@ -2727,9 +2860,21 @@ html:has(.modal[open]) { overflow: hidden; }
    beside him. At --throws the sheet goes to the bin and his arms come down. Then what he says, one bubble and,
    when it is gone, another, each from its own --at. The pointer goes to a corner and leaves (.intro-video-rest). */
 .intro-video-desk { position: relative; }
+/* The owner's pictures take all the height the stage has, however tall another scene makes it: the scene is a
+   column and its picture the rest of it, the drawing scaled to fill it and cut at the sides (IntroVideo::JOINS
+   needs both pictures the same, so both do it). */
+.intro-video-scene:has(> .intro-video-fill) { display: flex; flex-direction: column; container-type: inline-size; }
+.intro-video-fill { flex: 1 0 auto; }
+.intro-video-opening.intro-video-fill { height: auto; min-height: 430px; }
+/* No taller than about square, so a narrow stage, as a phone's, doesn't cut the room down to the owner alone. */
+.intro-video-opening.intro-video-fill > .intro-video-ending { position: absolute; inset: -4px; width: auto; max-height: 105cqw; margin-block: auto; }
+.intro-video-reader > .intro-video-ending { align-self: center; justify-self: stretch; height: 100%; max-height: 105cqw; }
+:is(.intro-video-reader, .intro-video-fill) > .intro-video-ending svg { height: 100%; }
+.intro-video-opening.intro-video-fill .intro-video-room { transform: translateX(-885px); }
+/* The owner comes in slowly over the modal's thanks, the one going as the other comes, so the thanks is read. */
 .intro-video-reader {
   position: absolute; inset: -4px; z-index: 1; display: grid; place-items: center; background: var(--bg);
-  animation-name: intro-video-scene;
+  animation-name: intro-video-scene; animation-duration: 1.6s; animation-timing-function: ease-in-out;
 }
 .intro-video-ending { position: relative; width: 100%; border-radius: 14px; overflow: hidden; }
 .intro-video-ending svg { display: block; width: 100%; }
@@ -3022,6 +3167,7 @@ html:has(.modal[open]) { overflow: hidden; }
 .claude-chat .claude-composer { align-self: center; }
 .claude-msg-user { align-self: flex-end; max-width: 72%; margin: 6px 0; padding: 9px 13px; border-radius: 14px; background: #f0ede4; }
 .claude-msg { max-width: 92%; margin: 6px 0; line-height: 1.55; }
+.claude-link { text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: 3px; }
 .claude-used { display: flex; align-items: center; gap: 7px; margin: 6px 0; color: var(--c-muted); font-size: 12.5px; }
 .claude-thinking { display: inline-flex; gap: 3px; }
 .claude-thinking i { width: 4px; height: 4px; border-radius: 50%; background: var(--c-faint); }
@@ -3154,7 +3300,7 @@ svg.claude-row-icon { padding: 0; border-radius: 8px; box-shadow: 0 1px 3px rgba
    a time over the first part of the scene (--at). */
 /* "Hacer un video" is in the card's three dots ("In the ⋮ menu", picked from 10 proposals). */
 .show-video { white-space: nowrap; }
-.show-video .beta-badge { margin-left: 2px; font-size: 10px; }
+.show-video .beta-badge, .me-item .beta-badge { margin-left: 2px; font-size: 10px; }
 .beta-badge {
   display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: .04em;
   color: #fff; background: var(--ai-mix);

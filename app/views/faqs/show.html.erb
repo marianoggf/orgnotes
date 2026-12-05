@@ -16,7 +16,7 @@
       <a class="faq-link on" href="#bienvenida" data-faq-target="link" data-faq-id-param="bienvenida" data-action="faq#show"><%= t(".welcome.label") %></a>
       <hr class="faq-divider">
       <% t(".questions").each_key do |key| %>
-        <a class="faq-link" href="#<%= key %>" data-faq-target="link" data-faq-id-param="<%= key %>" data-action="faq#show"><%= faq_t(".questions.#{key}.label_html", default: t(".questions.#{key}.label")) %></a>
+        <a class="faq-link" href="#<%= key %>" data-faq-target="link" data-faq-id-param="<%= key %>" data-action="faq#show"><%= faq_label(key) %></a>
       <% end %>
     </nav>
 
@@ -26,7 +26,6 @@
           <%= render "organizations/cordillera", part: part %>
           <p class="greeting"><%= t("organizations.index.greeting.#{part}") %></p>
         </div>
-        <h2><%= t(".welcome.title") %></h2>
         <%= render "faqs/intro_video", video: @intro_video, label: t(".video.label") if @intro_video.recorded? %>
         <div class="faq-answer"><%= t(".welcome.note_html") %></div>
       </article>

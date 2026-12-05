@@ -10,6 +10,8 @@ class Topic::Version < ApplicationRecord
   # Who saved it, the assistant's and the connector's versions in the name of whoever asked. Versions from before have
   # none, and a user who leaves leaves theirs without one.
   belongs_to :user, optional: true
+  # The reorganization that saved it (MAR-7), which undoes it with the other cards it changed.
+  belongs_to :reorganization, class_name: "Organization::Reorganization", optional: true
   has_many_attached :files
 
   scope :active, -> { where(undone: false) }

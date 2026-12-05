@@ -1445,6 +1445,12 @@ closed button and a line under the field.
   right away, the same save the form makes by itself every 10 seconds (decision 35), so "Guardada 14:00" updates.
   The card still saves itself: the button is for whoever wants to be sure. While it saves, the disk turns into a
   spinner. The FAQ no longer says there's no save button.
+- **The disk went away** (MAR-7's branch): the form saves itself, so the top row has no button to save (nor Claude's view of the card), and the
+  FAQ no longer mentions one. > "Quitá este botón"
+- **The note is "Guardado", in the time's place**: it no longer says "automáticamente", and for its seconds it takes
+  the place of "Guardada 18:35 · Borrador", which fades out and comes back as it goes. > "Que el guardado
+  automáticamente sea solo guardado y que reemplace al [la hora] por el tiempo que existe el mensaje y luego vuelva,
+  sutilmente"
 - **Each save says so**: right after one, a note by "Guardada 14:00" says "Guardado automáticamente" (the autosave)
   or "Guardado" (the disk), in the page's blue with a check, and fades within three seconds. It floats beside the
   time, so nothing moves when it goes.
@@ -1468,6 +1474,8 @@ Of the options for its open questions, the owner picked these:
   pill, "Publicar | ?". And from the first round, the grey word after the saved time: "Guardada 16:24 · Borrador".
   The tooltip shows on hover, and on focus, which a tap gives. Pressing Publicar saves the draft one last time, as
   "Guardar y ver completo" does, publishes the card and opens its page.
+- **The "?" went away** (MAR-7's branch): what a borrador is shows in a tooltip over "Publicar" itself, the same
+  words, and the pill is "Publicar" alone. > "Quitá el signo de pregunta y usá un tooltip con el mismo mensaje"
 - **On a phone the form's top row takes two lines**: with the disk (64) and "Publicar | ?" it no longer fit in one, and
   the buttons ran off the screen. Back, Publicar, the menu and the avatar stay in the first; the time, undo and redo
   and the disk go under them on the right.
@@ -1824,6 +1832,37 @@ a made-up subject, with two voices, before building it.
   kept in `lib/intro_video`, out of the assets so neither is served alone. Recording mixes at its end;
   `bin/rails intro_video:mix` mixes alone, so another track or volume costs no new recording. ffmpeg is needed
   only on the machine that records, never where the app runs.
+- **The stage is no taller than it needs** (MAR-7's branch): it is as tall as the tallest moment of any scene, so
+  one tall scene leaves an empty band under all the others. The cards' scene showed seven cards and was the
+  tallest by far (659px against 385 to 584); it shows five, and the stage went down to 584px, set by the
+  assistant's growing answer. The search's window takes whatever height is left under its title, so its cards
+  always reach the bar. > "no se aprovecha el alto del espacio del reproductor… revisalo completo para ver cuál de
+  las 2 opciones conviene"
+- **The video's copies say what the page says**: the scene of the questions lists them with the sidebar's own
+  helper (`faq_label`), Claude's mark included, and a test compares the two; Enviar in the Contanos modal shows one
+  word at a time, so it is as wide as the app's button. > "Asegurate que esas diferencias no pasen más"
+- **The closing sign**: the thanks, a heart, "Los quiero", that the app is new and lacks a lot, and that feedback
+  helps a lot. The voice says "podés apretar el micrófono", no longer where it is.
+- **Second round on the video** (MAR-7's branch):
+  - The three dots' menu in the cards' scene stays open about a second and a half: the dots are pressed at
+    "agregar más información" and Agregar tarjeta as "tocás en Agregar tarjeta" ends. > "esta parte pasa
+    demasiado rápido"
+  - The search's microphone glows while the voice says it can be used, gone before "ahorrás"; the voice then says
+    just "Por ejemplo:" before what is said aloud ("…que trabaja en el campo de San Luis"), and the microphone is
+    pressed there.
+  - The widget's question is the voice's own words, written a word at a time as they are said, whole, the box
+    growing instead of cutting it with "…".
+  - Enviar says "Enviando…" while it sends, as the app's does (Turbo's submits-with); it was showing nothing, a
+    bare circle, because an element hidden with display none doesn't run its animations.
+  - The owner comes in slowly over the modal's thanks, so it is read; the last scene goes on from the idea's with no
+    fade (`IntroVideo::JOINS`), the owner by the same bin; and both his pictures are as tall as the stage, the
+    drawing scaled and cut at the sides, no taller than about square on a phone. The video is as long as before.
+- **The questions' scene shows the assistant**: once the voice has said what the page has, it says the assistant
+  is right there and knows the questions; its round button, in the corner the whole scene, is pressed, and its
+  panel opens empty, from the page's own partial (assistant/_intro). Then Mariano and the balls. The closing sign
+  stands in the middle of the picture's height. > "que después mencione el asistente que está en el mismo menú de
+  preguntas frecuentes… que el botón para abrir el widget esté siempre presente, pero no se menciona hasta el
+  momento que se explica"
 
 ## 72. Eleven kinds, each saying on hover what goes in it, and the card's page shows its kind
 
@@ -3023,6 +3062,83 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
   brings it up the list, new again to whoever had read it. How many saves it took isn't said, so it isn't kept.
 - When the bell was last opened is kept on the user (`news_read_at`). Everything is new to someone who never opened
   it.
+
+## 117. The assistant proposes how to tidy up a company's cards: a list of changes, applied together, undone together
+
+> "esta sería una re-loca. Que proponga mergear, separar, borrar, crear, etc. tarjetas de una empresa" (MAR-7). Built
+> from the design page made for the ticket (`~/Desktop/index.html`), with juntar and partir in the same branch
+> ("Phases 1 and 2").
+
+- **It's asked for, never offered by itself.** Under a company's list, the card proposal's quiet note (decision 63)
+  asks "¿Querés que el asistente proponga cómo ordenar las tarjetas de …?", from 6 cards up
+  (`Organization::Reorganization::FEWEST`). The widget offers it too, with a button, when asked to tidy up the cards
+  (`offer_reorganization`, beside `offer_card`, decision 60): the widget still writes nothing. The assistant noticing
+  two cards alike and offering it on its own is for later.
+- **Its own page: one change a row.** What it found in a line, then each change with its verb in its own colour
+  (Juntar, Partir, Crear, Renombrar, Reordenar, Borrar), why, the cards before (faded, struck through) and after (on
+  the AI's palest lilac) in miniature, and Sí / No, all on Sí at first. "Ver al lado" opens a change that moves parts
+  as a card's proposal shows, what comes from another card saying "de «…»". Under them, "Pedile cambios a la
+  propuesta" asks the assistant to redo the list, as on a card's proposal. "Aplicar N cambios" and "Descartar todo".
+- **A change says how each card it touches ends up.** A part it keeps is named by its id and moves as it is, with its
+  files: that's the new way to take a picture, a video or a document from one card to another, and the only one, since
+  the assistant can't write files. Every part with files of a card it rewrites has to go somewhere, or the assistant
+  is told and tries again. A part it rewrites (two lists joined) it writes anew. A card's parts change in one change
+  at most, and its title in one at most, so the changes picked never step on each other.
+- **It never deletes a card** (decision 86): a card a merge or a split leaves empty keeps its title, and gets a
+  notice over it, "El asistente la juntó en «…»", with "Eliminar tarjeta" (the same modal, so only its creator
+  deletes it) and ×. "Borrar" leaves the same notice with the reason. Deleting is still its creator's to do.
+- **Applied together, undone together.** Applying saves one version of each card it touches, as an edit does, tied to
+  the reorganization and tagged "Reorganización" in the history. While none of those cards has changed or been
+  deleted since, the note under the list offers "Deshacer", which takes them all back, takes away the cards it made
+  and its notices, and puts the order back. After that, each card goes back from its own history.
+- **A card it makes is published**, unlike a new card (decision 65): what goes in it comes from cards everyone sees.
+- **It's its user's alone**, one waiting per user and company, and it sees what they see: someone else's
+  unpublished card is never in it.
+- **It thinks harder**: `medium` effort, for this request only, since it compares every card at once (the rest of the
+  assistant stays `low`). It doesn't search the web.
+- **It reads the cards' files too**: their PDFs and pictures as they are and what their Word and text files say,
+  read as a card's video reads them (`Organization::Reorganization::Files`, decision 96), within what one request
+  carries, each after a line naming its card, block and file. They go first in the first message, the same on every
+  request, so the rest of the run reads them from the cache. It doesn't hear audios or watch videos: Claude takes
+  neither, and the app has no audio part. > "Que sí lea documentos, audios, PDFs"
+- **No limit on how many**, unlike a card's video (5 a month, decision 92), but it warns. Without files, on Opus, a
+  proposal cost $0.05 for 7 cards and some $0.12 for 20. With them, Construcenter (10 cards, 10 MB of PDFs) read
+  some 105,000 tokens on Haiku: $0.09 there, some $0.70 at Opus's prices. > "esto de la propuesta que sea libre"
+- **It asks first, in a modal**: Proponer under the list, "Proponer cambios" (Beta) in the company's three dots and
+  the assistant's button open "Proponer cambios": what it does, as the note under the list says it, and under it a
+  banner in a change's warning colours, "Esto no es gratis", that it reads every card with its files and costs tokens:
+  "Usalo tranquilo, pero no es para pelotudear". Cancelar leaves it; Proponer asks for it. It's Turbo's confirm
+  (data-turbo-confirm) shown in the app's modal (shared/confirm) instead of the browser's. It began as a warning,
+  in warm colours with a sign, and went back to a plain modal with the banner. > "Qué el modal no sea más worning.
+  Que tenga esto (unque quede repetido) y un banner con el tema de que no es gratis"
+- **The company's three dots**, by the profile and the help, hold "Agregar tarjeta" (the white pill that was there)
+  and "Proponer cambios" (Beta). The FAQ's demo of adding a card, which the introductory video plays too, opens them
+  and presses "Agregar tarjeta"; the video's company page at the feedback shows the three dots. Claude's list of
+  related cards (mcp/_cards) keeps its "+ Agregar tarjeta", since there it asks Claude for the card, and so does
+  the Claude video that shows it. > "Mové agregar tarjeta a los tres puntos"
+- **The note's × keeps the offer away for 15 days**, in that browser (a cookie the page reads), since the three dots
+  still offer it. Only the offer to propose: the note leading back to one waiting, or offering to undo, still shows.
+  > "la x, guarde en el explorador que se hizo la acción de cerrarlo y no mostrarlo más por 15 días"
+- **A beta, and it says what to keep in mind**: a Beta tag by the page's title, as on a card's video, and under it
+  "Qué tener en cuenta" in a white box with the AI's gradient for a border ("Borde degradado", picked from 10
+  proposals). Its first point stands apart, in a change's warning colours: "Usalo con moderación", since it reads
+  every file and Mariano pays. > "el primer ítem debería de decir que se use con moderación. debería llamar más la
+  atención que el resto de los ítems"
+- **The video's home page looks like the page, by day**: the sky over the header with the Andes and the sun, the
+  greeting, the app's name and one of the questions the page picks from, then the companies standing on the
+  mountains at the foot of every page (the same two ranges, `landscape_hill`). Always by day, whatever the hour,
+  since the moon is lost on that pale sky and the sun makes the better first look. The other scenes needn't copy the
+  app this closely. The cards' scene loses the numbers 1 to 4 over the demo: they number the answer's steps, which
+  the video doesn't show. The assistant's demo no longer sends the pointer to Deshacer as the scene ends, which
+  looked like it was leaving early for the next scene's corner. > "las montañas con el sol, para que dé una mejor
+  primera impresión, y las montañas abajo" · "que no se adelante el mouse"
+- **The bell, for a proposal applied and undone**: a card it makes is made public once filled, so the others hear
+  it was published, as a card made in the app, and not that it was edited; the cards it changes are an edit each.
+  Undoing it takes back what the bell told them, since in the end none of it happened; an edit of its user's own
+  from before, which the applying only brought up, stays. In the Claude video, the cards Claude names are links, as
+  the connector's question gives them since main changed it. > "Dale 1 y 2"
+- Not now: moving cards between companies, a part on its own as a change, and the connector (Claude can already do
+  most of it by asking).
 
 ## Standing rules that came out of all this
 

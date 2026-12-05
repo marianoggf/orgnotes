@@ -31,6 +31,7 @@
       </ol>
       <p class="site-foot"><%= t("feedbacks.footer.question") %> <span class="site-foot-link"><%= t("feedbacks.footer.link") %></span></p>
     </div>
-    <p class="claude-msg claude-grow" style="--at: <%= scene.at("elegís") %>s"><%= related[:answer] %></p>
+    <%# The cards it names are links, as Claude shows the connector's question (Mcp::Tools::ShowCards). %>
+    <p class="claude-msg claude-grow" style="--at: <%= scene.at("elegís") %>s"><%= safe_join(related[:answer].split(/(#{Regexp.union(related[:cards].pluck(:title))})/).map { |piece| piece.in?(related[:cards].pluck(:title)) ? tag.span(piece, class: "claude-link") : piece }) %></p>
   <% end %>
 <% end %>

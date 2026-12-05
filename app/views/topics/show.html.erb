@@ -38,6 +38,7 @@
   <% if flash[:published] %>
     <p class="toast" role="status"><%= icon(:check) %><%= t(".published") %></p>
   <% end %>
+  <%= render "deletion_suggestion", topic: @topic if @topic.deletion_suggestion %>
   <%= render "card", topic: @topic, fresh: flash[:fresh] == @topic.id %>
 
   <% if @proposal || (@topic.blocks.any? && !flash[:accepted]) %>

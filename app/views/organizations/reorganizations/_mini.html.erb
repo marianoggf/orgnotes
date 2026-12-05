@@ -1,0 +1,20 @@
+<%# A card in miniature, for a change: its kind's tile, its title and its first parts in a line each, what comes from
+    another card or is written anew in italics. Before the change it's faded and its title struck through; after, on
+    the AI's palest lilac. %>
+<% shown = parts.first(ReorganizationsHelper::SHOWN) %>
+<div class="change-mini" data-side="<%= side %>">
+  <div class="change-mini-head">
+    <span class="entry-tile" style="--kind: <%= kind.color %>"><%= icon(kind.icon) %></span>
+    <span class="change-mini-title"><%= title.presence || t("untitled") %></span>
+  </div>
+  <% if shown.any? %>
+    <ul>
+      <% shown.each do |block, marked| %>
+        <li><%= marked ? tag.em(reorganization_line(block)) : reorganization_line(block) %></li>
+      <% end %>
+      <% if parts.size > shown.size %><li class="change-mini-more"><%= t("organizations.reorganizations.change.more", count: parts.size - shown.size) %></li><% end %>
+    </ul>
+  <% else %>
+    <p class="change-mini-empty"><%= t("organizations.reorganizations.change.empty") %></p>
+  <% end %>
+</div>

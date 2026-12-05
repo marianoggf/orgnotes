@@ -76,6 +76,20 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a version a reorganization saved says so after who applied it" do
+    reorganization = Organization::Reorganization.create!(organization: organizations(:aldea), user: users(:mariano))
+    reorganization.propose("x", [ { "verb" => "rename", "what" => "x", "why" => "y", "cards" => [ { "topic_id" => topics(:people).id.to_s, "title" => "Gente" } ] } ])
+    reorganization.apply([ 0 ])
+
+    get topic_url(topics(:people))
+
+    assert_select "#versions-modal .version-row", 2 do |rows|
+      assert_select rows.first, ".version-by", "Mariano Reorganización"
+      assert_select rows.first, ".version-by .version-tag", "Reorganización"
+      assert_select rows.last, ".version-tag", 0
+    end
+  end
+
   test "a card with no versions has no history" do
     get topic_url(topics(:people))
 
@@ -217,8 +231,7 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
       assert_select ".saved-at", count: 0
       assert_select "form[action='#{topic_undo_path(topics(:new_draft))}'] button[disabled][aria-label=Deshacer]"
       assert_select "form[action='#{topic_redo_path(topics(:new_draft))}'] button[disabled][aria-label=Rehacer]"
-      assert_select "form[action='#{topic_versions_path(topics(:new_draft))}'] button.card-save[aria-label=Guardar][data-action='flush#go'] svg.t-ico"
-      assert_select "form[action='#{topic_versions_path(topics(:new_draft))}'] input[name=button][value=true]"
+      assert_select "form[action='#{topic_versions_path(topics(:new_draft))}']", 0
     end
   end
 
@@ -322,8 +335,9 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     topics(:new_draft).save_card
     get edit_topic_url(topics(:new_draft))
     assert_select "#card_publication .publish-split" do
-      assert_select "form[action='#{topic_publication_path(topics(:new_draft))}'] + .publish-help #publish_tip[role=tooltip]"
-      assert_select "button.publish", "Publicar"
+      assert_select "form[action='#{topic_publication_path(topics(:new_draft))}'] + #publish_tip[role=tooltip]", /solo vos la ves/
+      assert_select "button.publish[aria-describedby=publish_tip]", "Publicar"
+      assert_select ".publish-help", 0
     end
     assert_select "#card_history .saved-at", /\AGuardada \d\d:\d\d · Borrador\z/
 

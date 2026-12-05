@@ -99,6 +99,15 @@ module ApplicationHelper
     end.join(" · ")
   end
 
+  # The Andes at the foot of every page (shared/_landscape), the far range and the near one, in a 1600x140 box. The
+  # video's home page stands on them too.
+  def landscape_hill(range)
+    {
+      far: "M0 140 L0 96 L120 60 L210 88 L330 40 L430 84 L560 52 L700 92 L820 46 L940 80 L1060 30 L1180 78 L1300 56 L1420 90 L1520 62 L1600 80 L1600 140Z",
+      near: "M0 140 L0 116 L160 92 L300 118 L470 88 L640 120 L800 96 L980 122 L1140 90 L1320 118 L1480 100 L1600 112 L1600 140Z"
+    }.fetch(range)
+  end
+
   # The part of the day for the home page's greeting and the mountains' colours, on the sky's clock (Sky#time_of_day).
   def part_of_day(time = sky_time)
     Sky.new(time).time_of_day

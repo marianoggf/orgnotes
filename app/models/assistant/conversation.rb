@@ -9,6 +9,9 @@
 #
 # On a proposal (Topic#propose) it works the same way, but on the proposal beside the card: nothing is saved into
 # the card until the user accepts it, and what it changes redraws the proposal.
+#
+# On a reorganization (MAR-7) it works from a field too, under the list of changes it proposes for the organization's
+# cards: it writes that list with one tool, which redraws it, and changes no card.
 class Assistant::Conversation < ApplicationRecord
   TURNS = 10
   IMAGE_TYPES = %w[ image/jpeg image/png image/gif image/webp ].freeze
@@ -17,6 +20,8 @@ class Assistant::Conversation < ApplicationRecord
   belongs_to :user
   belongs_to :organization, optional: true
   belongs_to :topic, optional: true
+  # On a reorganization's page (MAR-7): it proposes how to tidy up the organization's cards, and changes nothing.
+  belongs_to :reorganization, class_name: "Organization::Reorganization", optional: true
   has_many :messages, -> { order(:id) }, class_name: "Assistant::Message", dependent: :destroy
 
   def on_form?
@@ -27,14 +32,23 @@ class Assistant::Conversation < ApplicationRecord
     topic&.proposal?
   end
 
+  def on_reorganization?
+    reorganization_id.present?
+  end
+
+  # Whether it's in a field with a bar under it, the card form's or the reorganization's, and not in the widget.
+  def on_field?
+    on_form? || on_reorganization?
+  end
+
   # From the frequent questions: it answers how the app works, and belongs to no organization.
   def on_faq?
     organization.nil? && topic.nil?
   end
 
-  # Where its updates go: this user's page for the draft, for the organization, or for the frequent questions.
+  # Where its updates go: this user's page for the draft, the reorganization, the organization, or the frequent questions.
   def stream
-    [ user, topic || organization || :faq ]
+    [ user, topic || reorganization || organization || :faq ]
   end
 
   def draft
@@ -153,7 +167,7 @@ class Assistant::Conversation < ApplicationRecord
       instruction.update!(dropped: true) if instruction.content.none? { |block| block["type"] == "tool_result" }
       messages.create!(role: "stop", text: I18n.t("assistant.stopped"))
     end
-    save_card if on_form?
+    save_card if on_field?
   end
 
   # Where the field stands, from its last message not dropped, for a page that missed what came over its stream or was opened
@@ -229,6 +243,8 @@ class Assistant::Conversation < ApplicationRecord
     def context_for(open_topic)
       if on_form?
         "<card>\n#{card.to_json}\n</card>\n\n"
+      elsif on_reorganization?
+        "<proposal>\n#{{ summary: reorganization.summary, changes: reorganization.proposed }.to_json}\n</proposal>\n\n"
       elsif open_topic
         "<open_card>#{{ topic_id: open_topic.id, title: open_topic.title }.to_json}</open_card>\n\n"
       end
@@ -238,25 +254,37 @@ class Assistant::Conversation < ApplicationRecord
       Anthropic::Client.new(api_key: Rails.application.credentials.dig(:anthropic, :api_key))
     end
 
+    # Low effort everywhere but on a reorganization, which compares every card of the organization at once (MAR-7).
     def request
       {
-        model: AiModel.id, max_tokens: 16_000, output_config: { effort: :low },
+        model: AiModel.id, max_tokens: 16_000, output_config: { effort: on_reorganization? ? :medium : :low },
         system_: [ { type: "text", text: system_prompt, cache_control: { type: "ephemeral" } } ],
         cache_control: { type: "ephemeral" },
         tools: tool_definitions.presence,
-        messages: messages.for_claude.map(&:to_api)
+        messages: claude_messages
       }.compact.merge(AiModel.fallbacks)
+    end
+
+    # On a reorganization, the cards' files go first in the first message, the same on every request, so they're read
+    # from the cache after the first one.
+    def claude_messages
+      sent = messages.for_claude.map(&:to_api)
+      if on_reorganization? && sent.any? && reorganization.files.any?
+        sent.first[:content] = reorganization.files + sent.first[:content]
+      end
+      sent
     end
 
     def system_prompt
       Assistant::Prompt.new(self).to_s
     end
 
-    # On the frequent questions it has nothing to read but the questions themselves, which are in its prompt.
+    # On the frequent questions it has nothing to read but the questions themselves, which are in its prompt. A
+    # reorganization works from the cards alone, so it doesn't search the web.
     def tool_definitions
       return [] if on_faq?
 
-      Assistant::Tools.for(self).map(&:definition) + [ Assistant::Tools::WEB_SEARCH ]
+      Assistant::Tools.for(self).map(&:definition) + (on_reorganization? ? [] : [ Assistant::Tools::WEB_SEARCH ])
     end
 
     # Claude's instructions (the system prompt and the tools) as they are now, as a digest. Each run keeps the one it
@@ -276,7 +304,7 @@ class Assistant::Conversation < ApplicationRecord
     end
 
     def run(call)
-      show_step(call) if on_form?
+      show_step(call) if on_field?
       tool = Assistant::Tools.for(self).find { |candidate| candidate.definition[:name] == call["name"] }
       raise Assistant::Tools::Error, "There's no tool called \"#{call["name"]}\"." unless tool
 
@@ -349,7 +377,7 @@ class Assistant::Conversation < ApplicationRecord
     end
 
     def show(message)
-      return broadcast(:append, target: "assistant_thread", partial: "assistant/messages/message", locals: { message: message }) unless on_form?
+      return broadcast(:append, target: "assistant_thread", partial: "assistant/messages/message", locals: { message: message }) unless on_field?
 
       if message.question
         show_bar(nil, nil)
@@ -390,14 +418,21 @@ class Assistant::Conversation < ApplicationRecord
 
     # What the instruction changed goes into the card as one version, in the user's name, unless the form was closed meanwhile. The
     # history and "Guardar y ver completo" are redrawn, since a new card's first save makes its card. A proposal isn't saved:
-    # it's drawn again, unless it was accepted or discarded meanwhile.
+    # it's drawn again, unless it was accepted or discarded meanwhile. So is a reorganization's list of changes.
     def save_card
+      return show_reorganization if on_reorganization?
+
       draft = Topic.where(draft: true).find_by(id: topic_id) or return
       return show_proposal if draft.proposal?
 
       Current.set(user: user) { draft.save_card }
       broadcast(:replace, target: "card_history", partial: "topics/history", locals: { topic: draft })
       broadcast(:replace, target: "card_view", partial: "topics/view", locals: { topic: draft })
+    end
+
+    def show_reorganization
+      reorganization = Organization::Reorganization.pending.find_by(id: reorganization_id) or return
+      broadcast(:replace, target: "reorganization_changes", partial: "organizations/reorganizations/changes", locals: { reorganization: reorganization })
     end
 
     def broadcast(action, **options)

@@ -191,6 +191,75 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#details-modal input[name='organization[name]'][value='Aldea S.A.']"
   end
 
+  test "a company with few cards isn't offered to tidy them up" do
+    get organization_url(organizations(:aldea))
+
+    assert_select ".reorganization-offer", 0
+  end
+
+  test "a company with enough cards is offered to tidy them up, under its list" do
+    3.times { |index| organizations(:aldea).topics.create!(draft: false, title: "Otra #{index}") }
+
+    get organization_url(organizations(:aldea))
+
+    assert_select ".entries + .reorganization-offer" do
+      assert_select "strong", "¿Querés que el asistente proponga cómo ordenar las tarjetas de Aldea S.A.?"
+      assert_select "form[action='#{organization_reorganization_path(organizations(:aldea))}'] button", "Proponer"
+      assert_select "form[data-confirm-title='Proponer cambios'][data-confirm-button='Proponer']"
+      assert_select "form[data-turbo-confirm*='no es para pelotudear'][data-confirm-html*='confirm-cost']"
+      assert_select "form[data-confirm-html*='¿Querés que el asistente proponga cómo ordenar las tarjetas de Aldea S.A.?']"
+      assert_select ".offer-x[data-action='dismiss#remember']"
+    end
+    assert_select ".reorganization-offer[data-controller=dismiss][data-dismiss-cookie-value='reorganization_offer_closed_#{organizations(:aldea).id}'][data-dismiss-days-value='15']"
+    assert_select "dialog#confirm-modal .confirm-yes", "Seguir"
+  end
+
+  test "once its × closed the offer to tidy up, the note stays away while the cookie lasts, and the three dots still offer it" do
+    3.times { |index| organizations(:aldea).topics.create!(draft: false, title: "Otra #{index}") }
+    cookies["reorganization_offer_closed_#{organizations(:aldea).id}"] = "1"
+
+    get organization_url(organizations(:aldea))
+
+    assert_select ".reorganization-offer", 0
+    assert_select ".page-top .card-menu form[action='#{organization_reorganization_path(organizations(:aldea))}'][data-confirm-title='Proponer cambios'] button.me-item", /Proponer cambios/
+    assert_select ".page-top .card-menu .me-item .beta-badge", "Beta"
+    assert_select ".page-top > form .add-card", 0
+    assert_select ".page-top .card-menu form[action='#{organization_topics_path(organizations(:aldea))}'] button.me-item:first-child", "Agregar tarjeta"
+  end
+
+  test "a closed offer doesn't hide a proposal waiting: the note and the three dots lead back to it" do
+    Organization::Reorganization.start(organizations(:aldea), users(:mariano))
+    cookies["reorganization_offer_closed_#{organizations(:aldea).id}"] = "1"
+
+    get organization_url(organizations(:aldea))
+
+    assert_select ".reorganization-offer a[href='#{organization_reorganization_path(organizations(:aldea))}']", "Ver propuesta"
+    assert_select ".reorganization-offer[data-controller=dismiss]", 0
+    assert_select ".page-top .card-menu a.me-item[href='#{organization_reorganization_path(organizations(:aldea))}']", /Ver la propuesta/
+  end
+
+  test "while a proposal to tidy up waits, the note leads back to it" do
+    Organization::Reorganization.start(organizations(:aldea), users(:mariano))
+
+    get organization_url(organizations(:aldea))
+
+    assert_select ".reorganization-offer a[href='#{organization_reorganization_path(organizations(:aldea))}']", "Ver propuesta"
+  end
+
+  test "after one is applied, and while it can be undone, the note offers to undo it" do
+    reorganization = Organization::Reorganization.create!(organization: organizations(:aldea), user: users(:mariano))
+    reorganization.propose("x", [ { "verb" => "rename", "what" => "x", "why" => "y", "cards" => [ { "topic_id" => topics(:about).id.to_s, "title" => "Qué hacen" } ] } ])
+    reorganization.apply([ 0 ])
+
+    get organization_url(organizations(:aldea))
+    assert_select ".reorganization-offer strong", "Reorganizaste las tarjetas hoy."
+    assert_select ".reorganization-offer form[action='#{organization_reorganization_undo_path(organizations(:aldea))}'] button", "Deshacer"
+
+    topics(:about).revise { topics(:about).update!(title: "Otra") }
+    get organization_url(organizations(:aldea))
+    assert_select ".reorganization-offer", 0
+  end
+
   test "each row in the list shows its card's kind: its icon in the tile and its name beside the title" do
     topics(:papers).update!(kind: kinds(:decisions))
 

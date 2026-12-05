@@ -49,7 +49,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_200000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "instructions_digest"
+    t.bigint "reorganization_id"
     t.index ["organization_id"], name: "index_assistant_conversations_on_organization_id"
+    t.index ["reorganization_id"], name: "index_assistant_conversations_on_reorganization_id"
     t.index ["topic_id"], name: "index_assistant_conversations_on_topic_id"
     t.index ["user_id"], name: "index_assistant_conversations_on_user_id"
   end
@@ -158,6 +160,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_200000) do
     t.index ["user_id"], name: "index_oauth_tokens_on_user_id"
   end
 
+  create_table "organization_reorganizations", force: :cascade do |t|
+    t.bigint "organization_id", null: false
+    t.bigint "user_id", null: false
+    t.text "summary", default: "", null: false
+    t.jsonb "proposed", default: [], null: false
+    t.jsonb "accepted", default: [], null: false
+    t.jsonb "order_before"
+    t.datetime "applied_at"
+    t.datetime "undone_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["organization_id"], name: "index_organization_reorganizations_on_organization_id"
+    t.index ["user_id"], name: "index_organization_reorganizations_on_user_id"
+  end
+
   create_table "organizations", force: :cascade do |t|
     t.string "slug", null: false
     t.string "name", null: false
@@ -233,7 +250,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_200000) do
     t.datetime "updated_at", null: false
     t.bigint "kind_id"
     t.bigint "user_id"
+    t.bigint "reorganization_id"
     t.index ["kind_id"], name: "index_topic_versions_on_kind_id"
+    t.index ["reorganization_id"], name: "index_topic_versions_on_reorganization_id"
     t.index ["topic_id"], name: "index_topic_versions_on_topic_id"
     t.index ["user_id"], name: "index_topic_versions_on_user_id"
   end
@@ -251,6 +270,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_200000) do
     t.bigint "creator_id"
     t.boolean "proposal", default: false, null: false
     t.datetime "deleted_at"
+    t.jsonb "deletion_suggestion"
     t.index ["creator_id"], name: "index_topics_on_creator_id"
     t.index ["kind_id"], name: "index_topics_on_kind_id"
     t.index ["organization_id", "position"], name: "index_topics_on_organization_id_and_position"
@@ -272,6 +292,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_200000) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "assistant_conversations", "organization_reorganizations", column: "reorganization_id"
   add_foreign_key "assistant_conversations", "organizations"
   add_foreign_key "assistant_conversations", "topics"
   add_foreign_key "assistant_conversations", "users"
@@ -286,6 +307,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_200000) do
   add_foreign_key "oauth_codes", "users"
   add_foreign_key "oauth_tokens", "oauth_clients", column: "client_id"
   add_foreign_key "oauth_tokens", "users"
+  add_foreign_key "organization_reorganizations", "organizations"
+  add_foreign_key "organization_reorganizations", "users"
   add_foreign_key "sessions", "users"
   add_foreign_key "topic_activities", "topics"
   add_foreign_key "topic_activities", "users"
@@ -293,6 +316,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_200000) do
   add_foreign_key "topic_animations", "topics"
   add_foreign_key "topic_animations", "users"
   add_foreign_key "topic_versions", "kinds"
+  add_foreign_key "topic_versions", "organization_reorganizations", column: "reorganization_id", on_delete: :nullify
   add_foreign_key "topic_versions", "topics"
   add_foreign_key "topic_versions", "users"
   add_foreign_key "topics", "kinds"

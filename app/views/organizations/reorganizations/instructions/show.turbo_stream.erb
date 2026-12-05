@@ -1,0 +1,15 @@
+<%# Where the field under a reorganization stands, as on the card form (topics/instructions/show): the bar and the
+    bubble first, then, once the assistant is done, its list of changes. %>
+<% message = @conversation.messages.last %>
+<% if @state == :working %>
+  <%= turbo_stream.replace "instruction_bar", partial: "assistant/messages/bar", locals: { state: :working, text: t("assistant.steps.propose_reorganization") } %>
+<% else %>
+  <%= turbo_stream.replace "instruction_bar", partial: "assistant/messages/bar", locals: { state: (@state unless @state.in?(%i[ asking stopped ])), text: message&.text } %>
+  <% if @state.in?(%i[ asking stopped ]) || (@state == :done && !@conversation.changed_card?) %>
+    <%= turbo_stream.replace "instruction_question", partial: "assistant/messages/question",
+      locals: { text: message.text, file_request: message.file_request, asking: @state == :asking } %>
+  <% else %>
+    <%= turbo_stream.replace "instruction_question", partial: "assistant/messages/question" %>
+  <% end %>
+  <%= turbo_stream.replace "reorganization_changes", partial: "organizations/reorganizations/changes", locals: { reorganization: @reorganization } %>
+<% end %>

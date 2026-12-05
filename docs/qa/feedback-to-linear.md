@@ -7,6 +7,8 @@ Before: `anthropic.api_key`, `linear.client_id` and `linear.client_secret` in th
 running, signed in. The development database holds the real companies: use a new card, never a real card's pencil,
 and save nothing.
 
+TODO: try step 1 — would read "⋮ → Agregar tarjeta": the pill moved into the company's three dots.
+
 1. In any organization, "+ Agregar tarjeta".
    → Under the field, from the start: "¿Te sirvió el asistente?" with a thumb up and a thumb down.
    Ask the assistant for something harmless ("agregá una lista con tres frutas") and wait for it to finish.

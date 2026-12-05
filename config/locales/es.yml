@@ -5,6 +5,13 @@ es:
   untitled: Sin título
   close: Cerrar
 
+  # How a list of titles reads in a sentence: «A», «B» y «C».
+  support:
+    array:
+      words_connector: ", "
+      two_words_connector: " y "
+      last_word_connector: " y "
+
   saved_when:
     today: Hoy
     yesterday: Ayer
@@ -228,6 +235,10 @@ es:
     show:
       back: ← Todas las empresas
       add_topic: + Agregar tarjeta
+      new_topic: Agregar tarjeta
+      more: Más opciones
+      propose: Proponer cambios
+      see_proposal: Ver la propuesta
       change_cover: Cambiar portada
       change_logo: Cambiar logo
       edit_details: Editar datos
@@ -251,6 +262,82 @@ es:
       initials_colours: [ Blanco, Negro, Azul, Lila, Verde, Durazno ]
       initials_auto: Automático
       save: Guardar
+    # The assistant's proposal to tidy up a company's cards (MAR-7).
+    reorganizations:
+      instruction: Proponé cómo ordenar las tarjetas de esta empresa.
+      show:
+        title: Ordenar · %{organization}
+        heading: Ordenar %{organization}
+        badge: Propuesta del asistente
+        ask: Pedile cambios a la propuesta
+        count: "%{on} de %{total} cambios"
+        apply_one: Aplicar 1 cambio
+        apply_other: Aplicar %{count} cambios
+        apply_none: Nada para aplicar
+        discard: Descartar todo
+      changes:
+        looking:
+          one: Miro la tarjeta de la empresa…
+          other: Miro las %{count} tarjetas de la empresa…
+        # What to keep in mind, under the title with its Beta tag, as a card's video says it (MAR-82).
+        beta: Beta
+        beta_note: Qué tener en cuenta
+        # The first, set apart: it reads every file, and that costs.
+        beta_points_html:
+          - "<strong>Usalo con moderación.</strong> Lee todas las tarjetas de la empresa con sus PDF, sus Word y sus fotos, y eso gasta muchos tokens: no es gratis, y lo paga Mariano."
+          - "Solo ve las tarjetas que ves vos. No escucha audios, no mira videos y no busca en internet. Si hay muchos archivos, de los que no entran ve solo el nombre."
+          - "Nunca elimina una tarjeta: cuando sugiere borrar una, le deja un aviso, y la elimina quien la creó."
+          - Por ahora no mueve tarjetas a otra empresa.
+          - "Puede equivocarse: revisá cada cambio antes de aplicarlo. «Deshacer» vuelve todo atrás mientras nadie haya tocado esas tarjetas."
+      # The modal before asking for one, from the note under the list, the company's three dots and the assistant's
+      # button: what it does, as the note says it, and a banner saying it isn't free.
+      confirm:
+        title: Proponer cambios
+        message: "¿Querés que el asistente proponga cómo ordenar las tarjetas de %{organization}? Para proponer, lee todas las tarjetas de la empresa, con sus PDF, sus Word y sus fotos. Eso consume tokens. Usalo tranquilo, pero no es para pelotudear."
+        button: Proponer
+        cost_html: "<strong>Esto no es gratis.</strong> Para proponer, el asistente lee todas las tarjetas de la empresa, con sus PDF, sus Word y sus fotos. Eso consume tokens. Usalo tranquilo, pero no es para pelotudear."
+      verbs:
+        merge: Juntar
+        split: Partir
+        create: Crear
+        rename: Renombrar
+        reorder: Reordenar
+        delete: Borrar
+      change:
+        "yes": Sí
+        "no": "No"
+        apply_it: "Aplicar: %{what}"
+        stale: Algo cambió en estas tarjetas. Pedile que rehaga la propuesta.
+        delete_yours: "No se elimina sola: si aceptás, le queda un aviso en la tarjeta, y la eliminás desde sus tres puntos."
+        delete_theirs: "La creó %{name}, y solo quien creó una tarjeta puede eliminarla. Si aceptás, le queda a %{name} un aviso en la tarjeta: «El asistente sugiere eliminarla»."
+        emptied:
+          one: "%{titles} queda vacía, con un aviso para que quien la creó decida si eliminarla."
+          other: "%{titles} quedan vacías, con un aviso para que quien las creó decida si eliminarlas."
+        beside: Ver al lado ›
+        now: Ahora
+        now_leaves: Ahora · queda vacía
+        from: de «%{title}»
+        more:
+          one: y una parte más
+          other: y %{count} partes más
+        empty: Vacía
+      offer:
+        label: Ordenar las tarjetas
+        ask: ¿Querés que el asistente proponga cómo ordenar las tarjetas de %{organization}?
+        what: Puede juntar, partir, crear, renombrar, reordenar o sugerir borrar. No cambia nada hasta que aceptes.
+        go: Proponer
+        waiting: El asistente tiene una propuesta para ordenar las tarjetas.
+        see: Ver propuesta
+        applied: Reorganizaste las tarjetas %{ago}.
+        applied_what: Un solo botón las vuelve todas atrás, mientras ninguna cambie.
+        undo: Deshacer
+      update:
+        applied:
+          one: Se aplicó 1 cambio.
+          other: Se aplicaron %{count} cambios.
+      undos:
+        create:
+          undone: Se deshizo la reorganización.
 
   topics:
     unpublished: Borrador
@@ -351,6 +438,7 @@ es:
       title: Historial
       current: Actual
       restore: Volver a esta versión
+      reorganization: Reorganización
       # What a version changed from the one before it, under its time in the history.
       changes:
         title: Cambió el nombre
@@ -378,6 +466,13 @@ es:
       remove_file: Quitar %{name}
       wrong_kind: "«%{name}» no es una foto ni un PDF"
       too_big: "«%{name}» pesa más de %{limit}"
+    # Over a card a reorganization emptied or suggests deleting (MAR-7).
+    deletion_suggestion:
+      delete: El asistente sugiere eliminarla.
+      merged_html: El asistente la juntó en %{titles}.
+      moved_html: El asistente pasó lo que tenía a %{titles}.
+      emptied: El asistente pasó lo que tenía a otras tarjetas.
+      what: Si ya no hace falta, quien la creó puede eliminarla.
     delete:
       title: Eliminar tarjeta
       confirm: "“%{title}” se elimina con todas sus versiones. ¿Estás seguro?"
@@ -411,16 +506,13 @@ es:
       label: "Tipo de tarjeta: %{kind}. Cambiarlo"
     publication:
       publish: Publicar
-      help: ¿Qué es un borrador?
       tip: Es un borrador. Se guarda sola mientras escribís, pero solo vos la ves. Cuando esté lista, tocá Publicar y la ven todos.
     history:
       saved_at: Guardada %{time}
       saved_on: Guardada el %{date}
       undo: Deshacer
       redo: Rehacer
-      save: Guardar
-      saved_auto: Guardado automáticamente
-      saved_button: Guardado
+      saved_auto: Guardado
 
   animations:
     player:
@@ -508,6 +600,7 @@ es:
     offer:
       update: Actualizar «%{title}»
       create: Crear tarjeta
+      reorganize: Ver la propuesta para ordenar
     close_question: Cerrar
     stop: Interrumpir
     stopped: Interrumpiste al asistente.
@@ -556,6 +649,7 @@ es:
       remove_block: Saco una parte
       read_organization: Miro otra empresa
       request_file: Te pido un archivo
+      propose_reorganization: Armo la propuesta
 
   faqs:
     show:
@@ -563,7 +657,6 @@ es:
       back: ← Todas las empresas
       welcome:
         label: Bienvenida
-        title: Arrancá por acá
         # Under the introductory video.
         note_html: >-
           <p class="faq-note">¿No está lo que buscás? Preguntale al asistente, abajo a la derecha, o contanos desde el
@@ -713,9 +806,8 @@ es:
               acordarse de nada de memoria, o palabras exactas. Escribí en el buscador como si le estuvieras hablando
               a alguien, tipo: "Che, buscame tarjetas relacionadas con reclamos a catastro", y te trae las tarjetas
               que están relacionadas a lo que le pediste. Además, también podés usar el micrófono y así hasta te
-              ahorrás de tipear. Por ejemplo, podés apretar el botón del micrófono a la derecha del buscador y decirle
-              algo como: "buscame información del gordo, borracho, medio ciruja que trabaja en San Luis", y te va a
-              encontrar las tarjetas relacionadas. Magia negra.
+              ahorrás de tipear. Por ejemplo: "buscame información del gordo, borracho, medio ciruja que trabaja en el
+              campo de San Luis", y te va a encontrar las tarjetas relacionadas. Magia negra.
           widget:
             title: Preguntale al asistente
             says: >-
@@ -734,8 +826,9 @@ es:
             title: Preguntas frecuentes
             says: >-
               Hablando de la sección de preguntas frecuentes, justamente en esa página vas a encontrar mucha más
-              información de la app y de cómo usarla. O, si no, le preguntás al Mariano, total le encanta que le
-              rompas las pelotas.
+              información de la app y de cómo usarla. Y ahí mismo tenés el asistente, que conoce todas las preguntas
+              frecuentes: tocás el botón y le preguntás cómo se usa lo que necesites. O, si no, le preguntás al
+              Mariano, total le encanta que le rompas las pelotas.
           feedback:
             title: Ideas y problemas
             says: >-
@@ -854,9 +947,8 @@ es:
           thanks:
             title: ¡Gracias por bancarse el video!
             text: Los quiero.
-            note: >-
-              Pero fuera de joda, tengan en cuenta que la app es muy nueva y le faltan un montón de cosas. No dejen
-              de decirme lo que les gusta o no, o lo que quieren que agregue o saque.
+            note: Tengan en cuenta que la app es muy nueva y le faltan un montón de cosas.
+            ask: Así que me re sirve que manden feedback.
         # The idea the scene sends, the name on the chest of the one who gets it, and what he says once he has
         # thrown it away, one thing and then the other.
         feedback:
@@ -866,7 +958,8 @@ es:
             - ¡Ésta que lo voy a hacer!
             - Estos hippies se creen que soy su empleado
         widget:
-          question: ¿Qué medidas de seguridad se implementaron en el predio de la Juan José Paso?
+          # What the voice asks, word for word: the field writes each word as the voice says it.
+          question: ¿Qué medidas de seguridad se han implementado hasta ahora en el predio de la Juan José Paso?
           answer: >-
             Encontré dos tarjetas que hablan de eso. En resumen: se puso una alarma, se sumaron cámaras y se cambió
             el candado del portón. Está en las tarjetas Seguridad del predio y Reunión de socios.
@@ -935,7 +1028,8 @@ es:
                 note: Entrada por el portón de atrás
           steps_html: >-
             <ol class="faq-steps">
-            <li>En la página de la empresa, tocá <span class="faq-btn">+ Agregar tarjeta</span>. Para cambiar una que ya
+            <li>En la página de la empresa, tocá <span class="faq-btn faq-btn-round">%{more}</span> y
+            <span class="faq-btn">%{plus}Agregar tarjeta</span>. Para cambiar una que ya
             existe, entrá y tocá <span class="faq-btn">%{edit}Editar</span>.</li>
             <li>Ponele un título y sumá partes con el <span class="faq-btn faq-btn-round">%{plus}</span> que aparece
             entre ellas.</li>
@@ -970,8 +1064,7 @@ es:
             role: Dueña del local
           more_html: >-
             <p class="faq-news">%{check}<b>Buena noticia: la tarjeta se guarda sola.</b> Se guarda mientras escribís,
-            así que escribí sin miedo. Y si querés guardarla en el momento, tocá el disquete
-            <span class="faq-btn faq-btn-round">%{save}</span> de arriba a la derecha.</p>
+            así que escribí sin miedo.</p>
         search:
           question: ¿Cómo encuentro algo dentro de una empresa?
           label: Buscar
@@ -1092,7 +1185,8 @@ es:
             el asistente lo escribe en la tarjeta por vos.</p>
             <ol class="faq-steps">
             <li>Abrí la tarjeta con <span class="faq-btn">%{edit}Editar</span>, o creá una con
-            <span class="faq-btn">+ Agregar tarjeta</span>.</li>
+            <span class="faq-btn">%{plus}Agregar tarjeta</span>, en los tres puntos <span class="faq-btn faq-btn-round">%{more}</span>
+            de la empresa.</li>
             <li>Debajo está el campo <span class="faq-field"><i>%{spark}</i>Decime qué agregar o cambiar</span>.
             Escribile, o tocá el micrófono <span class="faq-btn faq-btn-round faq-btn-ai">%{mic}</span> y decíselo
             (en Chrome o Safari).</li>
@@ -1125,6 +1219,14 @@ es:
             <span class="faq-btn">Proponer</span>. Ves la tarjeta como está al lado de su propuesta, con lo que cambia
             marcado, le pedís cambios si querés, y la aceptás o la descartás. Hasta que la aceptás, la tarjeta no
             cambia.</p>
+            <p>Y te puede proponer cómo ordenar todas las tarjetas de una empresa: juntar dos que hablan de lo mismo,
+            partir una que mezcla temas, crear la que falta, renombrarlas, reordenarlas o sugerir eliminar alguna. En
+            una empresa con varias tarjetas, tocá <span class="faq-btn">Proponer</span> debajo de la lista, o
+            pedíselo al asistente de la empresa. Elegís cambio por cambio cuáles aplicar, y un solo
+            <span class="faq-btn">Deshacer</span> los vuelve todos atrás mientras ninguna de esas tarjetas cambie.
+            Nunca elimina una tarjeta: le deja un aviso a quien la creó. Para proponer lee todas las tarjetas con sus
+            PDF, sus Word y sus fotos, y eso gasta muchos tokens: antes de empezar te lo avisa, y conviene usarlo con
+            moderación.</p>
             <p class="faq-note">Y por las dudas, todas las noches se hace una copia de seguridad de todo, que se guarda también fuera del servidor.</p>
         claude:
           question: ¿Puedo usar la app desde Claude?
@@ -1265,6 +1367,11 @@ es:
       image: Foto
       save: Guardar
   shared:
+    # The modal a form asks in before it is sent (shared/confirm), when the form says no other words.
+    confirm:
+      title: ¿Seguro?
+      cancel: Cancelar
+      "yes": Seguir
     dev_panel:
       title: Desarrollo
       landscape: Paisaje

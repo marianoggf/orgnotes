@@ -256,7 +256,10 @@ class MCP::ServerTest < ActiveSupport::TestCase
     assert_match %(data-block-id="#{Topic.last.blocks.sole.id}"), view[:html]
     assert_match "Vence en marzo.</textarea>", view[:html]
     assert_match "Borrador", view[:html]
-    assert_match %(class="add-card publish"), view[:html]
+    assert_match %(class="add-card publish" type="button" aria-describedby="publish_tip"), view[:html]
+    assert_match %(id="publish_tip" role="tooltip"), view[:html]
+    assert_no_match "publish-help", view[:html]
+    assert_no_match "card-save", view[:html], "it saves itself, as the app's form does"
     assert_match %(href="http://orgnotes.test/topics/#{Topic.last.id}"), view[:html]
     assert_match "word for word:\n\nTarjeta [Seguro](http://orgnotes.test/topics/#{Topic.last.id}) sin publicar creada en Aldea S.A.\n\n¿Querés que cambie algo? También podés cambiarla vos desde el link.", created.dig(:content, 0, :text)
 

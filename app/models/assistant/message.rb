@@ -52,6 +52,17 @@ class Assistant::Message < ApplicationRecord
     offers.uniq { |offer| offer[:topic] }.first(OFFERS)
   end
 
+  # The proposal to tidy up the cards the widget offered on the way to this answer (Assistant::Tools::OfferReorganization),
+  # as a button under its bubble: what the user asked for, for the assistant that makes it. Nil when it offered none.
+  def reorganization_offer
+    return unless role == "assistant" && text
+
+    start = conversation.messages.where(role: "user", id: ...id).where.not(text: nil).maximum(:id)
+    call = conversation.messages.where(role: "assistant", id: start.to_i..id).flat_map(&:content)
+      .find { |block| block["type"] == "tool_use" && block["name"] == "offer_reorganization" }
+    call && call.dig("input", "instruction").to_s.strip
+  end
+
   # What a feedback keeps of it (Assistant::Feedback): files stay out, marked where they were.
   def to_transcript
     { "role" => role, "text" => text, "content" => content, "dropped" => dropped, "api_call" => api_call, "at" => created_at.iso8601 }

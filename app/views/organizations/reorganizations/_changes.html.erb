@@ -1,0 +1,26 @@
+<%# What the assistant found, in a line, and the changes it proposes, one a row. Drawn again over the page's stream each
+    time it writes the list (Assistant::Conversation#show_reorganization). Until it has, a line says it's looking. %>
+<% organization = reorganization.organization %>
+<div id="reorganization_changes" class="reorganization" data-instruction-target="card">
+  <div class="reorganization-head">
+    <span class="entry-tile reorganization-mono"><%= organization.initials %></span>
+    <h1><%= t("organizations.reorganizations.show.heading", organization: organization.name) %></h1>
+    <span class="beta-badge"><%= t("organizations.reorganizations.changes.beta") %></span>
+  </div>
+  <%# What a beta can't do yet, in a small banner under the title, as a card's video lists it (MAR-82): the first,
+      set apart, asks to use it with care, since it reads every file. %>
+  <aside class="reorganization-beta">
+    <strong><%= icon(:spark) %><%= t("organizations.reorganizations.changes.beta_note") %></strong>
+    <ul>
+      <% t("organizations.reorganizations.changes.beta_points_html").each do |point| %>
+        <li><%= point %></li>
+      <% end %>
+    </ul>
+  </aside>
+  <% if reorganization.summary.present? %>
+    <p class="reorganization-summary"><%= reorganization.summary %></p>
+  <% else %>
+    <p class="reorganization-summary reorganization-looking"><%= t("organizations.reorganizations.changes.looking", count: reorganization.cards.size) %></p>
+  <% end %>
+  <%= render partial: "organizations/reorganizations/change", collection: reorganization.changes_proposed, as: :change %>
+</div>
