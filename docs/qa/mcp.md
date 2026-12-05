@@ -84,6 +84,12 @@ destroy it after.
    in the chat: only text.
    In the same chat, a question about "Affari Ferrari" without "local".
    → It uses affari-ferrari, production.
+   In Claude Desktop itself, with two made-up cards about honey, a new chat: "/affari-ferrari-local quiero agregar
+   algo sobre la miel en <made-up company>".
+   → Unlike claude.ai, the list shows in the chat, each card with why it's there, and Claude asks and writes nothing.
+   Press a row, change its text, press "← Volver", then "+ Agregar tarjeta".
+   → The row opens its form and the change saves; Volver brings the list back. "+ Agregar tarjeta" puts "Hacé una
+   tarjeta nueva con esto." in the message box under a caution, for you to send; sent, Claude asks what the card says.
 9. claude.ai against the app on this Mac, without Claude Desktop, through a tunnel. The tunnel is public, so the app
    runs on a database of its own with only made-up data, never the real one. Once:
    `export DATABASE_URL=postgres:///orgnotes_tunnel ORGNOTES_SEED_DIR=/nonexistent`,
@@ -108,8 +114,6 @@ destroy it after.
    → The cards are named with their links, and the new card's answer ends the same way.
    After: stop ngrok and the server. The connector stays; it just doesn't answer while the tunnel is down.
 
-TODO: try "/affari-ferrari-local quiero agregar algo sobre …" in Claude Desktop — would say whether the list, its
-rows and "+ Agregar tarjeta" work there as in claude.ai (step 7), or that Desktop shows only text.
 TODO: try installing the plugin from Claude (Plugins → + → Add marketplace → marianoggf/affari-ferrari → Install →
 Connect) once this is deployed — would add the steps that install it and use /affari-ferrari, and replace adding the
 connector by hand.
