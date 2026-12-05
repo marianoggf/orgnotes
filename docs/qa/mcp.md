@@ -62,6 +62,10 @@ destroy it after.
    In a new chat, "/affari-ferrari quiero agregar algo sobre <that card>".
    → The company's list shows in the chat with that card, its pill, "Borrador" and why it's there, and Claude asks
    whether to add to it or make a new one.
+   Back in the form: change its kind from the pill, change a list item, and add a text from the + under the parts.
+   → Each change saves on its own ("Guardada <time>") and leaves a version in the card's history.
+   Press Publicar in the form, then ask Claude whether the card is published and what it has.
+   → "Publicar" and "Borrador" go away; Claude says it's published and lists the new kind, the item and the text.
 8. Still in claude.ai, "/affari-ferrari-local ¿Qué empresas hay?", with Claude Desktop open on this Mac and nothing
    on the port its config gives the local connector. The port is the one in `mcp-remote`'s URL in
    `~/Library/Application Support/Claude/claude_desktop_config.json` (3007 here), fixed when Desktop starts it: plain
@@ -100,9 +104,6 @@ destroy it after.
    → The cards are named with their links, and the new card's answer ends the same way.
    After: stop ngrok and the server. The connector stays; it just doesn't answer while the tunnel is down.
 
-TODO: try the rest of the card's view in claude.ai (decision 82): change its kind and a list item, add a part from
-the +, then press Publicar on a made-up company's card — would add to step 7 that each save leaves a version in its
-history and Publicar takes "Borrador" away and Claude knows.
 TODO: try "/affari-ferrari-local quiero agregar algo sobre …" in Claude Desktop with cards about it, open one from the
 list, change it, press "← Volver" and "+ Agregar tarjeta" — would add a step saying the related cards show as the
 company's list with why each one, Claude asks and writes nothing, a row opens its form, and "+ Agregar tarjeta" asks
