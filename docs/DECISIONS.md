@@ -2482,6 +2482,14 @@ exists in development, so the PIN (77) only got in the way there.
   "Llegaste a los 5 créditos" shows only when there's no field, so it never sits beside a button that still works.
   > "Agrega en esta parte una aclaración de que cualquier cambio que se le solicite va a hacer que se gaste un
   > crédito de los 5 de video." (MAR-76)
+- **Then ten, and the limit unseen until it's out.** "Aumentar los límites para hacer el video a 10 y ocultar ese
+  límite a los usuarios. Solamente que muestre el límite cuando se han acabado." (MAR-92) `PER_MONTH` is 10; the dots,
+  "N de 10 créditos este mes" and MAR-76's lines before the field go. "Llegaste a los 10 créditos… Escribile a
+  Mariano" stays as it was, the only place the number shows. The FAQ says there's a monthly limit and that a change
+  counts as one, without the number. No warning when few are left: not asked for. Still one number for everyone.
+  Instead of MAR-76's lines, before the field of the first video and of a change, the proposal's banner (MAR-7) in
+  its warning colours: "Esto no es gratis. Cada video, y cada cambio, lo escribe Claude leyendo la tarjeta… no es
+  para pelotudear." ("que haya un banner similar a ese, pero adaptado acá y al momento de pedir cambios")
 - **"Ponerlo en la tarjeta" puts it first**, as one version of the card, to undo from its history; the modal says so,
   and that it can be moved from Editar. On the form it plays, and is moved or removed as a whole: it can't be
   written, by hand, the assistant or the connector. "Descartar" puts it aside and the modal asks again.

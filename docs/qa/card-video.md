@@ -14,8 +14,8 @@ videos made here (`Topic::Animation`) when done.
    corto, con una voz que lo cuenta y música." with Claude's mark by "Claude", "Lo ves antes de ponerlo en la
    tarjeta. Una vez ahí, al editarla lo movés adonde quieras." and, last, a Beta tag with "Qué tener en cuenta",
    closed; pressing it opens five points under it, the first that the voice is free and can become a paid one; then
-   "Instrucciones (opcional)" with five dots and "N de 5 créditos este mes" beside it, "Cada video que pedís gasta 1
-   crédito." between it and the field, Cancelar and "Hacer el video".
+   "Instrucciones (opcional)", then, before the field, a reddish banner "Esto no es gratis. Cada video, y cada cambio,
+   lo escribe Claude…" and nothing about credits, Cancelar and "Hacer el video".
 2. Write an instruction and press "Hacer el video".
    → Three dots and "Haciendo el video…", with "Podés cerrar esto y seguir con lo tuyo: abajo, en cualquier página,
    la app te avisa cuando esté." under it. In the bottom-left corner of the page, a notice: a ring that turns,
@@ -25,7 +25,7 @@ videos made here (`Topic::Animation`) when done.
    listo", with "Verlo" and a ×.
 4. Press "Verlo".
    → The card opens with the modal open on the video: its cover with a play button, "Pedir un cambio" under it
-   with "Cada cambio hace otro video y gasta 1 crédito: te quedan N de 5 este mes." before its field, the line "¿El video salió raro, o se te ocurre cómo mejorarlo? Contale a Mariano", Descartar and "Ponerlo en la
+   with the same "Esto no es gratis." banner before its field, the line "¿El video salió raro, o se te ocurre cómo mejorarlo? Contale a Mariano", Descartar and "Ponerlo en la
    tarjeta".
 5. Play it.
    → The scenes come one after the other as the bar moves, with the voice and, under it, the music (after "Verlo"
@@ -43,22 +43,20 @@ videos made here (`Topic::Animation`) when done.
 7. Press "Ponerlo en la tarjeta".
    → The card, with the video first, and no notice.
 8. On another card make one more, and when the notice says it's ready press its ×.
-   → The notice goes. ⋮ → "Hacer un video" still shows the video. Press Descartar: the modal asks again, with one
-   dot less filled than before making it.
+   → The notice goes. ⋮ → "Hacer un video" still shows the video. Press Descartar: the modal asks again.
 9. Start a second server whose Piper fails after a while: `PIPER_BIN=/path/to/a/script/that/sleeps/25/and/exits/1
    bin/rails server -p 3021`. On it, ask for a card's video; then open the first server's home page.
    → The notice says "Haciendo el video…" and, within a minute, "No se pudo grabar la voz" in red, with "Probar de
    nuevo" and "Ver qué pasó", though no news of it reached this server. Stop the second server and press "Probar de
    nuevo": the ring again, then "Tu video está listo".
-10. Make videos until the dots say "0 de 5 créditos este mes".
-   → The modal still asks, with "Cada video que pedís gasta 1 crédito." and no "Llegaste a los 5 créditos…", and
-   "Hacer el video" makes one more. A change of a video says "te quedan 0 de 5 este mes" and still has "Cambiar el
-   video".
+10. Make videos until the month's 10 are used (`Topic::Animation.where(user:).where(created_at: Time.current.all_month)`).
+   → The modal still asks, with the banner and no "Llegaste a los 10 créditos…", and "Hacer el video" makes one
+   more. A change of a video still has the banner and "Cambiar el video".
 11. Stop the server and start it with a Piper that never answers: `PIPER_BIN=/path/to/a/script/that/sleeps bin/rails
    server`. Ask for a video and leave the modal open. In a console, make it nine minutes and fifty seconds old:
    `Topic::Animation.last.update_columns(created_at: 590.seconds.ago)`.
    → Within half a minute, without reloading, the dots give way to "El video tardó demasiado y se canceló. No gastó
-   ninguno de los tuyos; probá de nuevo." over the instructions, and the dots of the month are as before asking.
+   ninguno de los tuyos; probá de nuevo." over the instructions.
    → A minute and a half after asking, the log says "Piper took more than 90 seconds", no `sleep` is left running,
    and the video is still failed.
 12. On a card that has its video, ⋮ → "Hacer un video". Write in "Pedir un cambio" and press "Cambiar el video"; when

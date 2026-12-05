@@ -18,7 +18,7 @@
 # A notice at the foot of every page follows the user while it's made and tells them how it ended (decision 94),
 # until they close it (seen_at).
 class Topic::Animation < ApplicationRecord
-  PER_MONTH = 5
+  PER_MONTH = 10
   # Times Claude may write the script again when it isn't valid.
   TRIES = 3
   # How long a video may take to make, from when it's asked for. Past it, it failed: "late".
