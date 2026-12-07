@@ -260,6 +260,12 @@ class Topic < ApplicationRecord
     [ title, *blocks.map(&:plain_text) ].compact_blank.join("\n")
   end
 
+  # The card as a WhatsApp message (MAR-95): its title in bold, its parts as the CSV writes them (decision 62), so
+  # pictures, videos and documents stay out, and its link last, for the family to open it in the app.
+  def to_whatsapp(url)
+    [ ("*#{title}*" if title.present?), Organization::Export.text_of(self), url ].compact_blank.join("\n\n")
+  end
+
   # The topic the way the assistant reads it. Read for `user`, someone else's card says who made it, since only they
   # may delete it (decision 86).
   # With `block_ids`, each block says its id, for the reorganization to name the parts it moves (MAR-7).

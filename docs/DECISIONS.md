@@ -3188,6 +3188,25 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
 - The FAQ's answers say where Editar and Ver historial are now, and the introductory video's edit scene presses the
   three dots, then Editar in their menu, before the form slides in. Its voice didn't change.
 
+## 120. A published card is shared on WhatsApp from its three dots, as text with its link last
+
+> "Permitir compartir tarjetas, como por ejemplo por WhatsApp" · "Va a ser solo por whatsapp." · "acá el botón [the
+> card's three dots]. Que abra whatsapp. Igual que en youtube." · "Que sea el icóno de whatsapp, ya que no creo que
+> esto crezca."
+
+- **Only WhatsApp**, where the family already talks (decision 16). No share sheet, no "Copiar", no mail.
+- **In a card's three dots**, after "Hacer un video" and before "Eliminar tarjeta": "Compartir por WhatsApp", with
+  WhatsApp's own mark in its green rather than a line icon, since the menu isn't expected to grow a list of apps.
+- **It opens WhatsApp**, as YouTube's share does: a plain `wa.me/?text=` link in a new tab. On the phone it opens
+  the app and asks who to send it to; on the computer, WhatsApp Web or the desktop app. No JavaScript.
+- **What goes** is the card as text: its title in bold (WhatsApp's `*…*`), its parts as the CSV writes them
+  (decision 62, the same code), and its link last. The text serves someone who doesn't enter the app; the link, the
+  family, since it opens only with a session. Pictures, videos and documents stay out, as in the CSV.
+- **Only published cards**: an unpublished one (decision 65) has no item, so sharing never shows outside what the
+  others can't see yet in the app.
+- The FAQ says it under the cards' question, and its privacy answer adds that sharing takes a card's text out of the
+  app by the choice of whoever sends it.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

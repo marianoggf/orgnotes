@@ -24,6 +24,11 @@ class Organization::Export
   }.freeze
   SKIPPED = %w[picture video document].freeze
 
+  # A card's parts, in order, as text: what its content cell holds, and what "Compartir por WhatsApp" sends (MAR-95).
+  def self.text_of(topic)
+    topic.blocks.filter_map { |block| TEXT[block.type_key]&.call(block).presence }.join("\n\n")
+  end
+
   def initialize(user, files: false)
     @user = user
     @files = files
@@ -66,7 +71,7 @@ class Organization::Export
     def rows
       Organization.alphabetically.flat_map do |organization|
         topics_of(organization).includes(:kind, :creator, :blocks, versions: :user).map do |topic|
-          [ organization.name, topic.kind.name, topic.title, content_of(topic),
+          [ organization.name, topic.kind.name, topic.title, self.class.text_of(topic),
             topic.created_at.to_date.iso8601, topic.updated_at.to_date.iso8601, topic.creator&.name, topic.editor&.name ]
         end
       end
@@ -75,10 +80,6 @@ class Organization::Export
     # The cards the user sees, as on the company's page.
     def topics_of(organization)
       organization.topics.saved.visible_to(@user).ordered
-    end
-
-    def content_of(topic)
-      topic.blocks.filter_map { |block| TEXT[block.type_key]&.call(block).presence }.join("\n\n")
     end
 
     def line(fields)

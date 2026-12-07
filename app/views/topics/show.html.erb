@@ -15,7 +15,8 @@
       <%= button_to t(".publish"), topic_publication_path(@topic), class: "add-card publish" %>
     <% end %>
     <%# Three dots, as on the form, with Editar and "Ver historial", the clock's twin (decision 119), "Hacer un video",
-        a beta whose modal asks for the card's video and shows it (decision 92), and "Eliminar tarjeta" (decision 86). %>
+        a beta whose modal asks for the card's video and shows it (decision 92), "Compartir por WhatsApp" on a published
+        card, which opens WhatsApp with the card as text (decision 120), and "Eliminar tarjeta" (decision 86). %>
     <div class="card-menu" data-controller="menu" data-action="keydown.esc@document->menu#close click@document->menu#closeOutside">
       <button class="card-more" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="<%= t("topics.edit.more") %>"
         title="<%= t("topics.edit.more") %>" data-menu-target="button" data-action="menu#toggle"><%= icon(:more) %></button>
@@ -31,6 +32,12 @@
         <button class="me-item show-video" type="button" role="menuitem" data-action="menu#close modal#open" data-modal-id-param="animation-modal">
           <%= icon(:video) %><%= t(".video") %><span class="beta-badge"><%= t("topics.animations.beta") %></span>
         </button>
+        <% if @topic.published? %>
+          <%= link_to "https://wa.me/?text=#{url_encode(@topic.to_whatsapp(topic_url(@topic)))}", class: "me-item show-whatsapp",
+            role: "menuitem", target: "_blank", rel: "noopener", data: { action: "menu#close" } do %>
+            <%= whatsapp_mark %><%= t(".whatsapp") %>
+          <% end %>
+        <% end %>
         <button class="me-item danger" type="button" role="menuitem" data-action="menu#close modal#open" data-modal-id-param="delete-modal">
           <%= icon(:trash) %><%= t("topics.delete.title") %>
         </button>
