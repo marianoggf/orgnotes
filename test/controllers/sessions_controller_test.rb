@@ -19,6 +19,16 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".sign-in-sub", false
   end
 
+  test "a card's link opened without a session previews the app, and nothing of the card" do
+    get topic_url(topics(:papers))
+    follow_redirect!
+
+    assert_select "meta[property='og:title'][content='Affari Ferrari']"
+    assert_select "meta[property='og:description'][content='Lo que sabemos de las empresas de la familia.']"
+    assert_select "meta[property='og:image'][content$='.png']"
+    assert_select "meta[content*='Papeles']", false
+  end
+
   test "the sign-in page says when Google isn't configured" do
     with_google_sign_in(false) { get new_session_url }
 
