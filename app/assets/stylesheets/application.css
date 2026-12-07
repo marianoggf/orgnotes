@@ -3328,7 +3328,7 @@ svg.claude-row-icon { padding: 0; border-radius: 8px; box-shadow: 0 1px 3px rgba
 /* "Hacer un video" is in the card's three dots ("In the ⋮ menu", picked from 10 proposals). */
 .show-video { white-space: nowrap; }
 .show-whatsapp { white-space: nowrap; }
-.show-whatsapp .whatsapp-mark { flex: none; width: 18px; height: 18px; padding: 1px; box-sizing: border-box; }
+.show-whatsapp .whatsapp-mark { flex: none; color: var(--muted); width: 18px; height: 18px; padding: 1px; box-sizing: border-box; }
 .show-video .beta-badge, .me-item .beta-badge { margin-left: 2px; font-size: 10px; }
 .beta-badge {
   display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: .04em;

@@ -3196,7 +3196,8 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
 
 - **Only WhatsApp**, where the family already talks (decision 16). No share sheet, no "Copiar", no mail.
 - **In a card's three dots**, after "Hacer un video" and before "Eliminar tarjeta": "Compartir por WhatsApp", with
-  WhatsApp's own mark in its green rather than a line icon, since the menu isn't expected to grow a list of apps.
+  WhatsApp's own mark rather than a line icon, since the menu isn't expected to grow a list of apps. It's in the
+  menu's grey, as the other icons: > "Que el ícono sea del mismo color que el resto (excepto el de delete, obv)."
 - **It opens WhatsApp**, as YouTube's share does: a plain `wa.me/?text=` link in a new tab. On the phone it opens
   the app and asks who to send it to; on the computer, WhatsApp Web or the desktop app. No JavaScript.
 - **What goes** is the card as text: its title in bold (WhatsApp's `*…*`), its parts as the CSV writes them
