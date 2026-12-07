@@ -19,7 +19,7 @@ class Topic < ApplicationRecord
   include Positionable
 
   # Days the note under a card stops offering a proposal once its × closes it, in that browser: as long as the note
-  # under a company's list (decision 120).
+  # under a company's list (decision 121).
   PROPOSAL_OFFER_CLOSED_DAYS = Organization::Reorganization::OFFER_CLOSED_DAYS
 
   belongs_to :organization

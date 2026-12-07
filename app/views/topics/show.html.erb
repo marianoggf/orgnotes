@@ -15,7 +15,7 @@
       <%= button_to t(".publish"), topic_publication_path(@topic), class: "add-card publish" %>
     <% end %>
     <%# Three dots, as on the form, with Editar and "Ver historial", the clock's twin (decision 119), "Proponer mejoras",
-        which asks first in the modal, or leads to the proposal waiting, as a company's three dots do (decision 120),
+        which asks first in the modal, or leads to the proposal waiting, as a company's three dots do (decision 121),
         "Hacer un video", a beta whose modal asks for the card's video and shows it (decision 92), and "Eliminar tarjeta"
         (decision 86). %>
     <div class="card-menu" data-controller="menu" data-action="keydown.esc@document->menu#close click@document->menu#closeOutside">
@@ -61,7 +61,7 @@
   <% if @proposal || (@topic.blocks.any? && !flash[:accepted] && cookies[proposal_offer_cookie(@topic)].blank?) %>
     <%# Under the card, a note offers the assistant's proposal (decision 63); while one waits, it leads back to it. Right
         after one is accepted it isn't offered again. Its × keeps the offer away for 15 days in this browser (a cookie),
-        since the three dots offer it too, and Proponer asks first in the modal, as under a company's list (decision 120). %>
+        since the three dots offer it too, and Proponer asks first in the modal, as under a company's list (decision 121). %>
     <dialog class="offer" open aria-label="<%= t(@proposal ? ".offer_waiting" : ".offer") %>"
       <%= tag.attributes(data: { controller: "dismiss", dismiss_cookie_value: proposal_offer_cookie(@topic), dismiss_days_value: Topic::PROPOSAL_OFFER_CLOSED_DAYS }) unless @proposal %>>
       <%= icon(:spark) %>

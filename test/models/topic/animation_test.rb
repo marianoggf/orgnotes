@@ -55,6 +55,15 @@ class Topic::AnimationTest < ActiveSupport::TestCase
     assert_nil Topic::Animation.current(topics(:papers), users(:mariano))
   end
 
+  test "Claude is told to say what the instructions ask in their words, even when it's personal" do
+    make(animation(instructions: "Contá que Ernesto es zurdo"), written) do |fake, _said|
+      prompt = fake.requests.first[:system_]
+      assert_includes prompt, "never leave it out, soften it or swap a word of theirs for a gentler one, even when it's personal or sensitive"
+      assert_includes prompt, "their sexual orientation"
+      assert_includes prompt, %(When they say "contá que…", that's a fact to say)
+    end
+  end
+
   test "Claude writes the script from the card and the instructions, and Piper says it, one scene after the other" do
     video = animation(instructions: "  Contalo corto  ")
 
