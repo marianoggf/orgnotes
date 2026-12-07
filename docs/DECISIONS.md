@@ -3218,6 +3218,31 @@ MAR-94: a video asked to tell a person's sexual orientation ("Contá que … es 
 - The other notes of this kind were looked at: the company's (decision 117) already works this way, and the notice
   over a card the assistant suggests deleting closes for good on the server, for everyone, which is what it's for.
 
+## 122. A published card is shared on WhatsApp from its three dots, as text with its link last
+
+> "Permitir compartir tarjetas, como por ejemplo por WhatsApp" · "Va a ser solo por whatsapp." · "acá el botón [the
+> card's three dots]. Que abra whatsapp. Igual que en youtube." · "Que sea el icóno de whatsapp, ya que no creo que
+> esto crezca."
+
+- **Only WhatsApp**, where the family already talks (decision 16). No share sheet, no "Copiar", no mail.
+- **In a card's three dots**, after "Hacer un video" and before "Eliminar tarjeta": "Compartir por WhatsApp", with
+  WhatsApp's own mark rather than a line icon, since the menu isn't expected to grow a list of apps. It's in the
+  menu's grey, as the other icons: > "Que el ícono sea del mismo color que el resto (excepto el de delete, obv)."
+- **It opens WhatsApp**, as YouTube's share does: a plain `wa.me/?text=` link in a new tab. On the phone it opens
+  the app and asks who to send it to; on the computer, WhatsApp Web or the desktop app. No JavaScript.
+- **What goes** is the card as text: its title in bold (WhatsApp's `*…*`), its parts as the CSV writes them
+  (decision 62, the same code), and its link last. The text serves someone who doesn't enter the app; the link, the
+  family, since it opens only with a session. Pictures, videos and documents stay out, as in the CSV.
+- **WhatsApp's preview of the link is the app's, the same for every card** (> "estaría bueno que al compartir por
+  Whatsapp, salga una vista previa en whatsapp mismo"). WhatsApp opens the link without a session and lands on the
+  sign-in page, which carries Open Graph tags: "Affari Ferrari" and the app's icon, with no description
+  (> "solo borra lo de 'Lo que sabemos de las empresas de la familia.'"). A preview with the card's title was left out: the card's page would have to answer without a
+  session, and since card numbers are consecutive anyone could read every title by trying them.
+- **Only published cards**: an unpublished one (decision 65) has no item, so sharing never shows outside what the
+  others can't see yet in the app.
+- The FAQ says it under the cards' question, and its privacy answer adds that sharing takes a card's text out of the
+  app by the choice of whoever sends it.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

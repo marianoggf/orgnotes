@@ -1,4 +1,12 @@
 <% content_for :title, t(".title") %>
+<%# What WhatsApp shows under a shared card's link (decision 122): it opens the link without a session and lands here,
+    so the preview is the app's, the same for every card, and nothing of the card leaves. %>
+<% content_for :head do %>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="<%= t("app.name") %>">
+  <meta property="og:title" content="<%= t("app.name") %>">
+  <meta property="og:image" content="<%= image_url("icon.png") %>">
+<% end %>
 
 <section class="card sign-in">
   <span class="sign-in-lock"><%= icon(:lock) %></span>

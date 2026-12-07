@@ -368,6 +368,7 @@ es:
       propose: Proponer mejoras
       see_proposal: Ver la propuesta
       video: Hacer un video
+      whatsapp: Compartir por WhatsApp
     animations:
       title: Un video de la tarjeta
       beta: Beta
@@ -1049,6 +1050,9 @@ es:
             nuevo. Cada uno tiene un límite de videos por mes, y cada cambio cuenta como uno más. La voz, por ahora, es una
             gratuita que suena a computadora: si los videos te sirven, contáselo a Mariano, que se puede pasar a una más
             natural, paga, como la de los videos de acá.</p>
+            <p>Desde los mismos tres puntos, <span class="faq-btn">Compartir por WhatsApp</span> abre WhatsApp con la
+            tarjeta escrita, lista para mandar a quien elijas: su título, su texto y, al final, su link, que solo abre
+            para nosotros. Fotos, videos y documentos no van. Solo se comparten las tarjetas publicadas.</p>
           demo:
             existing:
               - title: Reunión de socios
@@ -1312,6 +1316,8 @@ es:
               text: No se puede falsificar ni leer desde JavaScript.
             - title: Sesiones auditadas y revocables del lado del servidor.
               text: Cada una queda registrada con su user agent y su IP, se bloquea sola tras 20 minutos sin uso, sin perder nada de lo escrito, y pide el PIN para seguir. Cerrar sesión la invalida en el servidor.
+            - title: Compartir una tarjeta lo decidís vos.
+              text: Con Compartir por WhatsApp, el texto de una tarjeta publicada sale de la app hacia quien elijas, y solo cuando lo mandás. Su link, al final, pide entrar con una de las cuatro cuentas, y fotos, videos y documentos no van.
             - title: Las visitas se cuentan sin contenido.
               text: Para saber qué páginas se visitan más, la app le avisa a PostHog (un servicio de analítica) cada vez que alguien abre una empresa, una tarjeta o estas preguntas. Le manda solo tu nombre y números, nunca títulos, textos ni nombres de empresas, y sin IP, ubicación ni grabaciones de pantalla.
             - title: Protección contra CSRF.

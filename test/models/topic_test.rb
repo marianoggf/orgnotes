@@ -12,6 +12,12 @@ class TopicTest < ActiveSupport::TestCase
       topics(:about).plain_text
   end
 
+  test "as a WhatsApp message it's its title in bold, its parts as text, pictures left out, and its link last" do
+    assert_equal "*Papeles*\n\n☐ Firmar el acta\n☑ Pedir la copia\n\nhttps://example.com/topics/1",
+      topics(:papers).to_whatsapp("https://example.com/topics/1")
+    assert_equal "https://example.com/topics/2", topics(:new_draft).to_whatsapp("https://example.com/topics/2")
+  end
+
   test "peek is its first text, or else its first block's lines" do
     assert_equal "Engorde de ganado en un campo de Mendoza.", topics(:about).peek
     assert_equal "Cristina Ferrari, Firma por la sociedad · Omar Lucero, Empleado rural", topics(:people).peek
