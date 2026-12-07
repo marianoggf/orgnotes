@@ -3188,6 +3188,18 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
 - The FAQ's answers say where Editar and Ver historial are now, and the introductory video's edit scene presses the
   three dots, then Editar in their menu, before the form slides in. Its voice didn't change.
 
+## 120. A card's video says what it's asked to tell, even when it's personal
+
+MAR-94: a video asked to tell a person's sexual orientation ("Contá que … es …") left it out.
+
+- **The script's prompt says it outright**: what the instructions ask the video to tell, the voice says, in the
+  user's words, never left out, softened or swapped for a gentler word, even when it's personal (who someone loves,
+  sexual orientation, health, faith, debts). The card is the family's own and private, and what its video says is
+  theirs to decide. "Contá que…" is a fact to say, not a topic to hint at.
+- **Why decision 94's rule wasn't enough**: the card named the person's partner, and Claude seemed to take the
+  instruction as clashing with it. Run on Opus against that card, the old prompt left the fact out 4 times out of 4,
+  and the new one said it 4 times out of 4. With a card that named no partner, the old prompt said it every time.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like
