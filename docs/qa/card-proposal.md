@@ -2,7 +2,7 @@
 
 The note under a card, the proposal beside the card, asking for changes, and Aceptar and Descartar
 (decision 63). The tests stub Claude; this is what they can't see: a real proposal, what the page shows while the
-assistant writes, and the note's ×.
+assistant writes, the modal before it, and the note's ×.
 
 Before: `anthropic.api_key` in the development credentials (a worktree needs `config/master.key`), `bin/dev` running,
 signed in, Haiku picked on the slider. The development database holds the real companies: use a new card. When
@@ -13,11 +13,15 @@ apart, so the other app signs you out mid-flow and Proponer fails with a bad CSR
    address, something to do), then ⋮ → "Guardar y ver completo".
    → Under the card, before "¿Una idea o algo que anda mal?", a note as wide as the card: "¿Querés que el asistente
    proponga mejoras generales?", a grey line on what it may do, Proponer and ×.
-2. Press ×, then reload the page.
-   → The note goes, and comes back with the page.
-   Open a card taller than the window (one with a big picture).
+2. Open a card taller than the window (one with a big picture).
    → The note floats at the window's foot; scrolled to the end, it rests under the card, above the footer.
-3. Proponer.
+   Back on the new card, Proponer.
+   → A modal, "Proponer mejoras", with the note's question and its grey line, Cancelar and Proponer. Cancelar
+   closes it and nothing is asked.
+   Press ×, then reload the page.
+   → The note doesn't come back (for 15 days in this browser). ⋮ shows "Proponer mejoras" after Editar, and it
+   opens the same modal.
+3. ⋮ → "Proponer mejoras", then Proponer in the modal.
    → A page with "Ahora" on the left and "Propuesta" on the right, the same card in both at first. While the
    assistant writes, a sheen crosses the proposal, the field shows a ×, the bar under it says the step it's on, and
    Descartar, Aceptar and Aceptar y editar are faded.
@@ -37,5 +41,5 @@ apart, so the other app signs you out mid-flow and Proponer fails with a bad CSR
    Add a line anywhere and wait for "Guardado", then open the card.
    → The card has both the proposal's change and the new line.
 8. Another proposal from step 3, then Descartar.
-   → The card as it was, with the note offering a proposal again.
+   → The card as it was, and ⋮ offers "Proponer mejoras" again (the note stays closed since step 2).
 9. Delete the card (⋮ → "Eliminar tarjeta").

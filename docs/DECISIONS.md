@@ -3200,6 +3200,24 @@ MAR-94: a video asked to tell a person's sexual orientation ("Contá que … es 
   instruction as clashing with it. Run on Opus against that card, the old prompt left the fact out 4 times out of 4,
   and the new one said it 4 times out of 4. With a card that named no partner, the old prompt said it every time.
 
+## 121. A card's proposal is offered as a company's tidying up is: three dots, a modal first, and × for 15 days
+
+> "Que el banner de proponer de una tarjeta funcione cómo el de la página de una empresa, en el sentido de que si se
+> cierra, que no vuelva a aparecer (qué el mecanismo sea igual, en tiempos y todo al otro)" · "Que aparezca un modal
+> y todo con info"
+
+- **The note's × keeps the offer away for 15 days**, in that browser (a cookie per card the page reads,
+  `Topic::PROPOSAL_OFFER_CLOSED_DAYS`, the company's own number), instead of until the page is opened again
+  (decision 63). Only the offer: the note leading back to a proposal waiting still shows.
+- **The card's three dots offer it too**, after Ver historial: "Proponer mejoras", or "Ver la propuesta" while one
+  waits, so a closed note leaves a way to it. A card with nothing in it has neither. No Beta tag: unlike the
+  company's, the card's proposal isn't one.
+- **It asks first, in the modal** (shared/confirm), from the note and the three dots: "Proponer mejoras", with what
+  it does as the note says it, Cancelar and Proponer. No "no es gratis" banner: it doesn't read the cards' files,
+  and costs cents.
+- The other notes of this kind were looked at: the company's (decision 117) already works this way, and the notice
+  over a card the assistant suggests deleting closes for good on the server, for everyone, which is what it's for.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like
