@@ -122,8 +122,6 @@ es:
       not_configured: Todavía no se puede entrar con Google. Falta configurarlo.
       failed: No se pudo entrar con Google. Probá de nuevo.
       developer: Entrar como %{email} (desarrollo)
-      # Under a shared card's link in WhatsApp (decision 120).
-      preview: Lo que sabemos de las empresas de la familia.
     create:
       not_allowed: Esa cuenta no tiene acceso.
 

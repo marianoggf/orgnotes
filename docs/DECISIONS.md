@@ -3205,8 +3205,8 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
   family, since it opens only with a session. Pictures, videos and documents stay out, as in the CSV.
 - **WhatsApp's preview of the link is the app's, the same for every card** (> "estaría bueno que al compartir por
   Whatsapp, salga una vista previa en whatsapp mismo"). WhatsApp opens the link without a session and lands on the
-  sign-in page, which carries Open Graph tags: "Affari Ferrari", "Lo que sabemos de las empresas de la familia." and
-  the app's icon. A preview with the card's title was left out: the card's page would have to answer without a
+  sign-in page, which carries Open Graph tags: "Affari Ferrari" and the app's icon, with no description
+  (> "solo borra lo de 'Lo que sabemos de las empresas de la familia.'"). A preview with the card's title was left out: the card's page would have to answer without a
   session, and since card numbers are consecutive anyone could read every title by trying them.
 - **Only published cards**: an unpublished one (decision 65) has no item, so sharing never shows outside what the
   others can't see yet in the app.

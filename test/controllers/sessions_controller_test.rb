@@ -24,7 +24,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     follow_redirect!
 
     assert_select "meta[property='og:title'][content='Affari Ferrari']"
-    assert_select "meta[property='og:description'][content='Lo que sabemos de las empresas de la familia.']"
+    assert_select "meta[property='og:description']", false
     assert_select "meta[property='og:image'][content$='.png']"
     assert_select "meta[content*='Papeles']", false
   end
