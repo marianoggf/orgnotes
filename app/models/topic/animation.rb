@@ -300,6 +300,7 @@ class Topic::Animation < ApplicationRecord
         - What the voice says can also be read, as subtitles, so the screen needn't repeat it. Prefer on screen what adds to it or sums it up: the key fact, name, figure or date, or the same idea in fewer, other words, rather than the sentence the voice says. Take this as a leaning, not a rule: when the clearest thing to show is close to what's said, show it.
         - Use photo only for the card's pictures, by their number in the list you're given, and only when there are any. Pick the ones worth showing, knowing what each shows, and say what's in them, not that the card has a picture.
         - Follow the user's instructions when there are some, to the letter. What they tell you there (a nickname, a fact, a detail the card doesn't have) is theirs to give: put it in the video as they say it. When they ask for something a number of times, say it that many times, in different scenes.
+        - What the instructions ask the video to tell, the voice says, in their own words: never leave it out, soften it or swap a word of theirs for a gentler one, even when it's personal or sensitive (who someone loves, their sexual orientation, their health, their faith, their debts). The card is the family's own, private, and what goes in their video is theirs to decide. When they say "contá que…", that's a fact to say, not a topic to hint at.
       PROMPT
     end
 
