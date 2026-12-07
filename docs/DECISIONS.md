@@ -3188,7 +3188,37 @@ The test buttons of 87 were added and taken out twice; seeing an animation meant
 - The FAQ's answers say where Editar and Ver historial are now, and the introductory video's edit scene presses the
   three dots, then Editar in their menu, before the form slides in. Its voice didn't change.
 
-## 120. A published card is shared on WhatsApp from its three dots, as text with its link last
+## 120. A card's video says what it's asked to tell, even when it's personal
+
+MAR-94: a video asked to tell a person's sexual orientation ("Contá que … es …") left it out.
+
+- **The script's prompt says it outright**: what the instructions ask the video to tell, the voice says, in the
+  user's words, never left out, softened or swapped for a gentler word, even when it's personal (who someone loves,
+  sexual orientation, health, faith, debts). The card is the family's own and private, and what its video says is
+  theirs to decide. "Contá que…" is a fact to say, not a topic to hint at.
+- **Why decision 94's rule wasn't enough**: the card named the person's partner, and Claude seemed to take the
+  instruction as clashing with it. Run on Opus against that card, the old prompt left the fact out 4 times out of 4,
+  and the new one said it 4 times out of 4. With a card that named no partner, the old prompt said it every time.
+
+## 121. A card's proposal is offered as a company's tidying up is: three dots, a modal first, and × for 15 days
+
+> "Que el banner de proponer de una tarjeta funcione cómo el de la página de una empresa, en el sentido de que si se
+> cierra, que no vuelva a aparecer (qué el mecanismo sea igual, en tiempos y todo al otro)" · "Que aparezca un modal
+> y todo con info"
+
+- **The note's × keeps the offer away for 15 days**, in that browser (a cookie per card the page reads,
+  `Topic::PROPOSAL_OFFER_CLOSED_DAYS`, the company's own number), instead of until the page is opened again
+  (decision 63). Only the offer: the note leading back to a proposal waiting still shows.
+- **The card's three dots offer it too**, after Ver historial: "Proponer mejoras", or "Ver la propuesta" while one
+  waits, so a closed note leaves a way to it. A card with nothing in it has neither. No Beta tag: unlike the
+  company's, the card's proposal isn't one.
+- **It asks first, in the modal** (shared/confirm), from the note and the three dots: "Proponer mejoras", with what
+  it does as the note says it, Cancelar and Proponer. No "no es gratis" banner: it doesn't read the cards' files,
+  and costs cents.
+- The other notes of this kind were looked at: the company's (decision 117) already works this way, and the notice
+  over a card the assistant suggests deleting closes for good on the server, for everyone, which is what it's for.
+
+## 122. A published card is shared on WhatsApp from its three dots, as text with its link last
 
 > "Permitir compartir tarjetas, como por ejemplo por WhatsApp" · "Va a ser solo por whatsapp." · "acá el botón [the
 > card's three dots]. Que abra whatsapp. Igual que en youtube." · "Que sea el icóno de whatsapp, ya que no creo que

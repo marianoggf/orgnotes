@@ -365,6 +365,8 @@ es:
       offer_waiting: El asistente tiene una propuesta para esta tarjeta.
       offer_see: Ver propuesta
       offer_close: Cerrar
+      propose: Proponer mejoras
+      see_proposal: Ver la propuesta
       video: Hacer un video
       whatsapp: Compartir por WhatsApp
     animations:
@@ -1221,7 +1223,7 @@ es:
             derecha, se lleva todo lo que hizo de una sola vez. Y si se está yendo por las ramas, lo frenás con la
             <span class="faq-btn faq-btn-round faq-btn-ai">%{remove}</span> del campo o con <kbd>Esc</kbd>.</p>
             <p>También te puede proponer mejoras para una tarjeta que ya existe: debajo de cada una, tocá
-            <span class="faq-btn">Proponer</span>. Ves la tarjeta como está al lado de su propuesta, con lo que cambia
+            <span class="faq-btn">Proponer</span>, o en sus tres puntos, <b>Proponer mejoras</b>, y confirmá. Ves la tarjeta como está al lado de su propuesta, con lo que cambia
             marcado, le pedís cambios si querés, y la aceptás o la descartás. Hasta que la aceptás, la tarjeta no
             cambia.</p>
             <p>Y te puede proponer cómo ordenar todas las tarjetas de una empresa: juntar dos que hablan de lo mismo,

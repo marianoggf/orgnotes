@@ -14,9 +14,11 @@
     <% unless @topic.published? %>
       <%= button_to t(".publish"), topic_publication_path(@topic), class: "add-card publish" %>
     <% end %>
-    <%# Three dots, as on the form, with Editar and "Ver historial", the clock's twin (decision 119), "Hacer un video",
-        a beta whose modal asks for the card's video and shows it (decision 92), "Compartir por WhatsApp" on a published
-        card, which opens WhatsApp with the card as text (decision 120), and "Eliminar tarjeta" (decision 86). %>
+    <%# Three dots, as on the form, with Editar and "Ver historial", the clock's twin (decision 119), "Proponer mejoras",
+        which asks first in the modal, or leads to the proposal waiting, as a company's three dots do (decision 121),
+        "Hacer un video", a beta whose modal asks for the card's video and shows it (decision 92), "Compartir por
+        WhatsApp" on a published card, which opens WhatsApp with the card as text (decision 122), and "Eliminar tarjeta"
+        (decision 86). %>
     <div class="card-menu" data-controller="menu" data-action="keydown.esc@document->menu#close click@document->menu#closeOutside">
       <button class="card-more" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="<%= t("topics.edit.more") %>"
         title="<%= t("topics.edit.more") %>" data-menu-target="button" data-action="menu#toggle"><%= icon(:more) %></button>
@@ -28,6 +30,16 @@
           <button class="me-item show-history" type="button" role="menuitem" data-action="menu#close modal#open" data-modal-id-param="versions-modal">
             <%= icon(:history) %><%= t(".see_history") %>
           </button>
+        <% end %>
+        <% if @proposal %>
+          <%= link_to topic_proposal_path(@topic), class: "me-item show-propose", role: "menuitem" do %>
+            <%= icon(:spark) %><%= t(".see_proposal") %>
+          <% end %>
+        <% elsif @topic.blocks.any? %>
+          <%= button_to topic_proposal_path(@topic), class: "me-item show-propose", role: "menuitem", data: { action: "menu#close" },
+            form: { data: proposal_confirm } do %>
+            <%= icon(:spark) %><%= t(".propose") %>
+          <% end %>
         <% end %>
         <button class="me-item show-video" type="button" role="menuitem" data-action="menu#close modal#open" data-modal-id-param="animation-modal">
           <%= icon(:video) %><%= t(".video") %><span class="beta-badge"><%= t("topics.animations.beta") %></span>
@@ -53,19 +65,22 @@
   <%= render "deletion_suggestion", topic: @topic if @topic.deletion_suggestion %>
   <%= render "card", topic: @topic, fresh: flash[:fresh] == @topic.id, edit: organization_topics_path(@organization) %>
 
-  <% if @proposal || (@topic.blocks.any? && !flash[:accepted]) %>
+  <% if @proposal || (@topic.blocks.any? && !flash[:accepted] && cookies[proposal_offer_cookie(@topic)].blank?) %>
     <%# Under the card, a note offers the assistant's proposal (decision 63); while one waits, it leads back to it. Right
-        after one is accepted it isn't offered again. %>
-    <dialog class="offer" open aria-label="<%= t(@proposal ? ".offer_waiting" : ".offer") %>">
+        after one is accepted it isn't offered again. Its × keeps the offer away for 15 days in this browser (a cookie),
+        since the three dots offer it too, and Proponer asks first in the modal, as under a company's list (decision 121). %>
+    <dialog class="offer" open aria-label="<%= t(@proposal ? ".offer_waiting" : ".offer") %>"
+      <%= tag.attributes(data: { controller: "dismiss", dismiss_cookie_value: proposal_offer_cookie(@topic), dismiss_days_value: Topic::PROPOSAL_OFFER_CLOSED_DAYS }) unless @proposal %>>
       <%= icon(:spark) %>
       <% if @proposal %>
         <div class="offer-text"><strong><%= t(".offer_waiting") %></strong></div>
         <%= link_to t(".offer_see"), topic_proposal_path(@topic), class: "btn" %>
       <% else %>
         <div class="offer-text"><strong><%= t(".offer") %></strong><span><%= t(".offer_what") %></span></div>
-        <%= button_to t(".offer_go"), topic_proposal_path(@topic), class: "btn", form: { style: "display: contents" } %>
+        <%= button_to t(".offer_go"), topic_proposal_path(@topic), class: "btn", form: { style: "display: contents", data: proposal_confirm } %>
       <% end %>
-      <form method="dialog"><%= tag.button icon(:remove), class: "offer-x", title: t(".offer_close"), aria: { label: t(".offer_close") } %></form>
+      <form method="dialog"><%= tag.button icon(:remove), class: "offer-x", title: t(".offer_close"), aria: { label: t(".offer_close") },
+        data: (@proposal ? {} : { action: "dismiss#remember" }) %></form>
     </dialog>
   <% end %>
 
