@@ -160,14 +160,15 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".entry", text: /Papeles/, count: 0
   end
 
-  test "a card's page has three dots with Editar, \"Hacer un video\" and \"Eliminar tarjeta\", which asks first" do
+  test "a card's page has three dots with Editar, \"Proponer mejoras\", \"Hacer un video\" and \"Eliminar tarjeta\", which asks first" do
     get topic_url(topics(:people))
 
     assert_select ".page-top .show-video", count: 1
     assert_select ".page-top .card-menu[data-controller=menu]" do
       assert_select "button.card-more[aria-haspopup=menu][aria-label='Más opciones']"
-      assert_select "[role=menu][hidden] > *", 3, "Ver historial only once there are versions"
+      assert_select "[role=menu][hidden] > *", 4, "Ver historial only once there are versions"
       assert_select "[role=menu][hidden] > form:first-child button.show-edit", "Editar"
+      assert_select "[role=menu][hidden] > form:nth-child(2) button.show-propose", "Proponer mejoras"
       assert_select "[role=menu][hidden] > form + button[role=menuitem][data-modal-id-param=animation-modal]", text: "Hacer un videoBeta"
       assert_select "[role=menu][hidden] button[role=menuitem][data-modal-id-param=delete-modal]", text: "Eliminar tarjeta"
     end
@@ -458,14 +459,35 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test "under a card, a note offers the assistant's proposal, every time it's opened" do
+  test "under a card, a note offers the assistant's proposal, every time it's opened, asking first in the modal" do
     2.times do
       get topic_url(topics(:papers))
 
       assert_select ".card + dialog.offer[open] strong", "¿Querés que el asistente proponga mejoras generales?"
       assert_select "dialog.offer form[action='#{topic_proposal_path(topics(:papers))}'] button", "Proponer"
-      assert_select "dialog.offer form[method=dialog] button.offer-x[aria-label=Cerrar]"
+      assert_select "dialog.offer form[data-confirm-title='Proponer mejoras'][data-confirm-button='Proponer']"
+      assert_select "dialog.offer form[data-confirm-html*='confirm-offer'][data-confirm-html*='¿Querés que el asistente proponga mejoras generales?']"
+      assert_select "dialog.offer form[method=dialog] button.offer-x[aria-label=Cerrar][data-action='dismiss#remember']"
     end
+    assert_select "dialog.offer[data-controller=dismiss][data-dismiss-cookie-value='proposal_offer_closed_#{topics(:papers).id}'][data-dismiss-days-value='15']"
+    assert_select "dialog#confirm-modal"
+  end
+
+  test "once its × closed the offer, the note stays away while the cookie lasts, and the three dots still offer it" do
+    cookies["proposal_offer_closed_#{topics(:papers).id}"] = "1"
+
+    get topic_url(topics(:papers))
+
+    assert_select "dialog.offer", 0
+    assert_select ".page-top .card-menu form[action='#{topic_proposal_path(topics(:papers))}'][data-confirm-title='Proponer mejoras'] button.me-item", /Proponer mejoras/
+  end
+
+  test "the cookie of another card's closed offer leaves this card's note" do
+    cookies["proposal_offer_closed_#{topics(:papers).id + 1}"] = "1"
+
+    get topic_url(topics(:papers))
+
+    assert_select "dialog.offer"
   end
 
   test "a card with nothing in it has no note" do
@@ -474,6 +496,7 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     get topic_url(topics(:papers))
 
     assert_select "dialog.offer", 0
+    assert_select ".card-menu .show-propose", 0
   end
 
   test "while a proposal waits, the card leads back to it" do
@@ -483,6 +506,17 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "dialog.offer strong", "El asistente tiene una propuesta para esta tarjeta."
     assert_select "dialog.offer a[href='#{topic_proposal_path(topics(:papers))}']", "Ver propuesta"
+    assert_select "dialog.offer[data-controller]", 0
+    assert_select ".card-menu a.me-item[href='#{topic_proposal_path(topics(:papers))}']", /Ver la propuesta/
+  end
+
+  test "a closed offer still leads back to a proposal waiting" do
+    topics(:papers).propose(users(:mariano))
+    cookies["proposal_offer_closed_#{topics(:papers).id}"] = "1"
+
+    get topic_url(topics(:papers))
+
+    assert_select "dialog.offer strong", "El asistente tiene una propuesta para esta tarjeta."
   end
 
   test "a proposal has no form or page of its own: it opens beside its card" do
