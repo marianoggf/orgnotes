@@ -181,6 +181,53 @@ class MCP::ServerTest < ActiveSupport::TestCase
     assert_equal "La idea de Ana", topics(:others_idea).reload.title
   end
 
+  test "request_file_upload gives a link for each file, and attach_files puts the ones that arrived on the card, as one version" do
+    card = topics(:people)
+
+    answer = text("request_file_upload", card_id: card.id, names: [ " Acta de asamblea.pdf ", "galpón.jpg", "nota.docx" ])
+    uploads = JSON.parse(answer.lines.last)["uploads"]
+    assert_equal [ "Acta de asamblea.pdf", "galpón.jpg", "nota.docx" ], uploads.pluck("name")
+    assert_match %r{\Ahttp://orgnotes.test/mcp/uploads/[\w=-]+\z}, uploads.first["link"]
+    assert_match "curl -sS -T", answer
+    assert_match "they add orgnotes.test in Claude's settings", answer
+    assert_equal %w[ people ], card.blocks.reload.map(&:type_key), "nothing is on the card yet"
+
+    waiting = error("attach_files", card_id: card.id, upload_ids: uploads.pluck("upload_id"))
+    assert_match "No file has arrived for upload #{uploads.first["upload_id"]} (\"Acta de asamblea.pdf\")", waiting
+    assert_match "Nothing was added", waiting
+
+    uploads.zip(%w[ acta.pdf photo.jpg nota.docx ]) { |upload, file| MCP::Upload.receive(upload["link"].split("/").last, file_fixture(file).open) }
+    shown = call("attach_files", card_id: card.id, upload_ids: uploads.pluck("upload_id"))
+
+    assert_equal %w[ people document picture ], card.blocks.reload.map(&:type_key), "in their order, the documents together where the first one comes"
+    assert_equal [ "Acta de asamblea.pdf", "nota.docx" ], card.blocks.second.files_with_labels.map(&:last)
+    assert_equal [ "application/pdf", "image/jpeg" ], [ card.blocks.second.files.first.content_type, card.blocks.last.files.sole.content_type ]
+    assert_equal [ nil, users(:mariano) ], card.versions.map(&:user), "the card as it was, and the files as one change of the user's"
+    assert_match "Added \"Acta de asamblea.pdf\", \"galpón.jpg\", \"nota.docx\" to \"Con quién hablar\"", shown.dig(:content, 0, :text)
+    assert_match "Acta de asamblea.pdf", shown.dig(:structuredContent, :html)
+
+    assert_match "There's no upload #{uploads.first["upload_id"]} waiting for this card", error("attach_files", card_id: card.id, upload_ids: uploads.pluck("upload_id"))
+    card.edit_draft.undo
+    assert_equal %w[ people ], card.blocks.reload.map(&:type_key)
+  end
+
+  test "an upload goes only on the card it was asked for, by the user who asked, and to a card they see" do
+    upload = JSON.parse(text("request_file_upload", card_id: topics(:people).id, names: [ "acta.pdf" ]).lines.last)["uploads"].sole
+    MCP::Upload.receive(upload["link"].split("/").last, file_fixture("acta.pdf").open)
+
+    assert_match "There's no upload #{upload["upload_id"]} waiting for this card", error("attach_files", card_id: topics(:shed).id, upload_ids: [ upload["upload_id"] ])
+    ana = MCP::Server.new(user: users(:ana), base_url: "http://orgnotes.test")
+    theirs = ana.reply_to("jsonrpc" => "2.0", "id" => 1, "method" => "tools/call",
+      "params" => { "name" => "attach_files", "arguments" => { "card_id" => topics(:people).id, "upload_ids" => [ upload["upload_id"] ] } })[:result]
+    assert theirs[:isError]
+    assert_equal %w[ people ], topics(:people).blocks.map(&:type_key)
+
+    assert_match "Someone else's unpublished cards can't be seen", error("request_file_upload", card_id: topics(:others_idea).id, names: [ "acta.pdf" ])
+    assert_match "Give each file's name", error("request_file_upload", card_id: topics(:people).id, names: [ " " ])
+    assert_match "Give each file's name", error("request_file_upload", card_id: topics(:people).id, names: Array.new(11, "a.pdf"))
+    assert_match "Give the upload_ids", error("attach_files", card_id: topics(:people).id, upload_ids: [])
+  end
+
   test "the card's view is a resource, said at initialize, and create_card and edit_card show it, publish_card only to it" do
     start = @server.reply_to("jsonrpc" => "2.0", "id" => 1, "method" => "initialize", "params" => {})[:result]
     assert_equal({ "io.modelcontextprotocol/ui" => {} }, start.dig(:capabilities, :extensions))
@@ -201,6 +248,8 @@ class MCP::ServerTest < ActiveSupport::TestCase
     assert_equal %w[ model app ], tools["show_cards"].dig(:_meta, :ui, :visibility)
     assert_equal %w[ app ], tools["open_card"].dig(:_meta, :ui, :visibility)
     assert_nil tools["read_card"][:_meta]
+    assert_nil tools["request_file_upload"][:_meta]
+    assert_equal "ui://affari-ferrari/card", tools["attach_files"].dig(:_meta, :ui, :resourceUri)
   end
 
   test "show_cards lists the cards Claude picked as the app does, each with why, and asks with their links, writing nothing yet" do

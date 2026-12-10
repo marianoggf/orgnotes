@@ -84,6 +84,10 @@ Rails.application.routes.draw do
   end
   post "mcp", to: "mcp/messages#create", as: :mcp
   match "mcp", to: ->(env) { [ 405, { "allow" => "POST" }, [] ] }, via: %i[ get delete ]
+  # Where Claude sends a file for a card, to a link request_file_upload gave it (decision 123).
+  namespace :mcp do
+    resources :uploads, only: :update
+  end
 
   get "up" => "rails/health#show", as: :rails_health_check
 

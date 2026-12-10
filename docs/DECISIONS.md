@@ -3243,6 +3243,43 @@ MAR-94: a video asked to tell a person's sexual orientation ("Contá que … es 
 - The FAQ says it under the cards' question, and its privacy answer adds that sharing takes a card's text out of the
   app by the choice of whoever sends it.
 
+## 123. Claude puts files on a card through an upload link, not through the connector
+
+> "No pude subir los tres PDF. Los tools de Affari Ferrari solo escriben texto […] Agregar esta funcionalidad para que
+> funcione desde el MCP o plugin de Claude." (MAR-118) · "Quiero que nomás adjunte los PDF. No hace falta que los leas
+> ni nada." · Asked whether the link was really the best, and what other connectors do: "Hacelo".
+
+- **A connector can't carry a file**: all it gets from Claude is the JSON Claude writes, so a file would have to be
+  written out as text, which costs about a token per byte and stops working past small files. So the bytes go
+  another way.
+- **A link for each file, as Slack's, Linear's and Notion's connectors do it.** `request_file_upload` takes the card
+  and the files' names and answers a link for each; Claude sends each file to its link with `curl -T` from a shell
+  that has it; `attach_files` then puts on the card the ones that arrived. Three steps and not two, so the card shows
+  in the chat when it ends, as after every other change (decision 82), and so several files are one version.
+- **The files become parts as the form makes them**, at the card's end and in the order given: each picture and each
+  video its own part, the documents together in one where the first of them comes. All of them or none, as one
+  version of the card, undone in the app. Claude doesn't read them unless asked.
+- **A link is the permission**: it holds a signed id that lasts 30 minutes and takes one file, and the endpoint asks
+  for no token or session, since a shell has neither. Until `attach_files`, the file is attached to nothing; it goes
+  only on the card it was asked for, by the user who asked. An upload is an empty stored file that notes who it's
+  for (`MCP::Upload`): no table of its own. One nobody attaches stays in storage; nothing cleans those up yet.
+- **Where it works.** Claude Code: at once, with the files on the computer. claude.ai, Claude Desktop and the phone:
+  the file attached to the chat is in Claude's own sandbox (`/mnt/user-data/uploads`, its name after a prefix), which
+  reaches only a list of download sites, so each person adds `affariferrari.family` once under Settings →
+  Capabilities → "Allowed websites" and asks in a new chat. Tried on a Pro account: with the site added, the sandbox
+  got a 200 from the app and sent it the attached PDF.
+- **When Claude can't send them**, it says so and gives both ways out, in `request_file_upload`'s own answer: add
+  them on the card in the app, with its link, or allow the site and ask again. The FAQ says the same.
+- **Set aside:**
+  - **Claude's own file transfers** (the `io.modelcontextprotocol/files` extension, in beta): what was asked for,
+    with Claude sending the chat's files by itself, but only for connectors listed in Anthropic's directory, which
+    ours isn't (decision 82). The link is the piece it would reuse the day that opens.
+  - **Picking the files on the card in the chat**: no setting to change, but the files attached to the chat have to
+    be picked again, nothing shows in Claude Code, and whether Claude's sandbox lets a view open a file picker isn't
+    documented. The next step if the setting turns out to be a nuisance.
+  - **A file's web address**, which doesn't reach a file attached to the chat; **a helper installed on each
+    computer**, which reaches no further than the link does; **mail or WhatsApp to a card**, another feature.
+
 ## Standing rules that came out of all this
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like

@@ -120,5 +120,17 @@ destroy it after.
    `http://localhost:3009/mcp` and a token from `OAuth::Token.issue` in its `Authorization` header.
    → The cards are named with their links, and the new card's answer ends the same way.
    After: stop ngrok and the server. The connector stays; it just doesn't answer while the tunnel is down.
+10. Files (decision 123), from a Claude Code with only the local connector: `claude -p "En Affari Ferrari local, en
+   <made-up company>: poné en la tarjeta <card> el PDF <path> y la foto <path>. No los leas, solo adjuntalos."
+   --mcp-config <file> --allowedTools "mcp__affari-ferrari-local__*" "Bash(curl:*)"`, with the server at
+   `http://localhost:<port>/mcp` and a token from `OAuth::Token.issue` in its `Authorization` header.
+   → It calls `request_file_upload`, sends each file with `curl -sS -T` (each answers "Uploaded "<name>" (<size>)…"),
+   calls `attach_files`, and answers "Tarjeta [<card>](…) actualizada".
+   Open the card in the app.
+   → The PDF is a document row with the name asked for, and the picture its own part, in the order asked.
+   TODO: try in claude.ai on production, once this is deployed, with `affariferrari.family` under Settings →
+   Capabilities → "Allowed websites": attach a PDF to a chat and ask for it on a made-up card — would add that step
+   (the card shows in the chat with the document), and the one without the site allowed (Claude says it couldn't,
+   gives the card's link and says where to allow the site).
 
 After: `bin/rails runner 'Organization.find_by!(slug: "estancia-de-prueba-mcp").destroy'`.

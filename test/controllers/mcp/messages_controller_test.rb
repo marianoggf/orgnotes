@@ -49,14 +49,15 @@ class MCP::MessagesControllerTest < ActionDispatch::IntegrationTest
     assert_match "Only the user can publish", result["instructions"]
   end
 
-  test "a notification gets no answer, and tools/list lists the nine tools" do
+  test "a notification gets no answer, and tools/list lists the eleven tools" do
     rpc({ jsonrpc: "2.0", method: "notifications/initialized" })
     assert_response :accepted
     assert_empty response.body
 
     rpc({ jsonrpc: "2.0", id: 2, method: "tools/list" })
-    assert_equal %w[ list_organizations read_organization search_cards read_card show_cards create_card edit_card open_card publish_card ],
+    assert_equal %w[ list_organizations read_organization search_cards read_card show_cards create_card edit_card request_file_upload attach_files open_card publish_card ],
       response.parsed_body.dig("result", "tools").pluck("name")
+    assert_equal "Poner archivos en una tarjeta", response.parsed_body.dig("result", "tools", 8, "title")
     assert_equal "Crear una tarjeta", response.parsed_body.dig("result", "tools", 5, "title")
   end
 
