@@ -2136,7 +2136,8 @@ ticket's open questions, the answers picked:
   token the connector already has. Hosts that don't show views (Claude Code) get the tools' text, as before.
 - **No assistant in it**: it's the user fixing what Claude wrote, and Claude is right there in the chat for anything
   bigger.
-- **It is the card's form, the app's own** (asked next: "que se parezca todavía más a la app. Que sea igual o lo más
+- **It is the card's form, the app's own** (since decision 124, after its page, from its "Editar"; asked next: "que
+  se parezca todavía más a la app. Que sea igual o lo más
   parecido posible. Inclusive lo de editar cosas"): `create_card`'s and `edit_card`'s answers carry the form as the app
   draws it (`mcp/_builder`, from the form's own partials: the kind's pill, the title, each part's editor with its grip,
   its × and the + above it), and the view carries the app's stylesheet inline (the host's sandbox loads nothing from
@@ -3280,7 +3281,32 @@ MAR-94: a video asked to tell a person's sexual orientation ("Contá que … es 
   - **A file's web address**, which doesn't reach a file attached to the chat; **a helper installed on each
     computer**, which reaches no further than the link does; **mail or WhatsApp to a card**, another feature.
 
+## 124. In Claude's chat a card shows first as its page in the app, and its Editar turns it into its form
+
+> "Que se muestre mejor la información o las tarjetas dentro de Claude, porque la información se ve cortada comparado
+> con lo que se ve en la aplicación real." With a photo of a new card's timeline in Claude Desktop, each line cut at
+> the right edge. Then, asked whether to make the form's lines wrap or to show the card as its page: "Que sea lo más
+> parecida a la app. Siempre".
+
+- **Why it was cut**: the chat showed the card as its form (decision 82), where each line of a timeline, a list, the
+  people or the todos is a one-line field, and a long text runs off its right edge. The chat is narrow, so it showed
+  on almost every line. The card's page in the app lets the same text wrap.
+- **The page, as the app opens a card**: `create_card`, `edit_card`, `open_card` and `publish_card` answer with the
+  card's page too (`mcp/_page`, from the page's own `topics/_card`), and the view shows it first: "← company",
+  "Publicar" while it's the user's to publish, and the three dots with "Editar" and "Abrir en la app"; then the card,
+  with its round pencil in the corner. "Editar" and the pencil turn it into its form right there, which works as
+  before, and the form's three dots have "Guardar y ver completo", as in the app, back to the page. Publishing on the
+  page brings it back without "Publicar" and "Borrador", with the app's toast.
+- **What the page in the chat can't do**: its files show by name, as in the form, since they live behind the app's
+  sign-in; and its three dots have only what works there, not the history, the proposal, the video, WhatsApp or
+  deleting, which "Abrir en la app" reaches.
+- **Not done**: letting the form's one-line fields wrap. The app's own "Editar" cuts long lines the same way; it's a
+  change to the app's form, for when it's asked for.
+
 ## Standing rules that came out of all this
+
+- What orgnotes shows inside Claude looks and works as the app does, as close as it can, always (decision 124). > "Que
+  sea lo más parecida a la app. Siempre"
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like
   "people" or "sources" as things of their own: a person is a line in a People part, and where something came from,

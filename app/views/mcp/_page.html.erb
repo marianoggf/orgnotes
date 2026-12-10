@@ -1,0 +1,25 @@
+<%# The card in Claude's chat as its page in the app shows it (topics/show, decision 82), so its texts read whole: the
+    top row with the way back to the company, "Publicar" while it's the user's to publish, and the three dots with
+    "Editar" and "Abrir en la app"; then the card itself, with its round pencil. "Editar" and the pencil turn it into
+    its form right there (mcp/_builder), as they open the form in the app. %>
+<div class="show">
+  <div class="page-top">
+    <a class="back" href="<%= organization_url %>">← <%= topic.organization.name %></a>
+    <div class="card-publication">
+      <% if publish %>
+        <button class="add-card publish" type="button"><%= t("topics.show.publish") %></button>
+      <% end %>
+    </div>
+    <div class="card-menu">
+      <button class="card-more card-more-menu" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="<%= t("topics.edit.more") %>"
+        title="<%= t("topics.edit.more") %>"><%= icon(:more) %></button>
+      <div class="me-menu" role="menu" hidden>
+        <button class="me-item show-edit" type="button" role="menuitem" data-to-form
+          aria-label="<%= t("topics.show.edit", title: topic.title.presence || t("untitled")) %>"><%= edit_icon %><%= t("topics.show.edit_button") %></button>
+        <a class="me-item" role="menuitem" href="<%= card_url %>"><%= icon(:view) %><%= t("mcp.card_view.open") %></a>
+      </div>
+    </div>
+  </div>
+  <%= render "topics/card", topic: topic, fresh: false, edit: "#", chat: true %>
+  <template data-published><p class="toast" role="status"><%= icon(:check) %><%= t("topics.show.published") %></p></template>
+</div>

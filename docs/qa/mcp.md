@@ -61,6 +61,9 @@ destroy it after.
    card from its ⋮ in the app afterwards.
    → It searches first, then the card shows in the chat as its form in the app: "← <company>", "Guardada <time> ·
    Borrador", Publicar. Under it, the link to the card on affariferrari.family and that only you see it.
+   TODO: try step 7 in claude.ai once MAR-120 is deployed — would change what the card first shows (its page in the
+   app, every line of a long timeline whole, "Actualizada hoy · Borrador" under its title), add pressing "Editar" in
+   its three dots or its pencil before changing it in the form, and add "Guardar y ver completo" back to the page.
    Ask it to add a date to the card.
    → A new form shows with the date as its own part.
    Change the title in that form and wait about 10 seconds.

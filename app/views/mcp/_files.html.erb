@@ -1,0 +1,11 @@
+<%# A part with files, or a card's video, in Claude's chat: their names stand in for them, since the files live behind
+    the app's sign-in and the chat's view loads nothing from outside (decision 82). %>
+<% if block.shape == :script %>
+  <div class="pics docs"><span class="doc-row"><span class="doc-tile"><%= icon(:video) %></span><%= t("blocks.types.#{block.type_key}") %></span></div>
+<% else %>
+  <div class="pics docs">
+    <% block.files_with_labels.each do |blob, label| %>
+      <span class="doc-row"><span class="doc-tile"><%= blob.filename.extension.upcase.presence || icon(:document) %></span><%= label.presence || blob.filename %></span>
+    <% end %>
+  </div>
+<% end %>

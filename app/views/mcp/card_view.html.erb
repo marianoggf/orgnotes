@@ -1,14 +1,15 @@
 <!DOCTYPE html>
 <%# The card's view in Claude's chat (MCP::CardView, decision 82). The host loads it in a sandbox: everything is inline,
     the app's own stylesheet included, and it talks to the host with JSON-RPC over postMessage. It shows the card as
-    its form in the app does, from the HTML in create_card's or edit_card's answer (mcp/_builder), and works like it:
-    the kind, the title and every part are changed in place, parts are added from the +, removed with the × and
+    its page in the app does, every text whole (mcp/_page, MAR-120), from the HTML in create_card's or edit_card's
+    answer. Its "Editar" and its pencil turn it into its form, as in the app (mcp/_builder), and the form works like
+    the app's: the kind, the title and every part are changed in place, parts are added from the +, removed with the × and
     dragged by their grip, Enter adds a line and Backspace in an empty one removes it. Like the app, it saves by
     itself every 10 seconds after a change, and when it's hidden or closed: each save is one edit_card,
-    one version in the card's history. Its creator can press Publicar (publish_card). Claude is told what changed, so
-    the chat goes on from the card as it is.
+    one version in the card's history; "Guardar y ver completo" goes back to the page. Its creator can press Publicar
+    (publish_card), on the page or in the form. Claude is told what changed, so the chat goes on from the card as it is.
     From show_cards it shows instead the cards related to what the user wants to note down, as the company's list in
-    the app does (mcp/_cards): a row opens its card here as its form (open_card), with a way back to the list, and
+    the app does (mcp/_cards): a row opens its card here as its page (open_card), with a way back to the list, and
     "+ Agregar tarjeta" asks Claude for a new one in the chat.
     Below both, the app's footer: its "Contanos" opens the page in the app, with its modal to send an idea or a problem
     already open. %>
@@ -51,7 +52,7 @@
   const foot = document.getElementById("foot")
   const $ = (selector, root = app) => root.querySelector(selector)
   const $$ = (selector, root = app) => [ ...root.querySelectorAll(selector) ]
-  let card = null, kind = null, edited = false, saving = null, nextId = 1, added = 0, list = null, listUrl = null
+  let card = null, kind = null, edited = false, saving = null, nextId = 1, added = 0, list = null, listUrl = null, fromList = false
   const pending = new Map()
 
   // JSON-RPC with the host, over postMessage.
@@ -86,7 +87,8 @@
     note.className = error ? "view-note error" : "view-note"
   }
 
-  // A tool's answer: the card, its form's HTML and, when it's the user's to publish, the key, in structuredContent.
+  // A tool's answer: the card, its page's and its form's HTML and, when it's the user's to publish, the key, in
+  // structuredContent.
   const show = (result) => {
     if (result?.structuredContent?.list_html) {
       list = result.structuredContent.list_html
@@ -94,16 +96,45 @@
       showList()
     } else if (result?.structuredContent?.card_id) {
       card = result.structuredContent
-      kind = card.kind
-      app.innerHTML = card.html
-      say("")
-      footTo(card.url)
+      fromList = false
+      showPage()
     } else if (!card && !list) {
       say(result?.content?.[0]?.text || "", true)
     }
   }
 
-  // ——— The list from show_cards: a row opens its card here, as its form; "← Volver" brings the list back.
+  // ——— The card: its page, as the app opens a card, and its form from its "Editar" or its pencil, as in the app.
+  // "Guardar y ver completo" in the form's three dots saves it and goes back to the page.
+  const showPage = () => {
+    app.innerHTML = card.page_html
+    backToListFromCard()
+    say("")
+    footTo(card.url)
+  }
+
+  const showForm = () => {
+    kind = card.kind
+    app.innerHTML = card.html
+    backToListFromCard()
+    say("")
+  }
+
+  const editing = () => Boolean($(".builder"))
+
+  const toPage = async () => {
+    await save()
+    if (!edited) showPage()
+  }
+
+  // A card opened from the list has "← Volver" back to it where its company was.
+  const backToListFromCard = () => {
+    if (!fromList) return
+    const back = $(".page-top .back")
+    back.textContent = words.back
+    back.dataset.toList = ""
+  }
+
+  // ——— The list from show_cards: a row opens its card here, as its page; "← Volver" brings the list back.
   const showList = () => {
     card = null
     app.innerHTML = list
@@ -128,14 +159,9 @@
       const result = await request("tools/call", { name: "open_card", arguments: { card_id: id } })
       if (result.isError) throw new Error(result.content?.[0]?.text)
       card = result.structuredContent
-      kind = card.kind
-      app.innerHTML = card.html
-      const back = $(".page-top .back")
-      back.textContent = words.back
-      back.dataset.toList = ""
-      say("")
-      footTo(card.url)
-      tellClaude(`The user opened "${card.title}" (card ${card.card_id}) from the list, to change it in its view in the chat.`)
+      fromList = true
+      showPage()
+      tellClaude(`The user opened "${card.title}" (card ${card.card_id}) from the list, in its view in the chat, where they can change it.`)
     } catch (failure) {
       report(failure.message)
       say(words.failed, true)
@@ -215,7 +241,7 @@
   // Each save is one edit_card: one version in the card's history.
   const save = () => {
     if (saving) return saving.then(() => edited && save())
-    if (!card || !edited) return Promise.resolve()
+    if (!card || !edited || !editing()) return Promise.resolve()
     const { args, parts, empty } = changes()
     edited = false
     if (!args.changes.length && !args.title && !args.kind) return Promise.resolve()
@@ -228,7 +254,7 @@
       savedAt(now.html)
       savedNote(words.saved_auto)
       say("")
-      const { html, publish_key, ...seen } = card
+      const { html, page_html, publish_key, ...seen } = card
       tellClaude(`The user changed the card in its view in the chat. It is now: ${JSON.stringify(seen)}`)
     }).catch((failure) => {
       edited = true
@@ -295,6 +321,8 @@
       return open(link.href)
     }
     if (target.closest("[data-new-card]")) return askNewCard()
+    if (target.closest("[data-to-form], .card-edit")) { event.preventDefault(); closeMenus(); return showForm() }
+    if (target.closest("[data-to-page]")) { closeMenus(); return toPage() }
 
     if (target.closest(".card-more-menu")) return toggle(target.closest("button"), $(".card-menu .me-menu"))
     if (target.closest(".kind-button")) return toggle(target.closest("button"), $(".kind-menu"))
@@ -438,19 +466,27 @@
     changed()
   })
 
-  // ——— Publicar: what's still unsaved goes in first, then everyone sees the card.
+  // ——— Publicar: what's still unsaved in the form goes in first, then everyone sees the card. On the page, as in the
+  // app, it comes back without "Publicar" and "Borrador", and a toast says so.
   const publishCard = async (button) => {
     button.disabled = true
-    edited = true
-    await save()
+    if (editing()) {
+      edited = true
+      await save()
+    }
     try {
       const result = await request("tools/call", { name: "publish_card", arguments: { publish_key: card.publish_key } })
       if (result.isError) throw new Error(result.content?.[0]?.text)
       card = { ...result.structuredContent, publish_key: null }
-      $(".card-publication").replaceChildren()
-      savedAt(card.html)
-      savedNote(words.published)
-      say("")
+      if (editing()) {
+        $(".card-publication").replaceChildren()
+        savedAt(card.html)
+        savedNote(words.published)
+        say("")
+      } else {
+        showPage()
+        app.append($("[data-published]").content.firstElementChild.cloneNode(true))
+      }
       tellClaude(`The user pressed "Publicar" in the card's view: everyone sees "${card.title}" now.`)
     } catch (failure) {
       button.disabled = false

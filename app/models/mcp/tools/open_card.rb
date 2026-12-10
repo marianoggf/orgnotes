@@ -1,5 +1,5 @@
-# A card opened from the list show_cards puts in the chat (MCP::CardView): its form, as create_card and edit_card
-# give it, for the user to change it there. Only the view calls it (its visibility is the view's alone): Claude reads
+# A card opened from the list show_cards puts in the chat (MCP::CardView): its page and its form, as create_card and
+# edit_card give them, for the user to read it and change it there. Only the view calls it (its visibility is the view's alone): Claude reads
 # cards with read_card, which shows nothing in the chat.
 class MCP::Tools::OpenCard < MCP::Tool
   def definition
