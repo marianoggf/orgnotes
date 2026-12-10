@@ -204,11 +204,14 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".faq-panel[data-id='claude'] figure.intro-video", text: %r{(^|\s)/affari-ferrari}, count: 0
   end
 
-  test "the question about Claude ends with the same question for the other assistants" do
+  test "the question about Claude says how Claude puts files on a card, and ends with the same question for the other assistants" do
     sign_in_as users(:mariano)
 
     get faq_url
 
+    assert_select ".faq-panel[data-id='claude'] h2.faq-other", "¿Claude puede poner archivos en una tarjeta?"
+    assert_select ".faq-panel[data-id='claude'] h2.faq-other + p.faq-lead", /Sitios web permitidos \(Allowed websites\), agregá affariferrari\.family, y pedíselo en un chat nuevo/
+    assert_select ".faq-panel[data-id='claude'] h2.faq-other + p.faq-lead code", Rails.configuration.x.host
     assert_select ".faq-panel[data-id='claude'] .faq-answer > *:last-child", "No, todavía no. Pero si querés, pedíselo a Mariano."
     assert_select ".faq-panel[data-id='claude'] h2.faq-other + p.faq-lead", "No, todavía no. Pero si querés, pedíselo a Mariano."
     assert_select ".faq-panel[data-id='claude'] h2.faq-other", "¿Puedo usar la app desde ChatGPT, Gemini u otras?"

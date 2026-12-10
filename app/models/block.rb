@@ -48,6 +48,18 @@ class Block < ApplicationRecord
     block.files.attached? ? [ block.tap(&:save!) ] : []
   end
 
+  # Blocks at the end of `topic` for files already stored, as the form makes them and in their order: one for each
+  # picture and each video, and one with all the documents, each named after its file, where the first of them comes.
+  def self.create_from_blobs(topic, blobs)
+    documents = blobs.reject { |blob| blob.image? || blob.video? }
+    blobs.each do |blob|
+      if blob.image? then Block::Picture.create!(topic: topic, content: [ [ blob.id, "" ] ], files: [ blob ])
+      elsif blob.video? then Block::Video.create!(topic: topic, content: [ [ blob.id, "" ] ], files: [ blob ])
+      elsif blob == documents.first then Block::Document.create!(topic: topic, content: documents.map { |document| [ document.id, document.filename.to_s ] }, files: documents)
+      end
+    end
+  end
+
   # Blocks just added at the end, moved to stand together from `position` on, in order: the + between two parts
   # puts them there.
   def self.insert_at(blocks, position)
