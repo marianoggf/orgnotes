@@ -59,24 +59,35 @@ destroy it after.
    In claude.ai, on that account, a new chat:
    "/affari-ferrari Anotá en <company> una tarjeta "PRUEBA (borrar)" con un texto". This is production: delete the
    card from its ⋮ in the app afterwards.
-   → It searches first, then the card shows in the chat as its form in the app: "← <company>", "Guardada <time> ·
-   Borrador", Publicar. Under it, the link to the card on affariferrari.family and that only you see it.
+   → It searches first, then the card shows in the chat as its page in the app: "← <company>", Publicar and the
+   three dots; under its title "Actualizada hoy · Borrador", and each line of a long timeline whole, wrapping. Under
+   it, the link to the card on affariferrari.family and that only you see it.
+   Open the three dots.
+   → "Editar" and "Abrir en la app". Editar turns the card into its form: "Guardada <time> · Borrador", Publicar, the
+   kind's pill, the title and each part's fields.
    Ask it to add a date to the card.
-   → A new form shows with the date as its own part.
-   Change the title in that form and wait about 10 seconds.
+   → The card shows again, as its page, with the date as its own line.
+   Press Editar, change the title in the form and wait about 10 seconds.
    → "Guardada <time>" moves to the current minute. Asked what the card is called now, Claude reads the form ("Check
    the app on screen") and says the new title.
+   Open the three dots in the form and press "Guardar y ver completo".
+   → Back to the page, with the new title.
    In a new chat, "/affari-ferrari quiero agregar algo sobre <that card>".
    → The company's list shows in the chat with that card, its pill, "Borrador" and why it's there, and Claude asks
    whether to add to it or make a new one.
-   Press its row, change a text in the form that opens, and press "← Volver".
-   → The form has "← Volver" where the company was; the change saves, and Volver brings the list back.
+   Press its row.
+   → The card's page, with "← Volver" where the company was.
+   Press its pencil, change a text in the form, and press "← Volver".
+   → The form keeps "← Volver"; the change saves, and Volver brings the list back.
    Press "+ Agregar tarjeta" and accept claude.ai's confirmation.
    → A message from the app ("Hacé una tarjeta nueva con esto.") reaches Claude, which asks what the new card says.
    Back in the form: change its kind from the pill, change a list item, and add a text from the + under the parts.
    → Each change saves on its own ("Guardada <time>") and leaves a version in the card's history.
    Press Publicar in the form, then ask Claude whether the card is published and what it has.
    → "Publicar" and "Borrador" go away; Claude says it's published and lists the new kind, the item and the text.
+   On another unpublished card's page, press Publicar.
+   → The page comes back without "Publicar" and "Borrador", and a green "Publicada. Ahora la ven todos." rises at
+   its foot.
 8. Still in claude.ai, "/affari-ferrari-local ¿Qué empresas hay?", with Claude Desktop open on this Mac and nothing
    on the port its config gives the local connector. The port is the one in `mcp-remote`'s URL in
    `~/Library/Application Support/Claude/claude_desktop_config.json` (3007 here), fixed when Desktop starts it: plain

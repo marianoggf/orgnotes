@@ -286,9 +286,10 @@ class MCP::ServerTest < ActiveSupport::TestCase
     assert_match "at least one card", error("show_cards", cards: [])
   end
 
-  test "open_card gives the view a card's form, as create_card does, and never someone else's unpublished one" do
+  test "open_card gives the view a card's page and form, as create_card does, and never someone else's unpublished one" do
     opened = call("open_card", card_id: topics(:idea).id)
     assert_equal topics(:idea), Topic.find_signed(opened.dig(:structuredContent, :publish_key), purpose: :publish)
+    assert_match %(class="add-card publish"), opened.dig(:structuredContent, :page_html)
     assert_match %(class="add-card publish"), opened.dig(:structuredContent, :html)
     assert_match "opened \"Una idea suelta\" from the list", opened.dig(:content, 0, :text)
 
@@ -312,10 +313,37 @@ class MCP::ServerTest < ActiveSupport::TestCase
     assert_match %(href="http://orgnotes.test/topics/#{Topic.last.id}"), view[:html]
     assert_match "word for word:\n\nTarjeta [Seguro](http://orgnotes.test/topics/#{Topic.last.id}) sin publicar creada en Aldea S.A.\n\n¿Querés que cambie algo? También podés cambiarla vos desde el link.", created.dig(:content, 0, :text)
 
+    assert_match %(data-to-page), view[:html], "the form's three dots go back to the page"
+
     edited = call("edit_card", card_id: topics(:shed).id, title: "El galpón grande")
     assert_nil edited.dig(:structuredContent, :publish_key)
     assert_match "Tarjeta [El galpón grande](http://orgnotes.test/topics/#{topics(:shed).id}) actualizada.", edited.dig(:content, 0, :text)
     assert_no_match %(class="add-card publish"), edited.dig(:structuredContent, :html)
+    assert_no_match %(class="add-card publish"), edited.dig(:structuredContent, :page_html)
+  end
+
+  test "the view shows the card first as its page in the app, every text whole, with Editar to its form and files by name" do
+    long = "Cris se opone a una exclusividad de 90 días hábiles con renovación automática, y pide que lo charlen antes con la inmobiliaria."
+    created = call("create_card", organization_id: "aldea", title: "La venta", blocks: [
+      { type: "event", rows: [ { first: "13 nov 2026", second: long } ] }, { type: "text", text: "Vence en marzo." }
+    ])
+    page = created.dig(:structuredContent, :page_html)
+
+    assert_match %(<div class="show">), page
+    assert_match %(<ul class="timeline"><li><span class="when">13 nov 2026</span><span>#{long}</span></li></ul>), page
+    assert_match %(<p class="notes">Vence en marzo.</p>), page
+    assert_match "<h2>La venta</h2>", page
+    assert_match "Actualizada hoy · <span class=\"unpublished\">Borrador</span>", page
+    assert_match %(<button class="add-card publish" type="button">Publicar</button>), page
+    assert_match %(<button class="me-item show-edit" type="button" role="menuitem" data-to-form), page
+    assert_match %(class="card-edit"), page, "the round pencil in its corner, as on its page"
+    assert_match %(href="http://orgnotes.test/topics/#{Topic.last.id}"><svg), page
+    assert_match %(href="http://orgnotes.test/organizations/#{organizations(:aldea).to_param}">← Aldea S.A.), page
+    assert_no_match "<input", page.remove(%(<input type="hidden" name="original_id")), "nothing to type in until Editar"
+
+    papers = call("open_card", card_id: topics(:papers).id).dig(:structuredContent, :page_html)
+    assert_match "El acta firmada", papers
+    assert_no_match "/rails/active_storage", papers, "the files live behind the app's sign-in, so their names stand in"
   end
 
   test "publish_card publishes the user's own card with the key the view got, and nothing without it" do
@@ -336,5 +364,7 @@ class MCP::ServerTest < ActiveSupport::TestCase
     assert published.dig(:structuredContent, :published)
     assert_nil published.dig(:structuredContent, :publish_key)
     assert_no_match "Borrador", published.dig(:structuredContent, :html)
+    assert_no_match "Borrador", published.dig(:structuredContent, :page_html)
+    assert_match "Publicada. Ahora la ven todos.", published.dig(:structuredContent, :page_html), "the app's toast, for the view to show"
   end
 end

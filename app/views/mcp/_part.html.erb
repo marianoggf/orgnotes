@@ -5,14 +5,8 @@
   data: { block_id: block.id, type: block.type_key, shape: block.shape } do |form| %>
   <%= render "blocks/insert", label: t("blocks.editor.insert") %>
   <button type="button" class="part-grip" aria-label="<%= t("blocks.editor.move", type: type) %>"><%= icon(:grip) %></button>
-  <% if block.shape == :script %>
-    <div class="pics docs"><span class="doc-row"><span class="doc-tile"><%= icon(:video) %></span><%= type %></span></div>
-  <% elsif block.shape == :files %>
-    <div class="pics docs">
-      <% block.files_with_labels.each do |blob, label| %>
-        <span class="doc-row"><span class="doc-tile"><%= blob.filename.extension.upcase.presence || icon(:document) %></span><%= label.presence || blob.filename %></span>
-      <% end %>
-    </div>
+  <% if block.shape.in?(%i[ script files ]) %>
+    <%= render "mcp/files", block: block %>
   <% else %>
     <%= render "blocks/editors/#{block.shape}", block: block, form: form %>
   <% end %>
