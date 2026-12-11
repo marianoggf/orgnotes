@@ -1,17 +1,19 @@
 <%# Claude as it looks in a browser, in Spanish, for the question about Claude's videos (decision 83): its sidebar,
-    with its chats, and the page the scene shows, which comes in the block. customize: when the pointer presses
-    Personalizar (faqs/_intro_video's data-cursor). %>
+    with its chats, and the page the scene shows, which comes in the block. plugins: when the pointer presses
+    Plugins (faqs/_intro_video's data-cursor). %>
 <% words = t("faqs.show.claude_video.sidebar") %>
+<% plugins = local_assigns[:plugins] %>
 <div class="claude-ui">
   <aside class="claude-side">
     <span class="claude-brand"><%= claude_mark %>Claude</span>
     <span class="claude-side-item"><%= icon(:plus) %><%= words[:new_chat] %></span>
     <span class="claude-side-item"><%= render "faqs/claude_video/search_icon" %><%= words[:search] %></span>
-    <%= tag.span class: [ "claude-side-item", ("intro-video-move intro-video-press" if local_assigns[:customize]) ],
-          style: ("--at: #{local_assigns[:customize]}s" if local_assigns[:customize]),
-          data: { cursor: local_assigns[:customize] } do %><%= icon(:settings) %><%= words[:customize] %><% end %>
-    <span class="claude-side-item"><%= icon(:text) %><%= words[:chats] %></span>
-    <span class="claude-side-item"><%= icon(:document) %><%= words[:projects] %></span>
+    <span class="claude-side-item"><%= icon(:projects) %><%= words[:projects] %></span>
+    <span class="claude-side-item"><%= icon(:library) %><%= words[:library] %></span>
+    <span class="claude-side-item"><%= icon(:clock) %><%= words[:scheduled] %></span>
+    <%= tag.span class: [ "claude-side-item", ("intro-video-move intro-video-press" if plugins) ],
+          style: ("--at: #{plugins}s" if plugins), data: { cursor: plugins } do %><%= icon(:plug) %><%= words[:plugins] %><% end %>
+    <span class="claude-side-item"><%= icon(:dots) %><%= words[:more] %></span>
     <span class="claude-side-label"><%= words[:recents] %></span>
     <% words[:recent].each do |chat| %>
       <span class="claude-side-recent"><%= chat %></span>

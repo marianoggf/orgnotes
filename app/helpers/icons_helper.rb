@@ -51,7 +51,13 @@ module IconsHelper
     copy: '<rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/>',
     download: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 15.5v2a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2"/>',
     attach: '<path d="M20 11.5l-7.8 7.8a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.4 8.4a1.7 1.7 0 0 1-2.4-2.4l7.7-7.7"/>',
-    upload: '<path d="M12 16V5M7.5 9.5 12 5l4.5 4.5M5 19h14"/>'
+    upload: '<path d="M12 16V5M7.5 9.5 12 5l4.5 4.5M5 19h14"/>',
+    # Claude's sidebar, in the question about Claude's videos (decision 83).
+    projects: '<path d="M8 4h8M6.5 7h11"/><path d="M5 10h14v8.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 18.5Z"/>',
+    library: '<rect x="3.5" y="5" width="4" height="14.5" rx="1"/><rect x="8.5" y="5" width="4" height="14.5" rx="1"/><path d="m14 5.6 3-.9 3.4 13.8-3 .9Z"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    plug: '<path d="m14.5 9.5 3-3M17.5 12.5l3-3M8 13.5 4 20"/><path d="m11 6.5 6.5 6.5-2 2a4.6 4.6 0 0 1-6.5-6.5Z"/>',
+    dots: '<circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/>'
   }.freeze
 
   # The pencil and the close cross are drawn a little heavier.
