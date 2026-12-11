@@ -247,9 +247,7 @@ class MCP::ServerTest < ActiveSupport::TestCase
     contents = @server.reply_to("jsonrpc" => "2.0", "id" => 3, "method" => "resources/read", "params" => { "uri" => "ui://affari-ferrari/card" })[:result][:contents].sole
     assert_equal "text/html;profile=mcp-app", contents[:mimeType]
     assert_match "<html lang=\"es\">", contents[:text]
-    assert_match "Abrir en la app", contents[:text]
-    assert_match %(<footer class="site-foot" id="foot" hidden>\n  ¿Una idea o algo que anda mal?\n  <a class="site-foot-link" href="">Contanos</a>), contents[:text]
-    assert_match "#feedback-modal", contents[:text]
+    assert_no_match "<footer", contents[:text], "no footer with Contanos: only the card"
     assert_equal(-32002, @server.reply_to("jsonrpc" => "2.0", "id" => 4, "method" => "resources/read", "params" => { "uri" => "ui://otra" })[:error][:code])
 
     tools = @server.reply_to("jsonrpc" => "2.0", "id" => 5, "method" => "tools/list")[:result][:tools].index_by { |tool| tool[:name] }
@@ -270,43 +268,37 @@ class MCP::ServerTest < ActiveSupport::TestCase
     assert_match %(value="Seguro"), view[:html]
     assert_match %(data-block-id="#{Topic.last.blocks.sole.id}"), view[:html]
     assert_match "Vence en marzo.</textarea>", view[:html]
-    assert_match "Borrador", view[:html]
     assert_match %(class="add-card publish" type="button" aria-describedby="publish_tip"), view[:html]
     assert_match %(id="publish_tip" role="tooltip"), view[:html]
     assert_no_match "publish-help", view[:html]
     assert_no_match "card-save", view[:html], "it saves itself, as the app's form does"
-    assert_match %(href="http://orgnotes.test/topics/#{Topic.last.id}"), view[:html]
+    assert_no_match "<a ", view[:html], "nothing but Publicar above the card: no way back, no three dots, no links"
+    assert_no_match "saved-at", view[:html]
+    assert_no_match "Borrador", view[:html]
+    assert_no_match "page_html", created[:structuredContent].keys.join(" ")
     assert_match "word for word:\n\nTarjeta [Seguro](http://orgnotes.test/topics/#{Topic.last.id}) sin publicar creada en Aldea S.A.\n\n¿Querés que cambie algo? También podés cambiarla vos desde el link.", created.dig(:content, 0, :text)
-
-    assert_match %(data-to-page), view[:html], "the form's three dots go back to the page"
 
     edited = call("edit_card", card_id: topics(:shed).id, title: "El galpón grande")
     assert_nil edited.dig(:structuredContent, :publish_key)
     assert_match "Tarjeta [El galpón grande](http://orgnotes.test/topics/#{topics(:shed).id}) actualizada.", edited.dig(:content, 0, :text)
     assert_no_match %(class="add-card publish"), edited.dig(:structuredContent, :html)
-    assert_no_match %(class="add-card publish"), edited.dig(:structuredContent, :page_html)
+    assert_no_match "page-top", edited.dig(:structuredContent, :html), "with nothing to publish, only the card"
   end
 
-  test "the view shows the card first as its page in the app, every text whole, with Editar to its form and files by name" do
+  test "the view shows the card as its form, a long line's text whole in its field, and files by name" do
     long = "Cris se opone a una exclusividad de 90 días hábiles con renovación automática, y pide que lo charlen antes con la inmobiliaria."
     created = call("create_card", organization_id: "aldea", title: "La venta", blocks: [
       { type: "event", rows: [ { first: "13 nov 2026", second: long } ] }, { type: "text", text: "Vence en marzo." }
     ])
-    page = created.dig(:structuredContent, :page_html)
+    form = created.dig(:structuredContent, :html)
 
-    assert_match %(<div class="show">), page
-    assert_match %(<ul class="timeline"><li><span class="when">13 nov 2026</span><span>#{long}</span></li></ul>), page
-    assert_match %(<p class="notes">Vence en marzo.</p>), page
-    assert_match "<h2>La venta</h2>", page
-    assert_match "Actualizada hoy · <span class=\"unpublished\">Borrador</span>", page
-    assert_match %(<button class="add-card publish" type="button">Publicar</button>), page
-    assert_match %(<button class="me-item show-edit" type="button" role="menuitem" data-to-form), page
-    assert_match %(class="card-edit"), page, "the round pencil in its corner, as on its page"
-    assert_match %(href="http://orgnotes.test/topics/#{Topic.last.id}"><svg), page
-    assert_match %(href="http://orgnotes.test/organizations/#{organizations(:aldea).to_param}">← Aldea S.A.), page
-    assert_no_match "<input", page.remove(%(<input type="hidden" name="original_id")), "nothing to type in until Editar"
+    assert_match %(<section class="card section builder">), form
+    assert_match %(value="#{long}"), form
+    assert_match "Vence en marzo.</textarea>", form
+    assert_no_match "card-more", form, "no three dots"
+    assert_no_match "card-edit", form
 
-    papers = call("edit_card", card_id: topics(:papers).id, title: topics(:papers).title).dig(:structuredContent, :page_html)
+    papers = call("edit_card", card_id: topics(:papers).id, title: topics(:papers).title).dig(:structuredContent, :html)
     assert_match "El acta firmada", papers
     assert_no_match "/rails/active_storage", papers, "the files live behind the app's sign-in, so their names stand in"
   end
@@ -328,8 +320,6 @@ class MCP::ServerTest < ActiveSupport::TestCase
     assert_match "everyone sees it now", published.dig(:content, 0, :text)
     assert published.dig(:structuredContent, :published)
     assert_nil published.dig(:structuredContent, :publish_key)
-    assert_no_match "Borrador", published.dig(:structuredContent, :html)
-    assert_no_match "Borrador", published.dig(:structuredContent, :page_html)
-    assert_match "Publicada. Ahora la ven todos.", published.dig(:structuredContent, :page_html), "the app's toast, for the view to show"
+    assert_no_match "add-card publish", published.dig(:structuredContent, :html)
   end
 end

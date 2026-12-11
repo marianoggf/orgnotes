@@ -1,16 +1,14 @@
 <!DOCTYPE html>
 <%# The card's view in Claude's chat (MCP::CardView, decision 82). The host loads it in a sandbox: everything is inline,
     the app's own stylesheet included, and it talks to the host with JSON-RPC over postMessage. It shows the card as
-    its page in the app does, every text whole (mcp/_page, MAR-120), from the HTML in create_card's or edit_card's
-    answer. Its "Editar" and its pencil turn it into its form, as in the app (mcp/_builder), and the form works like
-    the app's: the kind, the title and every part are changed in place, parts are added from the +, removed with the × and
-    dragged by their grip, Enter adds a line and Backspace in an empty one removes it. Like the app, it saves by
-    itself every 10 seconds after a change, and when it's hidden or closed: each save is one edit_card,
-    one version in the card's history; "Guardar y ver completo" goes back to the page. Its creator can press Publicar
-    (publish_card), on the page or in the form. Claude is told what changed, so the chat goes on from the card as it is.
-    Below it, the app's footer: its "Contanos" opens the page in the app, with its modal to send an idea or a problem
-    already open. %>
-<% words = t("mcp.card_view").merge(saved_auto: t("topics.history.saved_auto"), kind_label: t("topics.kind.label", kind: "%{kind}")) %>
+    its form in the app does (mcp/_builder), from the HTML in create_card's or edit_card's answer, and nothing else but
+    "Publicar" while it's the user's to publish (decision 127). The form works like the app's: the kind, the title and
+    every part are changed in place, parts are added from the +, removed with the × and dragged by their grip, Enter
+    adds a line and Backspace in an empty one removes it. Its one-line fields wrap, since the chat is narrow. Like the
+    app, it saves by itself every 10 seconds after a change, and when it's hidden or closed: each save is one
+    edit_card, one version in the card's history. Its creator can press Publicar (publish_card). Claude is told what
+    changed, so the chat goes on from the card as it is. %>
+<% words = t("mcp.card_view").merge(kind_label: t("topics.kind.label", kind: "%{kind}")) %>
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -25,9 +23,17 @@
   .view .view-note.error { color: #b3261e; }
   .view .view-note:empty { display: none; }
   .view .builder { padding: 22px 26px; }
-  .site-foot { margin-bottom: 20px; }
-  /* The chat is narrower than the app: the note takes its own room instead of floating over the way back. */
   .view .saved-note { position: static; }
+  /* The chat is narrower than the app, so a line's fields are textareas that wrap and grow, styled as its inputs. */
+  .view .line { align-items: flex-start; }
+  .view .line :is(input[type=checkbox], .line-dot, .t-ico) { margin-top: 6px; }
+  .view .line .line-dot { margin-top: 11px; }
+  .view .line textarea { all: unset; box-sizing: border-box; flex: 1; min-width: 0; color: var(--text); line-height: 1.6;
+    white-space: pre-wrap; overflow-wrap: anywhere; resize: none; }
+  .view .line-av + textarea { flex: 0 1 auto; field-sizing: content; min-width: 7ch; }
+  .view .line textarea.line-role { color: var(--muted); font-size: 14px; }
+  .view .line textarea.line-when { flex: none; width: 110px; max-width: 60%; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .view .line textarea.line-num { flex: none; width: 84px; max-width: 60%; font-size: 20px; font-weight: 600; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -36,17 +42,12 @@
   <p class="view-note" id="note"><%= t("mcp.card_view.waiting") %></p>
   <div id="app"></div>
 </main>
-<footer class="site-foot" id="foot" hidden>
-  <%= t("feedbacks.footer.question") %>
-  <a class="site-foot-link" href=""><%= t("feedbacks.footer.link") %></a>
-</footer>
 <script type="application/json" id="words"><%= raw json_escape(words.to_json) %></script>
 <script>
 (() => {
   const words = JSON.parse(document.getElementById("words").textContent)
   const app = document.getElementById("app")
   const note = document.getElementById("note")
-  const foot = document.getElementById("foot")
   const $ = (selector, root = app) => root.querySelector(selector)
   const $$ = (selector, root = app) => [ ...root.querySelectorAll(selector) ]
   let card = null, kind = null, edited = false, saving = null, nextId = 1, added = 0
@@ -84,52 +85,43 @@
     note.className = error ? "view-note error" : "view-note"
   }
 
-  // A tool's answer: the card, its page's and its form's HTML and, when it's the user's to publish, the key, in
-  // structuredContent.
+  // A tool's answer: the card, its form's HTML and, when it's the user's to publish, the key, in structuredContent.
   const show = (result) => {
     if (result?.structuredContent?.card_id) {
       card = result.structuredContent
-      showPage()
+      kind = card.kind
+      app.innerHTML = card.html
+      wrap(app)
+      say("")
     } else if (!card) {
       say(result?.content?.[0]?.text || "", true)
     }
   }
 
-  // ——— The card: its page, as the app opens a card, and its form from its "Editar" or its pencil, as in the app.
-  // "Guardar y ver completo" in the form's three dots saves it and goes back to the page.
-  const showPage = () => {
-    app.innerHTML = card.page_html
-    say("")
-    footTo(card.url)
-  }
-
-  const showForm = () => {
-    kind = card.kind
-    app.innerHTML = card.html
-    say("")
-  }
-
-  const editing = () => Boolean($(".builder"))
-
-  const toPage = async () => {
-    await save()
-    if (!edited) showPage()
-  }
-
-  // "Contanos" opens the page in the app that's shown here, with the footer's modal open (its id as the anchor).
-  const footTo = (url) => {
-    foot.querySelector("a").href = `${url}#feedback-modal`
-    foot.hidden = false
-  }
-  foot.addEventListener("click", (event) => {
-    const link = event.target.closest("a")
-    if (!link) return
-    event.preventDefault()
-    open(link.href)
+  // ——— A line's one-line fields become textareas that wrap and grow with their text, so a long line reads whole in
+  // the narrow chat; Enter still adds the next line, and a pasted line break turns into a space.
+  const wrap = (root) => $$(".line input:not([type=checkbox]):not([type=hidden])", root).forEach((input) => {
+    const area = document.createElement("textarea")
+    for (const { name, value } of input.attributes) if (name !== "type" && name !== "value") area.setAttribute(name, value)
+    area.rows = 1
+    area.value = input.value
+    input.replaceWith(area)
+    grow(area)
   })
+  const grow = (area) => {
+    area.style.height = "auto"
+    area.style.height = `${area.scrollHeight}px`
+  }
+  app.addEventListener("input", (event) => {
+    const area = event.target.closest(".line textarea")
+    if (!area) return
+    if (/[\r\n]/.test(area.value)) area.value = area.value.replace(/\s*[\r\n]+\s*/g, " ")
+    grow(area)
+  })
+  window.addEventListener("resize", () => $$(".line textarea").forEach(grow))
 
   // ——— Reading the form: each part's content as the connector writes it, or null when it's empty.
-  const fields = (line) => $$("input:not([type=hidden]):not([type=checkbox])", line).map((input) => input.value.trim())
+  const fields = (line) => $$("textarea", line).map((area) => area.value.trim())
   const lines = (part) => $$(":scope > .lines > .line", part)
 
   const read = (part) => {
@@ -192,7 +184,7 @@
   // Each save is one edit_card: one version in the card's history.
   const save = () => {
     if (saving) return saving.then(() => edited && save())
-    if (!card || !edited || !editing()) return Promise.resolve()
+    if (!card || !edited) return Promise.resolve()
     const { args, parts, empty } = changes()
     edited = false
     if (!args.changes.length && !args.title && !args.kind) return Promise.resolve()
@@ -202,10 +194,8 @@
       parts.forEach((entry, index) => { if (now.blocks[index]) entry.part.dataset.blockId = now.blocks[index].block_id })
       empty.forEach((entry) => delete entry.part.dataset.blockId)
       card = { ...now, publish_key: card.publish_key && now.publish_key }
-      savedAt(now.html)
-      savedNote(words.saved_auto)
       say("")
-      const { html, page_html, publish_key, ...seen } = card
+      const { html, publish_key, ...seen } = card
       tellClaude(`The user changed the card in its view in the chat. It is now: ${JSON.stringify(seen)}`)
     }).catch((failure) => {
       edited = true
@@ -217,21 +207,6 @@
     return saving
   }
 
-  // "Guardada 16:24 · Borrador", as the server now says it.
-  const savedAt = (html) => {
-    const fresh = document.createElement("template")
-    fresh.innerHTML = html
-    $(".saved-at").replaceWith($(".saved-at", fresh.content))
-  }
-
-  const savedNote = (text) => {
-    $(".history .saved-note")?.remove()
-    const span = $("[data-saved-note]").content.firstElementChild.cloneNode(true)
-    span.append(text)
-    span.addEventListener("animationend", () => span.remove())
-    $(".history").prepend(span)
-  }
-
   setInterval(() => save(), 10_000)
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") save() })
   app.addEventListener("input", () => { edited = true })
@@ -241,12 +216,10 @@
   // Tells Claude what the user did here, for the rest of the chat.
   const tellClaude = (text) => request("ui/update-model-context", { content: [ { type: "text", text } ] }).catch(() => {})
 
-  const open = (url) => request("ui/open-link", { url }).catch(() => {})
-
   // ——— The form's buttons and menus.
   app.addEventListener("submit", (event) => event.preventDefault())
 
-  const menus = () => $$(".me-menu, .insert-menu")
+  const menus = () => $$(".kind-menu, .insert-menu")
   const closeMenus = (except) => {
     menus().forEach((menu) => { if (menu !== except) menu.hidden = true })
     $$("[aria-expanded=true]").forEach((button) => { if (button.nextElementSibling !== except) button.setAttribute("aria-expanded", "false") })
@@ -263,16 +236,6 @@
   let insertAt = null
   app.addEventListener("click", async (event) => {
     const target = event.target
-    const link = target.closest("a[href]")
-    if (link) {
-      event.preventDefault()
-      closeMenus()
-      return open(link.href)
-    }
-    if (target.closest("[data-to-form], .card-edit")) { event.preventDefault(); closeMenus(); return showForm() }
-    if (target.closest("[data-to-page]")) { closeMenus(); return toPage() }
-
-    if (target.closest(".card-more-menu")) return toggle(target.closest("button"), $(".card-menu .me-menu"))
     if (target.closest(".kind-button")) return toggle(target.closest("button"), $(".kind-menu"))
     const option = target.closest(".kind-option")
     if (option) { event.preventDefault(); closeMenus(); return pickKind(option) }
@@ -295,7 +258,7 @@
     const publish = target.closest(".add-card.publish")
     if (publish) return publishCard(publish)
 
-    if (!target.closest(".me-menu, .insert-menu")) closeMenus()
+    if (!target.closest(".kind-menu, .insert-menu")) closeMenus()
   })
 
   document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeMenus() })
@@ -316,12 +279,13 @@
   const addPart = (type, before) => {
     const part = $(`template[data-part="${type}"]`).content.firstElementChild.cloneNode(true)
     $("#blocks").insertBefore(part, before)
+    wrap(part)
     ;($("textarea", part) || firstField(part.querySelector(".line")))?.focus()
     changed()
   }
 
   // ——— Lines: Enter adds the next one, Backspace in an empty one removes it, a person's initials follow their name.
-  const firstField = (line) => line?.querySelector("input:not([type=checkbox]):not([type=hidden])")
+  const firstField = (line) => line?.querySelector("textarea")
 
   app.addEventListener("keydown", (event) => {
     if (event.target.matches(".card-name") && event.key === "Enter") { event.preventDefault(); return event.target.blur() }
@@ -332,6 +296,7 @@
       event.preventDefault()
       const template = $(":scope > template", part)
       line.insertAdjacentHTML("afterend", template.innerHTML.replaceAll("INDEX", `new${added++}`))
+      wrap(line.nextElementSibling)
       firstField(line.nextElementSibling).focus()
       changed()
     }
@@ -414,27 +379,20 @@
     changed()
   })
 
-  // ——— Publicar: what's still unsaved in the form goes in first, then everyone sees the card. On the page, as in the
-  // app, it comes back without "Publicar" and "Borrador", and a toast says so.
+  // ——— Publicar: what's still unsaved in the form goes in first, then everyone sees the card. "Publicada, ya la ven
+  // todos" takes the button's place for a moment, and then the row goes, leaving only the card.
   const publishCard = async (button) => {
     button.disabled = true
-    if (editing()) {
-      edited = true
-      await save()
-    }
+    edited = true
+    await save()
     try {
       const result = await request("tools/call", { name: "publish_card", arguments: { publish_key: card.publish_key } })
       if (result.isError) throw new Error(result.content?.[0]?.text)
       card = { ...result.structuredContent, publish_key: null }
-      if (editing()) {
-        $(".card-publication").replaceChildren()
-        savedAt(card.html)
-        savedNote(words.published)
-        say("")
-      } else {
-        showPage()
-        app.append($("[data-published]").content.firstElementChild.cloneNode(true))
-      }
+      const done = $("[data-published]").content.firstElementChild.cloneNode(true)
+      done.addEventListener("animationend", () => $(".page-top")?.remove())
+      $(".card-publication").replaceChildren(done)
+      say("")
       tellClaude(`The user pressed "Publicar" in the card's view: everyone sees "${card.title}" now.`)
     } catch (failure) {
       button.disabled = false

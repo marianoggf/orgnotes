@@ -1,6 +1,6 @@
 <%# The card in the chat: it grows in under what was asked as the voice says Claude makes it, and Claude's answer
     under it as the voice says it's as in the app. Then something is added to its text, typed as the voice says
-    it's changed there, and the card says it saved itself. %>
+    it's changed there. %>
 <% words = t("faqs.show.claude_video.chat") %>
 <% organization = @organizations.first&.name %>
 <% adds = scene.at("cambiás") %>
@@ -10,7 +10,7 @@
     <p class="claude-msg-user"><%= words[:asks] %></p>
     <p class="claude-used"><%= claude_mark %><%= words[:used] %></p>
     <div class="claude-grow" style="--at: <%= scene.at("arma") %>s">
-      <%= render "faqs/claude_video/card", organization: organization, added: added, saved: scene.at("sola") %>
+      <%= render "faqs/claude_video/card", organization: organization, added: added %>
     </div>
     <p class="claude-msg claude-grow" style="--at: <%= scene.at("igualita") %>s"><%= words[:created] % { title: words[:card][:title], organization: organization.to_s.delete_suffix(".") } %>. <%= words[:change] %></p>
   <% end %>
