@@ -1,6 +1,6 @@
 <%# Claude's plugins: a new chat first, Plugins pressed in the sidebar as the voice says it, and the page of
     plugins. Agregar is pressed as the voice says it, its menu opens, and Agregar marketplace is pressed. %>
-<% plugins, add, market = scene.at("personalizar"), scene.at("agregar"), scene.at("marketplace") %>
+<% plugins, add, market = scene.at("plugins"), scene.at("agregar"), scene.at("marketplace") %>
 <% words = t("faqs.show.claude_video.plugins") %>
 <%= render layout: "faqs/claude_video/window", locals: { plugins: plugins } do %>
   <div class="claude-screen claude-home claude-out" style="--till: <%= (plugins + 0.3).round(3) %>s">

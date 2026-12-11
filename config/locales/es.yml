@@ -1257,7 +1257,7 @@ es:
                 says: "¿Te da paja abrir la app cada vez que querés anotar algo? Tranqui: si usás Claude, lo conectás con Affari Ferrari una sola vez, y después le pedís todo charlando. Te muestro cómo se instala, que es un minuto."
               claude_plugins:
                 title: Los plugins de Claude
-                says: Entrá a Claude y tocá Personalizar, a la izquierda. Ahí están tus plugins. Arriba a la derecha, tocá Agregar, y elegí Agregar marketplace.
+                says: Entrá a Claude y tocá Plugins, a la izquierda. Ahí están tus plugins. Arriba a la derecha, tocá Agregar, y elegí Agregar marketplace.
               claude_marketplace:
                 title: El marketplace de la familia
                 says: En la dirección, escribí la que ves acá, y tocá Sincronizar. Y ahí aparece Affari Ferrari.

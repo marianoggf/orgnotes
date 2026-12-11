@@ -129,7 +129,7 @@ for recording the voice again.
    box. At the end Publicar is pressed, the card's page shows with "← El Ombú" and "Publicada. Ahora la ven
    todos.", and it slides away to the right as the list of cards comes back.
 12. Open "Usar desde Claude" and play "Cómo instalarlo" with the sound on, through to the end.
-   → The music plays under the voice. The pointer presses what the voice names as it names it ("Personalizar",
+   → The music plays under the voice. The pointer presses what the voice names as it names it ("Plugins",
    "Sincronizar", "Continuar", "Permitir"), and the video ends on Claude's empty chat with a round arrow.
 13. Play "Cómo usarlo", and while it talks press play on "Cómo instalarlo".
    → "Cómo usarlo" stops where it was: only one plays at a time. Played through, the ask is typed as the voice says
