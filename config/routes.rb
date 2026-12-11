@@ -49,7 +49,13 @@ Rails.application.routes.draw do
   end
   # The notice of the cards' videos, at the foot of every page (decision 94): how they're going, and one closed.
   resources :animation_notices, only: %i[ index destroy ]
-  resource :settings, only: %i[ show update ]
+  # The user's settings, and for the developer and Mariano the switch of the assistant's proposals, for everyone
+  # (decision 125).
+  resource :settings, only: %i[ show update ] do
+    scope module: :settings do
+      resource :proposals, only: :update
+    end
+  end
   # The bell beside the avatar (decision 116): the list of what the others did, shown when it opens, and read once it
   # was shown.
   resource :news, only: %i[ show update ]

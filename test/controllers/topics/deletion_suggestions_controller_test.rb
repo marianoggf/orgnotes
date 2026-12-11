@@ -3,6 +3,7 @@ require "test_helper"
 class Topics::DeletionSuggestionsControllerTest < ActionDispatch::IntegrationTest
   setup do
     sign_in_as users(:mariano)
+    Setting.current.update!(proposals: true)
     @card = topics(:people)
     @card.update_columns(deletion_suggestion: { reorganization_id: 1, verb: "merge", into: [ topics(:papers).id ] })
   end

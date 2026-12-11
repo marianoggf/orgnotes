@@ -18,5 +18,17 @@
     </div>
   </section>
 
+  <% if switches? %>
+    <%# The app's switches, for everyone, that only the developer strategy's session and Mariano see and flip
+        (decision 125). The assistant's proposals start off. %>
+    <section class="card section">
+      <div class="settings-switch">
+        <div><b><%= t(".proposals") %></b><small><%= t(".proposals_what") %></small></div>
+        <%= button_to "", settings_proposals_path, method: :patch, params: { setting: { proposals: !proposals? } }, class: "switch",
+          role: "switch", aria: { checked: proposals?, label: t(".proposals") }, form: { style: "display: contents" } %>
+      </div>
+    </section>
+  <% end %>
+
   <%= render "settings/avatar", user: Current.user %>
 </div>

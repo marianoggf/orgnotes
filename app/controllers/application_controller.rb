@@ -7,11 +7,11 @@ class ApplicationController < ActionController::Base
   # Changes to the importmap will invalidate the etag for HTML responses
   stale_when_importmap_changes
 
-  # Who sees the development panel (decision 101): only on a local machine, and only the developer strategy's session
-  # or Mariano's own.
-  DEV_PANEL_USER = "marianoggf@gmail.com".freeze
+  # Mariano, who sees the development panel on a local machine (decision 101) and flips the app's switches anywhere
+  # (decision 125), as the developer strategy's session does.
+  MARIANO = "marianoggf@gmail.com".freeze
 
-  helper_method :dev_panel?
+  helper_method :dev_panel?, :switches?, :proposals?
 
   private
     # Counts a visit to a page in PostHog (decision 118), but not Turbo's prefetch, which asks for a page as soon as
@@ -23,6 +23,16 @@ class ApplicationController < ActionController::Base
     end
 
     def dev_panel?
-      Rails.env.local? && authenticated? && (Current.session.developer? || Current.user.email == DEV_PANEL_USER)
+      Rails.env.local? && switches?
+    end
+
+    # Who changes the app's settings for everyone, from Configuración (decision 125).
+    def switches?
+      authenticated? && (Current.session.developer? || Current.user.email == MARIANO)
+    end
+
+    # Whether the assistant's proposals are offered (decision 125).
+    def proposals?
+      Setting.proposals?
     end
 end

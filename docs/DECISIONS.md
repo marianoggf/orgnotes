@@ -3303,7 +3303,29 @@ MAR-94: a video asked to tell a person's sexual orientation ("Contá que … es 
 - **Not done**: letting the form's one-line fields wrap. The app's own "Editar" cuts long lines the same way; it's a
   change to the app's form, for when it's asked for.
 
-## 125. In Claude the related cards are chosen with Claude's own question, with "+ Crear tarjeta nueva" last
+## 125. The assistant's proposals are off for everyone, behind a switch only the developer and Mariano see
+
+> "Ocultá estos banners para todos: [the note «¿Querés que el asistente proponga cómo ordenar las tarjetas de
+> Aldebaran S.A.?»] [«Proponer cambios» Beta in the three dots] [the note «¿Querés que el asistente proponga mejoras
+> generales?»] [«Proponer mejoras» in the three dots]. Que sean toggleables solo por el usuario dev y marianoggf.
+> Dejalos en off por defecto. Quiero simplificar la interfaz." (MAR-126) Then, asked: one switch, global, hide
+> everything, and the FAQ stops mentioning them.
+
+- **One switch, for everyone**: "Propuestas del asistente" in Configuración turns on or off, for every user at once,
+  a card's proposal (decisions 63 and 121) and a company's tidying up (decision 117). It's a row of `settings`, the
+  app's own settings (`Setting.current`), and starts off.
+- **Only the developer strategy's session and Mariano** (`marianoggf@gmail.com`) see it and flip it, in production
+  too (`ApplicationController#switches?`). The development panel (decision 101) is the same two people, on a local
+  machine only.
+- **Off, nothing of them shows**: neither note under a card or a company's list, nor the three dots' items, nor
+  what is already underway (the note leading to a proposal waiting, "Deshacer" after one applied, the notice over a
+  card a reorganization emptied or suggests deleting). The widget doesn't get `offer_reorganization` nor its rule in
+  the prompt, and the buttons it left under earlier answers don't show. The proposals' own pages still open from
+  their links; nothing is deleted, and turning the switch on brings everything back as it was.
+- **The FAQ no longer tells of them**: the two paragraphs of the question on adding with the assistant are gone, and
+  so is "Proponer cambios" in its demo's three dots. The intro video's voice never named them.
+
+## 126. In Claude the related cards are chosen with Claude's own question, with "+ Crear tarjeta nueva" last
 
 > "Que en vez de esto: [the related cards as the company's list, in Claude's chat], sea algo así, nativo de Claude:
 > [Claude's own question, with lettered options, "Something else" and "Skip"], pero las tarjetas más la opción de crear
