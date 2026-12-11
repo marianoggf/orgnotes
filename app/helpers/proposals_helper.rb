@@ -1,13 +1,8 @@
-# A card's proposal: the note under the card that offers it, and its list of changes, each change's text before and
-# after, with the words that differ marked, so a word changed in a long paragraph can be seen at once.
+# A card's proposal: how "Proponer mejoras" asks for it, and its list of changes, each change's text before and after,
+# with the words that differ marked, so a word changed in a long paragraph can be seen at once.
 module ProposalsHelper
-  # The cookie that keeps the offer of a proposal for `topic` away, once its × closed it (Topic::PROPOSAL_OFFER_CLOSED_DAYS).
-  def proposal_offer_cookie(topic)
-    "proposal_offer_closed_#{topic.id}"
-  end
-
   # What the form that asks for one for a card carries, so it asks first in the modal (shared/confirm), as a company's
-  # tidying up does: what it does, as the note under the card says it.
+  # tidying up does: what it does.
   def proposal_confirm
     scope = "topics.show"
     offer = tag.div(class: "confirm-offer") do

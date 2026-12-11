@@ -1154,21 +1154,7 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .kind-tag:focus-visible { outline: 3px solid color-mix(in srgb, var(--kind) 25%, white); }
 .show .section p.show-updated, .show .section p.show-authors { margin: 2px 0 0; }
 .show .card-part + .card-part { margin-top: 24px; }
-/* A card's "Editar", first in its three dots (decision 119), its pencil the size and tone of the menu's icons. */
-/* And its round pencil in the card's top-right corner, as the company's cover has: shown on hovering the card, always
-   on touch screens. */
-.card-edit-form { position: absolute; top: 16px; right: 16px; margin: 0; }
-.card-edit {
-  all: unset; box-sizing: border-box; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px;
-  background: rgba(255,255,255,.92); color: var(--text); box-shadow: 0 2px 8px rgba(30,30,20,.16); cursor: pointer;
-  opacity: 0; transition: opacity .15s, box-shadow .15s;
-}
-.card-edit svg { width: 16px; height: 16px; }
-.card:hover .card-edit, .card-edit:focus-visible { opacity: 1; }
-.card-edit:hover { box-shadow: 0 4px 14px rgba(30,30,20,.2); }
-.card-edit:focus-visible { outline: 3px solid var(--h-bg); outline-offset: 1px; }
-@media (hover: none) { .card-edit { opacity: 1; } }
-.card:has(> .card-edit-form) .show-head { padding-right: 36px; }
+/* "Editar" in the FAQ's pictures of a card's page, its pencil the size and tone of the menu's icons. */
 .me-item.show-edit svg { flex: none; width: 18px; height: 18px; padding: 1.5px; box-sizing: border-box; color: var(--muted); }
 /* An unpublished card, which only its creator sees (decision 54): a quiet word after its kind in the list and after
    "Actualizada" on its page, and "Publicar" in the page's top row, in the page's soft blue. */
@@ -1282,7 +1268,7 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .history:has(.saved-note) .saved-at { animation: saved-at-away 3s ease-in-out forwards; }
 @keyframes saved-note { 0% { opacity: 0; } 12%, 72% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes saved-at-away { 0% { opacity: 1; } 12%, 72% { opacity: 0; } 100% { opacity: 1; } }
-.card-menu form, .card-view { display: contents; }
+.card-menu form, .card-tools { display: contents; }
 .me-item.danger, .me-item.danger .t-ico { color: #b3261e; }
 
 /* Under a card, a quiet note offers the assistant's proposal (decision 63), between the card and the page's footer.

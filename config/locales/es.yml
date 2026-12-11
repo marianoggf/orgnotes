@@ -345,12 +345,7 @@ es:
       move: Mover %{title} (arrastrá o usá las flechas)
     show:
       updated: Actualizada %{ago}
-      created_by: Creada por %{name}
-      edited_by: editada por %{name}
-      edited_by_alone: Editada por %{name}
-      edit: Editar %{title}
       edit_button: Editar
-      publish: Publicar
       published: Publicada. Ahora la ven todos.
       see_picture: Ver la imagen
       history: Historial
@@ -358,8 +353,6 @@ es:
       offer: ¿Querés que el asistente proponga mejoras generales?
       offer_what: Puede revisar la redacción, el título y el orden de las partes, juntar lo que se repite, pasar datos a listas, fechas o tareas, y sumar lo que sabe de otras tarjetas de la empresa.
       offer_go: Proponer
-      offer_waiting: El asistente tiene una propuesta para esta tarjeta.
-      offer_see: Ver propuesta
       offer_close: Cerrar
       propose: Proponer mejoras
       see_proposal: Ver la propuesta
@@ -448,8 +441,6 @@ es:
         none: Sin cambios
     edit:
       new_title: Nueva tarjeta · %{organization}
-      edit_title: Editar · %{title}
-      view: Guardar y ver completo
       more: Más opciones
       cancel: Cancelar
       name: Nombre de la tarjeta
@@ -576,7 +567,6 @@ es:
     typing: Escribiendo
     message: Mensaje para el asistente
     ask_placeholder: Preguntame sobre %{organization}
-    card_placeholder: Preguntame sobre esta tarjeta
     faq_placeholder: Preguntame cómo se usa
     # In the middle of the widget's empty conversation, until the first message: which assistant this is.
     intro:
@@ -586,9 +576,6 @@ es:
           zero: Todavía no tiene tarjetas, pero busco en internet lo que necesites.
           one: Leo su tarjeta y busco en internet lo que falte.
           other: Leo sus %{count} tarjetas y busco en internet lo que falte.
-      card:
-        title: ¿Qué querés saber de esta tarjeta?
-        body: Empiezo por «%{title}» y, si hace falta, sigo con las demás tarjetas de la empresa.
       faq:
         title: ¿En qué te ayudo?
         body: Conozco estas preguntas frecuentes y cómo se usa la app.

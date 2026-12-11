@@ -18,10 +18,6 @@
 class Topic < ApplicationRecord
   include Positionable
 
-  # Days the note under a card stops offering a proposal once its × closes it, in that browser: as long as the note
-  # under a company's list (decision 121).
-  PROPOSAL_OFFER_CLOSED_DAYS = Organization::Reorganization::OFFER_CLOSED_DAYS
-
   belongs_to :organization
   belongs_to :kind
   belongs_to :original, class_name: "Topic", optional: true
@@ -119,17 +115,6 @@ class Topic < ApplicationRecord
         card.versions.undone.destroy_all
         card.keep_version
       end
-      card
-    end
-  end
-
-  # "Guardar y ver completo": saves the draft into its card, which takes its conversations, and the draft goes. Returns the
-  # card, or nil when a new draft had nothing in it.
-  def publish
-    transaction do
-      card = save_card
-      conversations.update_all(topic_id: card.id) if card
-      destroy!
       card
     end
   end

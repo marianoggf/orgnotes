@@ -10,6 +10,7 @@ class Topics::DeletionSuggestionsControllerTest < ActionDispatch::IntegrationTes
 
   test "the card says where its parts went, with Eliminar tarjeta and ×" do
     get topic_url(@card)
+    follow_redirect!
 
     assert_select ".deletion-suggestion strong", "El asistente la juntó en «Papeles»."
     assert_select ".deletion-suggestion strong a[href='#{topic_path(topics(:papers))}']", "«Papeles»"
@@ -21,6 +22,7 @@ class Topics::DeletionSuggestionsControllerTest < ActionDispatch::IntegrationTes
     @card.update_columns(deletion_suggestion: { reorganization_id: 1, verb: "delete", why: "Está vacía." })
 
     get topic_url(@card)
+    follow_redirect!
 
     assert_select ".deletion-suggestion strong", "El asistente sugiere eliminarla."
     assert_select ".deletion-suggestion .offer-text span", "Está vacía."

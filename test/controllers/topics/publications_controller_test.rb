@@ -3,17 +3,18 @@ require "test_helper"
 class Topics::PublicationsControllerTest < ActionDispatch::IntegrationTest
   setup { sign_in_as users(:mariano) }
 
-  test "Publicar makes the card seen by everyone, and its page flashes" do
+  test "Publicar makes the card seen by everyone, and its form says so, once" do
     post topic_publication_url(topics(:idea))
 
     assert_redirected_to topic_url(topics(:idea))
     assert topics(:idea).reload.published?
     follow_redirect!
-    assert_select ".card.card-new"
+    follow_redirect!
     assert_select "button.publish", 0
     assert_select ".toast[role=status]", "Publicada. Ahora la ven todos."
 
     get topic_url(topics(:idea))
+    follow_redirect!
     assert_select ".toast", 0, "only once, right after publishing"
   end
 
@@ -24,7 +25,7 @@ class Topics::PublicationsControllerTest < ActionDispatch::IntegrationTest
     assert_not topics(:others_idea).reload.published?
   end
 
-  test "Publicar from a new card's form saves its draft one last time, publishes the card and opens its page" do
+  test "Publicar from a new card's form saves its draft one last time, publishes the card and opens its form again" do
     draft = topics(:new_draft)
     draft.update!(title: "Vacas")
     card = draft.save_card
@@ -32,11 +33,11 @@ class Topics::PublicationsControllerTest < ActionDispatch::IntegrationTest
 
     post topic_publication_url(draft)
 
-    assert_redirected_to topic_url(card)
+    assert_redirected_to edit_topic_url(draft)
     assert_equal [ "Vacas lecheras", true ], [ card.reload.title, card.published? ]
-    assert_not Topic.exists?(draft.id), "the draft goes, as with Ver completo"
     follow_redirect!
-    assert_select ".card.card-new h2", "Vacas lecheras"
+    assert_select "input.card-name[value='Vacas lecheras']"
+    assert_select "button.publish", 0
     assert_select ".toast[role=status]", "Publicada. Ahora la ven todos."
   end
 

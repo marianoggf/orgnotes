@@ -59,18 +59,6 @@ class Assistant::MessagesControllerTest < ActionDispatch::IntegrationTest
     assert_equal %w[ acta.pdf photo.jpg ], message.files.map { |file| file.filename.to_s }
   end
 
-  test "from a card's page the question says which card is open" do
-    post assistant_messages_url, params: { organization_id: "aldea", open_topic_id: topics(:people).id, text: "¿A quién llamo?" }, as: :turbo_stream
-
-    assert_match %(<open_card>{"topic_id":#{topics(:people).id},"title":"Con quién hablar"}</open_card>), Assistant::Message.last.content.last["text"]
-  end
-
-  test "a card from another organization isn't said to be open" do
-    post assistant_messages_url, params: { organization_id: "aldea", open_topic_id: topics(:shed).id, text: "¿A quién llamo?" }, as: :turbo_stream
-
-    assert_equal "¿A quién llamo?", Assistant::Message.last.content.last["text"]
-  end
-
   test "a saved topic has no assistant" do
     post assistant_messages_url, params: { organization_id: "aldea", topic_id: topics(:about).id, text: "Hola" }, as: :turbo_stream
 

@@ -1,5 +1,5 @@
 # A conversation with Claude, from the field under a draft's card (it fills the draft in through its tools, and the
-# card is saved before and after each instruction, so what it wrote is one version to undo) or from the widget on an organization's or a card's page (it only answers, and offers a card's form for what the cards don't have). Claude is called from
+# card is saved before and after each instruction, so what it wrote is one version to undo) or from the widget on an organization's page (it only answers, and offers a card's form for what the cards don't have). Claude is called from
 # Assistant::ReplyJob, never from the browser; what it says and what it changes on the form reach the page over
 # Turbo Streams.
 #
@@ -55,7 +55,7 @@ class Assistant::Conversation < ApplicationRecord
     topic.tap { |draft| raise Assistant::Tools::Error, "The card was saved and closed: it can't be changed any more." unless draft&.draft? }
   end
 
-  # A saved card of its organization that its user can see: the one open on the page, or one offered to update.
+  # A saved card of its organization that its user can see: one offered to update.
   def visible_topic(id)
     organization.topics.saved.visible_to(user).find_by(id: id.to_s)
   end
@@ -69,9 +69,9 @@ class Assistant::Conversation < ApplicationRecord
   # attach in the field themselves. A question still waiting gets its answer: what they wrote for an ask; the file,
   # or word that none came, for a file request. Each file attached goes along under its name, so Claude can read it
   # or put it on the card (attach_file); one that isn't a picture or a PDF, or is too big, stays out, and Claude is
-  # told. On the form, the card as it is goes along, since the user also edits it by hand; on a card's page, which
-  # card it is. Returns the new message, or nil when there's nothing to send.
-  def ask(text, file: nil, files: [], open_topic: nil)
+  # told. On the form, the card as it is goes along, since the user also edits it by hand. Returns the new message, or
+  # nil when there's nothing to send.
+  def ask(text, file: nil, files: [])
     text = text.to_s.strip
     return if text.empty? && file.nil? && files.empty?
 
@@ -81,7 +81,7 @@ class Assistant::Conversation < ApplicationRecord
       draft.save_card if on_form? && !on_proposal? && !waiting
       content = []
       if waiting
-        content += waiting.pending_results + [ answer_to(waiting.question, text, file, open_topic) ]
+        content += waiting.pending_results + [ answer_to(waiting.question, text, file) ]
         waiting.update!(pending_results: [])
       elsif file
         content << attached_block(file)
@@ -93,7 +93,7 @@ class Assistant::Conversation < ApplicationRecord
       end
       refused.each { |upload| content << { type: "text", text: "\"#{upload.original_filename}\" was attached, but it isn't a picture or a PDF, or it's too big to read." } }
       if !waiting || (waiting.file_request && text.present?)
-        content << { type: "text", text: "#{context_for(open_topic)}#{text.presence || (files.any? ? "(files attached, no instruction)" : "(a file)")}" }
+        content << { type: "text", text: "#{context}#{text.presence || (files.any? ? "(files attached, no instruction)" : "(a file)")}" }
       end
 
       shown = text.presence || [ file, *files ].compact.map { |upload| "📎 #{upload.original_filename}" }.join(" ")
@@ -240,13 +240,11 @@ class Assistant::Conversation < ApplicationRecord
   end
 
   private
-    def context_for(open_topic)
+    def context
       if on_form?
         "<card>\n#{card.to_json}\n</card>\n\n"
       elsif on_reorganization?
         "<proposal>\n#{{ summary: reorganization.summary, changes: reorganization.proposed }.to_json}\n</proposal>\n\n"
-      elsif open_topic
-        "<open_card>#{{ topic_id: open_topic.id, title: open_topic.title }.to_json}</open_card>\n\n"
       end
     end
 
@@ -322,10 +320,10 @@ class Assistant::Conversation < ApplicationRecord
     end
 
     # The answer to a question: what the user wrote, with the card as it is now, or the file they were asked for.
-    def answer_to(question, text, file, open_topic)
+    def answer_to(question, text, file)
       return file_result(question, file) if question["name"] == "request_file"
 
-      { type: "tool_result", tool_use_id: question["id"], content: "#{context_for(open_topic)}#{text.presence || "(no answer)"}" }
+      { type: "tool_result", tool_use_id: question["id"], content: "#{context}#{text.presence || "(no answer)"}" }
     end
 
     def file_result(request, file)
@@ -417,7 +415,7 @@ class Assistant::Conversation < ApplicationRecord
     end
 
     # What the instruction changed goes into the card as one version, in the user's name, unless the form was closed meanwhile. The
-    # history and "Guardar y ver completo" are redrawn, since a new card's first save makes its card. A proposal isn't saved:
+    # history and the three dots are redrawn, since a new card's first save makes its card. A proposal isn't saved:
     # it's drawn again, unless it was accepted or discarded meanwhile. So is a reorganization's list of changes.
     def save_card
       return show_reorganization if on_reorganization?
@@ -425,9 +423,11 @@ class Assistant::Conversation < ApplicationRecord
       draft = Topic.where(draft: true).find_by(id: topic_id) or return
       return show_proposal if draft.proposal?
 
-      Current.set(user: user) { draft.save_card }
-      broadcast(:replace, target: "card_history", partial: "topics/history", locals: { topic: draft })
-      broadcast(:replace, target: "card_view", partial: "topics/view", locals: { topic: draft })
+      Current.set(user: user) do
+        draft.save_card
+        broadcast(:replace, target: "card_history", partial: "topics/history", locals: { topic: draft })
+        broadcast(:replace, target: "card_menu", partial: "topics/menu", locals: { topic: draft })
+      end
     end
 
     def show_reorganization

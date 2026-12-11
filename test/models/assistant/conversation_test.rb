@@ -27,12 +27,6 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
     assert_nil @questions.ask("  ")
   end
 
-  test "on a card's page the question starts with the card that's open" do
-    text = @questions.ask("¿Quién es?", open_topic: topics(:people)).content.last["text"]
-
-    assert_equal %(<open_card>{"topic_id":#{topics(:people).id},"title":"Con quién hablar"}</open_card>\n\n¿Quién es?), text
-  end
-
   test "it runs the tools it calls, then answers" do
     instruction = @form.ask("Una lista de tareas")
     fake = claude_answers(@form,

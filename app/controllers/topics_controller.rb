@@ -11,12 +11,15 @@ class TopicsController < ApplicationController
     redirect_to edit_topic_path(draft)
   end
 
+  # A card always opens on its form (decision 128), on its draft, made or reused here, as the pencil did. Just
+  # looking leaves nothing: a draft that isn't changed is never saved into the card. What the request before left for
+  # the card (Publicada, a proposal just accepted) is kept for the form.
   def show
     return redirect_to edit_topic_path(@topic) if @topic.draft?
 
-    @organization = @topic.organization
-    @proposal = @topic.proposal_copy
-    record_page_view "topic", organization: @organization, topic: @topic
+    record_page_view "topic", organization: @topic.organization, topic: @topic
+    flash.keep
+    redirect_to edit_topic_path(@topic.edit_draft)
   end
 
   def edit
@@ -26,14 +29,12 @@ class TopicsController < ApplicationController
     @conversation = @topic.conversations.find_by(user: Current.user)
   end
 
-  # Four things: a new position (dragging it in the organization's list), "Guardar y ver completo" (publish), the draft's
-  # title as it's typed, or the draft's kind picked from its pill, which comes back redrawn.
+  # Three things: a new position (dragging it in the organization's list), the draft's title as it's typed, or the
+  # draft's kind picked from its pill, which comes back redrawn.
   def update
     if params[:position]
       @topic.move_to(params[:position]) unless @topic.draft?
       head :no_content
-    elsif params[:publish]
-      publish
     elsif @topic.draft? && params.dig(:topic, :kind_id)
       @topic.update!(params.expect(topic: [ :kind_id ]))
       render turbo_stream: turbo_stream.replace("topic_kind", partial: "topics/kind", locals: { topic: @topic })
@@ -60,14 +61,5 @@ class TopicsController < ApplicationController
     def set_topic
       @topic = Topic.find(params[:id])
       raise ActiveRecord::RecordNotFound unless @topic.visible_to?(Current.user)
-    end
-
-    def publish
-      if topic = @topic.publish
-        flash[:fresh] = topic.id
-        redirect_to topic
-      else
-        redirect_to @topic.organization
-      end
     end
 end

@@ -231,19 +231,20 @@ class TopicTest < ActiveSupport::TestCase
     assert_equal "Papeles", topics(:papers).reload.title
   end
 
-  test "publishing a new draft saves its card and throws the draft away" do
+  test "saving a new draft makes its card, and the draft stays for the form" do
     draft = topics(:new_draft)
     draft.update!(title: "Vacas")
 
-    card = draft.publish
+    card = draft.save_card
 
     assert_equal [ "Vacas", false ], [ card.title, card.draft ]
-    assert_not Topic.exists?(draft.id)
+    assert_equal card, draft.reload.original
   end
 
-  test "publishing an empty draft throws it away" do
-    assert_nil topics(:new_draft).publish
-    assert_not Topic.exists?(topics(:new_draft).id)
+  test "saving an empty new draft makes no card" do
+    assert_no_difference "Topic.count" do
+      assert_nil topics(:new_draft).save_card
+    end
   end
 
   test "editing works on a copy that is saved into the original" do
@@ -258,8 +259,7 @@ class TopicTest < ActiveSupport::TestCase
     copy.update!(title: "Papeles al día")
     copy.blocks.first.update!(content: [ [ true, "Firmar el acta" ] ])
 
-    assert_equal original, copy.publish
-    assert_not Topic.exists?(copy.id)
+    assert_equal original, copy.save_card
     original.reload
     assert_equal [ "Papeles al día", 3, false ], [ original.title, original.position, original.draft ]
     assert_equal [ [ true, "Firmar el acta" ] ], original.blocks.first.content
@@ -273,7 +273,7 @@ class TopicTest < ActiveSupport::TestCase
     copy.update!(title: "")
     copy.blocks.destroy_all
 
-    assert_equal original, copy.publish
+    assert_equal original, copy.save_card
     assert_equal [ "Con quién hablar", 1 ], [ original.reload.title, original.blocks.count ]
   end
 

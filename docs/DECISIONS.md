@@ -3370,6 +3370,33 @@ MAR-94: a video asked to tell a person's sexual orientation ("Contá que … es 
 - **The video on how to use Claude** shows the card with only Publicar above it: the glow on "borrador" moves to
   Publicar, and "Guardado" no longer shows. The voice is unchanged.
 
+## 128. A card always opens on its form: its read-only page is gone
+
+> "Ya que se tiene historial, ¿por qué la tarjeta no se abre siempre en modo edit? ¿Que no exista el show? Hoy por hoy
+> el riesgo es mínimo porque nadie está usando la app." (MAR-129) Then, asked: the draft is made on opening, as Editar
+> made it (> picked from options: "On open, as today"); everything from the page goes in the form's three dots (>
+> picked from options: "All in the three dots"); no read-only view is left (> picked from options: "No, the form
+> only"); the widget goes from cards (> picked from options: "Only the field under the card"); the authors line goes
+> (> picked from options: "Drop it"); and a proposal's two buttons stay for now (> picked from options: "Leave both
+> for now").
+
+- **Every way to a card leads to its form**: the list, the search, the bell, the video notices, Claude's links and
+  WhatsApp's all go to the card's address, which makes the card's draft, or reuses the one there (one per card, shared,
+  decision 35), and opens its form. Just looking leaves nothing: a draft nobody changes is never saved into the card,
+  so it makes no version and no notice in the bell. A published card still changes for everyone at once (decision 65),
+  and the history undoes it.
+- **The form's top row** keeps "Guardada 15:42 · Borrador", undo and redo, and Publicar, and gets the clock that opens
+  the history (decision 119). Its three dots have "Ver historial", "Proponer mejoras" (while the proposals are on,
+  decision 125), "Hacer un video", "Compartir por WhatsApp" on a published card, and "Eliminar tarjeta". A new card's
+  form has only "Eliminar tarjeta" until its first save makes the card, when they all come. "Editar", its pencil and
+  "Guardar y ver completo" are gone.
+- **Publicar** saves the form into the card and opens the form again, with "Publicada. Ahora la ven todos." for a
+  moment. A picture on the form opens big, as on the page. What a reorganization left on a card shows over its form.
+- **Gone with the page**: the line under the title with who created the card and who edited it last (decision 80; the
+  history still says who saved each version), the offer of a proposal under the card (decision 63; the three dots
+  still offer it), and the assistant's widget on a card, with its answering about the open card first: the field under
+  the card is the assistant there.
+
 ## Standing rules that came out of all this
 
 - What orgnotes shows inside Claude looks and works as the app does, as close as it can, always (decision 124). > "Que

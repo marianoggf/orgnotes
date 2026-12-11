@@ -3,7 +3,7 @@
 class Assistant::MessagesController < ApplicationController
   def create
     @conversation = find_or_start_conversation
-    if @message = @conversation.ask(params[:text], file: params[:file].presence, files: Array(params[:files]).compact_blank, open_topic: open_topic)
+    if @message = @conversation.ask(params[:text], file: params[:file].presence, files: Array(params[:files]).compact_blank)
       Assistant::ReplyJob.perform_later(@message)
     else
       head :no_content
@@ -27,12 +27,5 @@ class Assistant::MessagesController < ApplicationController
       else
         Current.user.conversations.create!(organization: Organization.find_by!(slug: params[:organization_id]))
       end
-    end
-
-    # The card whose page the question comes from.
-    def open_topic
-      return if @conversation.on_faq?
-
-      @conversation.visible_topic(params[:open_topic_id]) if params[:open_topic_id].present?
     end
 end

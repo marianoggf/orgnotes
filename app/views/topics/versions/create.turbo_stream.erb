@@ -1,3 +1,3 @@
 <%= turbo_stream.replace "card_history", partial: "topics/history", locals: { topic: @topic, saved: @saved } %>
-<%= turbo_stream.replace "card_view", partial: "topics/view", locals: { topic: @topic } %>
+<%= turbo_stream.replace "card_menu", partial: "topics/menu", locals: { topic: @topic } %>
 <%= turbo_stream.replace "card_publication", partial: "topics/publication", locals: { topic: @topic } %>

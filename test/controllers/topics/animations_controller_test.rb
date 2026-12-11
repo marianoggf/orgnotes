@@ -15,8 +15,9 @@ class Topics::AnimationsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the card's page has the button and its modal, which says nothing of the month's limit while some are left" do
+  test "the card's form has the button and its modal, which says nothing of the month's limit while some are left" do
     get topic_url(topics(:papers))
+    follow_redirect!
 
     assert_select "button.show-video .beta-badge", "Beta"
     assert_select "#animation-modal .animation-body textarea[name=instructions]"
@@ -32,6 +33,7 @@ class Topics::AnimationsControllerTest < ActionDispatch::IntegrationTest
 
   test "before asking, the modal says what the video is and what comes next, and that it's a beta, with what to keep in mind folded under it, right over the field" do
     get topic_url(topics(:papers))
+    follow_redirect!
 
     assert_select ".animation-body .animation-what", "Claude resume esta tarjeta en un video corto, con una voz que lo cuenta y música." do
       assert_select "svg.claude-mark"
@@ -53,6 +55,7 @@ class Topics::AnimationsControllerTest < ActionDispatch::IntegrationTest
     Topic::Animation.create!(topic: topics(:papers), user: users(:mariano))
 
     get topic_url(topics(:papers))
+    follow_redirect!
 
     assert_select ".animation-working .animation-note", /la app te avisa cuando esté/
   end
@@ -95,6 +98,7 @@ class Topics::AnimationsControllerTest < ActionDispatch::IntegrationTest
     Topic::Animation.create!(topic: topics(:papers), user: users(:mariano), based_on: shown, status: :failed, failure: "late")
 
     get topic_url(topics(:papers))
+    follow_redirect!
 
     assert_select ".animation-body .animation-failed", "El video tardó demasiado y se canceló. No gastó ninguno de los tuyos; probá de nuevo. Te queda el video que ya tenías."
     assert_select ".animation-body .card-video"
@@ -117,10 +121,11 @@ class Topics::AnimationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-stream textarea[name=instructions]"
   end
 
-  test "a video that got stuck doesn't keep the card's page waiting, and another can be asked for" do
+  test "a video that got stuck doesn't keep the card's form waiting, and another can be asked for" do
     stuck = Topic::Animation.create!(topic: topics(:papers), user: users(:mariano), created_at: (Topic::Animation::LIMIT + 1.minute).ago)
 
     get topic_url(topics(:papers))
+    follow_redirect!
 
     assert_select ".animation-body .animation-working", count: 0
     assert_select ".animation-body .animation-failed"
@@ -138,6 +143,7 @@ class Topics::AnimationsControllerTest < ActionDispatch::IntegrationTest
       Topic::Animation.create!(topic: topics(:papers), user: users(:mariano), status: :failed, failure: failure)
 
       get topic_url(topics(:papers))
+      follow_redirect!
 
       assert_select ".animation-body .animation-failed", I18n.t("topics.animations.failed.#{failure}")
     end
@@ -175,6 +181,7 @@ class Topics::AnimationsControllerTest < ActionDispatch::IntegrationTest
     Rails.configuration.x.unlimited_videos = true
 
     get topic_url(topics(:papers))
+    follow_redirect!
 
     assert_select ".animation-change", text: /crédito/, count: 0
     assert_select ".animation-change button", "Cambiar el video"
@@ -202,13 +209,15 @@ class Topics::AnimationsControllerTest < ActionDispatch::IntegrationTest
     assert_instance_of Block::Animation, topics(:papers).blocks.first
     assert video.reload.accepted?
     follow_redirect!
-    assert_select ".card-part .card-video"
+    follow_redirect!
+    assert_select "#blocks > form.part:first-child[data-type=animation]"
   end
 
   test "the video has what the voice says as subtitles, off to begin with, with a button for how they look, in the modal and on the card" do
     video_on_card
 
     get topic_url(topics(:papers))
+    follow_redirect!
 
     [ ".animation-body", ".card-part" ].each do |where|
       assert_select "#{where} .card-video[data-subtitles=off][data-subtitle-look=white_on_black_50]" do
@@ -238,12 +247,14 @@ class Topics::AnimationsControllerTest < ActionDispatch::IntegrationTest
     Topic::Animation.create!(topic: topics(:papers), user: users(:mariano), status: :failed, failure: "voice", instructions: "Contalo corto")
 
     get topic_url(topics(:papers))
+    follow_redirect!
 
     assert_select ".animation-body textarea[name=instructions]", "Contalo corto"
   end
 
   test "the answer to one card's video never lands in another card's modal" do
     get topic_url(topics(:people))
+    follow_redirect!
     assert_select "#animation-body-#{topics(:people).id}"
 
     post topic_animations_url(topics(:papers)), as: :turbo_stream
@@ -255,11 +266,13 @@ class Topics::AnimationsControllerTest < ActionDispatch::IntegrationTest
     Topic::Animation::PER_MONTH.times { Topic::Animation.create!(topic: topics(:people), user: users(:mariano), status: :accepted) }
 
     get topic_url(topics(:papers))
+    follow_redirect!
     assert_select ".animation-body textarea[name=instructions]", count: 0
     assert_select ".animation-body .animation-none-left", LIMIT
 
     Rails.configuration.x.unlimited_videos = true
     get topic_url(topics(:papers))
+    follow_redirect!
     assert_select ".animation-body textarea[name=instructions]"
     assert_select ".animation-body", text: /crédito/, count: 0
     assert_select ".animation-body .animation-none-left", count: 0
@@ -283,6 +296,7 @@ class Topics::AnimationsControllerTest < ActionDispatch::IntegrationTest
     video_on_card
 
     get topic_url(topics(:papers))
+    follow_redirect!
 
     assert_select ".animation-body .animation-has", /Esta tarjeta ya tiene su video/
     assert_select ".animation-body .card-video"
@@ -307,6 +321,7 @@ class Topics::AnimationsControllerTest < ActionDispatch::IntegrationTest
     change = ready_video
 
     get topic_url(topics(:papers))
+    follow_redirect!
     assert_select ".animation-body .animation-note", "Si lo ponés en la tarjeta, reemplaza al video que ya tiene, en el mismo lugar."
     assert_select ".animation-body form[action='#{animation_path(change)}'] button", "Reemplazar el de la tarjeta"
 
@@ -319,6 +334,7 @@ class Topics::AnimationsControllerTest < ActionDispatch::IntegrationTest
     Topic::Animation.create!(topic: topics(:papers), user: users(:mariano), status: :failed, failure: "voice", instructions: "Ponelo al día")
 
     get topic_url(topics(:papers))
+    follow_redirect!
 
     assert_select ".animation-body .animation-failed", "No se pudo grabar la voz del video. No gastó ninguno de los tuyos; probá de nuevo. La tarjeta sigue con su video."
     assert_select ".animation-body .card-video"
@@ -327,10 +343,12 @@ class Topics::AnimationsControllerTest < ActionDispatch::IntegrationTest
 
   test "once there's a video to see, the modal ends with the line to tell Mariano how it came out; before, it doesn't" do
     get topic_url(topics(:papers))
+    follow_redirect!
     assert_select ".animation-body .animation-feedback", count: 0
 
     video = ready_video
     get topic_url(topics(:papers))
+    follow_redirect!
     assert_select ".animation-body .card-video ~ details.animation-feedback" do
       assert_select "summary", "¿El video salió raro, o se te ocurre cómo mejorarlo? Contale a Mariano"
       assert_select "form[action='#{topic_animation_feedback_path(topics(:papers))}'] textarea[name=comment][required]"
@@ -338,10 +356,12 @@ class Topics::AnimationsControllerTest < ActionDispatch::IntegrationTest
 
     video.accept
     get topic_url(topics(:papers))
+    follow_redirect!
     assert_select ".animation-body .card-video ~ details.animation-feedback"
 
     Topic::Animation.create!(topic: topics(:papers), user: users(:mariano))
     get topic_url(topics(:papers))
+    follow_redirect!
     assert_select ".animation-body .animation-feedback", count: 0
   end
 
