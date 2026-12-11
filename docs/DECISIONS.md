@@ -1703,6 +1703,11 @@ a made-up subject, with two voices, before building it.
   "Guardada" lights at "se guarda sola", Publicar is pressed as the voice says it, and the card's page takes the
   form's place with the toast "Publicada. Ahora la ven todos.", as the app does. The demo is the question's, so
   its answer plays the same, with a fourth step lit and a fourth line in its list of steps.
+- **How a card looks doesn't matter, what's in it does** (> "Hacé que el video de intro deje en claro que no
+  importa que las tarjetas sean grandes, chicas o con info repetida. Lo importante es que la info esté.", MAR-116):
+  a sentence at the end of the cards' scene, after Publicar, while the demo stands on the published card, and the
+  same in the answer about cards. Voice only, and the assistant isn't named as the one who tidies up after: its
+  proposals are off for everyone (decision 125).
 - **Editing and the history have a scene of their own, after the assistant's** (> "que vaya después de esta
   sección, ya que esa sección también es de crear"). The sentences were the end of the cards' scene. Its picture
   is the video's own (`faqs/intro_video/_edit`), a loop that follows the voice as the demos do: on the page of the
