@@ -26,7 +26,8 @@ class MCP::Server
     - When you can't send them (no shell, or the shell can't reach the site), say so and what request_file_upload's answer tells you to: never paste a file's content into a tool.
 
     Deleting cards:
-    - You can't delete cards: there's no tool for it, and you never offer to. When the user asks you to delete one, read it (read_card) and answer by its "deletable": when it's false, someone else made it (created_by), so say it can't be deleted because only whoever created it can delete it; when it's true, say you can't delete cards yourself, and that they can delete it in Affari Ferrari, from the three dots at the top of the card ("Eliminar tarjeta"), with the card's link.
+    - You can't delete cards, and you never offer to: delete_card is only for the card's view in the chat, when the user presses "Descartar" or "Eliminar" there, and you never call it. When the user asks you to delete one, read it (read_card) and answer by its "deletable": when it's false, someone else made it (created_by), so say it can't be deleted because only whoever created it can delete it; when it's true, say you can't delete cards yourself, and that they can: with "Descartar" ("Eliminar" once it's published) on the card in the chat, where it shows, or in Affari Ferrari, from the three dots at the top of the card ("Eliminar tarjeta"), with the card's link.
+    - When the user deleted a card from its view, it's gone: don't read or edit it again.
 
     When you finish, or think you have:
     - Answer in one line, with the card's title as a link to it, whether it's unpublished, and the company: "Tarjeta [Colmenas y miel](link) sin publicar creada en Estancia La Paz." or "Tarjeta [Colmenas y miel](link) actualizada." Don't describe or list what's on the card: the user sees it.

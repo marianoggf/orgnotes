@@ -91,11 +91,15 @@ class MCP::ServerTest < ActiveSupport::TestCase
     assert_equal [ "Una idea suelta" ], json("search_cards", query: "galpon")["cards"].pluck("title")
   end
 
-  test "the connector never deletes: no tool does, and Claude is told what to say, by whether the user may delete the card" do
+  test "Claude never deletes: only the card's view does, and Claude is told what to say, by whether the user may delete the card" do
     topics(:shed).update!(creator: users(:ana))
 
-    assert_empty @server.reply_to("jsonrpc" => "2.0", "id" => 1, "method" => "tools/list")[:result][:tools].pluck(:name).grep(/delete|remove/)
-    assert_match "You can't delete cards", @server.reply_to("jsonrpc" => "2.0", "id" => 1, "method" => "initialize", "params" => {})[:result][:instructions]
+    tools = @server.reply_to("jsonrpc" => "2.0", "id" => 1, "method" => "tools/list")[:result][:tools]
+    assert_equal [ "delete_card" ], tools.pluck(:name).grep(/delete|remove/)
+    assert_equal %w[ app ], tools.find { |tool| tool[:name] == "delete_card" }.dig(:_meta, :ui, :visibility), "hosts keep it from Claude"
+    instructions = @server.reply_to("jsonrpc" => "2.0", "id" => 1, "method" => "initialize", "params" => {})[:result][:instructions]
+    assert_match "You can't delete cards", instructions
+    assert_match "you never call it", instructions
     assert_equal false, json("read_card", card_id: topics(:shed).id)["deletable"]
     assert_equal true, json("read_card", card_id: topics(:idea).id)["deletable"]
     assert_equal true, json("read_card", card_id: topics(:people).id)["deletable"]
@@ -272,7 +276,12 @@ class MCP::ServerTest < ActiveSupport::TestCase
     assert_match %(id="publish_tip" role="tooltip"), view[:html]
     assert_no_match "publish-help", view[:html]
     assert_no_match "card-save", view[:html], "it saves itself, as the app's form does"
-    assert_no_match "<a ", view[:html], "nothing but Publicar above the card: no way back, no three dots, no links"
+    assert_match %(<a class="card-act card-open" href="http://orgnotes.test/topics/#{Topic.last.id}" target="_blank"), view[:html]
+    assert_equal 1, view[:html].scan("<a ").size, "only Abrir en la app: no way back, no three dots"
+    assert_match "Descartar</span>", view[:html]
+    assert_no_match "Eliminar</span>", view[:html]
+    assert_equal Topic.last, Topic.find_signed(view[:delete_key], purpose: :delete)
+    assert_no_match view[:delete_key], created.dig(:content, 0, :text)
     assert_no_match "saved-at", view[:html]
     assert_no_match "Borrador", view[:html]
     assert_no_match "page_html", created[:structuredContent].keys.join(" ")
@@ -283,6 +292,15 @@ class MCP::ServerTest < ActiveSupport::TestCase
     assert_match "Tarjeta [El galpón grande](http://orgnotes.test/topics/#{topics(:shed).id}) actualizada.", edited.dig(:content, 0, :text)
     assert_no_match %(class="add-card publish"), edited.dig(:structuredContent, :html)
     assert_no_match "page-top", edited.dig(:structuredContent, :html), "with nothing to publish, only the card"
+    assert_match "Eliminar</span>", edited.dig(:structuredContent, :html), "published, Descartar is Eliminar"
+    assert edited.dig(:structuredContent, :delete_key)
+
+    topics(:shed).update!(creator: users(:ana))
+    theirs = call("edit_card", card_id: topics(:shed).id, title: "El galpón")[:structuredContent]
+    assert_nil theirs[:delete_key]
+    assert_no_match "card-drop", theirs[:html], "someone else's card: no Eliminar"
+    assert_no_match "delete-modal", theirs[:html]
+    assert_match "card-open", theirs[:html]
   end
 
   test "the view shows the card as its form, a long line's text whole in its field, and files by name" do
@@ -321,5 +339,21 @@ class MCP::ServerTest < ActiveSupport::TestCase
     assert published.dig(:structuredContent, :published)
     assert_nil published.dig(:structuredContent, :publish_key)
     assert_no_match "add-card publish", published.dig(:structuredContent, :html)
+  end
+
+  test "delete_card deletes a card with the key the view got, only for whoever may delete it, and nothing without it" do
+    key = topics(:idea).signed_id(purpose: :delete)
+
+    assert_match "only the card's view can delete it", error("delete_card", delete_key: "inventada").downcase
+    assert_match "only the card's view can delete it", error("delete_card", delete_key: topics(:idea).signed_id(purpose: :publish)).downcase
+    assert_match "only the card's view can delete it", error("delete_card", delete_key: topics(:others_idea).signed_id(purpose: :delete)).downcase
+    topics(:shed).update!(creator: users(:ana))
+    assert_match "only the card's view can delete it", error("delete_card", delete_key: topics(:shed).signed_id(purpose: :delete)).downcase
+    assert_not topics(:shed).reload.deleted?
+
+    deleted = text("delete_card", delete_key: key)
+    assert topics(:idea).reload.deleted?
+    assert_match "don't read or edit it again", deleted
+    assert_match "only the card's view can delete it", error("delete_card", delete_key: key).downcase, "a deleted card isn't there"
   end
 end

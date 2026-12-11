@@ -1,18 +1,25 @@
-<%# The card in Claude's chat as its form in the app shows it (decision 82), always (decision 127): only "Publicar"
-    above it while it's the user's to publish (its tooltip says what a borrador is), then its kind, its title and its
-    parts, each with its grip, its × and the + above it. The view (mcp/card_view) makes it work there, saving through
-    the connector's tools. Pictures, videos and documents live behind the app's sign-in: their names stand in for them. %>
-<% if publish %>
-  <div class="page-top">
-    <div class="card-publication">
-      <span class="publish-split">
-        <button class="add-card publish" type="button" aria-describedby="publish_tip"><%= t("topics.publication.publish") %></button>
-        <span class="publish-tip" id="publish_tip" role="tooltip"><%= t("topics.publication.tip") %></span>
-      </span>
-    </div>
-  </div>
-<% end %>
+<%# The card in Claude's chat as its form in the app shows it (decision 82), always (decision 127), filling the chat's
+    whole box. On its kind's line, on the right: "Abrir en la app"; "Descartar" while it's unpublished or "Eliminar"
+    once it's published, only for whoever may delete it, which asks first in the app's modal; and "Publicar" while it's
+    the user's to publish (its tooltip says what a borrador is). Then its kind, its title and its parts, each with its
+    grip, its × and the + above it. The view (mcp/card_view) makes it work there, through the connector's tools.
+    Pictures, videos and documents live behind the app's sign-in: their names stand in for them. %>
+<% drop = topic.published? ? "delete" : "discard" %>
 <section class="card section builder">
+  <div class="card-acts">
+    <a class="card-act card-open" href="<%= url %>" target="_blank" rel="noopener"><%= icon(:open) %><span><%= t("mcp.card_view.open") %></span></a>
+    <% if delete %>
+      <button class="card-act card-drop" type="button"><%= icon(:trash) %><span><%= t("mcp.card_view.#{drop}") %></span></button>
+    <% end %>
+    <% if publish %>
+      <span class="card-publication">
+        <span class="publish-split">
+          <button class="add-card publish" type="button" aria-describedby="publish_tip"><%= t("topics.publication.publish") %></button>
+          <span class="publish-tip" id="publish_tip" role="tooltip"><%= t("topics.publication.tip") %></span>
+        </span>
+      </span>
+    <% end %>
+  </div>
   <%= render "topics/kind", topic: topic %>
   <%= render "topics/title", topic: topic %>
   <div class="parts" id="blocks">
@@ -31,3 +38,14 @@
   <% end %>
   <template data-published><span class="saved-note" role="status"><%= icon(:check) %><%= t("mcp.card_view.published") %></span></template>
 </section>
+<% if delete %>
+  <%= render layout: "shared/modal", locals: { id: "delete-modal", title: t("mcp.card_view.#{drop}_title") } do %>
+    <div class="modal-body">
+      <p><%= t("topics.delete.confirm", title: topic.title.presence || t("untitled")) %></p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn confirm-cancel" type="button"><%= t("topics.delete.cancel") %></button>
+      <button class="btn primary danger confirm-drop" type="button"><%= t("mcp.card_view.#{drop}") %></button>
+    </div>
+  <% end %>
+<% end %>

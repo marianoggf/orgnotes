@@ -3165,9 +3165,10 @@ html:has(.modal[open]) { overflow: hidden; }
 .claude-thinking { display: inline-flex; gap: 3px; }
 .claude-thinking i { width: 4px; height: 4px; border-radius: 50%; background: var(--c-faint); }
 /* The app inside the chat, as Claude shows its view: the app's own look, smaller. */
-.claude-app { margin: 6px 0; padding: 14px 16px; border: 1px solid var(--c-line); border-radius: 14px; background: var(--bg); zoom: .74; }
-.claude-app .page-top { justify-content: flex-end; gap: 10px; margin-bottom: 12px; }
-.claude-app .card.section { padding: 18px 22px; }
+.claude-app { margin: 6px 0; padding: 16px 22px 18px; border: 1px solid var(--c-line); border-radius: 14px; background: var(--surface); zoom: .74; }
+.claude-card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: -4px 0 6px; }
+.claude-card-acts { position: relative; display: flex; align-items: center; gap: 6px; }
+.claude-card-title { margin: 0 0 14px; font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
 /* Claude's own question with options (decision 126): a letter, the option and its line under it, and an arrow. */
 .claude-pick { max-width: 440px; margin: 6px 0; padding: 12px 8px 6px; border: 1px solid var(--c-line); border-radius: 14px; background: #fff; font-size: 13px; }
 .claude-pick-question { margin: 0 8px 8px; }
@@ -3182,12 +3183,18 @@ html:has(.modal[open]) { overflow: hidden; }
 @keyframes claude-pick-pass { 0%, 100% { background: transparent; } 10%, 85% { background: var(--hover); } }
 .intro-video[data-state="idle"] .claude-pick-pass { animation: none; }
 .claude-app .site-foot { margin: 14px 0 0; }
-.claude-swap { display: inline-grid; }
-.claude-swap > * { grid-area: 1 / 1; justify-self: end; }
+/* A card's actions on its kind's line, in Claude's chat (decision 130): Abrir en la app, Descartar or Eliminar, and
+   Publicar. */
+.card-acts .t-ico, .claude-card-acts .t-ico { width: 17px; height: 17px; }
+.card-act { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 14px; color: var(--muted);
+  background: none; border: 0; padding: 6px 10px; border-radius: 999px; cursor: pointer; text-decoration: none; white-space: nowrap; }
+.card-act:hover { background: var(--bg); color: var(--text); }
+.card-drop:hover { color: #b3261e; }
+:is(.card-acts, .claude-card-acts) .add-card.publish { font-size: 14px; padding: 7px 16px; }
 .claude-published { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; color: var(--muted); font-size: 14px; white-space: nowrap; }
 .claude-published .t-ico { width: 16px; height: 16px; color: #2f7a3a; }
-.claude-app .card-publication { position: relative; }
-.claude-app .claude-published { position: absolute; right: 0; top: 50%; translate: 0 -50%; }
+.claude-app .card-publication { display: inline-flex; }
+.claude-app .claude-published { position: absolute; right: 0; top: 50%; translate: 0 -50%; padding: 7px 4px; }
 .claude-at-card .card-publication { border-radius: 8px; animation: claude-video-glow 1.4s ease var(--draft) both; }
 @keyframes claude-video-glow { 30%, 70% { background: #fdeccf; box-shadow: 0 0 0 4px #fdeccf; } }
 /* Claude's pages to set it up: its plugins, a window over them, a plugin's page. */

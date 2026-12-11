@@ -3438,6 +3438,37 @@ MAR-94: a video asked to tell a person's sexual orientation ("Contá que … es 
 - **Someone else's unpublished card** is never open on anyone else's screen (decision 65), so what's sent about it
   reaches only its creator's tabs.
 
+## 130. In Claude the whole box is the card, with Abrir en la app, Descartar or Eliminar, and Publicar on its kind's line
+
+> "Que lo que se muestra a través del MCP sea así: el cuadro entero es la tarjeta (no una tarjeta sobre un fondo), con
+> una opción de descartar si la tarjeta no está publicada y de eliminar si está publicada, que hagan lo mismo al mismo
+> endpoint, y un botón de ir a la app." (MAR-132) Picked from proposals: the actions with words, on the line of the
+> kind ("En la línea del tipo"). Then, asked: someone else's card shows no Eliminar (> picked from options: "No se
+> muestra"); both ask first (> picked from options: "Los dos confirman"); after it a line stays and Claude is told (>
+> picked from options: "Una línea y avisar"); and Abrir en la app opens the card in a new tab (> picked from options:
+> "La tarjeta, pestaña nueva").
+
+- **The box is the card**: no grey around it and no second card inside; the form fills Claude's frame. This changes
+  decision 127's "nothing around it but Publicar".
+- **On the kind's line, on the right**, each with its icon and its word: "Abrir en la app", which asks Claude to open
+  the card's address (its form, decision 128) in a new tab; "Descartar" while the card is unpublished, "Eliminar"
+  once it's published; and "Publicar", the soft blue pill, while it's the user's to publish. When the box is too
+  narrow for both, the actions go above the kind.
+- **Descartar and Eliminar are the same**: one tool, `delete_card`, and only the word changes. Both ask first in the
+  app's modal, as "Eliminar tarjeta" does in the app ("se elimina con todas sus versiones"), and delete the card as
+  it does (`Topic#soft_delete`). Pressing Publicar turns Descartar into Eliminar.
+- **Only whoever may delete the card sees it** (`Topic#deletable_by?`): on someone else's published card there's only
+  "Abrir en la app", as in the app only its creator gets "Eliminar tarjeta".
+- **Only the user deletes, never Claude** (decision 86 stands): like `publish_card`, `delete_card` is for the view
+  alone (hosts keep it from Claude) and takes a key that comes only in the view's structuredContent. The connector's
+  instructions still say Claude can't delete cards and never calls it, and now that the user can, with Descartar or
+  Eliminar on the card in the chat, or from the three dots in the app.
+- **After it**, the form goes and one line stays in the box, "Descartada" or "Eliminada", and Claude is told the card
+  is gone, so it doesn't read or edit it again.
+- **The video on how to use Claude** shows the card the same way: the box is the card, with Abrir en la app,
+  Descartar and Publicar on its kind's line, and pressing Publicar leaves "Publicada, ya la ven todos" in place of the
+  last two. The voice is unchanged.
+
 ## Standing rules that came out of all this
 
 - What orgnotes shows inside Claude looks and works as the app does, as close as it can, always (decision 124). > "Que

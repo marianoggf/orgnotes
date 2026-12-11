@@ -84,11 +84,13 @@ class MCP::Tool
 
     # A card's answer that its view shows (MCP::CardView): the text Claude reads, and in structuredContent, which hosts
     # give the view and keep from Claude, the card, the HTML of its form as the app draws it and, when the user may
-    # publish it, the key that lets the view do it (PublishCard).
+    # publish it or delete it, the keys that let the view do it (PublishCard, DeleteCard).
     def with_view(text, topic)
-      key = topic.signed_id(purpose: :publish) if !topic.published? && topic.creator_id == @user.id
-      form = ApplicationController.render(partial: "mcp/builder", locals: { topic: topic, publish: key.present? })
-      { text: text, structuredContent: card_json(topic).merge(html: form, publish_key: key).compact }
+      publish_key = topic.signed_id(purpose: :publish) if !topic.published? && topic.creator_id == @user.id
+      delete_key = topic.signed_id(purpose: :delete) if topic.deletable_by?(@user)
+      form = ApplicationController.render(partial: "mcp/builder",
+        locals: { topic: topic, url: card_url(topic), publish: publish_key.present?, delete: delete_key.present? })
+      { text: text, structuredContent: card_json(topic).merge(html: form, publish_key: publish_key, delete_key: delete_key).compact }
     end
 
     # The user's whole answer once a card is written, word for word (decision 82): the card shows right above it where
