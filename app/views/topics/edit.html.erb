@@ -4,10 +4,16 @@
 <% content_for :title, @topic.original ? "#{@topic.original.title.presence || t("untitled")} · #{organization.name}" : t(".new_title", organization: organization.name) %>
 
 <%= turbo_stream_from Current.user, @topic %>
-<div class="company" data-controller="save-card modal" data-save-card-url-value="<%= topic_versions_path(@topic) %>"
-  data-action="input->save-card#edited change->save-card#edited turbo:submit-start->save-card#edited turbo:before-fetch-request->save-card#edited sortable:moved->save-card#edited">
+<%# Everyone with the card open edits it together (decision 129): what the others change comes in over the card's own
+    stream as they save it, who else is in shows in the top row, and the part someone writes in is closed to the rest. %>
+<%= turbo_stream_from @topic, :editors %>
+<div class="company" data-controller="save-card modal live" data-save-card-url-value="<%= topic_versions_path(@topic) %>"
+  data-live-topic-value="<%= @topic.id %>" data-live-me-value="<%= Current.user.id %>" data-live-typing-value="<%= t(".typing", name: "%{name}") %>"
+  data-action="input->save-card#edited change->save-card#edited turbo:submit-start->save-card#edited turbo:before-fetch-request->save-card#edited sortable:moved->save-card#edited
+    input->live#typed turbo:before-stream-render@document->live#render turbo:before-fetch-request@document->live#sign">
   <div class="page-top">
     <%= link_to "← #{organization.name}", organization, class: "back", data: { action: "save-card#leave" } %>
+    <span class="editors" data-live-target="editors"></span>
     <%= render "topics/history", topic: @topic %>
     <%= render "topics/publication", topic: @topic %>
     <%= render "topics/menu", topic: @topic %>

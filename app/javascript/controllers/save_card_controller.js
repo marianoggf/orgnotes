@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import AutosaveController from "controllers/autosave_controller"
+import LiveController from "controllers/live_controller"
 
 // The card saves itself: every 10 seconds while its form is open, when the page is hidden, and before leaving by
 // the way back, the draft goes into the card (as a new version) and the history in the top row is redrawn. Only
@@ -29,7 +30,7 @@ export default class extends Controller {
       await AutosaveController.flushAll()
       const response = await fetch(this.urlValue, {
         method: "POST", keepalive,
-        headers: { "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content, Accept: "text/vnd.turbo-stream.html" }
+        headers: { "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content, "X-Card-Tab": LiveController.tab, Accept: "text/vnd.turbo-stream.html" }
       })
       if (!response.ok) this.changed = true
       if (response.ok && response.headers.get("Content-Type")?.includes("turbo-stream")) window.Turbo.renderStreamMessage(await response.text())

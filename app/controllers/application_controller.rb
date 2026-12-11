@@ -13,6 +13,8 @@ class ApplicationController < ActionController::Base
 
   helper_method :dev_panel?, :switches?, :proposals?
 
+  before_action { Current.tab = request.headers["X-Card-Tab"].presence }
+
   private
     # Counts a visit to a page in PostHog (decision 118), but not Turbo's prefetch, which asks for a page as soon as
     # the mouse rests on its link.

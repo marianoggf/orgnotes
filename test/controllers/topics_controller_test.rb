@@ -1,6 +1,9 @@
 require "test_helper"
+require "turbo/broadcastable/test_helper"
 
 class TopicsControllerTest < ActionDispatch::IntegrationTest
+  include Turbo::Broadcastable::TestHelper
+
   include ActiveJob::TestHelper
 
   setup { sign_in_as users(:mariano) }
@@ -419,6 +422,26 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
 
     assert_equal kinds(:staff), topics(:new_draft).reload.kind
     assert_select "turbo-stream[action=replace][target=topic_kind] .kind-button", text: /Personal de empresa/
+  end
+
+  test "the title and the kind show on the others' forms open on the card" do
+    draft = topics(:new_draft)
+
+    streams = capture_turbo_stream_broadcasts([ draft, :editors ]) do
+      patch topic_url(draft), params: { topic: { title: "Vacas" } }
+      patch topic_url(draft), params: { topic: { kind_id: kinds(:staff).id } }, as: :turbo_stream
+    end
+
+    assert_equal %w[ topic_title topic_kind ], streams.map { |stream| stream["target"] }
+    assert_equal "Vacas", streams.first.at_css("template input.card-name")["value"]
+  end
+
+  test "the form listens to the card's own stream, and says who's in and who's writing" do
+    get edit_topic_url(topics(:new_draft))
+
+    assert_select "turbo-cable-stream-source[signed-stream-name=?]", Turbo::StreamsChannel.signed_stream_name([ topics(:new_draft), :editors ])
+    assert_select ".company[data-controller~=live][data-live-topic-value='#{topics(:new_draft).id}'][data-live-typing-value='Escribiendo: %{name}']"
+    assert_select ".page-top .editors[data-live-target=editors] + #card_history"
   end
 
   test "a saved topic's kind doesn't change outside its form" do

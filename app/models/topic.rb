@@ -57,12 +57,13 @@ class Topic < ApplicationRecord
   end
 
   # A proposal, accepted: it's saved into its card as one version and goes. A draft of the card left from editing it
-  # before is brought up to the card, or opening the form would show the card without the proposal, and its next save
-  # would take it away again. Returns the card.
+  # before is brought up to the card, on the forms open on it too, or they would show the card without the proposal,
+  # and their next save would take it away again. Returns the card.
   def accept
     transaction do
       card = save_card
       card.draft_copy&.fill(card.title, card.kind, card.blocks.map(&:to_version))
+      card.draft_copy&.show_editors_all
       destroy!
       card
     end
@@ -119,8 +120,8 @@ class Topic < ApplicationRecord
     end
   end
 
-  # The card and the draft go back to the version before the card's last one. What the draft has that isn't saved
-  # yet is saved first, so undoing it can be redone.
+  # The card and the draft go back to the version before the card's last one, whoever made it, on every form open on
+  # it (decision 129). What the draft has that isn't saved yet is saved first, so undoing it can be redone.
   def undo
     card = save_card or return
     previous, last = card.versions.active.last(2)
@@ -203,8 +204,8 @@ class Topic < ApplicationRecord
 
   # Changes a card in place from outside its form (the connector's edit_card): what the block does is one version, to
   # undo in the app as a save from the form is, with the card as it was before as the first version when it had none.
-  # A draft left open on it is brought to the card as it ends up, so its next save doesn't take the card back.
-  # Returns whether the card changed.
+  # A draft left open on it is brought to the card as it ends up, so its next save doesn't take the card back, and the
+  # forms open on it show it (decision 129). Returns whether the card changed.
   def revise
     before = [ title, kind_id, blocks.map(&:to_version) ]
     transaction do
@@ -217,8 +218,44 @@ class Topic < ApplicationRecord
       versions.undone.destroy_all
       keep_version
       draft_copy&.fill(title, kind, blocks.map(&:to_version))
+      draft_copy&.show_editors_all
       true
     end
+  end
+
+  # On a draft: what changed on its form, shown on every form open on it but the browser tab it came from, which shows
+  # it already (decision 129). The draft is one per card, so whoever has the card open has its form on this one. Someone
+  # else's unpublished card isn't opened, so nothing reaches anyone but its creator.
+  def show_editors(action, **options)
+    Turbo::StreamsChannel.public_send("broadcast_#{action}_to", self, :editors, attributes: { "data-tab": Current.tab }.compact, **options)
+  end
+
+  # A block just added or moved, where it is now on the form.
+  def show_editors_block(block, **locals)
+    options = { partial: "blocks/editor", locals: { block: block, **locals } }
+    if (following = block.following)
+      show_editors(:before, target: ActionView::RecordIdentifier.dom_id(following), **options)
+    else
+      show_editors(:append, target: "blocks", **options)
+    end
+  end
+
+  # A block changed, drawn again where it is.
+  def redraw_editors_block(block, **locals)
+    show_editors(:replace, target: ActionView::RecordIdentifier.dom_id(block), partial: "blocks/editor", locals: { block: block, **locals })
+  end
+
+  # A block removed, or about to be put somewhere else.
+  def remove_editors_block(block)
+    show_editors(:remove, target: ActionView::RecordIdentifier.dom_id(block))
+  end
+
+  # The whole form drawn again, when the card and its draft went to another version or were changed from outside it.
+  def show_editors_all
+    show_editors(:replace, target: "topic_title", partial: "topics/title", locals: { topic: self })
+    show_editors(:replace, target: "topic_kind", partial: "topics/kind", locals: { topic: self })
+    show_editors(:update, target: "blocks", partial: "blocks/editor", collection: blocks, as: :block)
+    show_editors(:replace, target: "card_history", partial: "topics/history", locals: { topic: self })
   end
 
   # Gives the topic `title`, `kind` and new blocks made from what versions keep of them (Block#to_version).
@@ -286,5 +323,6 @@ class Topic < ApplicationRecord
 
     def go_to(version)
       [ self, original ].each { |topic| topic.fill(version.title, version.kind || topic.kind, version.blocks) }
+      show_editors_all
     end
 end

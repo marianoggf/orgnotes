@@ -3409,6 +3409,35 @@ MAR-94: a video asked to tell a person's sexual orientation ("Contá que … es 
   saying it's published, and the video's scene about editing starts on the card's form and presses the clock in its
   top row. The voice is unchanged.
 
+## 129. Everyone with a card open edits it together, and sees the others' changes as they're saved
+
+> "Permitir a varios usuarios editar al mismo tiempo" (MAR-130), after the card always opening on its form (decision
+> 128). Then, asked: the others' changes come in live, part by part (> picked from options: "En vivo, parte por
+> parte"); a part someone writes in is closed to the rest while they write (> picked from options: "Se bloquea
+> mientras otro escribe"); who else is in shows on the card only (> picked from options: "Sí, en la tarjeta
+> solamente"); and undo takes back the card's last change, whoever made it (> picked from options: "Lo último de la
+> tarjeta").
+
+- **What the others change comes in as it's saved.** The draft is one per card (decision 35), so everyone with the
+  card open is on the same form. Each part saved, added, moved or removed, the title, the kind, a save into the card,
+  an undo, a redo and a going back from the history show on every other form open on it, over the card's own stream.
+  The tab it came from already shows it, so it's left out: each tab says who it is with every request. What comes from
+  elsewhere reaches every tab: the assistant's changes (they reached only the user's own tabs before), Claude's from
+  the connector (which left an open form without its parts before, decision 58) and a proposal accepted.
+- **A part someone writes in is closed to the rest.** As they type, their tab says which part, now and then, over the
+  card's channel; the others grey it out, with "Escribiendo: Cris" in a pill over its corner, and can't click into
+  it. It opens again four seconds after they stop, or when they leave. The title is a part for this. Nothing is
+  merged letter by letter: two people can't be in the same part at once.
+- **Who else is in**: their avatars, small, just before "Guardada 15:42" in the top row. Not yours, and not on the
+  company's list of cards. Nothing is kept for it: each tab says hello when it opens and every 20 seconds, the others
+  answer a hello they hadn't heard, and Action Cable says when a tab goes. A tab not heard of in 50 seconds is gone.
+- **Undo is the card's**, as it was: it takes back the last version, whoever saved it, on every form open on it.
+  The history still says who saved each one.
+- **A save is whoever's tab saves it**: the form saves into the card every 10 seconds when its own user changed
+  something, so a version with two people's changes is in the name of whoever's save made it.
+- **Someone else's unpublished card** is never open on anyone else's screen (decision 65), so what's sent about it
+  reaches only its creator's tabs.
+
 ## Standing rules that came out of all this
 
 - What orgnotes shows inside Claude looks and works as the app does, as close as it can, always (decision 124). > "Que

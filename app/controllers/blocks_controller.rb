@@ -1,5 +1,6 @@
 # Blocks on a draft's form: added from the + between parts or at the end (a picture or a video with its file, one block each;
-# documents with theirs, in one), saved as they're typed, uploaded to, moved and removed.
+# documents with theirs, in one), saved as they're typed, uploaded to, moved and removed. Every change shows on the
+# others' forms open on the card too (decision 129).
 class BlocksController < ApplicationController
   before_action :set_block, only: %i[ update destroy ]
 
@@ -12,13 +13,17 @@ class BlocksController < ApplicationController
       else [ topic.blocks.create!(type: type.name) ]
       end
     Block.insert_at(@blocks, params[:position]) if params[:position].present?
+    @blocks.each { |block| topic.show_editors_block(block.reload) }
   end
 
   def update
     if params[:position]
       @block.move_to(params[:position])
+      @block.topic.remove_editors_block(@block)
+      @block.topic.show_editors_block(@block)
       head :no_content
     elsif @block.update(block_params)
+      @block.topic.redraw_editors_block(@block)
       params.dig(:block, :new_files).present? ? render(:update) : head(:no_content)
     else
       head :unprocessable_entity
@@ -27,6 +32,7 @@ class BlocksController < ApplicationController
 
   def destroy
     @block.destroy!
+    @block.topic.remove_editors_block(@block)
   end
 
   private
