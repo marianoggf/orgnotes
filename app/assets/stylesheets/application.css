@@ -825,6 +825,14 @@ button.news-item { box-sizing: border-box; width: 100%; border: 0; background: n
   background: var(--surface); transition: background .15s, box-shadow .15s, transform .2s ease;
 }
 .part:hover, .part:focus-within { background: #fafaf7; }
+/* A part, or the title, someone else is writing in (decision 129): greyed out and closed, with their name in its corner,
+   until they stop. */
+:is(.part, #topic_title)[data-locked] { position: relative; }
+:is(.part, #topic_title)[data-locked] > * { opacity: .5; }
+:is(.part, #topic_title)[data-locked]::after {
+  content: attr(data-locked); position: absolute; z-index: 4; top: -12px; right: 12px; padding: 2px 9px; border-radius: 999px;
+  background: var(--h-tint); color: var(--h-fg); font-size: 12px; font-weight: 500; white-space: nowrap;
+}
 .part.dragging {
   z-index: 2; transition: background .15s, box-shadow .15s; background: var(--surface);
   box-shadow: 0 12px 32px rgba(30,30,20,.14), 0 0 0 2px var(--h-bg);
@@ -1210,6 +1218,11 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 }
 /* The form's history, before its menu: when the card was last saved, undo and redo in one pill, and the floppy disk. */
 .history { display: flex; align-items: center; gap: 10px; }
+/* Who else has the card open, before its history (decision 129): their avatars, small and overlapping. */
+.editors { display: flex; align-items: center; }
+.editors:empty { display: none; }
+.editors .editor-av { width: 26px; height: 26px; font-size: 10px; box-shadow: 0 0 0 2px var(--bg); }
+.editors .editor-av + .editor-av { margin-left: -6px; }
 /* On a phone the form's top row doesn't fit in one line: back and the buttons stay in the first, and the history (the
    time, undo and redo, the disk) goes under them on the right, with room on its left for its note. */
 @media (max-width: 560px) {

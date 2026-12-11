@@ -4,6 +4,7 @@ class Topics::VersionsController < ApplicationController
   def create
     @topic = Topic.where(draft: true).find(params[:topic_id])
     @topic.save_card
+    @topic.show_editors(:replace, target: "card_history", partial: "topics/history", locals: { topic: @topic })
     @saved = :auto
   end
 

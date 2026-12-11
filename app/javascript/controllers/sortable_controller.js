@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import LiveController from "controllers/live_controller"
 
 // Dragging items into a new order, with the mouse, a pen or a finger: the item follows the pointer and the others
 // slide out of its way. By its grip; or, with `anywhere`, with the mouse from anywhere on it (a click still opens
@@ -121,7 +122,7 @@ export default class extends Controller {
     this.dispatch("moved")
     fetch(item.dataset.sortableUrl, {
       method: "PATCH",
-      headers: { "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content },
+      headers: { "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content, "X-Card-Tab": LiveController.tab },
       body: new URLSearchParams({ position: this.itemTargets.indexOf(item) + 1 })
     })
   }

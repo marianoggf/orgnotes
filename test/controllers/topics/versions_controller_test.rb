@@ -1,7 +1,20 @@
 require "test_helper"
+require "turbo/broadcastable/test_helper"
 
 class Topics::VersionsControllerTest < ActionDispatch::IntegrationTest
+  include Turbo::Broadcastable::TestHelper
+
   setup { sign_in_as users(:mariano) }
+
+  test "a save redraws the history on the others' forms open on the card, without saying it saved" do
+    draft = topics(:papers).edit_draft
+    draft.update!(title: "Papeles al día")
+
+    streams = capture_turbo_stream_broadcasts([ draft, :editors ]) { post topic_versions_url(draft), as: :turbo_stream }
+
+    assert_equal "card_history", streams.sole["target"]
+    assert_empty streams.sole.css(".saved-note")
+  end
 
   test "the form saves its draft into the card and redraws its history" do
     draft = topics(:papers).edit_draft

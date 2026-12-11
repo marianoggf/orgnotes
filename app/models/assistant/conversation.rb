@@ -202,17 +202,18 @@ class Assistant::Conversation < ApplicationRecord
     { title: draft.title, kind: draft.kind.name, blocks: draft.blocks.map { |block| { block_id: block.id.to_s, **block.to_assistant } } }
   end
 
-  # What a tool changed, shown on the form as it happens. On a proposal, the proposal is drawn again.
+  # What a tool changed, shown as it happens on every form open on the card, not only the user's (decision 129). On a
+  # proposal, the proposal is drawn again.
   def show_title
     return show_proposal if on_proposal?
 
-    broadcast(:replace, target: "topic_title", partial: "topics/title", locals: { topic: draft })
+    draft.show_editors(:replace, target: "topic_title", partial: "topics/title", locals: { topic: draft })
   end
 
   def show_kind
     return show_proposal if on_proposal?
 
-    broadcast(:replace, target: "topic_kind", partial: "topics/kind", locals: { topic: draft })
+    draft.show_editors(:replace, target: "topic_kind", partial: "topics/kind", locals: { topic: draft })
   end
 
   def show_block(block, before: nil, added: false)
@@ -220,18 +221,18 @@ class Assistant::Conversation < ApplicationRecord
 
     locals = { block: block, changed: true }
     if before
-      broadcast(:before, target: ActionView::RecordIdentifier.dom_id(before), partial: "blocks/editor", locals: locals)
+      draft.show_editors(:before, target: ActionView::RecordIdentifier.dom_id(before), partial: "blocks/editor", locals: locals)
     elsif added
-      broadcast(:append, target: "blocks", partial: "blocks/editor", locals: locals)
+      draft.show_editors(:append, target: "blocks", partial: "blocks/editor", locals: locals)
     else
-      broadcast(:replace, target: ActionView::RecordIdentifier.dom_id(block), partial: "blocks/editor", locals: locals)
+      draft.redraw_editors_block(block, changed: true)
     end
   end
 
   def hide_block(block)
     return show_proposal if on_proposal?
 
-    Turbo::StreamsChannel.broadcast_remove_to(stream, target: ActionView::RecordIdentifier.dom_id(block))
+    draft.remove_editors_block(block)
   end
 
   # What Claude is given besides the messages, as it is now: the model, the system prompt and the tools.
@@ -415,7 +416,8 @@ class Assistant::Conversation < ApplicationRecord
     end
 
     # What the instruction changed goes into the card as one version, in the user's name, unless the form was closed meanwhile. The
-    # history, Publicar and the three dots are redrawn, since a new card's first save makes its card. A proposal isn't saved:
+    # history is redrawn on every form open on the card, and Publicar and the three dots on the user's, since a new
+    # card's first save makes its card. A proposal isn't saved:
     # it's drawn again, unless it was accepted or discarded meanwhile. So is a reorganization's list of changes.
     def save_card
       return show_reorganization if on_reorganization?
@@ -425,7 +427,7 @@ class Assistant::Conversation < ApplicationRecord
 
       Current.set(user: user) do
         draft.save_card
-        broadcast(:replace, target: "card_history", partial: "topics/history", locals: { topic: draft })
+        draft.show_editors(:replace, target: "card_history", partial: "topics/history", locals: { topic: draft })
         broadcast(:replace, target: "card_publication", partial: "topics/publication", locals: { topic: draft })
         broadcast(:replace, target: "card_menu", partial: "topics/menu", locals: { topic: draft })
       end

@@ -30,16 +30,19 @@ class TopicsController < ApplicationController
   end
 
   # Three things: a new position (dragging it in the organization's list), the draft's title as it's typed, or the
-  # draft's kind picked from its pill, which comes back redrawn.
+  # draft's kind picked from its pill, which comes back redrawn. The title and the kind show on the others' forms open
+  # on the card too (decision 129).
   def update
     if params[:position]
       @topic.move_to(params[:position]) unless @topic.draft?
       head :no_content
     elsif @topic.draft? && params.dig(:topic, :kind_id)
       @topic.update!(params.expect(topic: [ :kind_id ]))
+      @topic.show_editors(:replace, target: "topic_kind", partial: "topics/kind", locals: { topic: @topic })
       render turbo_stream: turbo_stream.replace("topic_kind", partial: "topics/kind", locals: { topic: @topic })
     elsif @topic.draft?
       @topic.update!(params.expect(topic: [ :title ]))
+      @topic.show_editors(:replace, target: "topic_title", partial: "topics/title", locals: { topic: @topic })
       head :no_content
     else
       head :unprocessable_entity

@@ -1,6 +1,9 @@
 require "test_helper"
+require "turbo/broadcastable/test_helper"
 
 class TopicTest < ActiveSupport::TestCase
+  include Turbo::Broadcastable::TestHelper
+
   test "the assistant reads its kind" do
     topics(:about).update!(kind: kinds(:staff))
 
@@ -490,6 +493,37 @@ class TopicTest < ActiveSupport::TestCase
     assert card.versions.undone.none?
     assert_equal [ "Con quién hablar", "Con quién hablar" ], card.versions.reload.map(&:title)
     assert_empty draft.reload.blocks
+  end
+
+  test "a card revised from outside its form, by the connector, is drawn again on every form open on it" do
+    card = topics(:people)
+    draft = card.edit_draft
+
+    streams = capture_turbo_stream_broadcasts([ draft, :editors ]) { card.revise { card.update!(title: "Con quién") } }
+
+    assert_equal %w[ topic_title topic_kind blocks card_history ], streams.map { |stream| stream["target"] }
+    assert_equal "Con quién", streams.first.at_css("template input.card-name")["value"]
+    assert streams.none? { |stream| stream["data-tab"] }, "every tab shows it"
+  end
+
+  test "a proposal accepted is drawn on every form open on the card" do
+    card = topics(:about)
+    draft = card.edit_draft
+    card.propose(users(:mariano))
+    card.reload.proposal_copy.update!(title: "Engorde en Mendoza")
+
+    streams = capture_turbo_stream_broadcasts([ draft, :editors ]) { card.proposal_copy.accept }
+
+    assert_equal "Engorde en Mendoza", streams.first.at_css("template input.card-name")["value"]
+  end
+
+  test "who saves is who made the version, whoever else wrote in the draft" do
+    draft = topics(:papers).edit_draft
+    Current.set(user: users(:ana)) { draft.update!(title: "Papeles al día") }
+
+    Current.set(user: users(:mariano)) { draft.save_card }
+
+    assert_equal users(:mariano), topics(:papers).versions.last.user
   end
 
   test "a revision that changes nothing keeps no version after the first" do

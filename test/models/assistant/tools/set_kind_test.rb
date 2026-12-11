@@ -13,8 +13,8 @@ class Assistant::Tools::SetKindTest < ActiveSupport::TestCase
     assert_equal [ "General", "Personal de empresa", "Decisiones" ], @tool.definition.dig(:input_schema, :properties, :kind, :enum)
   end
 
-  test "it sets the draft's kind and redraws the pill on the form" do
-    streams = capture_turbo_stream_broadcasts(@conversation.stream) do
+  test "it sets the draft's kind and redraws the pill on every form open on the card" do
+    streams = capture_turbo_stream_broadcasts([ topics(:new_draft), :editors ]) do
       assert_equal "Kind set.", @tool.call("kind" => "Decisiones")
     end
 

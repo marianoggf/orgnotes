@@ -530,15 +530,20 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
     assert_equal "A $3.000 el kilo.", @questions.messages.last.text
   end
 
-  test "what it says and changes reaches the page" do
+  test "what it says reaches the user's page, and what it changes every form open on the card" do
     instruction = @form.ask("Un título")
     claude_answers(@form,
       claude_message(:tool_use, { type: "tool_use", id: "t1", name: "set_title", input: { title: "Vacas" } }),
       claude_message(:end_turn, { type: "text", text: "Listo." }))
 
-    assert_turbo_stream_broadcasts @form.stream, count: 6 do
-      @form.reply_to(instruction)
+    editors = capture_turbo_stream_broadcasts([ topics(:new_draft), :editors ]) do
+      assert_turbo_stream_broadcasts @form.stream, count: 4 do
+        @form.reply_to(instruction)
+      end
     end
+
+    assert_equal %w[ topic_title card_history ], editors.map { |stream| stream["target"] }
+    assert editors.none? { |stream| stream["data-tab"] }, "every tab shows it, the user's too"
   end
 
   test "from the card's field, the card is saved before and after an instruction, so one undo takes it back" do

@@ -1,6 +1,9 @@
 require "test_helper"
+require "turbo/broadcastable/test_helper"
 
 class BlocksControllerTest < ActionDispatch::IntegrationTest
+  include Turbo::Broadcastable::TestHelper
+
   setup do
     sign_in_as users(:mariano)
     @draft = topics(:papers).edit_draft
@@ -128,5 +131,45 @@ class BlocksControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :not_found
     assert_equal "Engorde de ganado en un campo de Mendoza.", blocks(:about_text).reload.content
+  end
+
+  test "a block saved shows, drawn again, on the others' forms open on the card, but not the tab it came from" do
+    text = @draft.blocks.create!(type: "Block::Text")
+
+    streams = capture_turbo_stream_broadcasts([ @draft, :editors ]) do
+      patch block_url(text), params: { block: { content: "Hola" } }, headers: { "X-Card-Tab" => "tab-1" }
+    end
+
+    stream = streams.sole
+    assert_equal [ "replace", ActionView::RecordIdentifier.dom_id(text), "tab-1" ], %w[ action target data-tab ].map { stream[it] }
+    assert_equal "Hola", stream.at_css("template textarea").text.strip
+  end
+
+  test "a block added shows where it goes on the others' forms" do
+    todo = @draft.blocks.ordered.first
+
+    streams = capture_turbo_stream_broadcasts([ @draft, :editors ]) do
+      post topic_blocks_url(@draft), params: { type: "text", position: 1 }, as: :turbo_stream
+    end
+
+    assert_equal [ [ "before", ActionView::RecordIdentifier.dom_id(todo) ] ], streams.map { |stream| [ stream["action"], stream["target"] ] }
+    assert streams.sole.at_css("template form.part[data-type=text]")
+  end
+
+  test "a block moved is taken out of the others' forms and put back where it went" do
+    todo, picture = @draft.blocks.ordered.to_a
+
+    streams = capture_turbo_stream_broadcasts([ @draft, :editors ]) { patch block_url(picture), params: { position: 1 } }
+
+    assert_equal [ [ "remove", ActionView::RecordIdentifier.dom_id(picture) ], [ "before", ActionView::RecordIdentifier.dom_id(todo) ] ],
+      streams.map { |stream| [ stream["action"], stream["target"] ] }
+  end
+
+  test "a block removed goes from the others' forms" do
+    todo = @draft.blocks.first
+
+    streams = capture_turbo_stream_broadcasts([ @draft, :editors ]) { delete block_url(todo), as: :turbo_stream }
+
+    assert_equal [ [ "remove", ActionView::RecordIdentifier.dom_id(todo) ] ], streams.map { |stream| [ stream["action"], stream["target"] ] }
   end
 end

@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import LiveController from "controllers/live_controller"
 
 // Saves a draft's form in the background: a moment after the last change, or right away for files. A draft lives
 // in the database, so what's on screen is what the assistant reads and what "Guardar y ver completo" saves.
@@ -50,7 +51,7 @@ export default class extends Controller {
   }
 
   send(body) {
-    const headers = { "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content, Accept: "text/vnd.turbo-stream.html" }
+    const headers = { "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content, "X-Card-Tab": LiveController.tab, Accept: "text/vnd.turbo-stream.html" }
     this.queue = this.queue
       .then(() => fetch(this.element.action, { method: "POST", body, headers }))
       .then(async response => {

@@ -446,6 +446,8 @@ es:
       answer: Respondele acá
       instruction: Indicaciones para el asistente
       add_part: Agregar una parte
+      # On a part someone else is writing in, closed to the rest meanwhile (decision 129).
+      typing: "Escribiendo: %{name}"
       # Files for the assistant, attached in its field (decision 85).
       attach: Adjuntar fotos o PDF
       drop: Soltá acá para el asistente
@@ -1122,15 +1124,17 @@ es:
             <p>Lo que Claude anota desde el conector también arranca como Borrador, y se publica igual. Una tarjeta
             sin publicar queda ahí hasta que la publicás o la borrás.</p>
             <p class="faq-tip">%{info}Esto es solo para las tarjetas nuevas. Si editás una que ya está publicada, los
-            cambios se guardan solos y los ven todos al momento. Si algo salió mal,
-            <span class="faq-btn">%{undo}Deshacer</span> lo arregla.</p>
+            cambios se guardan solos y los ven todos al momento. Si otra persona la tiene abierta, ves su cara arriba
+            y lo que escribe aparece solo; la parte que está escribiendo se pone gris con su nombre hasta que termina.
+            Si algo salió mal, <span class="faq-btn">%{undo}Deshacer</span> lo arregla.</p>
         recover:
           question: Borré o cambié algo sin querer, ¿lo puedo recuperar?
           label: Recuperar cambios
           answer_html: >-
             <p>Casi seguro que sí. En cada tarjeta, arriba a la derecha tenés las flechitas de
             <span class="faq-btn">%{undo}Deshacer</span> y <span class="faq-btn">%{redo}Rehacer</span>: van y vienen
-            entre las versiones guardadas, así que una parte borrada o un texto pisado vuelven con un clic.</p>
+            entre las versiones guardadas, así que una parte borrada o un texto pisado vuelven con un clic. Deshacer
+            saca el último cambio de la tarjeta, aunque lo haya hecho otra persona.</p>
           demo:
             kind: General
             title: Contador
