@@ -796,7 +796,7 @@ button.news-item { box-sizing: border-box; width: 100%; border: 0; background: n
   letter-spacing: -.01em; color: var(--text);
 }
 .builder input::placeholder, .builder textarea::placeholder { color: var(--faint); opacity: 1; }
-.parts { display: grid; gap: 14px; margin-top: 12px; }
+.parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 12px; }
 
 /* The + that adds a part: a thin line with a round + in the middle, in the gap above a part, showing on hover; after
    the last part it's always there. Hovering it doesn't light up the part under it. */
@@ -846,13 +846,20 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
   all: unset; box-sizing: border-box; display: block; width: 100%; field-sizing: content; min-height: 1.6em;
   line-height: 1.6; white-space: pre-wrap; color: var(--text);
 }
-.line { display: flex; align-items: center; gap: 10px; padding: 4px 0; color: var(--faint); }
-.line input:not([type=checkbox]) { all: unset; box-sizing: border-box; flex: 1; min-width: 0; color: var(--text); line-height: 1.6; }
-.line-av + input { flex: 0 1 auto !important; field-sizing: content; min-width: 7ch; }
-.line input.line-role { color: var(--muted); font-size: 14px; }
+/* A line's text fields are textareas of one row that wrap and grow (decision 128), so what sits beside them aligns
+   with their first row. */
+.line { display: flex; align-items: flex-start; gap: 10px; padding: 4px 0; color: var(--faint); }
+.line :is(input:not([type=checkbox]), textarea) { all: unset; box-sizing: border-box; flex: 1; min-width: 0; color: var(--text); line-height: 1.6; }
+.line textarea { white-space: pre-wrap; overflow-wrap: anywhere; resize: none; }
+.line-av + textarea { flex: 0 1 auto !important; field-sizing: content; min-width: 7ch; }
+.line textarea.line-role { color: var(--muted); font-size: 14px; }
+.line .t-ico { margin-top: 4px; }
+.line .line-dot { margin-top: 10px; }
+.line:has(.line-num) { align-items: baseline; }
+.line:has(.line-av) { align-items: center; }
 .line input.line-when { flex: none; width: 110px; max-width: 60%; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .line input.line-num { flex: none; width: 84px; max-width: 60%; font-size: 20px; font-weight: 600; }
-.line input[type=checkbox] { margin: 0; width: 16px; height: 16px; accent-color: var(--h-fg); flex: none; }
+.line input[type=checkbox] { margin: 4px 0 0; width: 16px; height: 16px; accent-color: var(--h-fg); flex: none; }
 .line .t-ico { width: 16px; height: 16px; }
 .line-dot { width: 5px; height: 5px; margin: 0 5px; border-radius: 99px; background: var(--muted); flex: none; }
 .line .line-av { width: 30px; height: 30px; font-size: 12px; border-radius: 999px; }
@@ -1152,14 +1159,10 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .show-title h2 { font-size: 26px; font-weight: 600; letter-spacing: -.01em; margin: 0; }
 .kind-tag { font-size: 13px; outline: none; cursor: default; }
 .kind-tag:focus-visible { outline: 3px solid color-mix(in srgb, var(--kind) 25%, white); }
-.show .section p.show-updated, .show .section p.show-authors { margin: 2px 0 0; }
 .show .card-part + .card-part { margin-top: 24px; }
-/* "Editar" in the FAQ's pictures of a card's page, its pencil the size and tone of the menu's icons. */
-.me-item.show-edit svg { flex: none; width: 18px; height: 18px; padding: 1.5px; box-sizing: border-box; color: var(--muted); }
 /* An unpublished card, which only its creator sees (decision 54): a quiet word after its kind in the list and after
-   "Actualizada" on its page, and "Publicar" in the page's top row, in the page's soft blue. */
+   the time it was saved on its form, and "Publicar" in the form's top row, in the page's soft blue. */
 .unpublished { flex: none; font-size: 12px; font-weight: 500; color: var(--faint); white-space: nowrap; }
-.show-updated .unpublished { font-size: inherit; }
 /* In the list, a draft's tile is white with a dashed border of its kind's colour, a small pencil in a soft-blue circle
    on its corner, and its "Borrador" in that blue (picked from 10 proposals, two of them together, decision 102). */
 .entry:has(.unpublished) .entry-tile { position: relative; background: var(--surface); border: 1.5px dashed color-mix(in srgb, var(--kind) 45%, white); }
@@ -2350,14 +2353,8 @@ html:has(.modal[open]) { overflow: hidden; }
 .faq-demo-draft { animation: faq-add-draft var(--clock) infinite both; }
 .faq-demo-publish { animation: faq-add-publish var(--clock) infinite both; }
 .faq-demo-publish .publish { animation: faq-add-publish-press var(--clock) infinite both; }
-/* The card's page, as it opens once published: tighter than the app's, to fit the demo's box. */
-.faq-demo-shown { visibility: hidden; animation: faq-add-shown var(--clock) infinite both; }
-.faq-demo .show .page-top { margin-bottom: 16px; }
-.faq-demo .show .me-menu { visibility: hidden; animation: none; }
-.faq-demo .show .section { padding: 22px 30px 26px; }
-.faq-demo .show .show-title h2 { font-size: 22px; }
-.faq-demo .show .show-head { margin-bottom: 16px; }
-.faq-demo .show .card-part + .card-part { margin-top: 12px; }
+/* Once published, the form stays (decision 128): "Borrador" and Publicar go, and a toast says so under the card. */
+.faq-demo-drafted { animation: faq-add-drafted var(--clock) infinite both; }
 .faq-demo .toast {
   position: static; width: fit-content; margin: 16px auto 0; transform: none; animation: faq-add-toast var(--clock) infinite both;
 }
@@ -2397,21 +2394,16 @@ html:has(.modal[open]) { overflow: hidden; }
   100% { visibility: visible; transform: none; }
 }
 @keyframes faq-add-form {
-  0%, 11% { visibility: hidden; opacity: 1; transform: translateX(var(--away)); animation-timing-function: var(--slide-ease); }
-  13.2%, 90% { visibility: visible; opacity: 1; transform: none; }
-  91%, 100% { visibility: hidden; opacity: 0; transform: none; }
+  0%, 11% { visibility: hidden; transform: translateX(var(--away)); animation-timing-function: var(--slide-ease); }
+  13.2%, 97% { visibility: visible; transform: none; animation-timing-function: var(--slide-ease); }
+  100% { visibility: hidden; transform: translateX(var(--away)); }
 }
-/* The card's page comes where the form was, as deep in the app, so it doesn't slide; back to the company it does. */
-@keyframes faq-add-shown {
-  0%, 90% { visibility: hidden; opacity: 0; transform: none; }
-  91%, 97% { visibility: visible; opacity: 1; transform: none; animation-timing-function: var(--slide-ease); }
-  100% { visibility: hidden; opacity: 1; transform: translateX(var(--away)); }
-}
+@keyframes faq-add-drafted { 0%, 90.5% { opacity: 1; } 91%, 100% { opacity: 0; } }
 @keyframes faq-add-draft {
   0%, 26.5% { opacity: 0; color: var(--faint); } 28%, 82% { opacity: 1; color: var(--faint); }
   83.5%, 85% { opacity: 1; color: var(--h-fg); } 87%, 100% { opacity: 1; color: var(--faint); }
 }
-@keyframes faq-add-publish { 0%, 26.5% { opacity: 0; } 28%, 100% { opacity: 1; } }
+@keyframes faq-add-publish { 0%, 26.5%, 91%, 100% { opacity: 0; } 28%, 90.5% { opacity: 1; } }
 @keyframes faq-add-publish-press {
   0%, 86%, 90.5%, 100% { filter: none; transform: none; } 87.5%, 88.4% { filter: brightness(.95); transform: none; }
   89% { filter: brightness(.95); transform: scale(.94); }
@@ -2655,7 +2647,6 @@ html:has(.modal[open]) { overflow: hidden; }
   .faq-demo { padding: 14px; margin-left: -10px; margin-right: -10px; }
   .faq-demo .builder { padding: 16px 18px 14px 28px; }
   .faq-demo .entry { padding: 12px 12px 12px 14px; gap: 12px; }
-  .faq-demo .show .section { padding: 18px 20px 20px; }
   .faq-demo .entry-when { display: none; }
 }
 
@@ -2986,10 +2977,9 @@ html:has(.modal[open]) { overflow: hidden; }
 @keyframes intro-video-zoom { from { scale: .78; } to { scale: var(--zoom); } }
 .intro-video-press { animation-name: intro-video-press; animation-duration: .3s; }
 @keyframes intro-video-press { 0%, 100% { scale: 1; } 40% { scale: .94; } }
-/* The scene about editing (faqs/intro_video/_edit), a loop as the demos are: the card's page and its form slide in
-   their box as the app's pages do, and the history's modal opens over them. Two things stacked (.intro-video-swap)
-   are the same words before and after the edit. Outside the keyframes it is as it ends: the history open over
-   the card as edited. */
+/* The scene about editing (faqs/intro_video/_edit), a loop as the demos are: the card's form, as a card opens
+   (decision 128), and the history's modal opens over it. Two things stacked (.intro-video-swap) are the same words
+   before and after the edit. Outside the keyframes it is as it ends: the history open over the card as edited. */
 .intro-video-edit { display: grid; grid-template-columns: minmax(0, 1fr); }
 .intro-video-edit > * { grid-area: 1 / 1; }
 .intro-video-edit .faq-demo-backdrop { margin: -8px; border-radius: 14px; opacity: 1; animation-name: intro-video-edit-backdrop; }
@@ -3002,16 +2992,9 @@ html:has(.modal[open]) { overflow: hidden; }
   margin: -1px -3px; padding: 1px 3px; border-radius: 4px; background: var(--h-bg); color: inherit;
   -webkit-box-decoration-break: clone; box-decoration-break: clone; animation: intro-video-edit-mark var(--clock) infinite both;
 }
-.intro-video-edit-card { animation: intro-video-edit-card var(--clock) infinite both; }
-.intro-video-edit-form { visibility: hidden; animation: intro-video-edit-form var(--clock) infinite both; }
-.intro-video-edit .show-more { animation: intro-video-edit-more var(--clock) infinite both; }
-.faq-demo .intro-video-edit-card .me-menu { animation: intro-video-edit-menu var(--clock) infinite both; }
-.intro-video-edit .show-edit { animation: intro-video-edit-press var(--clock) infinite both; }
 .intro-video-edit .show-clock { animation: intro-video-edit-clock var(--clock) infinite both; }
 .intro-video-swap { display: inline-grid; grid-template-columns: minmax(0, 1fr); }
 .intro-video-swap > * { grid-area: 1 / 1; }
-.intro-video-edit-card .intro-video-swap > :first-child { opacity: 0; animation: intro-video-edit-was var(--clock) infinite both; }
-.intro-video-edit-card .intro-video-swap > :last-child { animation: intro-video-edit-now var(--clock) infinite both; }
 .intro-video-edit-form .faq-demo-top { gap: 10px; }
 .intro-video-edit-form .saved-at { animation: intro-video-edit-saved var(--clock) infinite both; }
 .intro-video-edit-form .undo-redo > .faq-demo-undo { animation: intro-video-edit-undo var(--clock) infinite both; }
@@ -3022,30 +3005,6 @@ html:has(.modal[open]) { overflow: hidden; }
   width: fit-content; max-width: 100%; border-radius: 3px; animation: intro-video-edit-picked var(--clock) infinite both;
 }
 .intro-video-edit-text .faq-demo-ask { animation: intro-video-edit-typed var(--clock) steps(var(--chars)) infinite both; }
-@keyframes intro-video-edit-card {
-  0%, 10% { visibility: visible; transform: none; animation-timing-function: var(--slide-ease); }
-  13%, 44% { visibility: hidden; transform: translateX(calc(-1 * var(--away))); animation-timing-function: var(--slide-ease); }
-  47%, 100% { visibility: visible; transform: none; }
-}
-@keyframes intro-video-edit-form {
-  0%, 10% { visibility: hidden; transform: translateX(var(--away)); animation-timing-function: var(--slide-ease); }
-  13%, 44% { visibility: visible; transform: none; animation-timing-function: var(--slide-ease); }
-  47%, 100% { visibility: hidden; transform: translateX(var(--away)); }
-}
-@keyframes intro-video-edit-more {
-  0%, 4%, 11%, 100% { color: var(--muted); box-shadow: 0 1px 2px rgba(30,30,20,.06); transform: none; }
-  4.6%, 5.6%, 10.4% { color: var(--text); box-shadow: 0 3px 10px rgba(30,30,20,.08); transform: none; }
-  5% { color: var(--text); box-shadow: 0 3px 10px rgba(30,30,20,.08); transform: scale(.9); }
-}
-@keyframes intro-video-edit-menu {
-  0%, 5.2% { visibility: hidden; opacity: 0; transform: translateY(-4px); }
-  5.8%, 10.6% { visibility: visible; opacity: 1; transform: none; }
-  11%, 100% { visibility: hidden; opacity: 0; transform: none; }
-}
-@keyframes intro-video-edit-press {
-  0%, 7% { background: transparent; transform: none; } 8%, 9.4% { background: var(--hover); transform: none; }
-  10% { background: var(--hover); transform: scale(.97); } 10.6%, 100% { background: var(--hover); transform: none; }
-}
 @keyframes intro-video-edit-clock {
   0%, 50% { color: var(--muted); transform: none; } 52%, 53.4% { color: var(--text); box-shadow: 0 3px 10px rgba(30,30,20,.08); transform: none; }
   54% { color: var(--text); transform: scale(.94); } 55.5%, 100% { color: var(--text); transform: none; }
@@ -3061,8 +3020,6 @@ html:has(.modal[open]) { overflow: hidden; }
   0%, 31% { opacity: 0; color: var(--h-fg); } 33%, 38% { opacity: 1; color: var(--h-fg); } 42%, 100% { opacity: 1; color: var(--faint); }
 }
 @keyframes intro-video-edit-undo { 0%, 31% { opacity: .4; } 33%, 100% { opacity: 1; } }
-@keyframes intro-video-edit-was { 0%, 30% { opacity: 1; } 30.01%, 100% { opacity: 0; } }
-@keyframes intro-video-edit-now { 0%, 30% { opacity: 0; } 30.01%, 100% { opacity: 1; } }
 @keyframes intro-video-edit-backdrop { 0%, 54% { opacity: 0; } 57%, 100% { opacity: 1; } }
 @keyframes intro-video-edit-history {
   0%, 54% { opacity: 0; transform: translateY(8px) scale(.98); } 57%, 100% { opacity: 1; transform: none; }

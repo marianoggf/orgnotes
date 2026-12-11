@@ -49,6 +49,10 @@ for recording the voice again.
    it is dropped and waits over the instruction as a small page with a red PDF tag, until the list of tasks is
    typed into the card. The arrow ticks a task and stays on it until the next scene has started: it never goes
    off to the top corner before.
+   TODO: play the video through with MAR-129 (decision 128) — would rewrite the end of step 3 and this step: Publicar
+   leaves the form, without "Borrador" nor Publicar, with "Publicada. Ahora la ven todos." under the card, and
+   "Editar una tarjeta" starts on the card's form, with no three dots nor Editar pressed, its clock beside undo and
+   redo. Step 11's end changes the same way. The scenes were checked paused, not played with the voice.
    → "Editar una tarjeta" starts on the page of the card the second scene added. Its three dots are pressed at "cada
    tarjeta", their menu opens with "Editar" and "Ver historial", "Editar" is pressed as the voice says it and the
    form slides in from the right; its text is picked, in blue, and written again as "Vence el 5

@@ -51,7 +51,7 @@ class IntroVideo
     # "cada vez que quieras agregar más información", their menu open while it says "tocás en Agregar tarjeta", and
     # Agregar tarjeta pressed (9) as it ends, the title (16 to
     # 25), which saves the draft (28), a text (29.5 to 42), a person (45.5 to 50), the person dragged above the text
-    # (67 to 82), "Guardada" lit (84), and Publicar (89), which opens the card, published (91).
+    # (67 to 82), "Guardada" lit (84), and Publicar (89), which says the card is published (91).
     "cards" => { "" => 0, "agregar" => 4, "información#3" => 5.5, "agregar#2+0.4" => 9, "agregar#2+1.1" => 13.2, "título-0.4" => 15.5, "título" => 16,
       "título+1.3" => 25, "título+1.7" => 28, "texto" => 29.5, "texto+0.4" => 34, "lista$" => 42, "personas" => 45.5,
       "personas+0.5" => 50, "fechas" => 62, "fechas+0.3" => 65, "fechas+0.5" => 67, "fotos$" => 78, "guarda-0.1" => 82,
@@ -63,12 +63,11 @@ class IntroVideo
     "assistant" => { "" => 0, "decís-0.5" => 4, "decís" => 4.5, "algo" => 10, "algo$" => 10.6, "documento$" => 16.5, "adjunto$" => 17.5,
       "persona$" => 20, "escribe" => 24.5, "vos#2$" => 36,
       "cualquiera" => 46, "editás-0.5" => 56.5, "editás" => 60, "editás+0.5" => 65, "corrija" => 76, "$" => 84 },
-    # The three dots are pressed (5), their menu opens, Editar is pressed (10) and the form slides in (13), the text is picked (18 to 22) and written again (22 to
-    # 30), and the form says it saved (33). Back on the card (44 to 47), the clock is pressed (54), the history
-    # opens (57), and the pointer goes to the version before (70), whose text lights up (75).
-    "edit" => { "" => 0, "editar-1.3" => 4, "editar-1" => 5, "editar-0.5" => 8, "editar" => 10, "editar+0.4" => 13, "seguro-0.2" => 18, "seguro+0.1" => 20,
-      "seguro+0.4" => 22, "siempre+0.1" => 30, "estar" => 40, "historial" => 44, "historial+0.35" => 47, "tarjeta#2-0.15" => 52,
-      "tarjeta#2" => 54, "tarjeta#2+0.4" => 57, "antes-0.3" => 68, "antes" => 70, "antes+0.6" => 75, "$" => 90 },
+    # The card is open on its form (decision 128) while the voice says it can be edited. Its text is picked (18 to 22)
+    # and written again (22 to 30), and the form says it saved (33). The clock in its top row is pressed (54), the
+    # history opens (57), and the pointer goes to the version before (70), whose text lights up (75).
+    "edit" => { "" => 0, "seguro-0.2" => 18, "seguro+0.1" => 20, "seguro+0.4" => 22, "siempre+0.1" => 30, "estar" => 40,
+      "tarjeta#2-0.15" => 52, "tarjeta#2" => 54, "tarjeta#2+0.4" => 57, "antes-0.3" => 68, "antes" => 70, "antes+0.6" => 75, "$" => 90 },
     # The list waits while the voice says why to search. The question is typed as the voice says it (6 to 24) and
     # sent (28), and the cards found show (44) and stay until the microphone is pressed, at "por ejemplo": there the demo goes to
     # the end of its loop, the box empty over the whole list (88 to 96), and the scene's own moves take over.

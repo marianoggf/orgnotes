@@ -44,6 +44,9 @@ destroy it after.
    → Under the title, "Actualizada hoy · Borrador". In the top row: the history clock (creating it and editing it
    left two versions), "Publicar" in the page's soft blue, and the three dots (⋮), whose menu has "Editar", "Ver
    historial", "Hacer un video" and "Eliminar tarjeta" in red, before your avatar.
+   TODO: try steps 5 to 7 with MAR-129 (decision 128) — would say the card opens on its form: "Guardada <time> ·
+   Borrador" in the top row instead of "Actualizada hoy · Borrador" under the title, and no "Editar" in ⋮; Claude
+   now says to delete it from the ⋮ at the top of the card; Publicar leaves the form with "Publicada" for a moment.
 6. Ask Claude to delete the card.
    → It answers that it can't delete cards and that you can, from the ⋮ on the card's page, with its link.
 7. Press Publicar.

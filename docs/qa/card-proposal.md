@@ -10,6 +10,10 @@ decision 125: off, none of this shows). Turn it off again at the end. The develo
 another checkout's server also runs on `localhost`, open this one at `127.0.0.1:<port>`: cookies don't keep ports
 apart, so the other app signs you out mid-flow and Proponer fails with a bad CSRF token.
 
+TODO: try this flow again with MAR-129 (decision 128) — would rewrite it for a card that always opens on its form: no
+note under the card (step 1's and step 2's go, Proponer only from ⋮), no "Guardar y ver completo" nor Editar (steps
+1 and 7), and Aceptar opening the form (step 6), the same as Aceptar y editar.
+
 1. In any organization, ⋮ → "Agregar tarjeta". Write a title and a paragraph that mixes several facts (a bank, an
    address, something to do), then ⋮ → "Guardar y ver completo".
    → Under the card, before "¿Una idea o algo que anda mal?", a note as wide as the card: "¿Querés que el asistente

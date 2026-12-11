@@ -8,6 +8,5 @@ Before: signed in, a card with a Videos part that holds at least one video (in t
 Principio" in Crisnama SAS).
 
 1. Open the company's page, then tap the card in its list.
-   → Each video shows its first frame and its controls, with its length; it plays.
-2. Press ⋮ → "Editar", then, in the form, ⋮ → "Guardar y ver completo".
-   → In the editor and back on the card, each video shows its first frame and plays.
+   → The card opens on its form (decision 128). Each video shows its first frame and its controls, with its length;
+   it plays.

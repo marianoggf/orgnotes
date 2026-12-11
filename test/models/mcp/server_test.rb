@@ -293,7 +293,7 @@ class MCP::ServerTest < ActiveSupport::TestCase
     form = created.dig(:structuredContent, :html)
 
     assert_match %(<section class="card section builder">), form
-    assert_match %(value="#{long}"), form
+    assert_match %(#{long}</textarea>), form
     assert_match "Vence en marzo.</textarea>", form
     assert_no_match "card-more", form, "no three dots"
     assert_no_match "card-edit", form

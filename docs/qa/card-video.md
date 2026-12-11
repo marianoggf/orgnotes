@@ -23,6 +23,8 @@ videos made here (`Topic::Animation`) when done.
 3. Close the modal and go to the company's page, then to the list of companies.
    → The notice is on each page. In under a minute, without touching anything, it comes in again as "Tu video está
    listo", with "Verlo" and a ×.
+   TODO: try steps 4 on with MAR-129 (decision 128) — would say "Verlo" opens the card's form with the modal open,
+   now that the card's address leads to its form.
 4. Press "Verlo".
    → The card opens with the modal open on the video: its cover with a play button, "Pedir un cambio" under it
    with the same "Esto no es gratis." banner before its field, the line "¿El video salió raro, o se te ocurre cómo mejorarlo? Contale a Mariano", Descartar and "Ponerlo en la

@@ -3401,6 +3401,13 @@ MAR-94: a video asked to tell a person's sexual orientation ("Contá que … es 
   history still says who saved each version), the offer of a proposal under the card (decision 63; the three dots
   still offer it), and the assistant's widget on a card, with its answering about the open card first: the field under
   the card is the assistant there.
+- **Long lines wrap, in the app too** (> picked from options: "Wrap them in the app too"): a line's text fields (a
+  list's item, a task, a person and their role, what a date or a number is of, a place) are textareas of one row that
+  wrap and grow, as decision 127 made them in Claude, so the form reads whole on a phone as the page did. Enter still
+  adds the next line, and a pasted line break turns into a space. A date and a number stay one-line fields.
+- **The FAQ and the video** follow: the answers no longer send to Editar, the demo of adding a card ends on its form
+  saying it's published, and the video's scene about editing starts on the card's form and presses the clock in its
+  top row. The voice is unchanged.
 
 ## Standing rules that came out of all this
 

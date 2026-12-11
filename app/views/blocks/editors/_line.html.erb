@@ -1,21 +1,24 @@
-<%# One line of a list, link, todo, people, event, number or place block. `line` is nil for an empty one. %>
+<%# One line of a list, link, todo, people, event, number or place block. `line` is nil for an empty one. Its text
+    fields are textareas of one row that wrap and grow, so a long line reads whole on a phone too (decision 128); a
+    date and a number stay one-line inputs, as wide as the widest of their block (the lines controller). %>
 <% name = ->(field) { "block[lines][#{index}][#{field}]" } %>
+<% field = ->(field, value, placeholder, label = placeholder, **options) { tag.textarea(value, name: name[field], rows: 1, placeholder: placeholder, aria: { label: label }, **options) } %>
 <% first, second = Array(line) %>
 <div class="line">
   <% case block.type_key %>
   <% when "list" %>
-    <span class="line-dot"></span><input name="<%= name[:text] %>" value="<%= line %>" placeholder="<%= t("blocks.line.item") %>" aria-label="<%= t("blocks.line.item_label") %>">
+    <span class="line-dot"></span><%= field[:text, line, t("blocks.line.item"), t("blocks.line.item_label")] %>
   <% when "link" %>
-    <%= icon(:link) %><input name="<%= name[:text] %>" value="<%= line %>" placeholder="<%= t("blocks.line.link") %>" aria-label="<%= t("blocks.line.link_label") %>">
+    <%= icon(:link) %><%= field[:text, line, t("blocks.line.link"), t("blocks.line.link_label")] %>
   <% when "todo" %>
-    <input type="hidden" name="<%= name[:done] %>" value="0"><input type="checkbox" name="<%= name[:done] %>" value="1" <%= "checked" if first == true %> aria-label="<%= t("blocks.line.done") %>"><input name="<%= name[:text] %>" value="<%= second %>" placeholder="<%= t("blocks.line.task") %>" aria-label="<%= t("blocks.line.task") %>">
+    <input type="hidden" name="<%= name[:done] %>" value="0"><input type="checkbox" name="<%= name[:done] %>" value="1" <%= "checked" if first == true %> aria-label="<%= t("blocks.line.done") %>"><%= field[:text, second, t("blocks.line.task")] %>
   <% when "people" %>
-    <span class="monogram line-av" data-lines-target="initials"><%= initials_for(first) %></span><input name="<%= name[:first] %>" value="<%= first %>" placeholder="<%= t("blocks.line.name") %>" aria-label="<%= t("blocks.line.name") %>"><input class="line-role" name="<%= name[:second] %>" value="<%= second %>" placeholder="<%= t("blocks.line.role") %>" aria-label="<%= t("blocks.line.role") %>">
+    <span class="monogram line-av" data-lines-target="initials"><%= initials_for(first) %></span><%= field[:first, first, t("blocks.line.name")] %><%= field[:second, second, t("blocks.line.role"), class: "line-role"] %>
   <% when "event" %>
-    <input class="line-when" name="<%= name[:first] %>" value="<%= first %>" placeholder="<%= l(Date.current, format: :short) %>" aria-label="<%= t("blocks.line.date") %>"><input name="<%= name[:second] %>" value="<%= second %>" placeholder="<%= t("blocks.line.what_happened") %>" aria-label="<%= t("blocks.line.what_happened") %>">
+    <input class="line-when" name="<%= name[:first] %>" value="<%= first %>" placeholder="<%= l(Date.current, format: :short) %>" aria-label="<%= t("blocks.line.date") %>"><%= field[:second, second, t("blocks.line.what_happened")] %>
   <% when "number" %>
-    <input class="line-num" name="<%= name[:first] %>" value="<%= first %>" placeholder="0" aria-label="<%= t("blocks.line.number") %>"><input name="<%= name[:second] %>" value="<%= second %>" placeholder="<%= t("blocks.line.of_what") %>" aria-label="<%= t("blocks.line.of_what") %>">
+    <input class="line-num" name="<%= name[:first] %>" value="<%= first %>" placeholder="0" aria-label="<%= t("blocks.line.number") %>"><%= field[:second, second, t("blocks.line.of_what")] %>
   <% when "place" %>
-    <%= icon(:place) %><input name="<%= name[:first] %>" value="<%= first %>" placeholder="<%= t("blocks.line.address") %>" aria-label="<%= t("blocks.line.address") %>"><input class="line-role" name="<%= name[:second] %>" value="<%= second %>" placeholder="<%= t("blocks.line.what_it_is") %>" aria-label="<%= t("blocks.line.what_it_is") %>">
+    <%= icon(:place) %><%= field[:first, first, t("blocks.line.address")] %><%= field[:second, second, t("blocks.line.what_it_is"), class: "line-role"] %>
   <% end %>
 </div>
