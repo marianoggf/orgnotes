@@ -121,15 +121,19 @@ destroy it after.
    → Claude asks what to write. Answer "Este año sacamos 300 kilos de miel. Y una fecha: el 13 de noviembre de 2026
    vino el apicultor a revisar las colmenas del monte de atrás y dijo que dos están débiles y hay que alimentarlas
    con jarabe antes del invierno. Hacela igual aunque ya esté."
-   → The card shows as its form, with only "Publicar" above it and nothing under it: no "← company", no saved line,
-   no three dots, no "Contanos". The date's long line wraps whole in its field. The answer ends "¿Querés que cambie
-   algo? También podés cambiarla vos desde el link.", never "ahí arriba".
+   → The whole box is the card, white, with no grey around it: on its kind's line, on the right, "Abrir en la app",
+   "Descartar" and "Publicar", and nothing under it: no "← company", no saved line, no three dots, no "Contanos". The
+   date's long line wraps whole in its field. The answer ends "¿Querés que cambie algo? También podés cambiarla vos
+   desde el link.", never "ahí arriba".
+   Press Abrir en la app.
+   → A new tab opens on the card's address (ngrok's "You are about to visit…" first). Close it.
    Press Publicar.
-   → "Publicada, ya la ven todos" takes its place for a few seconds, then only the card is left.
-   TODO: try this step in claude.ai with MAR-132 (decision 130) — would replace "only Publicar above it" with: the
-   whole box is the card, with "Abrir en la app", "Descartar" and "Publicar" on its kind's line; Abrir en la app opens
-   the card in a new tab; after Publicar, Descartar reads "Eliminar"; and Eliminar asks first in the app's modal, then
-   leaves only "Eliminada" in the box, and Claude, asked about the card, says it's gone.
+   → "Publicada, ya la ven todos" takes its place for a few seconds, then it goes, and "Descartar" reads "Eliminar".
+   Press Eliminar.
+   → The app's modal, "Eliminar tarjeta": "“<title>” se elimina con todas sus versiones. ¿Estás seguro?", Cancelar
+   and a red Eliminar. Press Eliminar.
+   → Only "Eliminada" is left in the box. Asked what the card says now, Claude answers that it doesn't exist anymore,
+   since you pressed Eliminar and confirmed.
    The same two asks from a client that shows only text: `claude -p "…" --mcp-config <file>` with the server at
    `http://localhost:3009/mcp` and a token from `OAuth::Token.issue` in its `Authorization` header.
    → No picker: one line, "¿Dónde lo sumo: a [<card>](…), a [<card>](…) o a [<card>](…)? ¿O armo una tarjeta
