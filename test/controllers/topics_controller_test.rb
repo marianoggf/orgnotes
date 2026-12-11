@@ -176,7 +176,21 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".entry", text: /Papeles/, count: 0
   end
 
+  test "while the proposals are off, a card offers none, nor leads to one waiting, nor shows what a reorganization left on it" do
+    card = topics(:people)
+    card.propose(users(:mariano))
+    card.update_columns(deletion_suggestion: { reorganization_id: 1, verb: "delete", why: "Repetida." })
+
+    get topic_url(card)
+
+    assert_select "dialog.offer", 0
+    assert_select ".show-propose", 0
+    assert_select ".deletion-suggestion", 0
+    assert_select ".page-top .card-menu [role=menu] > *", 4
+  end
+
   test "a card's page has three dots with Editar, \"Proponer mejoras\", \"Hacer un video\", \"Compartir por WhatsApp\" and \"Eliminar tarjeta\", which asks first" do
+    Setting.current.update!(proposals: true)
     get topic_url(topics(:people))
 
     assert_select ".page-top .show-video", count: 1
@@ -477,6 +491,7 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "under a card, a note offers the assistant's proposal, every time it's opened, asking first in the modal" do
+    Setting.current.update!(proposals: true)
     2.times do
       get topic_url(topics(:papers))
 
@@ -491,6 +506,7 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "once its × closed the offer, the note stays away while the cookie lasts, and the three dots still offer it" do
+    Setting.current.update!(proposals: true)
     cookies["proposal_offer_closed_#{topics(:papers).id}"] = "1"
 
     get topic_url(topics(:papers))
@@ -500,6 +516,7 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the cookie of another card's closed offer leaves this card's note" do
+    Setting.current.update!(proposals: true)
     cookies["proposal_offer_closed_#{topics(:papers).id + 1}"] = "1"
 
     get topic_url(topics(:papers))
@@ -517,6 +534,7 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "while a proposal waits, the card leads back to it" do
+    Setting.current.update!(proposals: true)
     topics(:papers).propose(users(:mariano))
 
     get topic_url(topics(:papers))
@@ -528,6 +546,7 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a closed offer still leads back to a proposal waiting" do
+    Setting.current.update!(proposals: true)
     topics(:papers).propose(users(:mariano))
     cookies["proposal_offer_closed_#{topics(:papers).id}"] = "1"
 

@@ -79,6 +79,7 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
   end
 
   test "on an organization's page it only reads" do
+    Setting.current.update!(proposals: true)
     instruction = @questions.ask("¿Cómo está Bosque?")
     fake = claude_answers(@questions,
       claude_message(:tool_use, { type: "tool_use", id: "t1", name: "read_organization", input: { organization_id: "bosque" } }),
@@ -89,6 +90,19 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
     assert_equal %w[ read_organization request_file offer_card offer_reorganization web_search ], fake.requests.first[:tools].map { |tool| tool[:name] }
     assert_match "$1.200.000", @questions.messages.where(role: "user").last.content.first["content"]
     assert_equal "Bosque alquila un galpón.", @questions.messages.last.text
+  end
+
+  test "while the proposals are off, the widget can't offer to tidy up the cards, and an answer that did shows no button for it" do
+    instruction = @questions.ask("Ordename las tarjetas, hay mucho lío")
+    fake = claude_answers(@questions,
+      claude_message(:tool_use, { type: "tool_use", id: "t1", name: "offer_reorganization", input: { instruction: "Ordená las tarjetas" } }),
+      claude_message(:end_turn, { type: "text", text: "Veo dos tarjetas repetidas." }))
+
+    streams = capture_turbo_stream_broadcasts(@questions.stream) { @questions.reply_to(instruction) }
+
+    assert_not_includes fake.requests.first[:tools].map { |tool| tool[:name] }, "offer_reorganization"
+    assert_no_match "offer_reorganization", fake.requests.first[:system].to_s
+    assert_empty streams.flat_map { |stream| stream.css(".ai-offers form[action='/organizations/aldea/reorganization']") }
   end
 
   test "told something the cards don't have, its answer carries a button per card it offers, opening its form with the instruction" do
@@ -112,6 +126,7 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
   end
 
   test "asked to tidy up the cards, its answer carries a button that opens the proposal with what was asked" do
+    Setting.current.update!(proposals: true)
     instruction = @questions.ask("Ordename las tarjetas, hay mucho lío")
     claude_answers(@questions,
       claude_message(:tool_use, { type: "tool_use", id: "t1", name: "offer_reorganization", input: { instruction: "Ordená las tarjetas" } }),

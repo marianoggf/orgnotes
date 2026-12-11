@@ -199,7 +199,19 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".reorganization-offer", 0
   end
 
+  test "while the proposals are off, a company offers no tidying up, nor leads to one waiting" do
+    3.times { |index| organizations(:aldea).topics.create!(draft: false, title: "Otra #{index}") }
+    Organization::Reorganization.start(organizations(:aldea), users(:mariano))
+
+    get organization_url(organizations(:aldea))
+
+    assert_select ".reorganization-offer", 0
+    assert_select ".page-top .card-menu [role=menu] > *", 1
+    assert_select ".page-top .card-menu a[href='#{organization_reorganization_path(organizations(:aldea))}']", 0
+  end
+
   test "a company with enough cards is offered to tidy them up, under its list" do
+    Setting.current.update!(proposals: true)
     3.times { |index| organizations(:aldea).topics.create!(draft: false, title: "Otra #{index}") }
 
     get organization_url(organizations(:aldea))
@@ -217,6 +229,7 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "once its × closed the offer to tidy up, the note stays away while the cookie lasts, and the three dots still offer it" do
+    Setting.current.update!(proposals: true)
     3.times { |index| organizations(:aldea).topics.create!(draft: false, title: "Otra #{index}") }
     cookies["reorganization_offer_closed_#{organizations(:aldea).id}"] = "1"
 
@@ -230,6 +243,7 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a closed offer doesn't hide a proposal waiting: the note and the three dots lead back to it" do
+    Setting.current.update!(proposals: true)
     Organization::Reorganization.start(organizations(:aldea), users(:mariano))
     cookies["reorganization_offer_closed_#{organizations(:aldea).id}"] = "1"
 
@@ -241,6 +255,7 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "while a proposal to tidy up waits, the note leads back to it" do
+    Setting.current.update!(proposals: true)
     Organization::Reorganization.start(organizations(:aldea), users(:mariano))
 
     get organization_url(organizations(:aldea))
@@ -249,6 +264,7 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "after one is applied, and while it can be undone, the note offers to undo it" do
+    Setting.current.update!(proposals: true)
     reorganization = Organization::Reorganization.create!(organization: organizations(:aldea), user: users(:mariano))
     reorganization.propose("x", [ { "verb" => "rename", "what" => "x", "why" => "y", "cards" => [ { "topic_id" => topics(:about).id.to_s, "title" => "Qué hacen" } ] } ])
     reorganization.apply([ 0 ])

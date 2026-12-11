@@ -14,6 +14,28 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".settings form[action='#{session_path}'] button", /Cerrar sesión/
   end
 
+  test "Mariano's settings have the switch of the assistant's proposals, off at first, and it shows them on once flipped" do
+    get settings_url
+
+    assert_select ".settings-switch b", "Propuestas del asistente"
+    assert_select ".settings-switch form[action='#{settings_proposals_path}'] input[name='setting[proposals]'][value=true]"
+    assert_select ".settings-switch button.switch[role=switch][aria-checked=false]"
+
+    Setting.current.update!(proposals: true)
+    get settings_url
+
+    assert_select ".settings-switch input[name='setting[proposals]'][value=false]"
+    assert_select ".settings-switch button.switch[aria-checked=true]"
+  end
+
+  test "anyone else's settings have no switch" do
+    sign_in_as users(:ana)
+
+    get settings_url
+
+    assert_select ".settings-switch", 0
+  end
+
   test "the menu goes to settings, with no separate account page, and then to the frequent questions" do
     get settings_url
 

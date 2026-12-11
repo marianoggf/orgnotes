@@ -1226,18 +1226,6 @@ es:
             <p class="faq-tip">%{info}¿No era lo que querías? <span class="faq-btn">%{undo}Deshacer</span>, arriba a la
             derecha, se lleva todo lo que hizo de una sola vez. Y si se está yendo por las ramas, lo frenás con la
             <span class="faq-btn faq-btn-round faq-btn-ai">%{remove}</span> del campo o con <kbd>Esc</kbd>.</p>
-            <p>También te puede proponer mejoras para una tarjeta que ya existe: debajo de cada una, tocá
-            <span class="faq-btn">Proponer</span>, o en sus tres puntos, <b>Proponer mejoras</b>, y confirmá. Ves la tarjeta como está al lado de su propuesta, con lo que cambia
-            marcado, le pedís cambios si querés, y la aceptás o la descartás. Hasta que la aceptás, la tarjeta no
-            cambia.</p>
-            <p>Y te puede proponer cómo ordenar todas las tarjetas de una empresa: juntar dos que hablan de lo mismo,
-            partir una que mezcla temas, crear la que falta, renombrarlas, reordenarlas o sugerir eliminar alguna. En
-            una empresa con varias tarjetas, tocá <span class="faq-btn">Proponer</span> debajo de la lista, o
-            pedíselo al asistente de la empresa. Elegís cambio por cambio cuáles aplicar, y un solo
-            <span class="faq-btn">Deshacer</span> los vuelve todos atrás mientras ninguna de esas tarjetas cambie.
-            Nunca elimina una tarjeta: le deja un aviso a quien la creó. Para proponer lee todas las tarjetas con sus
-            PDF, sus Word y sus fotos, y eso gasta muchos tokens: antes de empezar te lo avisa, y conviene usarlo con
-            moderación.</p>
             <p class="faq-note">Y por las dudas, todas las noches se hace una copia de seguridad de todo, que se guarda también fuera del servidor.</p>
         claude:
           question: ¿Puedo usar la app desde Claude?
@@ -1382,6 +1370,8 @@ es:
       title: Configuración
       back: ← Todas las empresas
       change_avatar: Cambiar foto
+      proposals: Propuestas del asistente
+      proposals_what: Para todos, ofrece proponer mejoras para una tarjeta y cómo ordenar las tarjetas de una empresa.
     avatar:
       title: Tu foto
       choices: Iniciales o foto
