@@ -122,7 +122,7 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "#glider, #jeep, #strada", false
 
-    sign_in_as User.create!(email: "mauricio_201@gmail.com", name: "Mauricio", pin: "7391")
+    sign_in_as User.create!(email: "mauricio.csir@gmail.com", name: "Mauricio", pin: "7391")
     get root_url
 
     assert_select "#glider[data-turbo-permanent][data-controller=glider]" do

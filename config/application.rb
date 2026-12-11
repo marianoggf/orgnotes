@@ -26,7 +26,7 @@ module Orgnotes
       marianoggf@gmail.com
       crisnamama@gmail.com
       nataliagonzalezferrari@gmail.com
-      mauricio_201@gmail.com
+      mauricio.csir@gmail.com
     ]
     # The app's address in production. config/deploy.yml says it too, for kamal-proxy, but isn't in the image
     # (.dockerignore), so the app reads it from here.

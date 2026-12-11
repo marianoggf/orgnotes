@@ -1,6 +1,6 @@
 module ApplicationHelper
   # Who may shoot the condor down (decision 69): a secret for him alone.
-  CONDOR_HUNTER = "mauricio_201@gmail.com".freeze
+  CONDOR_HUNTER = "mauricio.csir@gmail.com".freeze
 
   # What a toast may say when the condor falls, one picked at random by the landscape controller; nil for everyone
   # but the hunter, so the page tells nobody else.
@@ -18,7 +18,7 @@ module ApplicationHelper
   # on a mountain road for Natalia, her Strada over the mountains for Cristina. Each is a partial in shared/, rendered
   # only on that user's pages, and on the development panel's, which gets them all (decision 101).
   LANDSCAPE_GUESTS = {
-    "mauricio_201@gmail.com" => "glider", "nataliagonzalezferrari@gmail.com" => "jeep", "crisnamama@gmail.com" => "strada"
+    "mauricio.csir@gmail.com" => "glider", "nataliagonzalezferrari@gmail.com" => "jeep", "crisnamama@gmail.com" => "strada"
   }.freeze
 
   def landscape_guests
