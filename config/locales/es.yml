@@ -669,11 +669,13 @@ es:
       # in Spanish, and the made-up chat. Not in the question, so the assistant doesn't read it as the answer.
       claude_video:
         sidebar:
-          new_chat: Nuevo chat
+          new_chat: Nuevo
           search: Buscar
-          customize: Personalizar
-          chats: Chats
           projects: Proyectos
+          library: Tu biblioteca
+          scheduled: Programadas
+          plugins: Plugins
+          more: Más
           recents: Recientes
           recent:
             - Receta de empanadas salteñas
