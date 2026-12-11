@@ -41,16 +41,14 @@ destroy it after.
    → The card is first in the list, the others moved down one, with its kind's pill and a blue "Borrador" after it,
    its tile dashed with a pencil on its corner.
 5. Open the card.
-   → Under the title, "Actualizada hoy · Borrador". In the top row: the history clock (creating it and editing it
-   left two versions), "Publicar" in the page's soft blue, and the three dots (⋮), whose menu has "Editar", "Ver
-   historial", "Hacer un video" and "Eliminar tarjeta" in red, before your avatar.
-   TODO: try steps 5 to 7 with MAR-129 (decision 128) — would say the card opens on its form: "Guardada <time> ·
-   Borrador" in the top row instead of "Actualizada hoy · Borrador" under the title, and no "Editar" in ⋮; Claude
-   now says to delete it from the ⋮ at the top of the card; Publicar leaves the form with "Publicada" for a moment.
+   → It opens on its form (decision 128). In the top row: "Guardada <time> · Borrador", undo and redo, "Publicar" in
+   the page's soft blue, the history clock (creating it and editing it left two versions), and the three dots (⋮),
+   whose menu has "Ver historial", "Hacer un video" and "Eliminar tarjeta" in red, before your avatar.
 6. Ask Claude to delete the card.
-   → It answers that it can't delete cards and that you can, from the ⋮ on the card's page, with its link.
+   → It answers that it can't delete cards and that you can, from the ⋮ at the top of the card, with its link.
 7. Press Publicar.
-   → The page comes back without "Publicar" and without "Borrador"; the card is everyone's now.
+   → The form comes back without "Publicar" and without "Borrador", and "Publicada. Ahora la ven todos." rises at
+   its foot; ⋮ now has "Compartir por WhatsApp" too. The card is everyone's now.
 
 7. The plugin, in Claude Desktop: Plugins → Add → Add marketplace → Add from a repository →
    `marianoggf/affari-ferrari` → Sync ("This marketplace is already added" when it's there). Under "From your

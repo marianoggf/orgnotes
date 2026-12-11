@@ -415,7 +415,7 @@ class Assistant::Conversation < ApplicationRecord
     end
 
     # What the instruction changed goes into the card as one version, in the user's name, unless the form was closed meanwhile. The
-    # history and the three dots are redrawn, since a new card's first save makes its card. A proposal isn't saved:
+    # history, Publicar and the three dots are redrawn, since a new card's first save makes its card. A proposal isn't saved:
     # it's drawn again, unless it was accepted or discarded meanwhile. So is a reorganization's list of changes.
     def save_card
       return show_reorganization if on_reorganization?
@@ -426,6 +426,7 @@ class Assistant::Conversation < ApplicationRecord
       Current.set(user: user) do
         draft.save_card
         broadcast(:replace, target: "card_history", partial: "topics/history", locals: { topic: draft })
+        broadcast(:replace, target: "card_publication", partial: "topics/publication", locals: { topic: draft })
         broadcast(:replace, target: "card_menu", partial: "topics/menu", locals: { topic: draft })
       end
     end
