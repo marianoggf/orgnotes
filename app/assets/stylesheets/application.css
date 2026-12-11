@@ -3202,6 +3202,19 @@ html:has(.modal[open]) { overflow: hidden; }
 .claude-app { margin: 6px 0; padding: 14px 16px; border: 1px solid var(--c-line); border-radius: 14px; background: var(--bg); zoom: .74; }
 .claude-app .page-top { gap: 10px; margin-bottom: 12px; }
 .claude-app .card.section { padding: 18px 22px; }
+/* Claude's own question with options (decision 125): a letter, the option and its line under it, and an arrow. */
+.claude-pick { max-width: 440px; margin: 6px 0; padding: 12px 8px 6px; border: 1px solid var(--c-line); border-radius: 14px; background: #fff; font-size: 13px; }
+.claude-pick-question { margin: 0 8px 8px; }
+.claude-pick-option { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 9px; }
+.claude-pick-letter { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 6px; background: #f0ede4; color: var(--c-muted); font-size: 11.5px; }
+.claude-pick-letter svg { width: 12px; height: 12px; }
+.claude-pick-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.claude-pick-why { color: var(--c-muted); font-size: 12px; }
+.claude-pick-go { color: var(--c-faint); }
+/* The pointer passing over a card: it lights up while the pointer is on it, and only the option picked stays lit. */
+.claude-pick-pass { animation-name: claude-pick-pass; animation-duration: 1.1s; }
+@keyframes claude-pick-pass { 0%, 100% { background: transparent; } 10%, 85% { background: var(--hover); } }
+.intro-video[data-state="idle"] .claude-pick-pass { animation: none; }
 .claude-app .site-foot { margin: 14px 0 0; }
 .claude-swap { display: inline-grid; }
 .claude-swap > * { grid-area: 1 / 1; justify-self: end; }

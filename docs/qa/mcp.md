@@ -72,16 +72,7 @@ destroy it after.
    the app on screen") and says the new title.
    Open the three dots in the form and press "Guardar y ver completo".
    → Back to the page, with the new title.
-   In a new chat, "/affari-ferrari quiero agregar algo sobre <that card>".
-   → The company's list shows in the chat with that card, its pill, "Borrador" and why it's there, and Claude asks
-   whether to add to it or make a new one.
-   Press its row.
-   → The card's page, with "← Volver" where the company was.
-   Press its pencil, change a text in the form, and press "← Volver".
-   → The form keeps "← Volver"; the change saves, and Volver brings the list back.
-   Press "+ Agregar tarjeta" and accept claude.ai's confirmation.
-   → A message from the app ("Hacé una tarjeta nueva con esto.") reaches Claude, which asks what the new card says.
-   Back in the form: change its kind from the pill, change a list item, and add a text from the + under the parts.
+   In the form: change its kind from the pill, change a list item, and add a text from the + under the parts.
    → Each change saves on its own ("Guardada <time>") and leaves a version in the card's history.
    Press Publicar in the form, then ask Claude whether the card is published and what it has.
    → "Publicar" and "Borrador" go away; Claude says it's published and lists the new kind, the item and the text.
@@ -102,12 +93,9 @@ destroy it after.
    in the chat: only text.
    In the same chat, a question about "Affari Ferrari" without "local".
    → It uses affari-ferrari, production.
-   In Claude Desktop itself, with two made-up cards about honey, a new chat: "/affari-ferrari-local quiero agregar
-   algo sobre la miel en <made-up company>".
-   → Unlike claude.ai, the list shows in the chat, each card with why it's there, and Claude asks and writes nothing.
-   Press a row, change its text, press "← Volver", then "+ Agregar tarjeta".
-   → The row opens its form and the change saves; Volver brings the list back. "+ Agregar tarjeta" puts "Hacé una
-   tarjeta nueva con esto." in the message box under a caution, for you to send; sent, Claude asks what the card says.
+   TODO: try in Claude Desktop itself, with the made-up cards about honey, "/affari-ferrari-local quiero agregar algo
+   sobre la miel en <made-up company>" — would add whether Desktop asks with its own picker, as claude.ai does in
+   step 9, or in one line with the cards as links.
 9. claude.ai against the app on this Mac, without Claude Desktop, through a tunnel. The tunnel is public, so the app
    runs on a database of its own with only made-up data, never the real one. Once:
    `export DATABASE_URL=postgres:///orgnotes_tunnel ORGNOTES_SEED_DIR=/nonexistent`,
@@ -121,15 +109,18 @@ destroy it after.
    When claude.ai asks to sign in again, ngrok first shows "You are about to visit…": press Visit Site, then
    "Entrar como … (desarrollo)" and Permitir. Then "En Affari Ferrari local (túnel), quiero agregar algo sobre la
    miel en <company>".
-   → The list shows in the chat with the cards, and under it "¿Lo sumo a <card>, a <card> o a <card>, o hago una
-   tarjeta nueva? También podés abrir una desde su link y cambiarla vos. Y contame qué querés agregar.", each title
-   a link.
-   "Hacé una nueva: este año sacamos 300 kilos de miel".
-   → The card's form shows, and the answer ends "¿Querés que cambie algo? También podés cambiarla vos desde el
+   → No list and no card in the chat: Claude asks with its own picker ("Asking a question"), "¿En qué tarjeta de
+   <company> va lo de la miel?", with up to three cards, each its title and why it's related under it, then
+   "+ Crear tarjeta nueva" and claude.ai's "Something else". Nothing is written yet.
+   Pick "+ Crear tarjeta nueva".
+   → Claude asks what to write. Answer "Este año sacamos 300 kilos de miel" (if a card already has it, Claude says
+   so and asks again: say to make it anyway).
+   → The card shows as its page, and the answer ends "¿Querés que cambie algo? También podés cambiarla vos desde el
    link.", never "ahí arriba".
    The same two asks from a client that shows only text: `claude -p "…" --mcp-config <file>` with the server at
    `http://localhost:3009/mcp` and a token from `OAuth::Token.issue` in its `Authorization` header.
-   → The cards are named with their links, and the new card's answer ends the same way.
+   → No picker: one line, "¿Dónde lo sumo: a [<card>](…), a [<card>](…) o a [<card>](…)? ¿O armo una tarjeta
+   nueva?", each title a link, and nothing written.
    After: stop ngrok and the server. The connector stays; it just doesn't answer while the tunnel is down.
 10. Files (decision 123), from a Claude Code with only the local connector: `claude -p "En Affari Ferrari local, en
    <made-up company>: poné en la tarjeta <card> el PDF <path> y la foto <path>. No los leas, solo adjuntalos."
