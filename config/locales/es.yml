@@ -171,8 +171,6 @@ es:
     card_view:
       title: La tarjeta
       published: Publicada, ya la ven todos
-      publish: Publicar
-      open: Abrir en la app
       waiting: Esperando la tarjeta…
       failed: No se pudo. Probá de nuevo.
 

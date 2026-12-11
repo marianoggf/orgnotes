@@ -1,7 +1,5 @@
-<%# The card as its page shows it, and as its view in Claude's chat does (decision 82): the same HTML in both. Its page
-    passes `edit`, the path that opens the card's form: a round pencil in its top-right corner, as the company's cover
-    has (decision 119); the chat's view opens the form there. The chat's view passes `chat`: its files show by name,
-    since they live behind the app's sign-in. %>
+<%# The card as its page shows it. Its page passes `edit`, the path that opens the card's form: a round pencil in its
+    top-right corner, as the company's cover has (decision 119). %>
 <section class="card section <%= "card-new" if fresh %>">
   <% if (edit = local_assigns[:edit]) %>
     <%= button_to edit, params: { original_id: topic.id }, class: "card-edit", form_class: "card-edit-form",
@@ -26,7 +24,7 @@
   </div>
   <% topic.blocks.each do |block| %>
     <div class="card-part" data-block-id="<%= block.id %>">
-      <%= render local_assigns[:chat] && block.shape.in?(%i[ script files ]) ? "mcp/files" : "blocks/#{block.type_key}", block: block %>
+      <%= render "blocks/#{block.type_key}", block: block %>
     </div>
   <% end %>
 </section>

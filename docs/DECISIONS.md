@@ -3347,10 +3347,33 @@ MAR-94: a video asked to tell a person's sexual orientation ("Contá que … es 
 - **The video on how to use Claude** shows the question instead of the list, and its voice drops "abrirla y cambiarla
   vos" (> picked from options: "Yes, re-record").
 
+## 127. In Claude a card shows only as its form, with nothing around it but "Publicar"
+
+> "Para simplificar cosas varias. Que en Affari Ferrari MCP, cuando se muestra una tarjeta, no muestre más que la
+> tarjeta y el botón de publicar si no está publicado. Que siempre esté en modo editar. […] [the footer «¿Una idea o
+> algo que anda mal? Contanos»] esto no tiene que estar nunca." (MAR-125) Then, asked: only Publicar above the card
+> (> picked from options: "Only Publicar"), and the long lines wrap, in Claude only (> picked from options: "Wrap, in
+> Claude only").
+
+- **Always the form**: `create_card`, `edit_card` and `attach_files` answer with the card's form alone, and the view
+  shows it right away. The page of decision 124 (`mcp/_page`), its "Editar", its pencil and the form's "Guardar y ver
+  completo" are gone.
+- **Nothing but "Publicar"**: above the card, only "Publicar" while it's the user's to publish. No "← company", no
+  "Guardada 16:24 · Borrador" and no three dots ("Abrir en la app" went with them: the card's title in Claude's answer
+  is its link). Pressing Publicar leaves "Publicada, ya la ven todos" in its place for a moment, then the row goes. The
+  form still saves by itself every 10 seconds, only without saying so.
+- **No footer**: "¿Una idea o algo que anda mal? Contanos" is no longer under the card. Ideas and problems are sent
+  from the app.
+- **Long lines wrap, in Claude only**: in the chat each line's one-line fields (a timeline, a list, the people, the
+  todos) become textareas that wrap and grow, so the text reads whole as decision 124 wanted. Enter still adds the
+  next line and a pasted line break turns into a space. The app's own form is unchanged.
+- **The video on how to use Claude** shows the card with only Publicar above it: the glow on "borrador" moves to
+  Publicar, and "Guardado" no longer shows. The voice is unchanged.
+
 ## Standing rules that came out of all this
 
 - What orgnotes shows inside Claude looks and works as the app does, as close as it can, always (decision 124). > "Que
-  sea lo más parecida a la app. Siempre"
+  sea lo más parecida a la app. Siempre". But around the card there's nothing but "Publicar" (decision 127).
 
 - Everything is a company, its entries, and the sections (parts) inside an entry. No separate concepts like
   "people" or "sources" as things of their own: a person is a line in a People part, and where something came from,

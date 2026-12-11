@@ -3210,7 +3210,7 @@ html:has(.modal[open]) { overflow: hidden; }
 .claude-thinking i { width: 4px; height: 4px; border-radius: 50%; background: var(--c-faint); }
 /* The app inside the chat, as Claude shows its view: the app's own look, smaller. */
 .claude-app { margin: 6px 0; padding: 14px 16px; border: 1px solid var(--c-line); border-radius: 14px; background: var(--bg); zoom: .74; }
-.claude-app .page-top { gap: 10px; margin-bottom: 12px; }
+.claude-app .page-top { justify-content: flex-end; gap: 10px; margin-bottom: 12px; }
 .claude-app .card.section { padding: 18px 22px; }
 /* Claude's own question with options (decision 126): a letter, the option and its line under it, and an arrow. */
 .claude-pick { max-width: 440px; margin: 6px 0; padding: 12px 8px 6px; border: 1px solid var(--c-line); border-radius: 14px; background: #fff; font-size: 13px; }
@@ -3230,13 +3230,9 @@ html:has(.modal[open]) { overflow: hidden; }
 .claude-swap > * { grid-area: 1 / 1; justify-self: end; }
 .claude-published { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; color: var(--muted); font-size: 14px; white-space: nowrap; }
 .claude-published .t-ico { width: 16px; height: 16px; color: #2f7a3a; }
-.claude-app .page-top .back { flex: none; }
-.claude-app .history { flex: 1; justify-content: end; color: var(--muted); font-size: 13px; white-space: nowrap; }
 .claude-app .card-publication { position: relative; }
 .claude-app .claude-published { position: absolute; right: 0; top: 50%; translate: 0 -50%; }
-.claude-saved { display: inline-flex; align-items: center; gap: 5px; color: #2f7a3a; white-space: nowrap; }
-.claude-saved .t-ico { width: 14px; height: 14px; }
-.claude-at-card .unpublished { border-radius: 6px; animation: claude-video-glow 1.4s ease var(--draft) both; }
+.claude-at-card .card-publication { border-radius: 8px; animation: claude-video-glow 1.4s ease var(--draft) both; }
 @keyframes claude-video-glow { 30%, 70% { background: #fdeccf; box-shadow: 0 0 0 4px #fdeccf; } }
 /* Claude's pages to set it up: its plugins, a window over them, a plugin's page. */
 .claude-page-title { margin: 0 0 14px; font-family: ui-serif, Georgia, serif; font-size: 25px; font-weight: 400; }
@@ -3338,10 +3334,6 @@ svg.claude-row-icon { padding: 0; border-radius: 8px; box-shadow: 0 1px 3px rgba
   .claude-hello-ask { max-width: 88%; font-size: 13px; }
   /* The card doesn't fit whole: publishing shows its top, where Publicar is. */
   .claude-at-card .claude-thread { justify-content: flex-start; }
-  .claude-app .page-top:has(.history) { flex-wrap: nowrap; }
-  .claude-app .page-top:has(.history)::after { content: none; }
-  .claude-app .page-top:has(.history) > .history { order: 0; margin: 0; }
-  .claude-saved-at { display: none; }
 }
 
 /* A card's video (decision 92): "Hacer un video" beside "Editar", with its Beta tag, opens a modal that asks for it,
