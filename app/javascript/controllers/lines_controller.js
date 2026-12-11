@@ -2,6 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 
 // The lines of a list, todo, people, date, link, number or place block. Enter adds the next line, Backspace in an
 // empty one removes it, a person's initials follow their name, and a date or a number widens to fit what is in it.
+// Their text fields wrap and grow with what is in them (decision 128), and a line break pasted turns into a space.
 let added = 0
 
 export default class extends Controller {
@@ -9,6 +10,25 @@ export default class extends Controller {
 
   connect() {
     this.element.querySelectorAll(".lines").forEach(lines => this.fitFields(lines))
+    this.growAll = () => this.element.querySelectorAll(".line textarea").forEach(area => this.grow(area))
+    this.growAll()
+    window.addEventListener("resize", this.growAll)
+  }
+
+  disconnect() {
+    window.removeEventListener("resize", this.growAll)
+  }
+
+  wrap(event) {
+    const area = event.target.closest(".line textarea")
+    if (!area) return
+    if (/[\r\n]/.test(area.value)) area.value = area.value.replace(/\s*[\r\n]+\s*/g, " ")
+    this.grow(area)
+  }
+
+  grow(area) {
+    area.style.height = "auto"
+    area.style.height = `${area.scrollHeight}px`
   }
 
   key(event) {
@@ -51,7 +71,7 @@ export default class extends Controller {
   }
 
   firstField(line) {
-    return line.querySelector("input:not([type=checkbox]):not([type=hidden])")
+    return line.querySelector("input:not([type=checkbox]):not([type=hidden]), textarea")
   }
 
   changed() {

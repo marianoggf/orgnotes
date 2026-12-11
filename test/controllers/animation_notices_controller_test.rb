@@ -26,7 +26,7 @@ class AnimationNoticesControllerTest < ActionDispatch::IntegrationTest
   test "a video being made follows the user to every page, and each page asks how it's going" do
     going = video
 
-    [ root_url, topic_url(topics(:papers)), topic_url(topics(:people)), faq_url, settings_url ].each do |page|
+    [ root_url, edit_topic_url(topics(:papers).edit_draft), edit_topic_url(topics(:people).edit_draft), faq_url, settings_url ].each do |page|
       get page
 
       assert_select "#animation-notices .video-notice.is-working", 1, page
@@ -161,6 +161,7 @@ class AnimationNoticesControllerTest < ActionDispatch::IntegrationTest
     get root_url
     assert_select ".video-notice", count: 0
     get topic_url(topics(:papers))
+    follow_redirect!
     assert_select ".animation-body .card-video"
   end
 

@@ -1,14 +1,13 @@
 <%# The assistant, like Intercom's widget: a round button in the corner opens a panel with the conversation and, at
     its foot, the AI's text field with its microphone (shared/_ai_field); Enter sends. On an organization's page it
-    answers questions about it, on a card's page about that card first, and on the frequent questions about the app. Each visit starts a new conversation. Claude's answers arrive over
+    answers questions about it, and on the frequent questions about the app. Each visit starts a new conversation. Claude's answers arrive over
     the page's Turbo Stream. Until the first message, the empty conversation says which assistant this is
     (assistant/_intro). %>
-<% open_topic = local_assigns[:open_topic] %>
 <div class="ai" data-controller="assistant" data-action="keydown.esc->assistant#escape pointerdown@document->assistant#outside">
   <section class="ai-panel" aria-label="<%= t("assistant.name") %>">
     <header class="ai-head"><%= icon(:spark) %><%= t("assistant.name") %></header>
     <div class="ai-thread" aria-live="polite" data-assistant-target="thread">
-      <%= render "assistant/intro", organization: local_assigns[:organization], open_topic: open_topic %>
+      <%= render "assistant/intro", organization: local_assigns[:organization] %>
       <div id="assistant_thread"></div>
       <span class="ai-typing" aria-label="<%= t("assistant.typing") %>"><i></i><i></i><i></i></span>
     </div>
@@ -18,7 +17,6 @@
       <% else %>
         <%= hidden_field_tag :faq, true %>
       <% end %>
-      <%= form.hidden_field :open_topic_id, value: open_topic.id if open_topic %>
       <%= render "assistant/messages/conversation", conversation: nil %>
       <%= render layout: "shared/ai_field" do %>
         <%= form.text_area :text, rows: 1, placeholder: placeholder, aria: { label: t("assistant.message") },

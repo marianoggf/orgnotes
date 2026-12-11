@@ -1,7 +1,7 @@
 <% organization = @topic.organization %>
-<%# A new card sits beside the others; editing one goes a step into it. %>
-<% content_for :depth, @topic.original ? 3 : 2 %>
-<% content_for :title, @topic.original ? t(".edit_title", title: @topic.original.title.presence || t("untitled")) : t(".new_title", organization: organization.name) %>
+<%# A card opens on its form (decision 128): a step deeper than its company, as a new card's is. %>
+<% content_for :depth, 2 %>
+<% content_for :title, @topic.original ? "#{@topic.original.title.presence || t("untitled")} · #{organization.name}" : t(".new_title", organization: organization.name) %>
 
 <%= turbo_stream_from Current.user, @topic %>
 <div class="company" data-controller="save-card modal" data-save-card-url-value="<%= topic_versions_path(@topic) %>"
@@ -10,20 +10,16 @@
     <%= link_to "← #{organization.name}", organization, class: "back", data: { action: "save-card#leave" } %>
     <%= render "topics/history", topic: @topic %>
     <%= render "topics/publication", topic: @topic %>
-    <%# Three dots open the card's menu: "Guardar y ver completo" once the card has been saved, and "Eliminar tarjeta", which
-        asks first in the modal, or says why not to whoever didn't create the card. %>
-    <div class="card-menu" data-controller="menu" data-action="keydown.esc@document->menu#close click@document->menu#closeOutside">
-      <button class="card-more" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="<%= t(".more") %>"
-        title="<%= t(".more") %>" data-menu-target="button" data-action="menu#toggle"><%= icon(:more) %></button>
-      <div class="me-menu" role="menu" hidden data-menu-target="menu">
-        <%= render "topics/view", topic: @topic %>
-        <button class="me-item danger" type="button" role="menuitem" data-action="menu#close modal#open" data-modal-id-param="delete-modal">
-          <%= icon(:trash) %><%= t("topics.delete.title") %>
-        </button>
-      </div>
-    </div>
+    <%= render "topics/menu", topic: @topic %>
     <%= render "shared/me" %>
   </div>
+
+  <%# Just published: a toast says so, and goes on its own (decision 65). %>
+  <% if flash[:published] %>
+    <p class="toast" role="status"><%= icon(:check) %><%= t("topics.show.published") %></p>
+  <% end %>
+  <%# What a reorganization left on the card shows only while the assistant's proposals are on (decision 125). %>
+  <%= render "topics/deletion_suggestion", topic: @topic.original if proposals? && @topic.original&.deletion_suggestion %>
 
   <%# Files dragged anywhere on the page open the field into a drop zone over the blurred page, and wait in it as
       thumbnails over the text until they're sent ("Se abre + miniaturas, con blur", picked from 10 proposals,
@@ -101,5 +97,8 @@
     <%= render "assistant/feedbacks/form", topic: @topic %>
   </div>
 
+  <%= render layout: "shared/modal", locals: { id: "picture-modal", title: "", style: "width: min(980px, 100vw - 32px)" } do %>
+    <div class="modal-body"><img class="pic-big" alt="" data-modal-target="picture"></div>
+  <% end %>
   <%= render "topics/delete", topic: @topic %>
 </div>

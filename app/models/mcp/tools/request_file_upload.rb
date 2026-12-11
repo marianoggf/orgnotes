@@ -42,7 +42,7 @@ class MCP::Tools::RequestFileUpload < MCP::Tool
       "Each link takes one file and lasts #{MCP::Upload::LINK_LASTS.inspect}.\n\n" \
       "If you have no shell, or it can't reach the site (a blocked host, a 403 from a proxy), don't try another way. Tell " \
       "the user, in Spanish, that you couldn't send the files from here, and the two ways out: they can add them themselves " \
-      "on the card in Affari Ferrari (\"Editar\", then the + and \"Fotos\", \"Videos\" or \"Documentos\"), with its link, " \
+      "on the card in Affari Ferrari (the + and \"Fotos\", \"Videos\" or \"Documentos\"), with its link, " \
       "#{card_url(topic)}; and for you to be able to, they add #{URI(@base_url).host} in Claude's settings, under Capabilities, " \
       "\"Allowed websites\", and ask again in a new chat.\n#{{ uploads: uploads }.to_json}"
   end

@@ -27,10 +27,20 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
     assert_nil @questions.ask("  ")
   end
 
-  test "on a card's page the question starts with the card that's open" do
-    text = @questions.ask("¿Quién es?", open_topic: topics(:people)).content.last["text"]
+  test "a new card's first save by the assistant brings Publicar and the card's three dots to the form" do
+    instruction = @form.ask("Ponele un título")
+    claude_answers(@form,
+      claude_message(:tool_use, { type: "tool_use", id: "t1", name: "set_title", input: { title: "Vacas" } }),
+      claude_message(:end_turn, { type: "text", text: "Listo." }))
 
-    assert_equal %(<open_card>{"topic_id":#{topics(:people).id},"title":"Con quién hablar"}</open_card>\n\n¿Quién es?), text
+    streams = capture_turbo_stream_broadcasts(@form.stream) { @form.reply_to(instruction) }
+
+    card = topics(:new_draft).reload.original
+    publication = streams.find { |stream| stream["target"] == "card_publication" }
+    assert_equal "Publicar", publication.css("button.publish").text
+    menu = streams.find { |stream| stream["target"] == "card_menu" }
+    assert_equal "/topics/#{card.id}", menu.css("#card_menu").first["data-card-path"]
+    assert menu.css(".show-video").any?
   end
 
   test "it runs the tools it calls, then answers" do
@@ -526,7 +536,7 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
       claude_message(:tool_use, { type: "tool_use", id: "t1", name: "set_title", input: { title: "Vacas" } }),
       claude_message(:end_turn, { type: "text", text: "Listo." }))
 
-    assert_turbo_stream_broadcasts @form.stream, count: 5 do
+    assert_turbo_stream_broadcasts @form.stream, count: 6 do
       @form.reply_to(instruction)
     end
   end

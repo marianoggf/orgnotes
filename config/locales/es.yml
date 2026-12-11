@@ -344,13 +344,6 @@ es:
       none: En %{organization}, ninguna tarjeta coincide con “%{query}”.
       move: Mover %{title} (arrastrá o usá las flechas)
     show:
-      updated: Actualizada %{ago}
-      created_by: Creada por %{name}
-      edited_by: editada por %{name}
-      edited_by_alone: Editada por %{name}
-      edit: Editar %{title}
-      edit_button: Editar
-      publish: Publicar
       published: Publicada. Ahora la ven todos.
       see_picture: Ver la imagen
       history: Historial
@@ -358,8 +351,6 @@ es:
       offer: ¿Querés que el asistente proponga mejoras generales?
       offer_what: Puede revisar la redacción, el título y el orden de las partes, juntar lo que se repite, pasar datos a listas, fechas o tareas, y sumar lo que sabe de otras tarjetas de la empresa.
       offer_go: Proponer
-      offer_waiting: El asistente tiene una propuesta para esta tarjeta.
-      offer_see: Ver propuesta
       offer_close: Cerrar
       propose: Proponer mejoras
       see_proposal: Ver la propuesta
@@ -448,8 +439,6 @@ es:
         none: Sin cambios
     edit:
       new_title: Nueva tarjeta · %{organization}
-      edit_title: Editar · %{title}
-      view: Guardar y ver completo
       more: Más opciones
       cancel: Cancelar
       name: Nombre de la tarjeta
@@ -576,7 +565,6 @@ es:
     typing: Escribiendo
     message: Mensaje para el asistente
     ask_placeholder: Preguntame sobre %{organization}
-    card_placeholder: Preguntame sobre esta tarjeta
     faq_placeholder: Preguntame cómo se usa
     # In the middle of the widget's empty conversation, until the first message: which assistant this is.
     intro:
@@ -586,9 +574,6 @@ es:
           zero: Todavía no tiene tarjetas, pero busco en internet lo que necesites.
           one: Leo su tarjeta y busco en internet lo que falte.
           other: Leo sus %{count} tarjetas y busco en internet lo que falte.
-      card:
-        title: ¿Qué querés saber de esta tarjeta?
-        body: Empiezo por «%{title}» y, si hace falta, sigo con las demás tarjetas de la empresa.
       faq:
         title: ¿En qué te ayudo?
         body: Conozco estas preguntas frecuentes y cómo se usa la app.
@@ -1037,8 +1022,7 @@ es:
             <ol class="faq-steps">
             <li>En la página de la empresa, tocá <span class="faq-btn faq-btn-round">%{more}</span> y
             <span class="faq-btn">%{plus}Agregar tarjeta</span>. Para cambiar una que ya
-            existe, entrá, tocá <span class="faq-btn faq-btn-round">%{more}</span> y
-            <span class="faq-btn">%{edit}Editar</span>.</li>
+            existe, abrila: se abre lista para cambiar, como un documento.</li>
             <li>Ponele un título y sumá partes con el <span class="faq-btn faq-btn-round">%{plus}</span> que aparece
             entre ellas.</li>
             <li>Ordenalas como quieras, arrastrándolas de los puntitos <span class="faq-btn faq-btn-round">%{grip}</span>
@@ -1130,7 +1114,7 @@ es:
             con un lapicito en su ícono y un “Borrador” azul al lado.</p>
             <ol class="faq-steps">
             <li>Mientras la escribís, arriba a la derecha dice <b>Guardada 16:24 · Borrador</b>.</li>
-            <li>Cuando esté lista, tocá <span class="faq-btn">Publicar</span> ahí mismo, o en la tarjeta. El
+            <li>Cuando esté lista, tocá <span class="faq-btn">Publicar</span> ahí mismo. El
             <span class="faq-btn faq-btn-round">%{faq}</span> de al lado te lo recuerda.</li>
             <li>Listo: desde ese momento la ven todos, y a los demás les aparece en la campanita de arriba.</li>
             </ol>
@@ -1144,7 +1128,7 @@ es:
           question: Borré o cambié algo sin querer, ¿lo puedo recuperar?
           label: Recuperar cambios
           answer_html: >-
-            <p>Casi seguro que sí. Mientras editás una tarjeta, arriba a la derecha tenés las flechitas de
+            <p>Casi seguro que sí. En cada tarjeta, arriba a la derecha tenés las flechitas de
             <span class="faq-btn">%{undo}Deshacer</span> y <span class="faq-btn">%{redo}Rehacer</span>: van y vienen
             entre las versiones guardadas, así que una parte borrada o un texto pisado vuelven con un clic.</p>
           demo:
@@ -1154,7 +1138,7 @@ es:
             role: Contadora del estudio
             text: Lleva los balances y presenta las declaraciones juradas.
           more_html: >-
-            <p>Si ya saliste de la edición, entrá a la tarjeta y tocá el relojito
+            <p>Para ir más atrás, o ver quién cambió qué, tocá el relojito
             <span class="faq-btn faq-btn-round">%{history}</span> de arriba, o
             <span class="faq-btn">%{history}Ver historial</span> en sus tres puntos
             <span class="faq-btn faq-btn-round">%{more}</span>. Es el <b>Historial</b>: las últimas 20 versiones, cada una con
@@ -1164,7 +1148,7 @@ es:
           label: Preguntarle al asistente
           answer_html: >-
             <p class="faq-lead">Sí: es el botón redondo <span class="faq-btn faq-btn-round faq-btn-ai">%{spark}</span>
-            de abajo a la derecha, en la página de cada empresa y de cada tarjeta.</p>
+            de abajo a la derecha, en la página de cada empresa.</p>
             <ol class="faq-steps">
             <li>Tocalo y se abre la charla con el <b>Asistente</b>.</li>
             <li>Escribí tu pregunta como se la harías a una persona, o dictásela con el micrófono
@@ -1182,12 +1166,11 @@ es:
             “¿quién es nuestro contador?”, “¿cuándo vence el alquiler?”, “¿qué decidimos en la última reunión?”. Te
             dice en qué tarjeta lo encontró, y si las tarjetas no lo dicen, te lo dice en vez de inventar. También busca
             en internet lo que esté al día, como un precio o una norma, y si le hace falta un archivo te lo pide.</p>
-            <p>Dentro de una tarjeta te contesta primero sobre esa tarjeta: “¿esto está pago?” se entiende solo.</p>
             <p>Si le contás algo que las tarjetas no tienen, o que las corrige, te deja un botón para actualizar esa
             tarjeta, o para crear una nueva si no hay ninguna que sirva. El botón abre la tarjeta con lo que le contaste
             ya escrito en el campo del asistente: lo mandás con <kbd>Enter</kbd> si te parece bien.</p>
-            <p class="faq-tip">%{info}Acá solo responde: no cambia ninguna tarjeta. Para que escriba en una, abrila con
-            <span class="faq-btn">%{edit}Editar</span>, en sus tres puntos <span class="faq-btn faq-btn-round">%{more}</span>, y pedíselo en el campo de abajo. Lo cerrás con la
+            <p class="faq-tip">%{info}Acá solo responde: no cambia ninguna tarjeta. Para que escriba en una, abrila y
+            pedíselo en el campo de abajo de la tarjeta. Lo cerrás con la
             <span class="faq-btn faq-btn-round">%{remove}</span>, con <kbd>Esc</kbd> o tocando afuera.</p>
         assistant:
           question: ¿Puede el asistente escribir en una tarjeta por mí?
@@ -1196,9 +1179,8 @@ es:
             <p class="faq-lead">¡Sí, y está muy bueno! Le decís lo que querés, como se lo dirías a una persona, y
             el asistente lo escribe en la tarjeta por vos.</p>
             <ol class="faq-steps">
-            <li>Abrí la tarjeta con <span class="faq-btn">%{edit}Editar</span>, en sus tres puntos
-            <span class="faq-btn faq-btn-round">%{more}</span>, o creá una con
-            <span class="faq-btn">%{plus}Agregar tarjeta</span>, en los de la empresa.</li>
+            <li>Abrí la tarjeta, o creá una con <span class="faq-btn">%{plus}Agregar tarjeta</span>, en los tres puntos
+            <span class="faq-btn faq-btn-round">%{more}</span> de la empresa.</li>
             <li>Debajo está el campo <span class="faq-field"><i>%{spark}</i>Decime qué agregar o cambiar</span>.
             Escribile, o tocá el micrófono <span class="faq-btn faq-btn-round faq-btn-ai">%{mic}</span> y decíselo
             (en Chrome o Safari).</li>

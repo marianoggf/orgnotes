@@ -4,7 +4,7 @@ class NewsControllerTest < ActionDispatch::IntegrationTest
   setup { sign_in_as users(:mariano) }
 
   test "the bell sits between the ? and the avatar on every page, with a dot when someone else did something" do
-    [ root_url, topic_url(topics(:papers)), settings_url, faq_url ].each do |page|
+    [ root_url, edit_topic_url(topics(:papers).edit_draft), settings_url, faq_url ].each do |page|
       get page
       assert_select ".me .me-news .me-bell[aria-label='Novedades']", 1, page
       assert_select ".me-news turbo-frame#news[src='#{news_path}'][loading=lazy][target=_top]"

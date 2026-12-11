@@ -4,7 +4,7 @@ The thumbs under the card's field (decision 41), and a thumb down's issue in Lin
 in the user's name (decisions 49 to 51). The tests stub Claude and Linear; this is what they can't see.
 
 Before: `anthropic.api_key`, `linear.client_id` and `linear.client_secret` in the development credentials, `bin/dev`
-running, signed in. The development database holds the real companies: use a new card, never a real card's pencil,
+running, signed in. The development database holds the real companies: use a new card, never a real one (opening a card opens its form, decision 128),
 and save nothing.
 
 1. In any organization, ⋮ → "Agregar tarjeta".

@@ -24,7 +24,7 @@ videos made here (`Topic::Animation`) when done.
    → The notice is on each page. In under a minute, without touching anything, it comes in again as "Tu video está
    listo", with "Verlo" and a ×.
 4. Press "Verlo".
-   → The card opens with the modal open on the video: its cover with a play button, "Pedir un cambio" under it
+   → The card opens on its form with the modal open on the video: its cover with a play button, "Pedir un cambio" under it
    with the same "Esto no es gratis." banner before its field, the line "¿El video salió raro, o se te ocurre cómo mejorarlo? Contale a Mariano", Descartar and "Ponerlo en la
    tarjeta".
 5. Play it.

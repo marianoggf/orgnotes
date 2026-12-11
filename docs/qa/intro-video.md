@@ -39,9 +39,8 @@ for recording the voice again.
    card. The "+" adds
    a text at "un texto" and a person at "personas", and the person is dragged above the text by its dots, the
    arrow staying on them. "Guardada 16:24" turns blue at "se guarda sola".
-   → Publicar is pressed as the voice says "Publicar": the card's page takes the form's place without sliding,
-   with the clock and the three dots in its top row and "← " and the first company's name, and under the card a green
-   "Publicada. Ahora la ven todos." There are no numbers over the picture.
+   → Publicar is pressed as the voice says "Publicar": the form stays, "Borrador" and Publicar leave its top row,
+   and under the card a green "Publicada. Ahora la ven todos." There are no numbers over the picture.
 4. Let it run through the next five scenes.
    → The assistant's instruction, "Sumá las tareas que dice este PDF", is typed while the voice says what can be
    asked of it. At "algo" a card named "presupuesto-mudanza.pdf" shows over the form and the arrow carries it down
@@ -49,12 +48,11 @@ for recording the voice again.
    it is dropped and waits over the instruction as a small page with a red PDF tag, until the list of tasks is
    typed into the card. The arrow ticks a task and stays on it until the next scene has started: it never goes
    off to the top corner before.
-   → "Editar una tarjeta" starts on the page of the card the second scene added. Its three dots are pressed at "cada
-   tarjeta", their menu opens with "Editar" and "Ver historial", "Editar" is pressed as the voice says it and the
-   form slides in from the right; its text is picked, in blue, and written again as "Vence el 5
-   de cada mes, en efectivo.", and "Guardada 16:31" shows. At "historial" the form slides back to the card, which
-   reads the new text, the clock is pressed, and "Historial" opens over the card: three versions, the second
-   picked, and beside them the card with its text as it was, which lights up at "antes".
+   → "Editar una tarjeta" starts on the form of the card the second scene added, as a card always opens (decision
+   128): undo, redo, the clock and the three dots in its top row. Its text is picked, in blue, and written again as
+   "Vence el 5 de cada mes, en efectivo.", and "Guardada 16:31" shows. At "historial" the clock is pressed, and
+   "Historial" opens over the card: three versions, the second picked, and beside them the card with its text as
+   it was, which lights up at "antes".
    → The search's list of cards comes in from the left while the card slides away to the right, as going back does
    in the app. At "con el tiempo" cards start to show at the end of the list, faster and faster until they can't
    be read, and the page scrolls down after them, sharp, the search's box going out at the top, the cards
@@ -126,8 +124,8 @@ for recording the voice again.
    → Its list has four steps, the first one "En la página de la empresa, tocá ⋮ y Agregar tarjeta…", the last one
    "Cuando esté lista, tocá Publicar…". The three dots open their menu, "Agregar tarjeta" and "Proponer cambios"
    (Beta); after "Agregar tarjeta" is pressed, the list of cards slides away to the left and the card's form comes in from the right, inside the grey
-   box. At the end Publicar is pressed, the card's page shows with "← El Ombú" and "Publicada. Ahora la ven
-   todos.", and it slides away to the right as the list of cards comes back.
+   box. At the end Publicar is pressed: "Borrador" and Publicar go, the form stays with "Publicada. Ahora
+   la ven todos." under it, and it slides away to the right as the list of cards comes back.
 12. Open "Usar desde Claude" and play "Cómo instalarlo" with the sound on, through to the end.
    → The music plays under the voice. The pointer presses what the voice names as it names it ("Plugins",
    "Sincronizar", "Continuar", "Permitir"), and the video ends on Claude's empty chat with a round arrow.

@@ -12,7 +12,7 @@ class Topics::VersionsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Papeles al día", topics(:papers).reload.title
     assert_select "turbo-stream[action=replace][target=card_history]"
     assert_select "turbo-stream[action=replace][target=card_history] template .saved-note[role=status]", "Guardado"
-    assert_select "turbo-stream[action=replace][target=card_view] template", text: /Guardar y ver completo/
+    assert_select "turbo-stream[action=replace][target=card_menu] template #card_menu[data-card-path='#{topic_path(topics(:papers))}'] .show-video", text: /Hacer un video/
     assert_select "turbo-stream[action=replace][target=card_publication] template button", 0, "a published card has no Publicar"
     assert_equal users(:mariano), topics(:papers).versions.last.user, "the save is the signed-in user's"
   end
@@ -33,7 +33,7 @@ class Topics::VersionsControllerTest < ActionDispatch::IntegrationTest
   test "going back to a version from the card's history opens the form there" do
     draft = topics(:papers).edit_draft
     draft.update!(title: "Papeles al día")
-    draft.publish
+    draft.save_card
 
     patch version_url(topics(:papers).versions.first)
 

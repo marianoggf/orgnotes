@@ -399,12 +399,11 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".faq-panel[data-id=feedback] .faq-demo-contanos", 1, "and the one about writing to Mariano, sending an idea"
   end
 
-  test "adding a card ends on Publicar: the draft says so over the form, and the card's page says it is published" do
+  test "adding a card ends on Publicar: the draft says so over the form, which stays and says it is published" do
     sign_in_as users(:mariano)
 
     get faq_url
 
-    company = Organization.alphabetically.first.name
     assert_select ".faq-panel[data-id=cards]" do
       assert_select ".faq-steps li", 4, "the answer has a step for each the demo lights"
       assert_select ".faq-steps li:last-child .faq-btn", "Publicar"
@@ -414,13 +413,10 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
       assert_select ".faq-demo-form .publish-help", 0
       assert_select ".faq-demo-page .page-top .add-card", 0, "a card is added from the three dots"
       assert_select ".faq-demo-page .page-top .card-menu .me-item", "Agregar tarjeta"
-      assert_select ".faq-demo-shown .page-top .back", "← El Ombú"
-      assert_select ".faq-demo-shown .page-top .card-menu .me-item.show-edit", "Editar"
-      assert_select ".faq-demo-shown .card h2", "Alquiler del local"
-      assert_select ".faq-demo-shown .card .card-part", 2
-      assert_select ".faq-demo-shown .toast", "Publicada. Ahora la ven todos."
+      assert_select ".faq-demo-form .saved-at .faq-demo-drafted .unpublished", "Borrador", "what goes once it is published"
+      assert_select ".faq-demo-form .builder + .toast", "Publicada. Ahora la ven todos."
+      assert_select ".faq-demo-shown, .show", 0, "a card has no page but its form"
     end
-    assert_select ".intro-video-scene:nth-of-type(3) .faq-demo-shown .page-top .back", "← #{company}", "in the video it is a card of the company the first scene opened"
   end
 
   test "the video's scene about editing edits the card the second scene added, and opens its history on how it was" do
@@ -430,11 +426,8 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
 
     card, words = I18n.t("faqs.show.questions.cards.demo"), I18n.t("faqs.show.video.edit")
     assert_select ".faq-welcome .intro-video-scene" do |scenes|
-      assert_select scenes[4], ".intro-video-edit-card .page-top .back", "← #{Organization.alphabetically.first.name}"
-      assert_select scenes[4], ".intro-video-edit-card .card-menu .show-more[data-cursor='5%']", 1, "the three dots"
-      assert_select scenes[4], ".intro-video-edit-card .card-menu .me-item.show-edit[data-cursor='8%~ 10%']", "Editar"
-      assert_select scenes[4], ".intro-video-edit-card .show-clock[data-cursor='54%']", 1, "the history's clock"
-      assert_equal [ card[:text], words[:text] ], css_select(scenes[4], ".intro-video-edit-card .notes .intro-video-swap > span").map(&:text), "the card as it was and as it is"
+      assert_select scenes[4], ".intro-video-edit-card, .show-edit", 0, "the card opens on its form: no page, no Editar"
+      assert_select scenes[4], ".intro-video-edit-form .faq-demo-top .undo-redo + .show-clock[data-cursor='54%']", 1, "the history's clock, in the form's top row"
       assert_equal [ card[:text], words[:text] ], css_select(scenes[4], ".intro-video-edit-form .intro-video-edit-text[data-cursor] .intro-video-swap > span").map(&:text)
       assert_select scenes[4], ".intro-video-edit-form .saved-at", "Guardada 16:31"
       assert_select scenes[4], ".intro-video-history .modal-title", "Historial"
@@ -469,8 +462,6 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".intro-video-stage" do |stages|
       assert_no_match(/&lt;|&amp;lt;/, stages.first.to_html, "a tag was escaped: markup went through a translation or a string that isn't HTML-safe")
     end
-    assert_select ".intro-video-edit-card .show-updated .intro-video-swap > span", 2
-    assert_equal [ "Actualizada hace 3 días", "Actualizada hoy" ], css_select(".intro-video-edit-card .show-updated .intro-video-swap > span").map(&:text)
   end
 
   test "in the video the company's page has more cards than in its answer, and in the search's scene they pile up" do
