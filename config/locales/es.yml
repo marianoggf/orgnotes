@@ -168,9 +168,17 @@ es:
       request_file_upload: Pedir dónde subir archivos
       attach_files: Poner archivos en una tarjeta
       publish_card: Publicar una tarjeta
+      delete_card: Eliminar una tarjeta
     card_view:
       title: La tarjeta
       published: Publicada, ya la ven todos
+      open: Abrir en la app
+      discard: Descartar
+      discard_title: Descartar tarjeta
+      discarded: Descartada
+      delete: Eliminar
+      delete_title: Eliminar tarjeta
+      deleted: Eliminada
       waiting: Esperando la tarjeta…
       failed: No se pudo. Probá de nuevo.
 

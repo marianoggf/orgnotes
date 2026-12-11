@@ -126,6 +126,10 @@ destroy it after.
    algo? También podés cambiarla vos desde el link.", never "ahí arriba".
    Press Publicar.
    → "Publicada, ya la ven todos" takes its place for a few seconds, then only the card is left.
+   TODO: try this step in claude.ai with MAR-132 (decision 130) — would replace "only Publicar above it" with: the
+   whole box is the card, with "Abrir en la app", "Descartar" and "Publicar" on its kind's line; Abrir en la app opens
+   the card in a new tab; after Publicar, Descartar reads "Eliminar"; and Eliminar asks first in the app's modal, then
+   leaves only "Eliminada" in the box, and Claude, asked about the card, says it's gone.
    The same two asks from a client that shows only text: `claude -p "…" --mcp-config <file>` with the server at
    `http://localhost:3009/mcp` and a token from `OAuth::Token.issue` in its `Authorization` header.
    → No picker: one line, "¿Dónde lo sumo: a [<card>](…), a [<card>](…) o a [<card>](…)? ¿O armo una tarjeta

@@ -1,29 +1,30 @@
-<%# The card in Claude's chat, as its view shows it (mcp/_builder, decisions 82 and 127): only Publicar above it, and
-    the card. added: words typed at the end of its text, each with the second it shows at (faqs/claude_video/_typed).
-    publish: the second Publicar is pressed at, after which the button's place says everyone sees it. %>
+<%# The card in Claude's chat, as its view shows it (mcp/_builder, decisions 82 and 130): the box is the card, with
+    its kind on the left of its first line and its actions on the right, Abrir en la app, Descartar and Publicar.
+    added: words typed at the end of its text, each with the second it shows at (faqs/claude_video/_typed).
+    publish: the second Publicar is pressed at, after which Descartar and Publicar make way for the line that says
+    everyone sees it, as in the view for a moment after it's pressed. %>
 <% words = t("faqs.show.claude_video.chat.card") %>
-<% color, icon_name = demo_kind(words[:kind]) %>
+<% color, _ = demo_kind(words[:kind]) %>
 <% publish = local_assigns[:publish] %>
+<% after = (publish + 0.3).round(3) if publish %>
 <div class="claude-app">
-  <div class="page-top">
-    <div class="card-publication claude-swap">
-      <%= tag.span t("topics.publication.publish"), class: [ "add-card publish", ("intro-video-move intro-video-press claude-out" if publish) ],
-            style: ("--at: #{publish}s; --till: #{(publish + 0.3).round(3)}s" if publish), data: { cursor: publish } %>
-      <% if publish %>
-        <span class="claude-published claude-in" style="--at: <%= (publish + 0.3).round(3) %>s"><%= icon(:check) %><%= t("mcp.card_view.published") %></span>
-      <% end %>
-    </div>
-  </div>
-  <section class="card section">
-    <div class="show-head">
-      <span class="entry-tile" style="--kind: <%= color %>"><%= icon(icon_name) %></span>
-      <div class="show-head-main">
-        <div class="show-title"><h2><%= words[:title] %></h2><span class="kind-pill kind-tag" style="--kind: <%= color %>"><%= words[:kind] %></span></div>
+  <div class="claude-card-top">
+    <span class="kind-pill kind-tag" style="--kind: <%= color %>"><%= words[:kind] %></span>
+    <div class="claude-card-acts">
+      <span class="card-act"><%= icon(:open) %><%= t("mcp.card_view.open") %></span>
+      <%= tag.span class: [ "card-act", ("claude-out" if publish) ], style: ("--till: #{after}s" if publish) do %><%= icon(:trash) %><%= t("mcp.card_view.discard") %><% end %>
+      <div class="card-publication">
+        <%= tag.span t("topics.publication.publish"), class: [ "add-card publish", ("intro-video-move intro-video-press claude-out" if publish) ],
+              style: ("--at: #{publish}s; --till: #{after}s" if publish), data: { cursor: publish } %>
+        <% if publish %>
+          <span class="claude-published claude-in" style="--at: <%= after %>s"><%= icon(:check) %><%= t("mcp.card_view.published") %></span>
+        <% end %>
       </div>
     </div>
-    <div class="card-part"><%= render "faqs/answers/anatomy/event", content: words[:events] %></div>
-    <div class="card-part">
-      <p class="notes"><%= words[:text] %><% if local_assigns[:added] %> <span class="claude-adding" data-cursor="<%= (added.first.last - 0.3).round(3) %>"><%= render "faqs/claude_video/typed", words: added %></span><% elsif local_assigns[:edited] %><%= words[:more] %><% end %></p>
-    </div>
-  </section>
+  </div>
+  <h2 class="claude-card-title"><%= words[:title] %></h2>
+  <div class="card-part"><%= render "faqs/answers/anatomy/event", content: words[:events] %></div>
+  <div class="card-part">
+    <p class="notes"><%= words[:text] %><% if local_assigns[:added] %> <span class="claude-adding" data-cursor="<%= (added.first.last - 0.3).round(3) %>"><%= render "faqs/claude_video/typed", words: added %></span><% elsif local_assigns[:edited] %><%= words[:more] %><% end %></p>
+  </div>
 </div>

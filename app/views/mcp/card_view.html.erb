@@ -1,14 +1,16 @@
 <!DOCTYPE html>
 <%# The card's view in Claude's chat (MCP::CardView, decision 82). The host loads it in a sandbox: everything is inline,
     the app's own stylesheet included, and it talks to the host with JSON-RPC over postMessage. It shows the card as
-    its form in the app does (mcp/_builder), from the HTML in create_card's or edit_card's answer, and nothing else but
-    "Publicar" while it's the user's to publish (decision 127). The form works like the app's: the kind, the title and
+    its form in the app does (mcp/_builder), from the HTML in create_card's or edit_card's answer, and the box is the card:
+    nothing around it but its actions on its kind's line, "Abrir en la app", "Descartar" or "Eliminar" and "Publicar"
+    (decision 130). The form works like the app's: the kind, the title and
     every part are changed in place, parts are added from the +, removed with the × and dragged by their grip, Enter
     adds a line and Backspace in an empty one removes it. Its one-line fields wrap, since the chat is narrow. Like the
     app, it saves by itself every 10 seconds after a change, and when it's hidden or closed: each save is one
-    edit_card, one version in the card's history. Its creator can press Publicar (publish_card). Claude is told what
-    changed, so the chat goes on from the card as it is. %>
-<% words = t("mcp.card_view").merge(kind_label: t("topics.kind.label", kind: "%{kind}")) %>
+    edit_card, one version in the card's history. Its creator can press Publicar (publish_card), and Descartar or
+    Eliminar, which asks first (delete_card). Claude is told what changed, so the chat goes on from the card as it is. %>
+<% words = t("mcp.card_view").merge(kind_label: t("topics.kind.label", kind: "%{kind}"),
+     confirm: t("topics.delete.confirm", title: "%{title}"), untitled: t("untitled")) %>
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -16,14 +18,18 @@
 <title><%= t("mcp.card_view.title") %></title>
 <style><%= raw MCP::CardView.stylesheet %></style>
 <style>
-  html { background: var(--bg); }
-  .view { padding: 16px 16px 20px; }
-  .view .page-top { margin-bottom: 14px; }
+  /* The box is the card: no grey around it, no second card inside. */
+  html, body { background: var(--surface); }
+  .view { padding: 18px 26px 22px; }
   .view .view-note { margin: 0 0 12px; color: var(--muted); font-size: 13.5px; }
   .view .view-note.error { color: #b3261e; }
   .view .view-note:empty { display: none; }
-  .view .builder { padding: 22px 26px; }
+  .view .view-note:has(+ #app:empty) { margin: 0; }
+  .view .builder { position: relative; padding: 0; background: none; box-shadow: none; border-radius: 0; }
   .view .saved-note { position: static; }
+  /* The actions, on the kind's line, on the right; above it when the box is too narrow for both. */
+  .card-acts { position: absolute; top: -4px; right: 0; z-index: 5; display: flex; align-items: center; gap: 6px; }
+  @media (max-width: 520px) { .card-acts { position: static; justify-content: flex-end; margin-bottom: 10px; } }
   /* The chat is narrower than the app, so a line's fields are textareas that wrap and grow, styled as its inputs. */
   .view .line { align-items: flex-start; }
   .view .line :is(input[type=checkbox], .line-dot, .t-ico) { margin-top: 6px; }
@@ -258,6 +264,11 @@
     const publish = target.closest(".add-card.publish")
     if (publish) return publishCard(publish)
 
+    const open = target.closest(".card-open")
+    if (open) { event.preventDefault(); return request("ui/open-link", { url: card.url }).catch(() => {}) }
+
+    if (target.closest(".card-drop")) return confirmDrop()
+
     if (!target.closest(".kind-menu, .insert-menu")) closeMenus()
   })
 
@@ -390,8 +401,10 @@
       if (result.isError) throw new Error(result.content?.[0]?.text)
       card = { ...result.structuredContent, publish_key: null }
       const done = $("[data-published]").content.firstElementChild.cloneNode(true)
-      done.addEventListener("animationend", () => $(".page-top")?.remove())
+      done.addEventListener("animationend", () => $(".card-publication")?.remove())
       $(".card-publication").replaceChildren(done)
+      const drop = $(".card-drop span")
+      if (drop) drop.textContent = words.delete
       say("")
       tellClaude(`The user pressed "Publicar" in the card's view: everyone sees "${card.title}" now.`)
     } catch (failure) {
@@ -401,8 +414,47 @@
     }
   }
 
+  // ——— Descartar, on an unpublished card, and Eliminar, on a published one: the same, asked first in the app's modal.
+  // The card goes with all its versions, its form with it, and only a line is left in the box.
+  const confirmDrop = () => {
+    const modal = $("#delete-modal")
+    const verb = card.published ? "delete" : "discard"
+    $(".modal-title", modal).textContent = words[`${verb}_title`]
+    $(".modal-body p", modal).textContent = words.confirm.replace("%{title}", $(".card-name").value.trim() || words.untitled)
+    $(".confirm-drop", modal).textContent = words[verb]
+    modal.showModal()
+  }
+
+  app.addEventListener("click", (event) => {
+    const modal = event.target.closest("#delete-modal")
+    if (!modal) return
+    if (event.target === modal || event.target.closest(".modal-close, .confirm-cancel")) return modal.close()
+    if (event.target.closest(".confirm-drop")) dropCard(event.target.closest("button"), modal)
+  })
+
+  const dropCard = async (button, modal) => {
+    const published = card.published, verb = published ? "delete" : "discard"
+    button.disabled = true
+    edited = false
+    await saving
+    try {
+      const result = await request("tools/call", { name: "delete_card", arguments: { delete_key: card.delete_key } })
+      if (result.isError) throw new Error(result.content?.[0]?.text)
+      modal.close()
+      tellClaude(`The user pressed "${words[verb]}" in the card's view and confirmed: "${card.title}" is deleted, with all its versions. Don't read or edit it again.`)
+      card = null
+      app.replaceChildren()
+      say(published ? words.deleted : words.discarded)
+    } catch (failure) {
+      button.disabled = false
+      modal.close()
+      report(failure.message)
+      say(words.failed, true)
+    }
+  }
+
   // The host sizes the frame to the card: its height, measured as the content's own so it doesn't feed on the
-  // frame's, and down to the bottom of an open menu.
+  // frame's, down to the bottom of an open menu, and tall enough for the modal while it's open.
   let lastHeight = 0
   const sendHeight = () => requestAnimationFrame(() => {
     const html = document.documentElement
@@ -410,20 +462,22 @@
     let height = Math.ceil(html.getBoundingClientRect().height)
     html.style.height = ""
     menus().filter((menu) => !menu.hidden).forEach((menu) => { height = Math.max(height, Math.ceil(menu.getBoundingClientRect().bottom + 16)) })
+    const modal = $("dialog[open]")
+    if (modal) height = Math.max(height, modal.scrollHeight + 80)
     if (height !== lastHeight) notify("ui/notifications/size-changed", { height: lastHeight = height })
   })
 
   request("ui/initialize", {
     protocolVersion: "2026-01-26",
     appCapabilities: { availableDisplayModes: [ "inline" ] },
-    appInfo: { name: "affari-ferrari-card", version: "5" }
+    appInfo: { name: "affari-ferrari-card", version: "6" }
   }).then(() => {
     notify("ui/notifications/initialized", {})
     sendHeight()
     const observer = new ResizeObserver(sendHeight)
     observer.observe(document.documentElement)
     observer.observe(document.body)
-    new MutationObserver(sendHeight).observe(app, { subtree: true, childList: true, attributes: true, attributeFilter: [ "hidden" ] })
+    new MutationObserver(sendHeight).observe(app, { subtree: true, childList: true, attributes: true, attributeFilter: [ "hidden", "open" ] })
   })
 })()
 </script>
