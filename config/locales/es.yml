@@ -163,12 +163,10 @@ es:
       read_organization: Leer una empresa
       search_cards: Buscar tarjetas
       read_card: Leer una tarjeta
-      show_cards: Mostrar tarjetas
       create_card: Crear una tarjeta
       edit_card: Editar una tarjeta
       request_file_upload: Pedir dónde subir archivos
       attach_files: Poner archivos en una tarjeta
-      open_card: Abrir una tarjeta
       publish_card: Publicar una tarjeta
     card_view:
       title: La tarjeta
@@ -177,8 +175,6 @@ es:
       open: Abrir en la app
       waiting: Esperando la tarjeta…
       failed: No se pudo. Probá de nuevo.
-      back: "← Volver"
-      new_card: Hacé una tarjeta nueva con esto.
 
   oauth:
     authorizations:
@@ -763,7 +759,11 @@ es:
             cards:
               - { title: Seguro del galpón, kind: Trámites, when: hoy, reason: Ya tiene el seguro y cuándo vence }
               - { title: El galpón, kind: Propiedades, when: 12/10, reason: Tiene los datos del galpón }
-            answer: ¿Lo sumo a Seguro del galpón o a El galpón, o hago una tarjeta nueva? También podés abrir una desde su link y cambiarla vos. Y contame qué querés agregar.
+            question: ¿En qué tarjeta va lo del galpón?
+            new_card: + Crear tarjeta nueva
+            new_card_why: Una tarjeta nueva con esto
+            other: Otra cosa
+            answer: Dale, va en una tarjeta nueva. ¿Qué querés anotar sobre el galpón?
           question:
             asks: ¿Cuándo vence el seguro del galpón?
             answer: El 15 de marzo. Está en la tarjeta Seguro del galpón, con la póliza de La Segunda, que cubre incendio y robo.
@@ -1284,7 +1284,7 @@ es:
                 says: Hasta que tocás Publicar, es un borrador y solo la ves vos. Cuando está como querés, la publicás, y ahí la ven todos.
               claude_related:
                 title: Si ya hay tarjetas
-                says: "Y si ya hay tarjetas sobre lo mismo, Claude no se manda solo: te las muestra, cada una con por qué, y vos elegís si sumarlo a una, abrirla y cambiarla vos, o hacer una nueva."
+                says: "Y si ya hay tarjetas sobre lo mismo, Claude no se manda solo: te las muestra como opciones, cada una con por qué, y vos elegís si sumarlo a una o hacer una nueva."
               claude_question:
                 title: Preguntale lo que quieras
                 says: También le podés preguntar cosas de las empresas, como cuándo vence el seguro del galpón, y te contesta con lo que dicen las tarjetas. Así de fácil. Dale, probalo.

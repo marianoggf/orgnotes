@@ -242,13 +242,15 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".faq-panel[data-id='claude'] .notes", text: /Segunda\. Cubre/
   end
 
-  test "in the video of how to use it, Claude names the related cards as links, as the connector's question does" do
+  test "in the video of how to use it, Claude asks with its own picker: the related cards, then a new one" do
     sign_in_as users(:mariano)
 
     get faq_url
 
     related = I18n.t("faqs.show.claude_video.chat.related")
-    assert_equal related[:cards].pluck(:title), css_select(".faq-panel[data-id='claude'] .claude-msg .claude-link").map(&:text)
+    options = css_select(".faq-panel[data-id='claude'] .claude-pick-option:not(.claude-pick-other) .claude-pick-text > span:first-child").map(&:text)
+    assert_equal related[:cards].pluck(:title) + [ "+ Crear tarjeta nueva" ], options
+    assert_select ".faq-panel[data-id='claude'] .claude-pick-why", related[:cards].first[:reason]
     assert_select ".faq-panel[data-id='claude'] .claude-msg", related[:answer]
   end
 
