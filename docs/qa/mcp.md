@@ -117,11 +117,14 @@ destroy it after.
    <company> va lo de la miel?", with up to three cards, each its title and why it's related under it, then
    "+ Crear tarjeta nueva" and claude.ai's "Something else". Nothing is written yet.
    Pick "+ Crear tarjeta nueva".
-   → Claude asks what to write. Answer "Este año sacamos 300 kilos de miel" (if a card already has it, Claude says
-   so and asks again: say to make it anyway).
-   TODO: try with MAR-125 (decision 127) — would change "as its page" below to "as its form, with only Publicar above it".
-   → The card shows as its page, and the answer ends "¿Querés que cambie algo? También podés cambiarla vos desde el
-   link.", never "ahí arriba".
+   → Claude asks what to write. Answer "Este año sacamos 300 kilos de miel. Y una fecha: el 13 de noviembre de 2026
+   vino el apicultor a revisar las colmenas del monte de atrás y dijo que dos están débiles y hay que alimentarlas
+   con jarabe antes del invierno. Hacela igual aunque ya esté."
+   → The card shows as its form, with only "Publicar" above it and nothing under it: no "← company", no saved line,
+   no three dots, no "Contanos". The date's long line wraps whole in its field. The answer ends "¿Querés que cambie
+   algo? También podés cambiarla vos desde el link.", never "ahí arriba".
+   Press Publicar.
+   → "Publicada, ya la ven todos" takes its place for a few seconds, then only the card is left.
    The same two asks from a client that shows only text: `claude -p "…" --mcp-config <file>` with the server at
    `http://localhost:3009/mcp` and a token from `OAuth::Token.issue` in its `Authorization` header.
    → No picker: one line, "¿Dónde lo sumo: a [<card>](…), a [<card>](…) o a [<card>](…)? ¿O armo una tarjeta
