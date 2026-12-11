@@ -31,14 +31,16 @@
             <%= icon(:history) %><%= t(".see_history") %>
           </button>
         <% end %>
-        <% if @proposal %>
-          <%= link_to topic_proposal_path(@topic), class: "me-item show-propose", role: "menuitem" do %>
-            <%= icon(:spark) %><%= t(".see_proposal") %>
-          <% end %>
-        <% elsif @topic.blocks.any? %>
-          <%= button_to topic_proposal_path(@topic), class: "me-item show-propose", role: "menuitem", data: { action: "menu#close" },
-            form: { data: proposal_confirm } do %>
-            <%= icon(:spark) %><%= t(".propose") %>
+        <% if proposals? %>
+          <% if @proposal %>
+            <%= link_to topic_proposal_path(@topic), class: "me-item show-propose", role: "menuitem" do %>
+              <%= icon(:spark) %><%= t(".see_proposal") %>
+            <% end %>
+          <% elsif @topic.blocks.any? %>
+            <%= button_to topic_proposal_path(@topic), class: "me-item show-propose", role: "menuitem", data: { action: "menu#close" },
+              form: { data: proposal_confirm } do %>
+              <%= icon(:spark) %><%= t(".propose") %>
+            <% end %>
           <% end %>
         <% end %>
         <button class="me-item show-video" type="button" role="menuitem" data-action="menu#close modal#open" data-modal-id-param="animation-modal">
@@ -62,10 +64,11 @@
   <% if flash[:published] %>
     <p class="toast" role="status"><%= icon(:check) %><%= t(".published") %></p>
   <% end %>
-  <%= render "deletion_suggestion", topic: @topic if @topic.deletion_suggestion %>
+  <%# What the assistant's proposals leave on a card shows only while they're on, as do their offers (decision 125). %>
+  <%= render "deletion_suggestion", topic: @topic if proposals? && @topic.deletion_suggestion %>
   <%= render "card", topic: @topic, fresh: flash[:fresh] == @topic.id, edit: organization_topics_path(@organization) %>
 
-  <% if @proposal || (@topic.blocks.any? && !flash[:accepted] && cookies[proposal_offer_cookie(@topic)].blank?) %>
+  <% if proposals? && (@proposal || @topic.blocks.any? && !flash[:accepted] && cookies[proposal_offer_cookie(@topic)].blank?) %>
     <%# Under the card, a note offers the assistant's proposal (decision 63); while one waits, it leads back to it. Right
         after one is accepted it isn't offered again. Its × keeps the offer away for 15 days in this browser (a cookie),
         since the three dots offer it too, and Proponer asks first in the modal, as under a company's list (decision 121). %>

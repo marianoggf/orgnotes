@@ -69,6 +69,7 @@ class Topics::ProposalsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "Aceptar saves the proposal into the card as one version and goes back to it" do
+    Setting.current.update!(proposals: true)
     finished_proposal.update!(title: "Engorde")
 
     patch topic_proposal_url(@card)

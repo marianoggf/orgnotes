@@ -6,7 +6,7 @@
   <div class="page-top">
     <%= link_to t(".back"), root_path, class: "back" %>
     <%# Three dots, as on a card's page: "Agregar tarjeta", and "Proponer cambios", a beta (MAR-7), which asks first in
-        the modal, or leads to the one waiting. %>
+        the modal, or leads to the one waiting, while the proposals are on (decision 125). %>
     <div class="card-menu" data-controller="menu" data-action="keydown.esc@document->menu#close click@document->menu#closeOutside">
       <button class="card-more" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="<%= t(".more") %>"
         title="<%= t(".more") %>" data-menu-target="button" data-action="menu#toggle"><%= icon(:more) %></button>
@@ -14,14 +14,16 @@
         <%= button_to organization_topics_path(@organization), class: "me-item", role: "menuitem", data: { action: "menu#close" } do %>
           <%= icon(:plus) %><%= t(".new_topic") %>
         <% end %>
-        <% if @reorganization %>
-          <%= link_to organization_reorganization_path(@organization), class: "me-item", role: "menuitem" do %>
-            <%= icon(:spark) %><%= t(".see_proposal") %><span class="beta-badge"><%= t("organizations.reorganizations.changes.beta") %></span>
-          <% end %>
-        <% else %>
-          <%= button_to organization_reorganization_path(@organization), class: "me-item", role: "menuitem", data: { action: "menu#close" },
-            form: { data: reorganization_confirm(@organization) } do %>
-            <%= icon(:spark) %><%= t(".propose") %><span class="beta-badge"><%= t("organizations.reorganizations.changes.beta") %></span>
+        <% if proposals? %>
+          <% if @reorganization %>
+            <%= link_to organization_reorganization_path(@organization), class: "me-item", role: "menuitem" do %>
+              <%= icon(:spark) %><%= t(".see_proposal") %><span class="beta-badge"><%= t("organizations.reorganizations.changes.beta") %></span>
+            <% end %>
+          <% else %>
+            <%= button_to organization_reorganization_path(@organization), class: "me-item", role: "menuitem", data: { action: "menu#close" },
+              form: { data: reorganization_confirm(@organization) } do %>
+              <%= icon(:spark) %><%= t(".propose") %><span class="beta-badge"><%= t("organizations.reorganizations.changes.beta") %></span>
+            <% end %>
           <% end %>
         <% end %>
       </div>
@@ -53,7 +55,7 @@
 
   <%= render "topics/list", topics: @topics, organization: @organization %>
   <%= render "organizations/reorganizations/offer", organization: @organization, topics: @topics, reorganization: @reorganization, reorganized: @reorganized,
-    closed: cookies[reorganization_offer_cookie(@organization)].present? %>
+    closed: cookies[reorganization_offer_cookie(@organization)].present? if proposals? %>
 
   <%= render "organizations/details", organization: @organization %>
   <%= render "organizations/image", organization: @organization, kind: :logo %>

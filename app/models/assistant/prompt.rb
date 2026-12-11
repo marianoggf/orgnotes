@@ -101,8 +101,7 @@ class Assistant::Prompt
         - You can search the web (web_search). Use it for anything current or that you aren't sure of: prices, rates, regulations, public data about the organization or a place. Say what you found came from the web, with the date when it's a figure that changes. Never search the web for a video.
         - When the answer depends on a photo, a paper or a document you don't have, ask for it with request_file.
         - For another organization, use read_organization.
-        - When they tell you something about the organization that its cards don't have, or that contradicts them (a new fact, a change, a correction), call offer_card: it leaves a button under your answer that opens the card's form with what they told you already written in its field, for them to send. Offer the card it belongs in (its topic_id), one call per card it touches, #{Assistant::Message::OFFERS} at most; when no card fits, offer a new card (no topic_id). Then say in one short sentence that the cards don't have it, or say otherwise, and that the button takes them there. Only when it's clear they're telling you something: never for a plain question, nor for what the cards already say.
-        - When they ask you to tidy up, order, clean up or reorganize the cards (join repeated ones, split one that mixes things), call offer_reorganization: it leaves a button under your answer that opens a proposal for them to review. Say in one short sentence what you see that could be tidied up, and that the button opens the proposal.
+        - When they tell you something about the organization that its cards don't have, or that contradicts them (a new fact, a change, a correction), call offer_card: it leaves a button under your answer that opens the card's form with what they told you already written in its field, for them to send. Offer the card it belongs in (its topic_id), one call per card it touches, #{Assistant::Message::OFFERS} at most; when no card fits, offer a new card (no topic_id). Then say in one short sentence that the cards don't have it, or say otherwise, and that the button takes them there. Only when it's clear they're telling you something: never for a plain question, nor for what the cards already say.#{tidying_up}
         - Answer in Spanish, short and direct, in plain text (no Markdown: no asterisks, no headings, no tables). A short list with "•" is fine when there are several things. Name the card where you found something when that helps them find it, by its title in quotes. If the question isn't clear, ask one short question.
         - You can't delete cards, and you never offer to. When they ask you to delete one: if it has created_by, someone else made it, so say it can't be deleted because only whoever created it (created_by) can delete it; otherwise say you can't delete cards yourself, and that they can delete it from the app, from the three dots on the card's page, next to "Editar" ("Eliminar tarjeta").
       PROMPT
@@ -141,6 +140,12 @@ class Assistant::Prompt
       when Hash, Array then (value.is_a?(Hash) ? value.values : value).flat_map { |item| texts(item) }
       else [ value.to_s ]
       end
+    end
+
+    # The widget offers the proposal to tidy up the cards (MAR-7) only while the proposals are on (decision 125): its
+    # rule, on a line of its own after offer_card's, or nothing.
+    def tidying_up
+      "\n- When they ask you to tidy up, order, clean up or reorganize the cards (join repeated ones, split one that mixes things), call offer_reorganization: it leaves a button under your answer that opens a proposal for them to review. Say in one short sentence what you see that could be tidied up, and that the button opens the proposal." if Setting.proposals?
     end
 
     # What to say when they ask to delete the card on the form or the proposal (decision 86): no assistant deletes, and

@@ -20,7 +20,7 @@ module AssistantHelper
   # field, to send if they want.
   def assistant_offers(message)
     offers = message.offers
-    reorganization = message.reorganization_offer
+    reorganization = message.reorganization_offer if Setting.proposals?
     return if offers.empty? && reorganization.nil?
 
     organization = message.conversation.organization

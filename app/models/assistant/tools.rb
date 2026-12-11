@@ -10,7 +10,7 @@ module Assistant::Tools
   # What it may read, everywhere.
   READ = %w[ ReadOrganization RequestFile ].freeze
   # What only the widget has: it changes nothing, but can offer a card to put what the user told on, or a proposal to
-  # tidy up the cards.
+  # tidy up the cards, while the proposals are on (decision 125).
   WIDGET = %w[ OfferCard OfferReorganization ].freeze
   # On a reorganization's page (MAR-7): its list of changes, and a question when what's asked isn't clear.
   REORGANIZATION = %w[ ProposeReorganization Ask ].freeze
@@ -45,7 +45,7 @@ module Assistant::Tools
   def self.for(conversation)
     names = if conversation.on_reorganization? then REORGANIZATION
     elsif conversation.on_form? then READ + FORM
-    else READ + WIDGET
+    else READ + (Setting.proposals? ? WIDGET : WIDGET - %w[ OfferReorganization ])
     end
     names.map { |name| const_get(name).new(conversation) }
   end

@@ -5,7 +5,8 @@ The note under a card, the proposal beside the card, asking for changes, and Ace
 assistant writes, the modal before it, and the note's ×.
 
 Before: `anthropic.api_key` in the development credentials (a worktree needs `config/master.key`), `bin/dev` running,
-signed in, Haiku picked on the slider. The development database holds the real companies: use a new card. When
+signed in, Haiku picked on the slider, and in Configuración the switch "Propuestas del asistente" on (it starts off,
+decision 125: off, none of this shows). Turn it off again at the end. The development database holds the real companies: use a new card. When
 another checkout's server also runs on `localhost`, open this one at `127.0.0.1:<port>`: cookies don't keep ports
 apart, so the other app signs you out mid-flow and Proponer fails with a bad CSRF token.
 
