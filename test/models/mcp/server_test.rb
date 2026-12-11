@@ -43,6 +43,17 @@ class MCP::ServerTest < ActiveSupport::TestCase
     Rails.configuration.x.local_copy = nil
   end
 
+  test "Claude asks where a note goes with its own picker: up to three related cards and a new one, and in text without it" do
+    instructions = @server.reply_to("jsonrpc" => "2.0", "id" => 1, "method" => "initialize", "params" => {})[:result][:instructions]
+
+    assert_match "Ask with your own tool for offering choices", instructions
+    assert_match "at most three", instructions
+    assert_match "last \"+ Crear tarjeta nueva\"", instructions
+    assert_match "Without that tool, ask in one line naming each card as a link to it", instructions
+    assert_match "Write nothing until they choose.", instructions
+    assert_empty @server.reply_to("jsonrpc" => "2.0", "id" => 2, "method" => "tools/list")[:result][:tools].pluck(:name) & %w[ show_cards open_card ]
+  end
+
   test "list_organizations has every company with the cards the user sees, and the kinds" do
     result = json("list_organizations")
 
@@ -245,55 +256,9 @@ class MCP::ServerTest < ActiveSupport::TestCase
     assert_equal %w[ model app ], tools["create_card"].dig(:_meta, :ui, :visibility)
     assert_equal "ui://affari-ferrari/card", tools["edit_card"].dig(:_meta, :ui, :resourceUri)
     assert_equal %w[ app ], tools["publish_card"].dig(:_meta, :ui, :visibility)
-    assert_equal %w[ model app ], tools["show_cards"].dig(:_meta, :ui, :visibility)
-    assert_equal %w[ app ], tools["open_card"].dig(:_meta, :ui, :visibility)
     assert_nil tools["read_card"][:_meta]
     assert_nil tools["request_file_upload"][:_meta]
     assert_equal "ui://affari-ferrari/card", tools["attach_files"].dig(:_meta, :ui, :resourceUri)
-  end
-
-  test "show_cards lists the cards Claude picked as the app does, each with why, and asks with their links, writing nothing yet" do
-    shown = call("show_cards", cards: [ { card_id: topics(:shed).id, reason: "Ya tiene los datos del galpón" }, { card_id: topics(:idea).id, reason: "" } ])
-    list = shown.dig(:structuredContent, :list_html)
-
-    assert_equal [ "El galpón", "Una idea suelta" ], shown.dig(:structuredContent, :cards).pluck(:title)
-    assert_equal "http://orgnotes.test/organizations/#{organizations(:bosque).to_param}", shown.dig(:structuredContent, :url)
-    assert_match %(<li class="entry">), list
-    assert_match "Ya tiene los datos del galpón", list
-    assert_match %(href="/topics/#{topics(:idea).id}"), list
-    assert_match "Borrador", list
-    assert_match "+ Agregar tarjeta", list
-    assert_match %(href="http://orgnotes.test/organizations/#{organizations(:bosque).to_param}">← Bosque SAS), list
-    text = shown.dig(:content, 0, :text)
-    assert_match "word for word:\n\n¿Lo sumo a [El galpón](http://orgnotes.test/topics/#{topics(:shed).id}) o a " \
-      "[Una idea suelta](http://orgnotes.test/topics/#{topics(:idea).id}), o hago una tarjeta nueva? También podés abrir una " \
-      "desde su link y cambiarla vos.", text
-    assert_no_match "ahí arriba", text
-    assert_match "If they haven't said yet what they want to add, end it with: \"Y contame qué querés agregar.\"", text
-    assert_match "Write nothing until they answer.", text
-
-    from_two = call("show_cards", cards: [ { card_id: topics(:shed).id, reason: "Galpón" }, { card_id: topics(:about).id, reason: "Campo" } ])
-    assert_no_match "← ", from_two.dig(:structuredContent, :list_html)
-    assert_equal "http://orgnotes.test/", from_two.dig(:structuredContent, :url)
-    one = call("show_cards", cards: [ { card_id: topics(:shed).id, reason: "Galpón" } ]).dig(:content, 0, :text)
-    assert_match "¿Lo sumo a [El galpón](http://orgnotes.test/topics/#{topics(:shed).id}) o hago una tarjeta nueva? " \
-      "También podés abrirla desde su link y cambiarla vos.", one
-    three = call("show_cards", cards: [ { card_id: topics(:shed).id, reason: "a" }, { card_id: topics(:idea).id, reason: "b" },
-      { card_id: topics(:about).id, reason: "c" } ]).dig(:content, 0, :text)
-    assert_match "¿Lo sumo a [El galpón](http://orgnotes.test/topics/#{topics(:shed).id}), a [Una idea suelta](http://orgnotes.test/topics/" \
-      "#{topics(:idea).id}) o a [#{topics(:about).title}](http://orgnotes.test/topics/#{topics(:about).id}), o hago", three
-    assert_match "Someone else's unpublished cards", error("show_cards", cards: [ { card_id: topics(:others_idea).id, reason: "Suya" } ])
-    assert_match "at least one card", error("show_cards", cards: [])
-  end
-
-  test "open_card gives the view a card's page and form, as create_card does, and never someone else's unpublished one" do
-    opened = call("open_card", card_id: topics(:idea).id)
-    assert_equal topics(:idea), Topic.find_signed(opened.dig(:structuredContent, :publish_key), purpose: :publish)
-    assert_match %(class="add-card publish"), opened.dig(:structuredContent, :page_html)
-    assert_match %(class="add-card publish"), opened.dig(:structuredContent, :html)
-    assert_match "opened \"Una idea suelta\" from the list", opened.dig(:content, 0, :text)
-
-    assert_match "Someone else's unpublished cards", error("open_card", card_id: topics(:others_idea).id)
   end
 
   test "create_card and edit_card give the view the card, and the key to publish it only while it's the user's to publish" do
@@ -341,7 +306,7 @@ class MCP::ServerTest < ActiveSupport::TestCase
     assert_match %(href="http://orgnotes.test/organizations/#{organizations(:aldea).to_param}">← Aldea S.A.), page
     assert_no_match "<input", page.remove(%(<input type="hidden" name="original_id")), "nothing to type in until Editar"
 
-    papers = call("open_card", card_id: topics(:papers).id).dig(:structuredContent, :page_html)
+    papers = call("edit_card", card_id: topics(:papers).id, title: topics(:papers).title).dig(:structuredContent, :page_html)
     assert_match "El acta firmada", papers
     assert_no_match "/rails/active_storage", papers, "the files live behind the app's sign-in, so their names stand in"
   end

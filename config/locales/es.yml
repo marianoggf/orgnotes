@@ -163,12 +163,10 @@ es:
       read_organization: Leer una empresa
       search_cards: Buscar tarjetas
       read_card: Leer una tarjeta
-      show_cards: Mostrar tarjetas
       create_card: Crear una tarjeta
       edit_card: Editar una tarjeta
       request_file_upload: Pedir dónde subir archivos
       attach_files: Poner archivos en una tarjeta
-      open_card: Abrir una tarjeta
       publish_card: Publicar una tarjeta
     card_view:
       title: La tarjeta
@@ -177,8 +175,6 @@ es:
       open: Abrir en la app
       waiting: Esperando la tarjeta…
       failed: No se pudo. Probá de nuevo.
-      back: "← Volver"
-      new_card: Hacé una tarjeta nueva con esto.
 
   oauth:
     authorizations:

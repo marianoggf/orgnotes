@@ -3303,6 +3303,28 @@ MAR-94: a video asked to tell a person's sexual orientation ("Contá que … es 
 - **Not done**: letting the form's one-line fields wrap. The app's own "Editar" cuts long lines the same way; it's a
   change to the app's form, for when it's asked for.
 
+## 125. In Claude the related cards are chosen with Claude's own question, with "+ Crear tarjeta nueva" last
+
+> "Que en vez de esto: [the related cards as the company's list, in Claude's chat], sea algo así, nativo de Claude:
+> [Claude's own question, with lettered options, "Something else" and "Skip"], pero las tarjetas más la opción de crear
+> una nueva (con el + prepended)." (MAR-127)
+
+- **Claude asks, the connector draws nothing**: the picker is the client's own tool for offering choices (in Claude's
+  apps, the options the user taps; in Claude Code, `AskUserQuestion`). A connector can't open it, so the connector's
+  instructions (`MCP::Server`) tell Claude to ask with it: one option per related card, its title as the label and why
+  it's related as the description, and last "+ Crear tarjeta nueva". The rest stays as before: Claude doesn't pick a
+  card itself, asks where before what, and writes nothing until the user chooses.
+- **At most three cards** (> picked from options: "3 most related"): the picker fits about four options, and making a
+  new card is always one of them. Any other card can still be named through the picker's own "Something else".
+- **`show_cards` and `open_card` are gone**, with the list in the chat (`mcp/_cards`) and its view's code (> picked
+  from options: "Remove it"). Opening a card from a row and changing it in the chat went with them. Where the client
+  has no picker, Claude asks in one line with each card as a link, the question of decision 115 without "También
+  podés abrir una desde su link y cambiarla vos".
+- **Not like the app, on purpose**: this is the one view in Claude that doesn't copy the app's (the standing rule of
+  decision 124), since the ask is for Claude's own way of asking. The card itself still shows as its page.
+- **The video on how to use Claude** shows the question instead of the list, and its voice drops "abrirla y cambiarla
+  vos" (> picked from options: "Yes, re-record").
+
 ## Standing rules that came out of all this
 
 - What orgnotes shows inside Claude looks and works as the app does, as close as it can, always (decision 124). > "Que

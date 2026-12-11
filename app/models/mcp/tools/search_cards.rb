@@ -10,7 +10,7 @@ class MCP::Tools::SearchCards < MCP::Tool
       description: "Find cards by words in their title or blocks, in one company or in all of them. Accents and case don't matter, " \
         "and words of one or two letters are left out. Returns the best matches, each with its card_id, company, title, kind, " \
         "a line of it and its link; read_card has the rest. Look for a few telling words (a name, a place, a subject), and try " \
-        "others when nothing comes up. When the user wants to note something down, show the cards about it with show_cards.",
+        "others when nothing comes up. When the user wants to note something down, ask where it goes as the instructions say.",
       inputSchema: {
         type: "object", additionalProperties: false, required: %w[ query ],
         properties: {
