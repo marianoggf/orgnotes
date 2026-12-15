@@ -6,7 +6,7 @@ class MCP::Tools::AttachFiles < MCP::Tool
     {
       name: name, title: I18n.t("mcp.tools.#{name}"),
       description: "The last step to put files on a card, after request_file_upload and after sending each file to its link: " \
-        "puts them at the card's end in the order given, each picture and each video as its own block and the documents " \
+        "puts them at the card's end in the order given, each picture, video and audio as its own block and the documents " \
         "together in one, where the first of them comes, all of them or none. It's one version in the card's history, which can be undone in Affari Ferrari. To put them " \
         "somewhere else on the card, move their blocks with edit_card afterwards. Returns the card as it ends up.",
       inputSchema: {

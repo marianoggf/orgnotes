@@ -1,4 +1,4 @@
-# Blocks on a draft's form: added from the + between parts or at the end (a picture or a video with its file, one block each;
+# Blocks on a draft's form: added from the + between parts or at the end (a picture, a video or an audio with its file, one block each;
 # documents with theirs, in one), saved as they're typed, uploaded to, moved and removed. Every change shows on the
 # others' forms open on the card too (decision 129).
 class BlocksController < ApplicationController

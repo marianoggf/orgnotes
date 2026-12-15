@@ -85,7 +85,7 @@ es:
       title: Descargar todo
       yours: La información es de todos, y te la podés llevar cuando quieras.
       body: Te bajás un archivo CSV, que se abre con Excel, Sheets o Numbers, con las tarjetas de todas las empresas, una por fila, con lo que dicen como texto.
-      files: Sumar las fotos, los videos y los documentos
+      files: Sumar las fotos, los videos, los audios y los documentos
       files_note: Baja un zip con todo, ordenado en una carpeta por empresa. Puede pesar mucho y tardar unos minutos, mejor con wifi.
       cancel: Cancelar
       download: Descargar
@@ -538,6 +538,7 @@ es:
       number: Números
       picture: Imágenes
       video: Videos
+      audio: Audios
       document: Documentos
       place: Lugares
       animation: Video animado
@@ -989,6 +990,7 @@ es:
             number: "Una cifra y de qué es: un monto, una medida, una cuota."
             picture: Fotos a todo el ancho, que se abren en grande.
             video: Se miran ahí mismo, sin salir de la tarjeta.
+            audio: Notas de voz y grabaciones, como los audios de WhatsApp, que se escuchan ahí mismo.
             document: PDFs y otros archivos, a mano para abrirlos.
             place: Una dirección y qué hay ahí, con su mapa.
           anatomy:
@@ -1024,6 +1026,9 @@ es:
                   what: de superficie
               picture: ""
               video: Recorrida por dentro · 0:48
+              audio:
+                name: Audio de Pablo con las medidas.opus
+                length: "1:12"
               document: Inventario sector 4
               place:
                 address: Ruta 7 km 12, parque industrial
@@ -1051,7 +1056,7 @@ es:
             natural, paga, como la de los videos de acá.</p>
             <p>Desde los mismos tres puntos, <span class="faq-btn">Compartir por WhatsApp</span> abre WhatsApp con la
             tarjeta escrita, lista para mandar a quien elijas: su título, su texto y, al final, su link, que solo abre
-            para nosotros. Fotos, videos y documentos no van. Solo se comparten las tarjetas publicadas.</p>
+            para nosotros. Fotos, videos, audios y documentos no van. Solo se comparten las tarjetas publicadas.</p>
           demo:
             existing:
               - title: Reunión de socios
@@ -1259,7 +1264,7 @@ es:
           files:
             question: ¿Claude puede poner archivos en una tarjeta?
             answer_html: >-
-              Sí: fotos, videos, PDF y otros documentos. Adjuntalos al chat y pedile que los ponga en la tarjeta. Para
+              Sí: fotos, videos, audios, PDF y otros documentos. Adjuntalos al chat y pedile que los ponga en la tarjeta. Para
               que pueda, hay que dejarlo llegar a la app, una sola vez: en la configuración de Claude, en Capacidades
               (Capabilities), Sitios web permitidos (Allowed websites), agregá <code>%{host}</code>, y pedíselo en un
               chat nuevo. Si no, te avisa, y los sumás vos desde la tarjeta en la app.
@@ -1306,13 +1311,13 @@ es:
             - title: El conector de Claude entra con la misma cuenta de Google (OAuth 2.1 con PKCE).
               text: Cada conexión se aprueba a mano con Permitir; sus tokens se guardan solo como hash (SHA-256), vencen solos y solo sirven para leer, crear y editar tarjetas.
             - title: Archivos protegidos por la misma sesión.
-              text: Fotos, videos y documentos solo se sirven a usuarios autenticados.
+              text: Fotos, videos, audios y documentos solo se sirven a usuarios autenticados.
             - title: Cookie de sesión firmada con HMAC, HttpOnly y SameSite.
               text: No se puede falsificar ni leer desde JavaScript.
             - title: Sesiones auditadas y revocables del lado del servidor.
               text: Cada una queda registrada con su user agent y su IP, se bloquea sola tras 20 minutos sin uso, sin perder nada de lo escrito, y pide el PIN para seguir. Cerrar sesión la invalida en el servidor.
             - title: Compartir una tarjeta lo decidís vos.
-              text: Con Compartir por WhatsApp, el texto de una tarjeta publicada sale de la app hacia quien elijas, y solo cuando lo mandás. Su link, al final, pide entrar con una de las cuatro cuentas, y fotos, videos y documentos no van.
+              text: Con Compartir por WhatsApp, el texto de una tarjeta publicada sale de la app hacia quien elijas, y solo cuando lo mandás. Su link, al final, pide entrar con una de las cuatro cuentas, y fotos, videos, audios y documentos no van.
             - title: Las visitas se cuentan sin contenido.
               text: Para saber qué páginas se visitan más, la app le avisa a PostHog (un servicio de analítica) cada vez que alguien abre una empresa, una tarjeta o estas preguntas. Le manda solo tu nombre y números, nunca títulos, textos ni nombres de empresas, y sin IP, ubicación ni grabaciones de pantalla.
             - title: Protección contra CSRF.

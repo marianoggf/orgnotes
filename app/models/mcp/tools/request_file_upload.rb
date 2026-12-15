@@ -6,7 +6,7 @@ class MCP::Tools::RequestFileUpload < MCP::Tool
   def definition
     {
       name: name, title: I18n.t("mcp.tools.#{name}"),
-      description: "The first step to put files on a card: pictures, videos, PDFs and any other document the user attached to the " \
+      description: "The first step to put files on a card: pictures, videos, audios, PDFs and any other document the user attached to the " \
         "chat or has on their computer. You never write a file's content yourself: this gives you a link for each file, you " \
         "send each file to its link with curl from a shell that has it (your code execution tool or the terminal), and then " \
         "attach_files puts them on the card. Don't read or summarize the files unless the user asks. Read the card first " \

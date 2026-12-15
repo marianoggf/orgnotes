@@ -87,7 +87,7 @@ class MCP::Tools::EditCard < MCP::Tool
     end
 
     def replace(block, change)
-      raise MCP::Tools::Error, "Picture, video and document blocks can't be rewritten." unless Assistant::Tools::WRITABLE.include?(block.type_key)
+      raise MCP::Tools::Error, "Picture, video, audio and document blocks can't be rewritten." unless Assistant::Tools::WRITABLE.include?(block.type_key)
 
       block.assistant_content = change
       raise MCP::Tools::Error, "That would leave block #{block.id} empty. Remove it instead." if block.empty?

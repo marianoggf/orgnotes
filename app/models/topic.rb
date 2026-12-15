@@ -287,7 +287,7 @@ class Topic < ApplicationRecord
   end
 
   # The card as a WhatsApp message (MAR-95): its title in bold, its parts as the CSV writes them (decision 62), so
-  # pictures, videos and documents stay out, and its link last, for the family to open it in the app.
+  # pictures, videos, audios and documents stay out, and its link last, for the family to open it in the app.
   def to_whatsapp(url)
     [ ("*#{title}*" if title.present?), Organization::Export.text_of(self), url ].compact_blank.join("\n\n")
   end

@@ -38,7 +38,7 @@ module Assistant::Tools
     }
   }.freeze
 
-  # The types it can write: everything but pictures, videos and documents, which are files (a picture from the web
+  # The types it can write: everything but pictures, videos, audios and documents, which are files (a picture from the web
   # goes in with add_picture, a file the user attached with attach_file).
   WRITABLE = %w[ text list todo people event link number place ].freeze
 
