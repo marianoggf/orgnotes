@@ -10,6 +10,7 @@ module IconsHelper
     number: '<path d="M6 19.5V12M12 19.5V5M18 19.5v-5"/>',
     picture: '<rect x="3.5" y="5" width="17" height="14" rx="3.5"/><circle cx="9" cy="10" r="1.6"/><path d="m20.5 15.5-4.5-4.5-8.5 8"/>',
     video: '<rect x="3.5" y="5" width="17" height="14" rx="3.5"/><path d="m10.3 9.4 4.4 2.6-4.4 2.6Z"/>',
+    audio: '<path d="M4 10.5v3M8 7.5v9M12 4.5v15M16 8v8M20 10.5v3"/>',
     document: '<path d="M7 3.5h6.5L18 8v11a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19V5a1.5 1.5 0 0 1 1-1.5Z"/><path d="M13 3.5V8h5M9 12.5h6M9 16h6"/>',
     place: '<path d="M12 20.5s-6-5.4-6-10.5a6 6 0 0 1 12 0c0 5.1-6 10.5-6 10.5Z"/><circle cx="12" cy="10" r="2.2"/>',
     # The kinds' (Kind#icon).

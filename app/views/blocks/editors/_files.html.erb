@@ -1,7 +1,9 @@
-<%# A picture or a video, across the card. Documents: the + picks files, and files dropped on the block are
-    uploaded too. %>
+<%# A picture or a video, across the card, and an audio as the card plays it. Documents: the + picks files, and
+    files dropped on the block are uploaded too. %>
 <% kind = block.type_key %>
-<% if block.one_file? %>
+<% if kind == "audio" %>
+  <%= render "blocks/audio", block: block %>
+<% elsif block.one_file? %>
   <div class="media">
     <% block.files_with_labels.each do |blob, label| %>
       <% if kind == "picture" %>

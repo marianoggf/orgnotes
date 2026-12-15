@@ -1,16 +1,16 @@
 # Every company's cards in one CSV, one row per card, for anyone to take the information out of the app and open it
-# in Excel, Sheets or Numbers (decision 62). A card's parts go in one cell, in order, as text; pictures, videos and
-# documents stay out of it, and a card's narrated video (decision 92) goes as what its voice says. UTF-8 with a BOM,
+# in Excel, Sheets or Numbers (decision 62). A card's parts go in one cell, in order, as text; pictures, videos, audios
+# and documents stay out of it, and a card's narrated video (decision 92) goes as what its voice says. UTF-8 with a BOM,
 # so Excel shows accents.
 #
-# With `files`, it's a zip instead (decision 91): that CSV, and beside it the pictures, videos and documents of
-# those same cards, in a folder per company and, inside, one per card. Only what the user sees in the app, so it's
+# With `files`, it's a zip instead (decision 91): that CSV, and beside it the pictures, videos, audios and documents
+# of those same cards, in a folder per company and, inside, one per card. Only what the user sees in the app, so it's
 # theirs to take; it isn't the backup, which holds the whole database. Made with rubyzip, which marks names as UTF-8.
 #
 # It follows the database: a new block type, or a change to what a block holds, changes how it reads here too.
 class Organization::Export
   COLUMNS = %w[company kind title content created updated created_by edited_by].freeze
-  # The parts that read as text, and how; the rest (pictures, videos, documents) stay out.
+  # The parts that read as text, and how; the rest (pictures, videos, audios, documents) stay out.
   TEXT = {
     "text" => ->(block) { block.plain_text },
     "list" => ->(block) { block.content.map { |item| "• #{item}" }.join("\n") },
@@ -22,7 +22,7 @@ class Organization::Export
     "place" => ->(block) { block.plain_text },
     "animation" => ->(block) { block.plain_text }
   }.freeze
-  SKIPPED = %w[picture video document].freeze
+  SKIPPED = %w[picture video audio document].freeze
 
   # A card's parts, in order, as text: what its content cell holds, and what "Compartir por WhatsApp" sends (MAR-95).
   def self.text_of(topic)
@@ -50,7 +50,7 @@ class Organization::Export
     "﻿" + ([ headers ] + rows).map { |row| line(row) }.join
   end
 
-  # The CSV and every file of the cards, written straight into the zip. Pictures and videos are compressed already,
+  # The CSV and every file of the cards, written straight into the zip. Pictures, videos and audios are compressed already,
   # so nothing is gained by squeezing them again.
   def to_zip
     Zip::OutputStream.write_buffer do |zip|

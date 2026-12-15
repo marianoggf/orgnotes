@@ -14,7 +14,7 @@ class Assistant::Tools::RemoveBlock
   def call(input)
     block = @conversation.block(input["block_id"])
     if @conversation.on_proposal? && !Assistant::Tools::WRITABLE.include?(block.type_key)
-      raise Assistant::Tools::Error, "A proposal keeps the card's pictures, videos and documents: they can't be removed."
+      raise Assistant::Tools::Error, "A proposal keeps the card's pictures, videos, audios and documents: they can't be removed."
     end
 
     block.destroy!

@@ -4,22 +4,25 @@
 #   items  a list of strings (list, link)
 #   todos  [done, text] pairs
 #   rows   [first, second] pairs of strings (people, event, number, place)
-#   files  [blob_id, label] pairs, for the files attached (picture and its caption, document and its name, video)
+#   files  [blob_id, label] pairs, for the files attached (picture and its caption, document and audio and their
+#          name, video)
 #   script a narrated video's scenes and its voice (Block::Animation), which only "Hacer un video" makes
 class Block < ApplicationRecord
   include Positionable
 
   # In the order the card form offers them.
-  TYPES = %w[text list todo people event link number picture video document place].freeze
+  TYPES = %w[text list todo people event link number picture video audio document place].freeze
   # Types the form doesn't offer, since only the app makes them: a card's narrated video (decision 92).
   MADE = %w[animation].freeze
 
   class_attribute :shape
-  # A picture or a video block holds one file, shown across the card (decision 44).
+  # A picture, a video or an audio block holds one file, shown across the card (decision 44).
   class_attribute :one_file, default: false
+  # A document's or an audio's files are labelled with their names; a picture's caption and a video's label start empty.
+  class_attribute :named_files, default: false
 
   belongs_to :topic
-  # Only pictures, videos and documents have files.
+  # Only pictures, videos, audios and documents have files.
   has_many_attached :files
 
   validates :type, inclusion: { in: (TYPES + MADE).map { |key| "Block::#{key.camelize}" } }
@@ -49,12 +52,14 @@ class Block < ApplicationRecord
   end
 
   # Blocks at the end of `topic` for files already stored, as the form makes them and in their order: one for each
-  # picture and each video, and one with all the documents, each named after its file, where the first of them comes.
+  # picture, each video and each audio, and one with all the documents, each named after its file, where the first of
+  # them comes.
   def self.create_from_blobs(topic, blobs)
-    documents = blobs.reject { |blob| blob.image? || blob.video? }
+    documents = blobs.reject { |blob| blob.image? || blob.video? || blob.audio? }
     blobs.each do |blob|
       if blob.image? then Block::Picture.create!(topic: topic, content: [ [ blob.id, "" ] ], files: [ blob ])
       elsif blob.video? then Block::Video.create!(topic: topic, content: [ [ blob.id, "" ] ], files: [ blob ])
+      elsif blob.audio? then Block::Audio.create!(topic: topic, content: [ [ blob.id, blob.filename.to_s ] ], files: [ blob ])
       elsif blob == documents.first then Block::Document.create!(topic: topic, content: documents.map { |document| [ document.id, document.filename.to_s ] }, files: documents)
       end
     end
@@ -105,15 +110,16 @@ class Block < ApplicationRecord
     end
   end
 
-  # Files uploaded on the card form, added after the ones it has. A document is labelled with its file name;
-  # files of the wrong kind (a PDF in pictures) are skipped.
+  # Files uploaded on the card form, added after the ones it has. A document or an audio is labelled with its file
+  # name; files of the wrong kind (a PDF in pictures) are skipped. The kind comes from the file itself, as Active
+  # Storage tells it, since a browser may send none for a file it doesn't know, like a WhatsApp voice note (.opus).
   def new_files=(uploads)
     Array(uploads).compact_blank.each do |upload|
-      next unless accepts?(upload.content_type)
+      next unless accepts?(content_type_of(upload))
 
       blob = ActiveStorage::Blob.create_and_upload!(io: upload, filename: upload.original_filename, content_type: upload.content_type)
       files.attach(blob)
-      self.content = content + [ [ blob.id, is_a?(Block::Document) ? upload.original_filename.to_s : "" ] ]
+      self.content = content + [ [ blob.id, named_files? ? upload.original_filename.to_s : "" ] ]
     end
   end
 
@@ -191,6 +197,10 @@ class Block < ApplicationRecord
     # Which uploads a file block takes. Blocks without files take none.
     def accepts?(content_type)
       false
+    end
+
+    def content_type_of(upload)
+      Marcel::MimeType.for(upload, name: upload.original_filename, declared_type: upload.content_type).tap { upload.rewind }
     end
 
     def siblings

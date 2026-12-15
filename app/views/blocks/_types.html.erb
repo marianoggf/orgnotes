@@ -1,6 +1,7 @@
 <%# The types, opened under the + that was clicked; the part picked goes in at that spot (position), or at the end.
-    Pictures, videos and documents open the file picker: each picture or video picked comes in as a block of its own,
-    and the documents picked come in together, in one. %>
+    Pictures, videos, audios and documents open the file picker: each picture, video or audio picked comes in as a
+    block of its own, and the documents picked come in together, in one. Audios name their usual extensions too, since
+    a computer may not know a WhatsApp voice note (.opus) is one. %>
 <div class="insert-menu" hidden data-insert-target="menu" data-action="turbo:submit-start->insert#close">
   <% Block::TYPES.each do |type| %>
     <% picks = Block.class_for(type).shape == :files %>
@@ -11,7 +12,7 @@
         <span class="type-tile"><%= icon(type) %></span><%= t("blocks.types.#{type}") %>
       <% end %>
       <% if picks %>
-        <%= form.file_field :files, multiple: true, hidden: true, id: nil, accept: { "picture" => "image/*", "video" => "video/*" }[type],
+        <%= form.file_field :files, multiple: true, hidden: true, id: nil, accept: { "picture" => "image/*", "video" => "video/*", "audio" => Block::Audio::PICKS }[type],
           data: { upload_target: "input", action: "change->upload#submit" } %>
       <% end %>
     <% end %>

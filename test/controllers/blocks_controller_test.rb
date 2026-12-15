@@ -50,6 +50,19 @@ class BlocksControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ 1, 1 ], @draft.blocks.last(2).map { |block| block.files.count }
   end
 
+  test "an audio comes in with its file, one block for each picked, playing on the form under its name" do
+    files = [ fixture_file_upload("nota_de_voz.opus", "audio/ogg"), fixture_file_upload("photo.jpg", "image/jpeg") ]
+
+    assert_difference "@draft.blocks.count" do
+      post topic_blocks_url(@draft), params: { type: "audio", files: files }, as: :turbo_stream
+    end
+
+    assert_select "turbo-stream[action=append][target=blocks] form.part[data-type=audio]" do
+      assert_select ".card-audios .doc-name", text: "nota_de_voz.opus"
+      assert_select ".card-audios audio[controls][src]"
+    end
+  end
+
   test "a picture with no file adds nothing" do
     assert_no_difference "@draft.blocks.count" do
       post topic_blocks_url(@draft), params: { type: "picture" }, as: :turbo_stream

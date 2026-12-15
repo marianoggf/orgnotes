@@ -101,6 +101,27 @@ class BlockTest < ActiveSupport::TestCase
     assert_equal [ [ "acta.pdf", "acta.pdf" ] ], document.files_with_labels.map { |blob, label| [ blob.filename.to_s, label ] }
   end
 
+  test "an audio takes a WhatsApp voice note the browser sent without its kind, named after its file" do
+    audio = topics(:papers).blocks.create!(type: "Block::Audio")
+
+    audio.update!(new_files: [ fixture_file_upload("nota_de_voz.opus", "application/octet-stream"), fixture_file_upload("acta.pdf", "application/pdf") ])
+
+    assert_equal [ [ "nota_de_voz.opus", "nota_de_voz.opus", "audio/ogg" ] ],
+      audio.files_with_labels.map { |blob, label| [ blob.filename.to_s, label, blob.content_type ] }
+    assert_equal "nota_de_voz.opus", audio.peek
+    assert_equal({ type: "audio", files: [ "nota_de_voz.opus" ] }, audio.to_assistant)
+  end
+
+  test "files already stored become a block for each picture, video and audio, and one for the documents" do
+    topic = topics(:new_draft)
+    blobs = %w[ acta.pdf nota_de_voz.opus photo.jpg nota.docx ].map { |name| ActiveStorage::Blob.create_and_upload!(io: file_fixture(name).open, filename: name) }
+
+    Block.create_from_blobs(topic, blobs)
+
+    assert_equal %w[ document audio picture ], topic.blocks.ordered.map(&:type_key)
+    assert_equal [ "nota_de_voz.opus" ], topic.blocks.ordered.second.content.map(&:last)
+  end
+
   test "what a version keeps of it has no empty lines" do
     block = Block::Todo.create!(topic: topics(:new_draft), content: [ [ false, "Llamar" ], [ false, " " ] ])
 

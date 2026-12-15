@@ -64,6 +64,15 @@ class Organization::ExportTest < ActiveSupport::TestCase
     assert_equal Organization::Export.new(users(:mariano)).to_csv.b, files["Tarjetas.csv"]
   end
 
+  test "an audio goes in the zip as it is, and stays out of the CSV" do
+    blob = ActiveStorage::Blob.create_and_upload!(io: file_fixture("nota_de_voz.opus").open, filename: "nota_de_voz.opus")
+    topics(:papers).blocks.create!(type: "Block::Audio", content: [ [ blob.id, "nota_de_voz.opus" ] ], files: [ blob ])
+    export = Organization::Export.new(users(:mariano), files: true)
+
+    assert_equal file_fixture("nota_de_voz.opus").binread, unzipped(export.data)["Aldea S.A/Papeles/nota_de_voz.opus"]
+    assert_no_match "nota_de_voz", Organization::Export.text_of(topics(:papers))
+  end
+
   test "the zip holds only the files of the cards the user sees" do
     topics(:papers).update!(published: false, creator: users(:ana))
 

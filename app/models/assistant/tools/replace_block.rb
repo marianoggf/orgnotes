@@ -17,7 +17,7 @@ class Assistant::Tools::ReplaceBlock
 
   def call(input)
     block = @conversation.block(input["block_id"])
-    raise Assistant::Tools::Error, "Picture, video and document blocks can't be rewritten." unless Assistant::Tools::WRITABLE.include?(block.type_key)
+    raise Assistant::Tools::Error, "Picture, video, audio and document blocks can't be rewritten." unless Assistant::Tools::WRITABLE.include?(block.type_key)
 
     block.assistant_content = input
     raise Assistant::Tools::Error, "That would leave the block empty. Use remove_block to take it off." if block.empty?

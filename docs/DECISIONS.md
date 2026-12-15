@@ -3488,6 +3488,28 @@ MAR-94: a video asked to tell a person's sexual orientation ("Contá que … es 
 - **A file goes in a new document or picture part**, as `attach_file` always does, even when the card already has
   one. Joining it to an existing part was left for later.
 
+## 132. Audios are a part of their own, one per part, playing on the card, WhatsApp's voice notes first
+
+> "Necesito también que se puedan subir audios y se puedan reproducir desde las tarjetas. Agrega todos los formatos
+> que puedas, de los más famosos o conocidos, pero sobre todo lo más importante es que funcione con los audios de
+> WhatsApp, que son formato .opus."
+
+- **"Audios", after "Videos"** in the types, with a sound wave for its icon. Like a picture or a video (decision 44),
+  each file picked comes in as a part of its own (`Block::Audio`, `one_file`).
+- **It plays where it is**: its name over the browser's own player, across the card, on the form and in the history.
+  It is named after its file, as a document is, so a voice note says which one it is and the assistant and the
+  card's peek have a name to go by.
+- **Any audio is taken** (`audio/*`); the picker also names the usual extensions (.opus, .ogg, .mp3, .m4a, .aac,
+  .wav, .flac), since a computer may not know a `.opus` is an audio. Every browser plays those.
+- **The kind of a file comes from the file**, not from what the browser says of it, as Active Storage does: a
+  browser may send `application/octet-stream`, or nothing, for a `.opus`, which would leave a voice note out. A
+  WhatsApp voice note is Opus in an Ogg file, stored and served as it comes (`audio/ogg`), with no conversion:
+  Chrome, Firefox and Safari play it. Tried in Chrome with real voice notes, one downloaded from WhatsApp Web and
+  one shared from the phone (`docs/qa/uploaded-audios.md`).
+- **The rest follows the other files**: Claude can put audios on a card through the connector (decision 123), the
+  zip of "Descargar todo" takes them, and the CSV, a WhatsApp share and the assistant leave them out, as they do
+  videos. The assistant can't listen to them.
+
 ## Standing rules that came out of all this
 
 - What orgnotes shows inside Claude looks and works as the app does, as close as it can, always (decision 124). > "Que

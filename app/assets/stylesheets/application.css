@@ -876,6 +876,10 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
    size, never stretched, centred. A tall one stops at most of the screen's height. */
 .media { display: grid; gap: 10px; justify-items: center; }
 .media img, .media video { display: block; max-width: 100%; height: auto; max-height: 80vh; border-radius: 14px; }
+/* An audio plays across the card, under its name. */
+.card-audios { list-style: none; margin: 0; padding: 0; }
+.card-audios .audio-name { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+.card-audios audio { display: block; width: 100%; }
 .media .pic-open { all: unset; display: block; max-width: 100%; cursor: zoom-in; border-radius: 14px; }
 .media .pic-open:focus-visible { outline: 3px solid var(--h-bg); outline-offset: 2px; }
 .pics-add {
@@ -2160,6 +2164,10 @@ html:has(.modal[open]) { overflow: hidden; }
 .faq-anatomy-video i { width: 48px; height: 48px; border-radius: 50%; background: #fffd; display: grid; place-items: center; }
 .faq-anatomy-video i::after { content: ""; margin-left: 4px; border-left: 15px solid #2b2f36; border-top: 9px solid transparent; border-bottom: 9px solid transparent; }
 .faq-anatomy-video span { position: absolute; left: 14px; bottom: 10px; color: #fffc; font-size: 12px; }
+.faq-anatomy-audio { height: 44px; border-radius: 99px; background: #f1f3f4; display: flex; align-items: center; gap: 14px; padding: 0 18px; }
+.faq-anatomy-audio i { flex: none; border-left: 11px solid #3c4043; border-top: 7px solid transparent; border-bottom: 7px solid transparent; }
+.faq-anatomy-audio b { flex: 1; height: 4px; border-radius: 99px; background: #c4c7c5; }
+.faq-anatomy-audio span { flex: none; font-size: 13px; color: #3c4043; }
 .faq-anatomy-address { color: var(--h-fg); }
 
 /* The answers that play what they say, in CSS on copies of the real pieces (the card form, the search over a
