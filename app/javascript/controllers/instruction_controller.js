@@ -39,7 +39,8 @@ export default class extends Controller {
   async send(event) {
     event?.preventDefault()
     if (this.working) return
-    const files = [ ...this.formTarget.querySelectorAll("input[type=file]") ].some(input => input.files.length)
+    const files = [ ...this.formTarget.querySelectorAll("input[type=file]") ].some(input => input.files.length) ||
+      this.formTarget.querySelector("input[name='file_ids[]']") !== null
     if (!this.inputTarget.value.trim() && !files) return
 
     this.dismiss({ now: true })

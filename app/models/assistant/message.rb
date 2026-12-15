@@ -21,6 +21,11 @@ class Assistant::Message < ApplicationRecord
   scope :for_claude, -> { where(dropped: false, role: %w[ user assistant ]) }
   scope :shown, -> { where.not(text: nil) }
 
+  # The files a widget's offer carried (AssistantHelper#offered_file_id), leaving out any whose id isn't one it gave.
+  def self.offered_files(ids)
+    Array(ids).filter_map { |id| ActiveStorage::Blob.find_signed(id, purpose: :offered_file) }
+  end
+
   def from_user?
     role == "user"
   end
@@ -35,8 +40,8 @@ class Assistant::Message < ApplicationRecord
   end
 
   # The cards the widget offered on the way to this answer (Assistant::Tools::OfferCard), as buttons under its
-  # bubble: each with its card, or none for a new card, and the instruction for the card's assistant. One per card,
-  # OFFERS at most, and a card no longer there is left out.
+  # bubble: each with its card, or none for a new card, the instruction for the card's assistant, and the files that
+  # go along. One per card, OFFERS at most, and a card no longer there is left out.
   def offers
     return [] unless role == "assistant" && text
 
@@ -44,10 +49,12 @@ class Assistant::Message < ApplicationRecord
     calls = conversation.messages.where(role: "assistant", id: start.to_i..id).flat_map do |message|
       message.content.select { |block| block["type"] == "tool_use" && block["name"] == "offer_card" }
     end
+    uploaded = conversation.uploaded
     offers = calls.filter_map do |call|
-      instruction, topic_id = call["input"].values_at("instruction", "topic_id")
+      instruction, topic_id, names = call["input"].values_at("instruction", "topic_id", "files")
       topic = conversation.visible_topic(topic_id) if topic_id.present?
-      { topic: topic, instruction: instruction.to_s.strip } if instruction.present? && (topic || topic_id.blank?)
+      files = Array(names).filter_map { |name| uploaded[name.to_s.strip] }.uniq
+      { topic: topic, instruction: instruction.to_s.strip, files: files } if instruction.present? && (topic || topic_id.blank?)
     end
     offers.uniq { |offer| offer[:topic] }.first(OFFERS)
   end

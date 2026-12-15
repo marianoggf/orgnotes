@@ -3,11 +3,13 @@ class TopicsController < ApplicationController
 
   # "+ Agregar tarjeta" and the pencil: a draft to fill in, new or a copy of the topic to edit. From a button the
   # widget offers, the instruction it carries waits in the form's field for the user to send (cut short, since the
-  # flash goes in the session's cookie).
+  # flash goes in the session's cookie), and so do the files it carries, kept by id.
   def create
     organization = Organization.find_by!(slug: params[:organization_id])
     draft = params[:original_id] ? organization.topics.saved.visible_to(Current.user).find(params[:original_id]).edit_draft : organization.new_draft(Current.user)
     flash[:instruction] = params[:instruction].to_s.strip.first(1_000) if params[:instruction].present?
+    files = Assistant::Message.offered_files(params[:file_ids])
+    flash[:file_ids] = files.map(&:id) if files.any?
     redirect_to edit_topic_path(draft)
   end
 
@@ -27,6 +29,7 @@ class TopicsController < ApplicationController
     return redirect_to topic_proposal_path(@topic.original) if @topic.proposal?
 
     @conversation = @topic.conversations.find_by(user: Current.user)
+    @offered_files = ActiveStorage::Blob.where(id: Array(flash[:file_ids])).order(:id)
   end
 
   # Three things: a new position (dragging it in the organization's list), the draft's title as it's typed, or the

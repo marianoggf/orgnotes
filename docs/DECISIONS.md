@@ -3469,6 +3469,25 @@ MAR-94: a video asked to tell a person's sexual orientation ("Contá que … es 
   Descartar and Publicar on its kind's line, and pressing Publicar leaves "Publicada, ya la ven todos" in place of the
   last two. The voice is unchanged.
 
+## 131. A file sent to the widget goes along with the card it offers, waiting in the card's field
+
+> "El archivo adjuntado en el asistente de la empresa no viaja con el botón que abre la tarjeta; el asistente ofreció
+> una tarjeta nueva en vez de la existente." (MAR-139)
+
+- **The widget still only proposes** (decision 60). `offer_card` takes the names of the files uploaded in the
+  conversation that belong on the card (`files`), and checks they were; the button carries them along with the
+  instruction. Nothing is written until the user sends it from the card.
+- **The same stored file, not a copy.** The button carries each file as a signed id (`offered_file`, valid for a
+  day), so only a file the widget gave can come back; `topics#create` keeps their ids in the flash, as it does the
+  instruction, and the form shows them waiting over the text as thumbnails, like files dropped there (decision 85),
+  each with its ×. Sent, they go to the card's assistant like any file attached in the field, which puts them on the
+  card with `attach_file` when the instruction says so. Like the instruction, a reload doesn't bring them back.
+- **The existing card first.** The widget's prompt now says to look for a card already about the same subject, by
+  its title and what it says, before offering a new one, and that a file is about what its name and contents say.
+  That is a prompt, not code: it can still miss.
+- **A file goes in a new document or picture part**, as `attach_file` always does, even when the card already has
+  one. Joining it to an existing part was left for later.
+
 ## Standing rules that came out of all this
 
 - What orgnotes shows inside Claude looks and works as the app does, as close as it can, always (decision 124). > "Que

@@ -242,6 +242,25 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
     assert_empty conversation.reorganization.reload.proposed
   end
 
+  test "a file uploaded to the widget goes along with the card it offers, as the same stored file" do
+    instruction = @questions.ask("Te mando el acta")
+    claude_answers(@questions,
+      claude_message(:tool_use, { type: "tool_use", id: "t1", name: "request_file", input: { kind: "pdf", ask: "Subí el acta." } }))
+    @questions.reply_to(instruction)
+    upload = @questions.ask("", file: fixture_file_upload("acta.pdf", "application/pdf"))
+    claude_answers(@questions,
+      claude_message(:tool_use, { type: "tool_use", id: "t2", name: "offer_card",
+        input: { topic_id: topics(:papers).id.to_s, instruction: "Poné este documento en la tarjeta", files: [ "acta.pdf" ] } }),
+      claude_message(:end_turn, { type: "text", text: "El botón la lleva a Papeles." }))
+
+    streams = capture_turbo_stream_broadcasts(@questions.stream) { @questions.reply_to(upload) }
+
+    form = streams.sole.at_css(".ai-offers form[action='/organizations/aldea/topics']")
+    assert_equal "Actualizar «Papeles»", form.at_css("button.ai-offer").text
+    ids = form.css("input[name='file_ids[]']").map { |input| input["value"] }
+    assert_equal [ upload.file.blob ], Assistant::Message.offered_files(ids)
+  end
+
   test "an answer to a plain question, or to an earlier message's offers, carries no buttons" do
     instruction = @questions.ask("Compramos un tractor")
     claude_answers(@questions,
