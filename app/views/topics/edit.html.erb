@@ -76,7 +76,7 @@
                 <% if blob.image? %><%= image_tag rails_blob_path(blob), alt: "" %><% else %><span class="attach-page"><i></i><i></i><i></i><i></i></span><em>PDF</em><% end %>
               </span>
               <span class="attach-name"><%= blob.filename %></span>
-              <%= tag.button icon(:remove), type: "button", class: "attach-x", title: t(".remove_file", name: blob.filename), aria: { label: t(".remove_file", name: blob.filename) },
+              <%= tag.button icon(:remove), type: "button", class: "attach-x", title: t("topics.edit.remove_file", name: blob.filename), aria: { label: t("topics.edit.remove_file", name: blob.filename) },
                 data: { action: "attachments#remove" } %>
               <%= hidden_field_tag "file_ids[]", offered_file_id(blob), id: nil %>
             </div>

@@ -387,6 +387,7 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_select "form.instruction .attach-list .attach-item[data-offered]", 1 do
       assert_select ".attach-name", "acta.pdf"
       assert_select ".attach-thumb em", "PDF"
+      assert_select ".attach-x[title='Quitar acta.pdf']"
       assert_equal [ blob ], Assistant::Message.offered_files(css_select("input[name='file_ids[]']").map { |input| input["value"] })
     end
 
