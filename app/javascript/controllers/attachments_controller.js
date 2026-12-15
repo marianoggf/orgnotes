@@ -5,7 +5,8 @@ import { Controller } from "@hotwired/stimulus"
 // field picks them, and pasting into the field adds them too. Each waits as a thumbnail over the text, with its × to
 // take it away, and goes with the next instruction (the hidden files[] input the form sends). What isn't a picture
 // or a PDF, or is too big for the assistant to read, stays out and the bar says why. Once the assistant answers the
-// instruction, they go with the text (instruction:cleared).
+// instruction, they go with the text (instruction:cleared). Files the widget offered along with the card come already
+// waiting, each with its hidden file_ids[] (data-offered), and go or stay the same way.
 export default class extends Controller {
   static targets = [ "input", "list", "template" ]
   static values = { limits: Object, images: Array, wrongKind: String, tooBig: String, remove: String }
@@ -67,8 +68,8 @@ export default class extends Controller {
 
   remove(event) {
     const item = event.target.closest(".attach-item")
-    const index = [ ...this.listTarget.children ].indexOf(item)
-    this.files.splice(index, 1)
+    if (item.hasAttribute("data-offered")) item.querySelector("input")?.remove()
+    else this.files.splice([ ...this.listTarget.querySelectorAll(".attach-item:not([data-offered])") ].indexOf(item), 1)
     URL.revokeObjectURL(item.querySelector("img")?.src)
     item.classList.add("leaving")
     item.addEventListener("animationend", () => item.remove(), { once: true })
@@ -120,7 +121,7 @@ export default class extends Controller {
     const transfer = new DataTransfer()
     this.files.forEach(file => transfer.items.add(file))
     this.inputTarget.files = transfer.files
-    this.field.classList.toggle("attach-has", this.files.length > 0)
+    this.field.classList.toggle("attach-has", this.files.length > 0 || this.listTarget.querySelector("input") !== null)
   }
 
   // What stayed out, in the bar under the field, as the assistant's own failures show; the field shakes.

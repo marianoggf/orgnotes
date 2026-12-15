@@ -66,10 +66,21 @@
       <% else %>
         <%= render "assistant/messages/question" %>
       <% end %>
-      <%# Opened from a button the widget offered, what you told it is already in the field, for you to send. %>
+      <%# Opened from a button the widget offered, what you told it is already in the field, for you to send, with
+          the files it offered waiting over it. %>
       <%= render layout: "shared/ai_field" do %>
         <div class="attach-main">
-          <div class="attach-list" data-attachments-target="list"></div>
+          <div class="attach-list" data-attachments-target="list"><% @offered_files.each do |blob| %>
+            <div class="attach-item" title="<%= blob.filename %>" data-offered>
+              <span class="attach-thumb">
+                <% if blob.image? %><%= image_tag rails_blob_path(blob), alt: "" %><% else %><span class="attach-page"><i></i><i></i><i></i><i></i></span><em>PDF</em><% end %>
+              </span>
+              <span class="attach-name"><%= blob.filename %></span>
+              <%= tag.button icon(:remove), type: "button", class: "attach-x", title: t(".remove_file", name: blob.filename), aria: { label: t(".remove_file", name: blob.filename) },
+                data: { action: "attachments#remove" } %>
+              <%= hidden_field_tag "file_ids[]", offered_file_id(blob), id: nil %>
+            </div>
+          <% end %></div>
           <%= form.text_area :text, value: flash[:instruction], autofocus: flash[:instruction].present?, rows: 1,
             placeholder: t("topics.edit.instruct"), autocomplete: "off", id: nil,
             aria: { label: t("topics.edit.instruction") },

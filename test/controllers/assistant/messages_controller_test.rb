@@ -59,6 +59,16 @@ class Assistant::MessagesControllerTest < ActionDispatch::IntegrationTest
     assert_equal %w[ acta.pdf photo.jpg ], message.files.map { |file| file.filename.to_s }
   end
 
+  test "a file the widget offered along with the card goes with the message as the same stored file, and one it didn't give stays out" do
+    blob = ActiveStorage::Blob.create_and_upload!(io: file_fixture("acta.pdf").open, filename: "acta.pdf", content_type: "application/pdf")
+    post assistant_messages_url, params: { topic_id: topics(:new_draft).id, text: "Poné este documento en la tarjeta",
+      file_ids: [ blob.signed_id(purpose: :offered_file), blob.signed_id ] }
+
+    message = assistant_conversations(:on_draft).messages.last
+    assert_equal [ blob ], message.files.blobs
+    assert_equal "Attached file \"acta.pdf\":", message.content.first["text"]
+  end
+
   test "a saved topic has no assistant" do
     post assistant_messages_url, params: { organization_id: "aldea", topic_id: topics(:about).id, text: "Hola" }, as: :turbo_stream
 

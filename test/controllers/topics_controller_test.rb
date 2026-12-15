@@ -378,6 +378,22 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_select "form.instruction textarea[name=text]:not([autofocus])", ""
   end
 
+  test "from a button the widget offers, the files it carries wait in the form's field, once, and one it didn't give stays out" do
+    blob = ActiveStorage::Blob.create_and_upload!(io: file_fixture("acta.pdf").open, filename: "acta.pdf", content_type: "application/pdf")
+    post organization_topics_url(organizations(:aldea)), params: { original_id: topics(:papers).id, instruction: "Poné este documento en la tarjeta",
+      file_ids: [ blob.signed_id(purpose: :offered_file), blob.signed_id, "otro" ] }
+    follow_redirect!
+
+    assert_select "form.instruction .attach-list .attach-item[data-offered]", 1 do
+      assert_select ".attach-name", "acta.pdf"
+      assert_select ".attach-thumb em", "PDF"
+      assert_equal [ blob ], Assistant::Message.offered_files(css_select("input[name='file_ids[]']").map { |input| input["value"] })
+    end
+
+    get edit_topic_url(Topic.last)
+    assert_select ".attach-item[data-offered]", 0
+  end
+
   test "a new card from the widget opens with its instruction too" do
     post organization_topics_url(organizations(:aldea)), params: { instruction: "Anotá que compramos un tractor" }
 
