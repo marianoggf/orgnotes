@@ -2,7 +2,9 @@ import { Controller } from "@hotwired/stimulus"
 
 // The app's one modal, a native <dialog>: Esc, the focus trap and the inert page come with showModal().
 // A click that starts and ends outside the box closes it (a drag that ends outside doesn't). A page opened with one of
-// its dialogs' id as the anchor (…#feedback-modal, from the card in Claude's chat) opens with that dialog open.
+// its dialogs' id as the anchor (…#feedback-modal, from the card in Claude's chat) opens with that dialog open. A redraw
+// that morphs the page around an open one (the card's menu, at each save) leaves it as it is: open, and with what's
+// written in it.
 export default class extends Controller {
   static targets = [ "picture" ]
 
@@ -38,6 +40,10 @@ export default class extends Controller {
 
   clickOutside(event) {
     if (event.target === event.currentTarget && this.pressedOutside) event.currentTarget.close()
+  }
+
+  keep(event) {
+    if (event.target === event.currentTarget && event.currentTarget.open) event.preventDefault()
   }
 
   // A picture, big, with its caption as the title.

@@ -75,3 +75,4 @@ videos made here (`Topic::Animation`) when done.
 15. On a test card whose documents have a made-up PDF and a made-up Word file, each saying something the card
    doesn't: ⋮ → "Hacer un video" → "Hacer el video", with no instructions, and play it.
    → The video tells something only the PDF says and something only the Word file says (decision 96).
+16. TODO: try typing in the card's title, then at once ⋮ → "Hacer un video" and writing in its field for 15 seconds — would add a step that the modal stays open with what's written while the card saves itself (it used to close).

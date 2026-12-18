@@ -441,7 +441,7 @@ class Assistant::Conversation < ApplicationRecord
         draft.save_card
         draft.show_editors(:replace, target: "card_history", partial: "topics/history", locals: { topic: draft })
         broadcast(:replace, target: "card_publication", partial: "topics/publication", locals: { topic: draft })
-        broadcast(:replace, target: "card_menu", partial: "topics/menu", locals: { topic: draft })
+        broadcast(:replace, target: "card_menu", partial: "topics/menu", locals: { topic: draft }, attributes: { method: :morph })
       end
     end
 
