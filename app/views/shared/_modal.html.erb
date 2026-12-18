@@ -1,7 +1,7 @@
 <%# The app's one modal ("Footer band" with the "Soft & round" backdrop): a native <dialog>, opened by the modal
     controller. What's inside comes from the caller: a .modal-body and, when it has buttons, a .modal-foot. %>
 <dialog class="modal" id="<%= id %>" tabindex="-1" aria-labelledby="<%= id %>-title" style="<%= local_assigns[:style] %>"
-  data-action="pointerdown->modal#press click->modal#clickOutside">
+  data-action="pointerdown->modal#press click->modal#clickOutside turbo:before-morph-element->modal#keep">
   <div class="modal-box">
     <div class="modal-head">
       <h2 class="modal-title" id="<%= id %>-title"><%= title %></h2>

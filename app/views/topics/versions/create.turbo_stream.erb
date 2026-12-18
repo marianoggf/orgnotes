@@ -1,3 +1,4 @@
 <%= turbo_stream.replace "card_history", partial: "topics/history", locals: { topic: @topic, saved: @saved } %>
-<%= turbo_stream.replace "card_menu", partial: "topics/menu", locals: { topic: @topic } %>
+<%# Morphed, so a modal open in the menu (the card's video) stays open through the save. %>
+<%= turbo_stream.replace "card_menu", partial: "topics/menu", locals: { topic: @topic }, method: :morph %>
 <%= turbo_stream.replace "card_publication", partial: "topics/publication", locals: { topic: @topic } %>

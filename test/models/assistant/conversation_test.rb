@@ -39,6 +39,7 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
     publication = streams.find { |stream| stream["target"] == "card_publication" }
     assert_equal "Publicar", publication.css("button.publish").text
     menu = streams.find { |stream| stream["target"] == "card_menu" }
+    assert_equal "morph", menu["method"], "a modal open in the menu stays open"
     assert_equal "/topics/#{card.id}", menu.css("#card_menu").first["data-card-path"]
     assert menu.css(".show-video").any?
   end

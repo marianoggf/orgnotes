@@ -6,7 +6,8 @@ import LiveController from "controllers/live_controller"
 // the way back, the draft goes into the card (as a new version) and the history in the top row is redrawn. Only
 // when something was changed by hand since the last save: typed, a part added, removed or moved. What the assistant
 // writes is saved by the server, and undo and redo save themselves. An edit not saved yet can already be undone,
-// and the version undone can no longer be redone, since the next save drops it.
+// and the version undone can no longer be redone, since the next save drops it. What's typed in a modal (asking for
+// the card's video, a note to Mariano) isn't the card's.
 export default class extends Controller {
   static targets = [ "history", "undo", "redo" ]
   static values = { url: String }
@@ -48,7 +49,7 @@ export default class extends Controller {
   }
 
   edited(event) {
-    if (event.target.closest(".instruction, .history, .feedback")) return
+    if (event.target.closest(".instruction, .history, .feedback, dialog")) return
     this.changed = true
     if (!this.hasHistoryTarget || this.historyTarget.dataset.saved === "0") return
     this.undoTarget.disabled = false
