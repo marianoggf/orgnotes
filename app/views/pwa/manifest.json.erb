@@ -1,13 +1,23 @@
+<%# What a phone's browser reads to install the app (decision 133): its name, its icon in the two sizes Chrome asks for,
+    and that it opens on its own, without the browser's bars. The icons come from `app/assets/images`, at digested
+    addresses, as the favicon does (decision 84). The splash is the page's colour (`--bg`) and the phone's status bar
+    the day sky's (`--landscape-sky`). %>
 {
-  "name": "Affari Ferrari",
+  "name": "<%= t("app.name") %>",
+  "lang": "es",
   "icons": [
     {
-      "src": "/icon.png",
+      "src": "<%= image_path("icon-192.png") %>",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "<%= image_path("icon.png") %>",
       "type": "image/png",
       "sizes": "512x512"
     },
     {
-      "src": "/icon.png",
+      "src": "<%= image_path("icon.png") %>",
       "type": "image/png",
       "sizes": "512x512",
       "purpose": "maskable"
@@ -16,7 +26,6 @@
   "start_url": "/",
   "display": "standalone",
   "scope": "/",
-  "description": "Affari Ferrari.",
-  "theme_color": "red",
-  "background_color": "red"
+  "theme_color": "#e2eaf6",
+  "background_color": "#f7f7f5"
 }

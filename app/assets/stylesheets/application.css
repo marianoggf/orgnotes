@@ -586,6 +586,7 @@ body:has(.landscape[data-sky="night"]) .greeting:not(.faq-sky *, .intro-video-la
   all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; width: 100%;
   padding: 9px 10px; border-radius: 10px; font-size: 14px; color: var(--text); cursor: pointer;
 }
+.me-item[hidden] { display: none; }
 .me-item .t-ico { color: var(--muted); }
 .me-item:hover, .me-item:focus-visible { background: var(--hover); }
 /* The bell, between the ? and the avatar ("En la cápsula", picked from 10 proposals, decision 116): an orange dot when
