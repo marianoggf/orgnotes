@@ -3510,6 +3510,37 @@ MAR-94: a video asked to tell a person's sexual orientation ("Contá que … es 
   zip of "Descargar todo" takes them, and the CSV, a WhatsApp share and the assistant leave them out, as they do
   videos. The assistant can't listen to them.
 
+## 133. The app goes on a phone as the page itself, installed from the avatar's menu
+
+> "Quiero que se puede hacer todo lo que se puede hacer ahora" · "Dale, hacela instalable" · "25... que robo"
+
+- **No app of its own.** A phone installs the page: an icon on the home screen that opens the app by itself, without
+  the browser's bars. It's the same code, so it does all the app does, and every change shows there with nothing to
+  update. A native app, or Hotwire Native, was left out: a second project to keep, and Google's sign-in doesn't
+  work in a plain web view.
+- **Not in Google's store.** It would be the same page in a package, behind a developer account that costs US$25
+  once. Left out for the price: installing from Chrome is free and leaves the same icon.
+- **"Descargar la app", in the avatar's menu**, after "Preguntas frecuentes" and before "Descargar todo", with a
+  phone for its icon. It shows only on an Android phone, and only while its browser offers to install the app
+  (`beforeinstallprompt`), which it stops doing once it's installed: so it's never there on a computer, nor inside
+  the installed app. Pressing it opens Chrome's own dialog.
+- **The offer is kept on the page's root.** The browser makes it once per page load, and Turbo changes pages without
+  loading one: the `install` controller sits on `<html>`, which stays, and shows the item on whichever page has it.
+  An offer is good for one dialog; the browser sends another when the dialog is turned down.
+- **Without the item the app still installs**, from Chrome's own menu, since that only needs the manifest.
+- **The manifest** (`app/views/pwa/manifest.json.erb`, served by Rails' own `rails/pwa#manifest`) needs no session:
+  the browser asks for it without cookies, and it says only the app's name. Every page points to it, the sign-in
+  page too.
+- **The icon is the app's** (decision 84), in the two sizes Chrome asks for, 192 and 512px, from
+  `app/assets/images` at digested addresses. The 512 is given as maskable too, as it was.
+- **The colours are the app's**, where Rails had left red: the splash is the page's (`--bg`) and the phone's status
+  bar the day sky's.
+- **No service worker.** Chrome doesn't ask for one to install, and the app does nothing offline: without a
+  connection it doesn't open, as the page doesn't.
+- **Still open:** he asked for it without the videos and the like. Which things those are isn't decided, so the
+  installed app hides nothing yet.
+- Not tried on a phone yet: `docs/qa/install.md` holds the TODO.
+
 ## Standing rules that came out of all this
 
 - What orgnotes shows inside Claude looks and works as the app does, as close as it can, always (decision 124). > "Que

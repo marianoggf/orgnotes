@@ -1,6 +1,7 @@
 <%# You: your initials at the top right of every page, opening a small menu ("Avatar, top right" and "Far right").
     "Descargar todo" closes it and opens a modal that says what you take away, and asks whether the files go too
-    (decision 91), before downloading it. The home page passes
+    (decision 91), before downloading it. "Descargar la app" shows only while a phone's browser offers to install it
+    (decision 133, the install controller on the page's root). The home page passes
     `faq`, which puts a ? beside the avatar, the two in one capsule, opening the welcome of the frequent questions
     ("Shared capsule", decision 75); no other page has it (decision 119). Between them, on every page, the bell
     ("En la cápsula", decision 116): an orange dot when the others did something since it was last opened, and the list
@@ -32,6 +33,8 @@
     <hr class="me-hr">
     <%= link_to settings_path, class: "me-item", role: "menuitem" do %><%= icon(:settings) %><%= t("me.settings") %><% end %>
     <%= link_to faq_path, class: "me-item", role: "menuitem" do %><%= icon(:faq) %><%= t("me.faq") %><% end %>
+    <button class="me-item" type="button" role="menuitem" hidden data-install-target="item"
+      data-action="menu#close install#prompt"><%= icon(:phone) %><%= t("me.install") %></button>
     <button class="me-item" type="button" role="menuitem" aria-haspopup="dialog"
       data-action="menu#close modal#open" data-modal-id-param="export-modal"><%= icon(:download) %><%= t("me.export") %></button>
     <hr class="me-hr">

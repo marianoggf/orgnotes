@@ -97,5 +97,8 @@ Rails.application.routes.draw do
 
   get "up" => "rails/health#show", as: :rails_health_check
 
+  # What a phone's browser reads to install the app (decision 133). It asks for it without a session.
+  get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
+
   root "organizations#index"
 end

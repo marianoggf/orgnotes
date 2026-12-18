@@ -14,6 +14,18 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".me-menu a.me-item[href='#{faq_path}']"
   end
 
+  test "the avatar menu offers to download the app, hidden until a phone's browser offers to install it" do
+    sign_in_as users(:mariano)
+
+    get faq_url
+
+    assert_select ".me-menu a.me-item[href='#{faq_path}'] + button.me-item[hidden][data-install-target='item']", "Descargar la app" do
+      assert_select "[data-action='menu#close install#prompt']"
+      assert_select "svg.t-ico"
+    end
+    assert_select ".me-menu button[data-install-target='item'] + button[data-modal-id-param='export-modal']"
+  end
+
   test "the avatar menu offers to download everything, through a modal that says what the file holds" do
     sign_in_as users(:mariano)
 
