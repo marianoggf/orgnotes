@@ -226,6 +226,7 @@ es:
         day: "¡Buen día!"
         evening: "¡Buenas tardes!"
         night: "¡Buenas noches!"
+        christmas: "¡Felices fiestas!"
       questions:
         - ¿Por dónde empezamos?
         - ¿Por cuál arrancamos?
@@ -1392,6 +1393,7 @@ es:
       condor: Mandar el cóndor
       hunt: Cazar el cóndor
       star: Estrella fugaz
+      sleigh: Mandar a Papá Noel
       glider: Mandar el planeador
       jeep: Mandar la Jeep
       strada: Mandar la Strada
@@ -1401,6 +1403,7 @@ es:
         day: Día
         dusk: Atardecer
         night: Noche
+        christmas: Navidad
         now: Ahora
       welcome_label: Bienvenida
       welcome: Ver la intro del sol

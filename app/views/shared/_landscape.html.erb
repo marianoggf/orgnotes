@@ -3,9 +3,12 @@
     the two ranges and a condor that circles over them now and then and flies away from the pointer (decision 66). The
     mountains take the hour's colours, as the home page's sky. Permanent, and the landscape controller keeps its clock,
     so the sky and the condor carry on from one page to the next instead of starting over. In development the condor
-    first flies 5 seconds after a page loads, to see it without waiting minutes. %>
+    first flies 5 seconds after a page loads, to see it without waiting minutes. At Christmas the sky is the night's
+    at any hour, with the season's own on top (decision 134): lights, snow, Santa's sleigh, and on the mountains snow,
+    pines and a snowman. %>
+<% christmas = christmas? %>
 <div class="landscape" id="landscape" data-turbo-permanent data-part="<%= part_of_day %>" data-sky="<%= Sky.new(sky_time).part %>"
-  data-controller="landscape" <%= tag.attributes(data: { landscape_first_value: (5 if Rails.env.development?) }) %>
+  data-controller="landscape" <%= tag.attributes(data: { landscape_first_value: (5 if Rails.env.development?), season: ("christmas" if christmas) }) %>
   aria-hidden="true">
 <div class="landscape-sky" data-landscape-target="sky">
   <div class="landscape-stars">
@@ -17,6 +20,9 @@
 </div>
 <svg class="landscape-hills" viewBox="0 0 1600 140" preserveAspectRatio="xMidYMax slice">
   <path class="landscape-far" d="<%= landscape_hill(:far) %>"/>
+  <% if christmas %>
+    <path class="landscape-snowcaps" d="M70 75 L120 60 L168 75 L141.6 70.5 L122.4 79.5 L100 71.3Z M293 55 L330 40 L364 55 L345.3 50.5 L331.7 59.5 L315.2 51.3Z M500 67 L560 52 L612 67 L583.4 62.5 L562.6 71.5 L536 63.3Z M781 61 L820 46 L872 61 L843.4 56.5 L822.6 65.5 L804.4 57.3Z M1024 45 L1060 30 L1097 45 L1076.7 40.5 L1061.9 49.5 L1045.6 41.3Z M1219 71 L1300 56 L1352 71 L1323.4 66.5 L1302.6 75.5 L1267.6 67.3Z M1467 77 L1520 62 L1586 77 L1549.7 72.5 L1523.3 81.5 L1498.8 73.3Z"/>
+  <% end %>
   <ellipse class="landscape-mist" cx="0" cy="98" rx="260" ry="16"/>
   <ellipse class="landscape-mist" cx="0" cy="110" rx="200" ry="12"/>
   <%# The condor, back to front, its shapes coming from condor.css while it flies: the far wing and its band, gliding
@@ -26,5 +32,7 @@
     <% %w[bw bb bw2 bb2 body ruff head fw fb fw2 fb2].each do |part| %><path class="condor-<%= part %>"/><% end %>
   </g></g>
   <path class="landscape-near" d="<%= landscape_hill(:near) %>"/>
+  <%= render "shared/christmas_hills" if christmas %>
 </svg>
+<%= render "shared/christmas_sky" if christmas %>
 </div>

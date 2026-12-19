@@ -300,6 +300,18 @@ class FaqsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".faq-welcome .faq-note", /Preguntale al asistente/
   end
 
+  test "at Christmas the welcome's sky greets with the season, and the video's home page stays the day's" do
+    travel_to Time.zone.parse("2026-12-19 11:00") do
+      sign_in_as users(:mariano)
+      get faq_url
+    end
+
+    assert_select ".faq-welcome .faq-sky[data-part=night] .greeting", "¡Felices fiestas!"
+    assert_select ".faq-welcome .faq-sky .cordillera-snow", 3
+    assert_select ".intro-video-landing .greeting", I18n.t("organizations.index.greeting.day")
+    assert_select ".intro-video-landing .cordillera-snow", 1
+  end
+
   test "the welcome plays the introductory video: a scene for each part of its script, its audio and its bar" do
     sign_in_as users(:mariano)
     video = IntroVideo.new

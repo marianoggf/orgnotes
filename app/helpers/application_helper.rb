@@ -113,6 +113,16 @@ module ApplicationHelper
     Sky.new(time).time_of_day
   end
 
+  # Whether the landscape is the Christmas one (decision 134).
+  def christmas?(time = sky_time)
+    Sky.new(time).christmas?
+  end
+
+  # What the home page's sky says: "¡Buen día!" and the like, or the season's greeting at Christmas.
+  def greeting(time = sky_time)
+    t("organizations.index.greeting.#{Sky.new(time).greeting}")
+  end
+
   # An image shown on an element as its background (a logo in a monogram, a cover), the prototype's way: its lighter
   # copy, at an address that doesn't change, so the browser keeps it (decision 98). An image libvips can't read
   # (an SVG) is shown as it is.

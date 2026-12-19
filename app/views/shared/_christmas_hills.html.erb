@@ -1,0 +1,34 @@
+<%# Christmas on the Andes at the foot of every page (decision 134), inside the landscape's drawing and over its near
+    range: snow along its ridge, pines dusted with snow, a decorated one near the middle with red and gold lights that
+    blink and a star on top, and a snowman beside it. The tree and the snowman stand near the middle, which is the
+    part of the drawing a phone shows. %>
+<path class="landscape-snowline" d="M0 116 L160 92 L300 118 L470 88 L640 120 L800 96 L980 122 L1140 90 L1320 118 L1480 100 L1600 112"/>
+<% tiers = "M-11 -3 L0 -16 L11 -3Z M-8.5 -11 L0 -23 L8.5 -11Z M-6 -19 L0 -30 L6 -19Z" %>
+<% dusting = "M-10 -4.4 L-4.8 -10.5 M10 -4.4 L4.8 -10.5 M-7.6 -12.3 L-3.3 -18.4 M7.6 -12.3 L3.3 -18.4 M-5.2 -20.4 L0 -29.6 L5.2 -20.4" %>
+<% [ [ 215, 104, 1 ], [ 395, 103, 0.8 ], [ 545, 104, 1.1 ], [ 690, 114, 0.8 ], [ 930, 116, 0.9 ], [ 1075, 105, 1 ], [ 1215, 103, 0.85 ], [ 1400, 111, 1.1 ] ].each do |x, y, scale| %>
+  <g class="landscape-pine" transform="translate(<%= x %> <%= y %>) scale(<%= scale %>)">
+    <rect class="landscape-pine-trunk" x="-1.5" y="-4" width="3" height="5"/>
+    <path class="landscape-pine-tiers" d="<%= tiers %>"/>
+    <path class="landscape-pine-snow" d="<%= dusting %>"/>
+  </g>
+<% end %>
+<g class="landscape-pine is-decorated" transform="translate(760 105) scale(1.8)">
+  <rect class="landscape-pine-trunk" x="-1.5" y="-4" width="3" height="5"/>
+  <path class="landscape-pine-tiers" d="<%= tiers %>"/>
+  <path class="landscape-pine-snow" d="<%= dusting %>"/>
+  <% [ [ -6, -5.5 ], [ 1, -7 ], [ 6.5, -5 ], [ -4, -13.5 ], [ 3.5, -14.5 ], [ -1.5, -21.5 ], [ 2, -24 ] ].each_with_index do |(x, y), i| %>
+    <circle class="landscape-pine-light <%= "is-gold" if i.odd? %>" cx="<%= x %>" cy="<%= y %>" r="1.4"/>
+  <% end %>
+  <path class="landscape-pine-star" transform="translate(0 -33)" d="M0 -4.2 L1.06 -1.46 L3.99 -1.3 L1.71 .56 L2.47 3.4 L0 1.8 L-2.47 3.4 L-1.71 .56 L-3.99 -1.3 L-1.06 -1.46Z"/>
+</g>
+<%# The snowman: three snowballs, stick arms, a red scarf, a carrot and a top hat. %>
+<g class="landscape-snowman" transform="translate(850 105)">
+  <path class="landscape-snowman-arms" d="M-4.5 -17.5 L-12 -22 M-10 -20.8 L-11.5 -18.2 M4.5 -17.5 L12 -23 M9.8 -21.4 L12.4 -20"/>
+  <circle class="landscape-snowman-ball" cy="-7" r="7.2"/>
+  <circle class="landscape-snowman-ball" cy="-17" r="5.2"/>
+  <circle class="landscape-snowman-ball" cy="-24.6" r="3.8"/>
+  <path class="landscape-snowman-scarf" d="M-3.6 -21.6 Q0 -19.8 3.6 -21.6 M2.4 -21 L3.6 -16.2"/>
+  <path class="landscape-snowman-nose" d="M.4 -25 L5.6 -24 L.4 -23.4Z"/>
+  <path class="landscape-snowman-coal" d="M-1.5 -26 h.01 M1.6 -26 h.01 M0 -18.6 h.01 M0 -15.6 h.01 M0 -9.5 h.01"/>
+  <path class="landscape-snowman-hat" d="M-4.4 -27.4 L4.4 -27.4 L4.4 -28.6 L2.8 -28.6 L2.8 -33.6 L-2.8 -33.6 L-2.8 -28.6 L-4.4 -28.6Z"/>
+</g>

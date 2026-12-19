@@ -168,6 +168,49 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#strada[data-ride-on-its-own-value=false]"
   end
 
+  test "at Christmas every page has the night's sky at any hour, with lights, snow, Santa's sleigh, pines and a snowman" do
+    travel_to Time.zone.parse("2026-12-19 11:00") do
+      sign_in_as users(:ana)
+      get root_url
+    end
+
+    assert_select ".landscape[data-season=christmas][data-sky=night][data-part=night]" do
+      assert_select ".landscape-sky .landscape-stars i", 64
+      assert_select "svg.landscape-lights .landscape-bulb", 60
+      assert_select "svg.landscape-lights .landscape-bulb.is-red", 30
+      assert_select "svg.landscape-lights .landscape-bulb.is-green", 30
+      assert_select ".landscape-snow i", 56
+      assert_select ".landscape-sleigh[data-landscape-target=sleigh] svg.sleigh" do
+        assert_select ".sleigh-reindeer", 3
+        assert_select ".sleigh-reindeer.is-rudolph", 1
+      end
+      assert_select ".landscape-hills .landscape-far + .landscape-snowcaps"
+      assert_select ".landscape-hills .landscape-near + .landscape-snowline"
+      assert_select ".landscape-hills .landscape-pine", 9
+      assert_select ".landscape-hills .landscape-pine.is-decorated .landscape-pine-light", 7
+      assert_select ".landscape-hills .landscape-pine.is-decorated .landscape-pine-star"
+      assert_select ".landscape-hills .landscape-snowman"
+      assert_select ".condor-dodge > .condor[data-landscape-target=bird]"
+    end
+    assert_select ".list-head[data-part=night] .greeting", "¡Felices fiestas!"
+    assert_select ".list-head .cordillera-moon-cut"
+    assert_select ".list-head .cordillera-snow", 3
+  end
+
+  test "out of season the landscape has nothing of Christmas" do
+    { "2026-12-07 22:00" => "night", "2027-01-07 12:00" => "day" }.each do |time, sky|
+      travel_to Time.zone.parse(time) do
+        sign_in_as users(:ana)
+        get root_url
+      end
+
+      assert_select ".landscape[data-sky=#{sky}]:not([data-season])"
+      assert_select ".landscape-lights, .landscape-snow, .landscape-sleigh, .landscape-snowcaps, .landscape-pine, .landscape-snowman", false
+      assert_select ".list-head .cordillera-snow", 1
+      assert_select ".greeting", { "night" => "¡Buenas noches!", "day" => "¡Buen día!" }.fetch(sky)
+    end
+  end
+
   test "the sky follows the sun in Mendoza: dawn, day, dusk" do
     { "06:00" => "dawn", "12:00" => "day", "20:40" => "dusk" }.each do |hour, sky|
       travel_to Time.zone.parse("2026-11-27 #{hour}") do

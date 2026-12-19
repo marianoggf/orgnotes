@@ -12,7 +12,7 @@ class SkiesControllerTest < ActionDispatch::IntegrationTest
       assert_select "button[data-action='dev-panel#glider']", "Mandar el planeador"
       assert_select "button[data-dev-panel-car-param=jeep]", "Mandar la Jeep"
       assert_select "button[data-dev-panel-car-param=strada]", "Mandar la Strada"
-      assert_select "form[action='#{sky_path}'][data-turbo=false] button", 5
+      assert_select "form[action='#{sky_path}'][data-turbo=false] button", 6
       assert_select "form[action='#{welcome_path}'] button", 2
       assert_select "form[action='#{welcome_path}']:not(:has(input[name=as])) button", "Ver la intro del sol"
       assert_select "form[action='#{welcome_path}'] input[name=as][value=hunter]"
@@ -63,6 +63,26 @@ class SkiesControllerTest < ActionDispatch::IntegrationTest
       get root_url
       assert_select ".landscape[data-sky=day][data-part=day]"
       assert_select ".greeting", "¡Buen día!"
+    end
+  end
+
+  test "Christmas can be picked out of season, and then the panel sends Santa's sleigh too" do
+    travel_to Time.zone.parse("2026-06-21 12:00") do
+      sign_in_as users(:mariano)
+      get root_url
+      assert_select ".landscape[data-season]", false
+      assert_select "button[data-action='dev-panel#sleigh']", false
+
+      patch sky_url, params: { part: "christmas" }
+      get root_url
+      assert_select ".landscape[data-season=christmas][data-sky=night][data-part=night]"
+      assert_select ".greeting", "¡Felices fiestas!"
+      assert_select ".dev-panel form:has(button.is-on) input[name=part][value=christmas]"
+      assert_select ".dev-panel button[data-action='dev-panel#sleigh']", "Mandar a Papá Noel"
+
+      patch sky_url, params: { part: "easter" }
+      get root_url
+      assert_select ".landscape[data-season]", false
     end
   end
 end

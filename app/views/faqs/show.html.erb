@@ -24,7 +24,7 @@
       <article class="faq-panel faq-welcome on" data-faq-target="panel" data-id="bienvenida">
         <div class="faq-sky" data-part="<%= part %>">
           <%= render "organizations/cordillera", part: part %>
-          <p class="greeting"><%= t("organizations.index.greeting.#{part}") %></p>
+          <p class="greeting"><%= greeting %></p>
         </div>
         <%= render "faqs/intro_video", video: @intro_video, label: t(".video.label") if @intro_video.recorded? %>
         <div class="faq-answer"><%= t(".welcome.note_html") %></div>

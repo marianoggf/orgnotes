@@ -350,7 +350,9 @@ body:has(.landscape[data-sky="night"]) .greeting:not(.faq-sky *, .intro-video-la
 .landscape { --sky-a: #e2eaf6; --sky-b: #eef2f8; }
 .landscape:is([data-sky="dawn"], [data-sky="dusk"]) { --sky-a: #f5d3da; --sky-b: #f8dcc4; }
 .landscape[data-sky="night"] { --sky-a: #334c94; --sky-b: #4d5ba8; }
+/* The colour is the hour's first one while nothing moves it ("reducir movimiento"): without it the sky was the day's. */
 .landscape-sky {
+  --landscape-sky: var(--sky-a);
   position: absolute; inset: 0 0 auto; height: 65vh;
   background: linear-gradient(to bottom, var(--landscape-sky), transparent);
   animation: landscape-sky 60s ease-in-out infinite alternate;
@@ -401,6 +403,81 @@ body:has(.landscape[data-sky="night"]) .greeting:not(.faq-sky *, .intro-video-la
 .landscape-mist { fill: #fff; opacity: .85; filter: blur(8px); animation: landscape-mist 70s linear infinite; }
 .landscape-mist + .landscape-mist { opacity: .7; animation-duration: 95s; animation-delay: -50s; }
 @keyframes landscape-mist { from { transform: translateX(-300px); } to { transform: translateX(1900px); } }
+/* ---------- Christmas, from December 8 to January 6 (decision 134, shared/_christmas_sky and _christmas_hills) ----------
+   Over the night's sky and mountains, whatever the hour. A string of red and green lights hangs along the top of the
+   window, the reds and the greens glowing in turns. */
+.landscape-lights { position: absolute; left: 0; top: 0; width: 100%; height: 40px; }
+.landscape-wire { fill: none; stroke: #2c4a3e; stroke-width: 1.2; }
+.landscape-bulb { animation: landscape-blink 2.8s ease-in-out infinite; }
+.landscape-bulb.is-green { animation-delay: -1.4s; }
+.landscape-bulb-socket { fill: #2c4a3e; }
+.landscape-bulb.is-red .landscape-bulb-glass { fill: #f0474d; }
+.landscape-bulb.is-green .landscape-bulb-glass { fill: #2fbf73; }
+@keyframes landscape-blink { 0%, 38%, 100% { opacity: 1; } 50%, 88% { opacity: .38; } }
+/* Snow falls down the whole window, each flake at its own pace, swaying. The flakes have a faint blue halo, so they
+   show where the sky has faded into the page's own pale colour too. */
+.landscape-snow { position: absolute; inset: 0; overflow: hidden; }
+.landscape-snow i {
+  position: absolute; left: var(--x); top: -12px; width: var(--s); height: var(--s); border-radius: 50%;
+  background: #fff; box-shadow: 0 0 3px 1px rgba(124, 146, 204, .5);
+  animation: landscape-snowfall var(--t) linear var(--d) infinite, landscape-snowsway calc(var(--t) / 3) ease-in-out var(--d) infinite alternate;
+}
+@keyframes landscape-snowfall { to { translate: 0 calc(100vh + 24px); } }
+@keyframes landscape-snowsway { from { transform: translateX(calc(var(--w) * -1)); } to { transform: translateX(var(--w)); } }
+/* Snow on the far range's peaks and along the near one's ridge; pines dusted with it, one of them decorated, its red
+   and gold lights blinking in turns under a star; and a snowman. */
+.landscape-snowcaps { fill: #fff; }
+.landscape-snowline { fill: none; stroke: #fff; stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
+.landscape-pine-trunk { fill: #9a8272; }
+.landscape-pine-tiers { fill: #8fb5a1; }
+.landscape-pine.is-decorated .landscape-pine-tiers { fill: #4c9a74; }
+.landscape-pine-snow { fill: none; stroke: #fff; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.landscape-pine-light { fill: #ee4248; animation: landscape-blink 2.2s ease-in-out infinite; }
+.landscape-pine-light.is-gold { fill: #f6c445; animation-delay: -1.1s; }
+.landscape-pine-star { fill: #f6c445; stroke: #f6c445; stroke-width: .8; stroke-linejoin: round; }
+.landscape-snowman-ball { fill: #fff; stroke: #a9b8d6; stroke-width: .8; }
+.landscape-snowman-arms { fill: none; stroke: #8a6d58; stroke-width: 1; stroke-linecap: round; }
+.landscape-snowman-scarf { fill: none; stroke: #e0454a; stroke-width: 1.9; stroke-linecap: round; }
+.landscape-snowman-nose { fill: #f08a3c; }
+.landscape-snowman-coal { fill: none; stroke: #2b3040; stroke-width: 1.3; stroke-linecap: round; }
+.landscape-snowman-hat { fill: #2b3040; }
+/* Santa's sleigh (the landscape controller sends it): it crosses the top of the sky from left to right in 14 seconds,
+   climbing and rocking, in the strip over the page's boxes, where it shows, three reindeer galloping in front, the first with a glowing red nose, and gold dust behind. */
+.landscape-sleigh { --from: -300px 120px; --to: 100vw 6px; display: none; position: absolute; left: 0; top: 0; width: 280px; }
+.landscape.is-sleighing .landscape-sleigh { display: block; animation: sleigh-cross 14s linear forwards; }
+@keyframes sleigh-cross { from { translate: var(--from); } to { translate: var(--to); } }
+.sleigh { display: block; width: 100%; overflow: visible; filter: drop-shadow(0 3px 5px rgba(20, 28, 70, .25)); animation: sleigh-rock 2.6s ease-in-out infinite alternate; }
+@keyframes sleigh-rock { from { transform: translateY(-9px) rotate(-10deg); } to { transform: translateY(9px) rotate(-5deg); } }
+.sleigh-dust { fill: #ffe7a0; animation: sleigh-twinkle 1.1s ease-in-out var(--d) infinite; }
+@keyframes sleigh-twinkle { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
+.sleigh-reins { fill: none; stroke: #6b4a34; stroke-width: 1; }
+.sleigh-gift { fill: #2fa866; }
+.sleigh-ribbon { fill: none; stroke: #f6c445; stroke-width: 1.6; }
+.sleigh-sack { fill: #b98b55; }
+.sleigh-coat, .sleigh-hat { fill: #d9363d; }
+.sleigh-belt, .sleigh-eye { fill: #26222a; }
+.sleigh-buckle { fill: none; stroke: #f6c445; stroke-width: 1.2; }
+.sleigh-face { fill: #f3c9a5; }
+.sleigh-beard, .sleigh-fur { fill: #fff; }
+.sleigh-nose { fill: #e79a8c; }
+.sleigh-body { fill: #c62b33; }
+.sleigh-trim { fill: none; stroke: #f6c445; stroke-width: 1.6; stroke-linecap: round; }
+.sleigh-runner { fill: none; stroke: #f6c445; stroke-width: 2.4; stroke-linecap: round; }
+.sleigh-arm { fill: none; stroke: #d9363d; stroke-width: 5.4; stroke-linecap: round; }
+.sleigh-mitten { fill: #2c6b4c; }
+.sleigh-hide { fill: #a8764a; }
+.sleigh-antlers { fill: none; stroke: #e0c9a2; stroke-width: 1.5; stroke-linecap: round; }
+.sleigh-legs {
+  fill: none; stroke: #7c5434; stroke-width: 3.2; stroke-linecap: round; transform-box: fill-box;
+  animation: sleigh-gallop .46s ease-in-out var(--d) infinite alternate;
+}
+.sleigh-legs.is-front { transform-origin: 15% 0; }
+.sleigh-legs.is-rear { transform-origin: 85% 0; animation-direction: alternate-reverse; }
+@keyframes sleigh-gallop { from { transform: rotate(-20deg); } to { transform: rotate(20deg); } }
+.sleigh-collar { fill: none; stroke: #d9363d; stroke-width: 2.4; stroke-linecap: round; }
+.sleigh-bell { fill: #f6c445; }
+.sleigh-snout { fill: #3a2a22; }
+.is-rudolph .sleigh-snout { fill: #ff3b3b; filter: drop-shadow(0 0 3px #ff5a5a); }
 /* The condor and its flight are in condor.css, generated by script/condor.py. */
 /* The hunt, a secret for one user (decision 69, the landscape controller): near the flying condor the pointer is a red
    sight, a click fires a flash, and a condor shot down falls in a shower of grey and pale feathers. */
@@ -508,8 +585,12 @@ body:has(.landscape[data-sky="night"]) .greeting:not(.faq-sky *, .intro-video-la
 .ride-headlight { fill: #f5f1df; stroke: #1d2330; stroke-width: .7; }
 .ride-headlight-bulb { fill: #fffbe8; }
 .ride-blinker { fill: #f2a43a; }
-@media (max-width: 560px) { .landscape-hills, .ride-layer { height: 110px; } .glider { width: 90px; } }
-@media (prefers-reduced-motion: reduce) { .landscape-sky, .landscape-stars i, .landscape-mist, .ride-rider, .ride-arm { animation: none; } }
+@media (max-width: 560px) { .landscape-hills, .ride-layer { height: 110px; } .glider { width: 90px; } .landscape-sleigh { --from: -200px 78px; --to: 100vw -6px; width: 190px; } }
+@media (prefers-reduced-motion: reduce) {
+  .landscape-sky, .landscape-stars i, .landscape-mist, .ride-rider, .ride-arm, .landscape-bulb, .landscape-pine-light { animation: none; }
+  /* The snow stays where it is, scattered over the window. */
+  .landscape-snow i { top: var(--y); animation: none; }
+}
 
 .panel { background: var(--surface); border-radius: 24px; padding: 10px; box-shadow: var(--shadow); }
 .rows { list-style: none; margin: 0; padding: 0; }
