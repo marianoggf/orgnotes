@@ -100,4 +100,14 @@ class Assistant::MessagesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "¿Cómo busco?", conversation.messages.last.content.last["text"]
     assert_select "turbo-stream[target=assistant_thread] .ai-me", "¿Cómo busco?"
   end
+
+  test "an audio shared from a phone is transcribed for the assistant unless the box was unticked" do
+    blob = stored("nota_de_voz.opus")
+    post assistant_messages_url, params: { topic_id: topics(:new_draft).id, text: "Sumá este audio", transcribe: "1", file_ids: [ blob.signed_id(purpose: :offered_file) ] }
+    post assistant_messages_url, params: { topic_id: topics(:new_draft).id, text: "Y de nuevo", transcribe: "0", file_ids: [ blob.signed_id(purpose: :offered_file) ] }
+
+    with, without = assistant_conversations(:on_draft).messages.last(2)
+    assert_equal [ blob ], with.files.blobs
+    assert_equal [ true, false ], [ with, without ].map { |message| message.content.first["transcribe"] }
+  end
 end

@@ -1,7 +1,10 @@
 <%# What a phone's browser reads to install the app (decision 133): its name, its icon in the two sizes Chrome asks for,
     and that it opens on its own, without the browser's bars. The icons come from `app/assets/images`, at digested
     addresses, as the favicon does (decision 84). The splash is the page's colour (`--bg`) and the phone's status bar
-    the day sky's (`--landscape-sky`). %>
+    the day sky's (`--landscape-sky`). `share_target` puts the installed app in Android's "Compartir" list (decision
+    134): what's shared is posted to SharesController#create, a text in `text` (and `title`; Android has no `url`, a
+    link comes inside the text) and the files in `files[]`. The app is offered for what it does something with:
+    audios, pictures, videos, PDFs, Word and text files. %>
 {
   "name": "<%= t("app.name") %>",
   "lang": "es",
@@ -26,6 +29,29 @@
   "start_url": "/",
   "display": "standalone",
   "scope": "/",
+  "share_target": {
+    "action": "<%= shares_path %>",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url",
+      "files": [
+        {
+          "name": "files[]",
+          "accept": [
+            "audio/*", ".opus", ".ogg", ".oga", ".mp3", ".m4a", ".aac", ".wav", ".flac",
+            "image/*",
+            "video/*",
+            "application/pdf", ".pdf",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document", ".docx",
+            "text/plain", ".txt"
+          ]
+        }
+      ]
+    }
+  },
   "theme_color": "#e2eaf6",
   "background_color": "#f7f7f5"
 }

@@ -1,0 +1,13 @@
+<%# What a phone shared to the app (decision 134), waiting for the user to say where it goes. The assistant's cards
+    come over the share's own stream, since it transcribes and looks for them in the background. %>
+<% content_for :title, t(".title") %>
+<% content_for :depth, 1 %>
+
+<%= turbo_stream_from @share %>
+<div class="company share-page">
+  <div class="page-top">
+    <%= link_to t(".cancel"), root_path, class: "back" %>
+    <%= render "shared/me" %>
+  </div>
+  <%= render "shares/share", share: @share %>
+</div>

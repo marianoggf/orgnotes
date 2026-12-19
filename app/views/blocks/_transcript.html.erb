@@ -1,0 +1,7 @@
+<%# What an audio or a video says, under it, when it was transcribed (decision 134): closed until it's asked for. %>
+<% if (said = Transcript.read(blob)) %>
+  <details class="transcript">
+    <summary><%= icon(:text) %><%= t("blocks.transcript") %></summary>
+    <p><%= said %></p>
+  </details>
+<% end %>

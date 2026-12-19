@@ -29,7 +29,10 @@ class TopicsController < ApplicationController
     return redirect_to topic_proposal_path(@topic.original) if @topic.proposal?
 
     @conversation = @topic.conversations.find_by(user: Current.user)
-    @offered_files = ActiveStorage::Blob.where(id: Array(flash[:file_ids])).order(:id)
+    # Opened for what a phone shared (Shares::CardsController): its files wait in the field, with what to do written.
+    share = Current.user.shares.find_by(id: flash[:share_id]) if flash[:share_id]
+    @offered_files = share ? share.blobs : ActiveStorage::Blob.where(id: Array(flash[:file_ids])).order(:id)
+    @instruction = share ? share.instruction(new_card: @topic.original.nil?) : flash[:instruction]
   end
 
   # Three things: a new position (dragging it in the organization's list), the draft's title as it's typed, or the

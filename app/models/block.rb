@@ -86,6 +86,14 @@ class Block < ApplicationRecord
     content.filter_map { |blob_id, label| [ blobs[blob_id], label ] if blobs[blob_id] }
   end
 
+  # What its audios and videos say, for the ones that were transcribed (Transcript, decision 134): [name, text]
+  # pairs. The transcript is the file's own, so it isn't in the content.
+  def transcripts
+    return [] unless shape == :files
+
+    files_with_labels.filter_map { |blob, label| [ label.presence || blob.filename.to_s, Transcript.read(blob) ] if Transcript.read(blob) }
+  end
+
   def plain_text
     case shape
     when :text then content
@@ -123,14 +131,17 @@ class Block < ApplicationRecord
     end
   end
 
-  # The block the way the assistant reads it: its type and its content as text, items, todos, rows or files.
+  # The block the way the assistant reads it: its type and its content as text, items, todos, rows or files, and
+  # what its audios and videos say when they were transcribed.
   def to_assistant
     case shape
     when :text then { type: type_key, text: content }
     when :items then { type: type_key, items: content }
     when :todos then { type: type_key, todos: content.map { |done, text| { text: text, done: done } } }
     when :rows then { type: type_key, rows: content.map { |first, second| { first: first, second: second } } }
-    when :files then { type: type_key, files: files_with_labels.map { |blob, label| label.presence || blob.filename.to_s } }
+    when :files
+      said = transcripts.map { |name, text| { file: name, says: text } }
+      { type: type_key, files: files_with_labels.map { |blob, label| label.presence || blob.filename.to_s }, **(said.any? ? { transcripts: said } : {}) }
     when :script then { type: type_key, says: content["scenes"].map { |scene| scene["says"] } }
     end
   end

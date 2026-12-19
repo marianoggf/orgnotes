@@ -81,17 +81,56 @@ class Assistant::Message < ApplicationRecord
 
   private
     # Files are kept as attachments, and put back into the content as base64 when it's sent: the file asked for
-    # (`attached`), or one of the files attached, by its place among them (`attached_file`).
+    # (`attached`), or one of the files attached, by its place among them (`attached_file`). A file Claude can't be
+    # given (`told_file`) goes as its line with what it is and what it says.
     def with_file(block)
       if block["attached"]
         base64(block["type"], file)
       elsif block.key?("attached_file")
         base64(block["type"], files.attachments.sort_by(&:id).fetch(block["attached_file"]))
+      elsif block.key?("told_file")
+        { "type" => "text", "text" => "#{block["text"]} #{told(files.attachments.sort_by(&:id).fetch(block["told_file"]).blob, block["transcribe"])}" }
       elsif block["type"] == "tool_result" && block["content"].is_a?(Array)
         block.merge("content" => block["content"].map { |inner| with_file(inner) })
       else
         block
       end
+    end
+
+    # What Claude is told of a file it can't see or play. An audio or a video: what it says, transcribed now when it
+    # wasn't (Transcript), unless the user said not to. A Word or a text file: its text. Any other: only what it is.
+    def told(blob, transcribe)
+      if Transcript.heard?(blob)
+        kind = blob.audio? ? "an audio" : "a video"
+        said = heard(blob, transcribe)
+        if said.present?
+          "#{kind} you can't play. What it says, transcribed, so expect slips in names and numbers (the transcript stays with the file and shows under it on the card):\n#{said}"
+        else
+          "#{kind} you can't play, and there's no transcript of it: you have only its name."
+        end
+      elsif (text = written(blob)).present?
+        "a file you can't open. What it says:\n#{text}"
+      else
+        "a file you can't read (it isn't a picture or a PDF, or it's too big): you have only its name."
+      end
+    end
+
+    # A transcription that failed isn't tried again each time this message is sent within one reply.
+    def heard(blob, transcribe)
+      return Transcript.read(blob) unless transcribe && !(@unheard ||= []).include?(blob.id)
+
+      Transcript.of(blob)
+    rescue Transcript::Error => error
+      Rails.logger.error(error.message)
+      @unheard << blob.id
+      nil
+    end
+
+    def written(blob)
+      Topic::Animation::Files.text_of(blob).to_s.truncate(Topic::Animation::Files::TEXT)
+    rescue StandardError => error
+      Rails.logger.warn("#{blob.filename} couldn't be read for Claude: #{error.class}")
+      nil
     end
 
     def base64(type, attachment)

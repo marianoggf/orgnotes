@@ -67,21 +67,22 @@
         <%= render "assistant/messages/question" %>
       <% end %>
       <%# Opened from a button the widget offered, what you told it is already in the field, for you to send, with
-          the files it offered waiting over it. %>
+          the files it offered waiting over it. So is what a phone shared (decision 134): an audio or a video that
+          wasn't transcribed yet comes with a box, ticked, to transcribe it as it's sent. %>
       <%= render layout: "shared/ai_field" do %>
         <div class="attach-main">
           <div class="attach-list" data-attachments-target="list"><% @offered_files.each do |blob| %>
             <div class="attach-item" title="<%= blob.filename %>" data-offered>
               <span class="attach-thumb">
-                <% if blob.image? %><%= image_tag rails_blob_path(blob), alt: "" %><% else %><span class="attach-page"><i></i><i></i><i></i><i></i></span><em>PDF</em><% end %>
+                <% if blob.image? %><%= image_tag rails_blob_path(blob), alt: "" %><% else %><span class="attach-page"><i></i><i></i><i></i><i></i></span><em><%= blob.filename.extension.upcase.first(4).presence || "PDF" %></em><% end %>
               </span>
               <span class="attach-name"><%= blob.filename %></span>
               <%= tag.button icon(:remove), type: "button", class: "attach-x", title: t("topics.edit.remove_file", name: blob.filename), aria: { label: t("topics.edit.remove_file", name: blob.filename) },
                 data: { action: "attachments#remove" } %>
               <%= hidden_field_tag "file_ids[]", offered_file_id(blob), id: nil %>
             </div>
-          <% end %></div>
-          <%= form.text_area :text, value: flash[:instruction], autofocus: flash[:instruction].present?, rows: 1,
+          <% end %><% if @offered_files.any? { |blob| Transcript.heard?(blob) && !Transcript.read(blob) } %><label class="attach-transcribe"><%= hidden_field_tag :transcribe, "0", id: nil %><%= check_box_tag :transcribe, "1", true, id: nil %><%= t("topics.edit.transcribe") %></label><% end %></div>
+          <%= form.text_area :text, value: @instruction, autofocus: @instruction.present?, rows: 1,
             placeholder: t("topics.edit.instruct"), autocomplete: "off", id: nil,
             aria: { label: t("topics.edit.instruction") },
             data: { instruction_target: "input", action: "keydown.enter->instruction#enter paste->attachments#paste" } %>

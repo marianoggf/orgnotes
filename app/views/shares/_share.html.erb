@@ -1,0 +1,55 @@
+<%# A share's page, as it stands (decision 134). At first it asks where it goes: a new card, or one there is, which
+    the assistant recommends, and a quiet way to pick the card by hand. While the assistant is at it, it says what
+    it's doing. Then its three cards, each with why, and under them, always: three more, the list to search, and a
+    new card. It's drawn again over the share's stream when the cards come, so nothing here leans on the request. %>
+<% one = Organization.count == 1 ? Organization.first : nil %>
+<section class="share" id="share">
+  <% if share.recommending? %>
+    <%= render "shares/items", share: share, small: true %>
+    <div class="share-working" role="status">
+      <span class="share-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      <span><b><%= t("shares.working.#{share.heard.any? { |blob| !Transcript.read(blob) } ? :hearing : :looking}") %></b><small><%= t("shares.working.wait") %></small></span>
+    </div>
+    <div class="share-ghost" aria-hidden="true"></div><div class="share-ghost" aria-hidden="true"></div><div class="share-ghost" aria-hidden="true"></div>
+  <% elsif share.recommended? %>
+    <%= render "shares/items", share: share, small: true %>
+    <% cards = share.exhausted? ? share.recommendations : share.latest %>
+    <% if share.error %><p class="share-note" role="status"><%= t("shares.errors.#{share.error}", default: :"assistant.#{share.error}") %></p><% end %>
+    <% if share.exhausted? %><p class="share-note" role="status"><%= t(cards.any? ? "shares.no_more" : "shares.none") %></p><% end %>
+    <% if cards.any? %>
+      <h2 class="share-heading"><%= icon(:spark) %><%= share.exhausted? ? t("shares.all") : t(share.recommended.one? ? "shares.recommended" : "shares.recommended_more", count: cards.size) %></h2>
+      <div class="share-cards">
+        <% cards.each_with_index do |card, index| %>
+          <%= button_to share_card_path(share), params: { topic_id: card.topic.id }, class: "share-card" do %>
+            <span class="share-card-top">
+              <span class="kind-pill" style="--kind: <%= card.topic.kind.color %>"><%= card.topic.kind.name %></span>
+              <% if index.zero? && share.recommended.one? %><span class="share-best"><%= t("shares.best") %></span><% end %>
+              <span class="share-org"><%= card.topic.organization.name %></span>
+            </span>
+            <b><%= card.topic.title.presence || t("untitled") %></b>
+            <small><%= card.reason %></small>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+    <div class="share-always">
+      <% unless share.exhausted? %>
+        <%= button_to share_recommendation_path(share), class: "btn" do %><%= icon(:again) %><%= t("shares.more") %><% end %>
+      <% end %>
+      <%= link_to share_topics_path(share), class: "btn" do %><%= icon(:search) %><%= t("shares.search") %><% end %>
+      <%= render "shares/new_card", share: share, one: one, css: "btn share-new" %>
+    </div>
+  <% else %>
+    <p class="share-from"><%= t("shares.from") %></p>
+    <h1><%= t("shares.where") %></h1>
+    <%= render "shares/items", share: share, small: false %>
+    <% if share.error %><p class="share-note" role="status"><%= t("shares.errors.#{share.error}", default: :"assistant.#{share.error}") %></p><% end %>
+    <%= render "shares/new_card", share: share, one: one, css: "share-opt" %>
+    <%= button_to share_recommendation_path(share), class: "share-opt share-opt-ai" do %>
+      <span class="share-opt-ico"><%= icon(:spark) %></span>
+      <span><b><%= t("shares.existing") %></b><small><%= t("shares.existing_hint.#{share.kind}") %></small></span>
+    <% end %>
+    <%= link_to t("shares.by_hand.#{share.heard.any? ? :unheard : :plain}"), share_topics_path(share), class: "share-quiet" %>
+    <p class="share-fine"><%= t("shares.not_saved") %></p>
+  <% end %>
+</section>

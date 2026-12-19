@@ -22,6 +22,22 @@ class Topic::Animation::Files
     @pictures = pictures
   end
 
+  # What a Word (.docx) or a text file says, or nil for any other kind of file.
+  def self.text_of(blob)
+    type = blob.content_type.to_s
+    if type == WORD then word_text(blob.download)
+    elsif type.start_with?("text/") then blob.download.force_encoding(Encoding::UTF_8).scrub
+    end
+  end
+
+  # A .docx is a zip, with what it says in word/document.xml: its paragraphs, one per line, without the markup.
+  def self.word_text(data)
+    xml = Zip::File.open_buffer(StringIO.new(data)).find_entry("word/document.xml")&.get_input_stream&.read or return
+    text = xml.force_encoding(Encoding::UTF_8).scrub.gsub(%r{</w:p>}, "\n").gsub(%r{<w:(tab|br)\b[^>]*/>}, " ").gsub(/<[^>]+>/, "")
+    CGI.unescapeHTML(text).gsub(/\n{3,}/, "\n\n").strip
+  end
+  private_class_method :word_text
+
   # The blocks for Claude's message: each file it can read, after its line.
   def content
     @left, @pdfs = BUDGET, PDFS
@@ -46,8 +62,7 @@ class Topic::Animation::Files
       type = blob.content_type.to_s
       if Assistant::Conversation::IMAGE_TYPES.include?(type) then picture(blob)
       elsif type == "application/pdf" then pdf(blob)
-      elsif type == WORD then written(word_text(blob.download))
-      elsif type.start_with?("text/") then written(blob.download.force_encoding(Encoding::UTF_8).scrub)
+      else written(self.class.text_of(blob))
       end
     rescue StandardError => error
       Rails.logger.warn("#{blob.filename} couldn't be read for Claude: #{error.class}")
@@ -76,12 +91,5 @@ class Topic::Animation::Files
 
       @left -= text.bytesize
       { type: "text", text: text }
-    end
-
-    # A .docx is a zip, with what it says in word/document.xml: its paragraphs, one per line, without the markup.
-    def word_text(data)
-      xml = Zip::File.open_buffer(StringIO.new(data)).find_entry("word/document.xml")&.get_input_stream&.read or return
-      text = xml.force_encoding(Encoding::UTF_8).scrub.gsub(%r{</w:p>}, "\n").gsub(%r{<w:(tab|br)\b[^>]*/>}, " ").gsub(/<[^>]+>/, "")
-      CGI.unescapeHTML(text).gsub(/\n{3,}/, "\n\n").strip
     end
 end

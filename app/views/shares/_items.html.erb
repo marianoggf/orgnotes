@@ -1,0 +1,24 @@
+<%# What was shared: each file (an audio plays right there, a picture shows, anything else by its name) and the text.
+    Small, it's one line each, over the assistant's cards; what an audio or a video says shows under it once it was
+    transcribed. %>
+<ul class="share-items <%= "share-items-small" if small %>">
+  <% share.blobs.each do |blob| %>
+    <li class="share-item">
+      <span class="share-file">
+        <% if blob.image? %>
+          <%= image_tag rails_blob_path(blob), alt: "", class: "share-thumb" %>
+        <% else %>
+          <span class="doc-tile"><%= blob.audio? ? icon(:audio) : blob.video? ? icon(:video) : blob.filename.extension.upcase.first(4).presence || icon(:document) %></span>
+        <% end %>
+        <span class="share-name"><b><%= blob.filename %></b><small><%= number_to_human_size(blob.byte_size) %></small></span>
+      </span>
+      <% if blob.audio? && !small %>
+        <audio src="<%= rails_blob_path(blob) %>" controls preload="metadata" data-controller="media"></audio>
+      <% end %>
+      <%= render "blocks/transcript", blob: blob %>
+    </li>
+  <% end %>
+  <% if share.text.present? %>
+    <li class="share-item share-text"><span class="doc-tile"><%= icon(:text) %></span><p><%= share.text %></p></li>
+  <% end %>
+</ul>

@@ -1,0 +1,17 @@
+<%# "Crear una tarjeta nueva" for a share: with one company it opens the new card's form at once; with several it
+    asks which first. As a big option on the share's first page (`share-opt`), or as a button under the assistant's
+    cards. %>
+<% big = css == "share-opt" %>
+<% inside = capture do %>
+  <% if big %>
+    <span class="share-opt-ico"><%= icon(:plus) %></span>
+    <span><b><%= t("shares.new_card") %></b><small><%= t("shares.new_card_hint") %></small></span>
+  <% else %>
+    <%= icon(:plus) %><%= t("shares.new_card") %>
+  <% end %>
+<% end %>
+<% if one %>
+  <%= button_to share_card_path(share), params: { organization_id: one.slug }, class: css do %><%= inside %><% end %>
+<% else %>
+  <%= link_to new_share_card_path(share), class: css do %><%= inside %><% end %>
+<% end %>

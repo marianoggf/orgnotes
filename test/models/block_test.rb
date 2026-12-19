@@ -143,4 +143,14 @@ class BlockTest < ActiveSupport::TestCase
     assert_equal blocks(:papers_picture).content, copy.content
     assert_equal blocks(:papers_picture).files.blobs, copy.files.blobs
   end
+
+  test "an audio that was transcribed tells the assistant what it says, and one that wasn't only its name" do
+    said, quiet = Array.new(2) { stored("nota_de_voz.opus") }
+    said.update!(metadata: said.metadata.merge("transcript" => "El techista pasa el lunes."))
+    audio = topics(:papers).blocks.create!(type: "Block::Audio", content: [ [ said.id, "Del techista" ], [ quiet.id, "" ] ], files: [ said, quiet ])
+
+    assert_equal [ [ "Del techista", "El techista pasa el lunes." ] ], audio.transcripts
+    assert_equal({ type: "audio", files: [ "Del techista", "nota_de_voz.opus" ], transcripts: [ { file: "Del techista", says: "El techista pasa el lunes." } ] }, audio.to_assistant)
+    assert_empty topics(:papers).blocks.create!(type: "Block::Text", content: "Hola").transcripts
+  end
 end
