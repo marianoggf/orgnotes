@@ -3541,6 +3541,68 @@ MAR-94: a video asked to tell a person's sexual orientation ("Contá que … es 
   installed app hides nothing yet.
 - Not tried on a phone yet: `docs/qa/install.md` holds the TODO.
 
+## 134. What a phone shares goes to a card: a new one, or one the assistant recommends
+
+> "Quiero que cuando se comparta un audio a algo (cómo un audio o texto de whatsapp), aparezca affari ferrari cómo
+> opción. Y que cuando se mande a Affari ferrari ofrezca crear una tarjeta nueva o modificar una existente" · "No me
+> interesa iphone" · "SIempre tiene que poder elegir crear una nueva, o recomendar 3 más (y repear)" · "Sí, que la
+> transcripción quede guardada en la tarjeta. Todo me gustó. Implementalo."
+
+- **The installed app is in Android's "Compartir" list.** The manifest (decision 133) declares a `share_target`:
+  Chrome registers the installed app for it, and posts what's shared to `SharesController#create`. Android only,
+  and only once the app is installed from Chrome; an iPhone has no such thing for a web app, and it was left out on
+  purpose. No service worker is needed: the server takes the post.
+- **It takes what the app does something with:** audios (WhatsApp's voice notes first), pictures, videos, PDFs,
+  Word and text files, and plain text. Android has no separate link: it comes inside the text. Up to
+  `Share::FILES` files at once. A spreadsheet or anything else isn't offered the app at all.
+- **Receiving only keeps it.** That post comes from Chrome itself, not from one of the app's forms, so it has no
+  CSRF token and the check is skipped for that one action. It needs the session's cookie, which Chrome sends, and
+  does nothing but store a `Share` for that user and show it: nothing reaches a card until the user picks, on the
+  app's own pages. It's taken with the session locked too, and the PIN is asked for on the next page, so nothing
+  is lost for having been away twenty minutes. With no session it can't be kept for anyone: the sign-in page says
+  to share it again.
+- **A `Share` is what came, waiting:** its files and its text, its user's only, kept a day (`Share::KEPT`) and
+  cleared when the next one comes. A file that goes on a card stays the same stored file, so clearing the share
+  takes nothing from the card.
+- **Its page asks "¿Dónde va esto?"**, with what came on top (an audio plays right there) and two ways: "Crear una
+  tarjeta nueva" and "Sumarlo a una que ya existe". Under them, "Elegir yo la tarjeta", for who already knows.
+- **"Sumarlo a una que ya existe" is the assistant's.** It transcribes the audio or the video, reads the rest
+  (pictures and PDFs as they are, Word and text files as text) and recommends up to three cards, each with its
+  kind, its company and one line of why; the first is marked "Más parecida". It looks in every company at once,
+  among the cards that user sees: what's shared doesn't say which company it's about. It runs in a job
+  (`Share::RecommendJob`) and the page is drawn again over the share's own stream, since transcribing takes
+  seconds.
+- **Under the recommendations there are always three ways out:** "Otras 3" (asked again, never repeating a card,
+  until it finds none and says so), "Buscar" (every card by company, narrowed as it's typed, with no AI) and
+  "Crear una tarjeta nueva".
+- **Picking a card changes nothing yet.** It opens the card's form with the files and what to do with them
+  already waiting in the assistant's field ("Sumá este audio y lo que dice."), as a file the widget offers does
+  (decision 131): the user reads it, changes it if they want, and sends it. So it goes through the card's own
+  assistant, with its undo, and the card is saved by the same rules as any edit.
+- **A new card asks which company** when there's more than one, and opens that company's new card the same way
+  ("Armá una tarjeta con…"). It starts as a draft, as every new card does.
+- **The transcript is the file's, and it stays.** It's kept with the stored file (in the blob's metadata), so it
+  follows the file to the card, through drafts and versions, and is asked for once. On the card it shows under the
+  audio or the video, folded: "Lo que dice". It isn't edited: it's what was heard, and what matters from it is
+  what the assistant writes on the card. The assistant reads it when it reads the card, the search does too, and
+  it goes in the CSV download after the file's name (decision 62).
+- **Transcribing is ElevenLabs' (`scribe_v3`)**, with the key the videos' voice already uses (`elevenlabs.api_key`),
+  which needs the "Speech to Text" permission. Claude doesn't take audio. About US$0.20 an hour of audio, so a
+  voice note costs a fraction of a cent, and there's **no monthly cap**. The audio leaves the app for that: the
+  FAQ's privacy answer says so.
+- **In the card's field, an audio that wasn't transcribed yet comes with a box, ticked:** "Transcribirlo, así el
+  asistente sabe qué dice". Unticked, the audio still goes on the card, and the assistant has only its name.
+- **When transcribing fails the share isn't lost.** The page says it couldn't and the two ways are still there;
+  with a text or another file beside the audio, the assistant recommends by those. In the card's field the audio
+  still goes on the card, without what it says.
+- **The card's assistant now takes any file a share brings:** it puts an audio in an audio part, a video in a video
+  part, and any other file in a documents part, and of a Word or text file it's told what it says. Attaching by
+  hand in the field is still pictures and PDFs only.
+- **Left out, though they were in the mock-up as ideas:** sending straight to the last card used, a tray to sort
+  things later, a whole exported chat, a button back to WhatsApp, and transcribing the audios uploaded from the
+  computer. None was asked for.
+- Tried on Android's emulator with the app installed from Chrome (`docs/qa/share.md`).
+
 ## Standing rules that came out of all this
 
 - What orgnotes shows inside Claude looks and works as the app does, as close as it can, always (decision 124). > "Que

@@ -462,6 +462,7 @@ es:
       drop: Soltá acá para el asistente
       drop_kinds: Fotos y PDF
       remove_file: Quitar %{name}
+      transcribe: Transcribirlo, así el asistente sabe qué dice
       wrong_kind: "«%{name}» no es una foto ni un PDF"
       too_big: "«%{name}» pesa más de %{limit}"
     # Over a card a reorganization emptied or suggests deleting (MAR-7).
@@ -529,6 +530,7 @@ es:
         black_outlined: "Subtítulos: texto negro con borde blanco"
         black: "Subtítulos: texto negro"
   blocks:
+    transcript: Lo que dice
     types:
       text: Texto
       list: Lista
@@ -1225,6 +1227,12 @@ es:
             trae fotos. Si le falta un dato, te pregunta.</p>
             <p>Y la tarjeta sigue siendo tuya: cuando termina, la cambiás a mano como siempre, tachás, agregás o
             corregís lo que quieras, y le podés pedir otra cosa cuando se te ocurra.</p>
+            <p>¿Te mandaron un audio, una foto, un PDF o un texto por WhatsApp? En un teléfono Android con la app
+            instalada, mantené apretado el mensaje, tocá Compartir y elegí Affari Ferrari. Ahí decidís dónde va: a una
+            tarjeta nueva o a una que ya existe. Si es a una que ya existe, el asistente transcribe el audio y te
+            recomienda las tres tarjetas más parecidas, de cualquier empresa; si ninguna es, le pedís otras tres, la
+            buscás vos o creás una nueva. Se abre la tarjeta con el pedido ya escrito, lo mandás, y lo que dice el
+            audio queda guardado debajo, en «Lo que dice».</p>
             <p class="faq-tip">%{info}¿No era lo que querías? <span class="faq-btn">%{undo}Deshacer</span>, arriba a la
             derecha, se lleva todo lo que hizo de una sola vez. Y si se está yendo por las ramas, lo frenás con la
             <span class="faq-btn faq-btn-round faq-btn-ai">%{remove}</span> del campo o con <kbd>Esc</kbd>.</p>
@@ -1319,10 +1327,12 @@ es:
               text: Cada una queda registrada con su user agent y su IP, se bloquea sola tras 20 minutos sin uso, sin perder nada de lo escrito, y pide el PIN para seguir. Cerrar sesión la invalida en el servidor.
             - title: Compartir una tarjeta lo decidís vos.
               text: Con Compartir por WhatsApp, el texto de una tarjeta publicada sale de la app hacia quien elijas, y solo cuando lo mandás. Su link, al final, pide entrar con una de las cuatro cuentas, y fotos, videos, audios y documentos no van.
+            - title: Los audios se transcriben fuera de la app.
+              text: Para saber qué dice un audio o un video que compartís desde el teléfono, la app se lo manda a ElevenLabs (un servicio de transcripción) y guarda el texto junto al archivo. Pasa solo cuando le pedís que te recomiende una tarjeta, o cuando se lo mandás al asistente con la casilla de transcribir marcada.
             - title: Las visitas se cuentan sin contenido.
               text: Para saber qué páginas se visitan más, la app le avisa a PostHog (un servicio de analítica) cada vez que alguien abre una empresa, una tarjeta o estas preguntas. Le manda solo tu nombre y números, nunca títulos, textos ni nombres de empresas, y sin IP, ubicación ni grabaciones de pantalla.
             - title: Protección contra CSRF.
-              text: Cada formulario lleva un token que otro sitio no puede obtener, y el login y el logout también van por POST, así nadie puede actuar en tu nombre desde otra página.
+              text: Cada formulario lleva un token que otro sitio no puede obtener, y el login y el logout también van por POST, así nadie puede actuar en tu nombre desde otra página. Lo que compartís desde el teléfono entra sin ese token, porque lo manda Android y no un formulario de la app, y por eso solo queda esperando a que elijas dónde va.
             - title: Defensas contra inyección (XSS, SQL injection, mass assignment).
               text: Todo el contenido se escapa al mostrarse, las consultas a la base de datos van parametrizadas y cada formulario usa strong parameters para cambiar solo sus propios campos.
             - title: Enlaces externos aislados (rel="noopener").
@@ -1334,7 +1344,7 @@ es:
             - title: El asistente de la empresa tiene permisos de solo lectura.
               text: Escribe únicamente en la tarjeta que tenés abierta, y todo lo que hace se puede deshacer.
             - title: Secretos cifrados con AES-128-GCM.
-              text: Las API keys de Claude, Google y Linear están en las credenciales cifradas de Rails, nunca en el código.
+              text: Las API keys de Claude, Google, ElevenLabs y Linear están en las credenciales cifradas de Rails, nunca en el código.
             - title: Logs con filtrado de datos sensibles.
               text: Emails, claves y tokens se enmascaran antes de escribirse.
             - title: Sin filtración de información en los errores.
@@ -1366,6 +1376,78 @@ es:
             idea: Estaría bueno poder ordenar las tarjetas por fecha
             up: Me armó la lista en un segundo
             down: Esperaba que agregara el teléfono
+
+  # What a phone shares to the app from another one (decision 134).
+  shares:
+    create:
+      sign_in: Entrá a la app y compartilo de nuevo.
+      nothing: No llegó nada para compartir.
+    show:
+      title: Compartido
+      cancel: ← Inicio
+    from: Compartido desde tu teléfono
+    where: ¿Dónde va esto?
+    new_card: Crear una tarjeta nueva
+    new_card_hint: "Empieza como borrador: solo la ves vos."
+    existing: Sumarlo a una que ya existe
+    existing_hint:
+      audio: Lo transcribo y te recomiendo tres. Unos segundos.
+      video: Transcribo lo que se dice y te recomiendo tres.
+      picture: La miro y te recomiendo tres.
+      file: Lo leo y te recomiendo tres.
+      files: Los miro y te recomiendo tres.
+      text: Te recomiendo tres por lo que dice.
+    by_hand:
+      unheard: Elegir yo la tarjeta, sin esperar
+      plain: Elegir yo la tarjeta
+    not_saved: Todavía no se guardó en ninguna tarjeta.
+    working:
+      hearing: Transcribiendo y buscando las tarjetas más parecidas…
+      looking: Buscando las tarjetas más parecidas…
+      wait: Puede tardar unos segundos.
+    recommended:
+      one: Te recomiendo esta
+      other: Te recomiendo estas %{count}
+    recommended_more:
+      one: Otra que se parece
+      other: Otras %{count} que se parecen
+    all: Todas las que te recomendé
+    best: Más parecida
+    more: Otras 3
+    search: Buscar
+    no_more: No hay más tarjetas que se parezcan.
+    none: No encontré ninguna tarjeta que se parezca. Buscala vos o creá una nueva.
+    errors:
+      untranscribed: No pude transcribir el audio. Elegí vos la tarjeta, o probá de nuevo en un rato.
+    topics:
+      index:
+        title: Elegir una tarjeta
+        back: ← Volver
+        find: Buscar una tarjeta
+        none: Ninguna tarjeta con ese nombre.
+    cards:
+      new:
+        title: Tarjeta nueva
+        back: ← Volver
+        from: Tarjeta nueva
+        which: ¿En qué empresa?
+    # What waits written in the card's field for the assistant, by what was shared.
+    instruction:
+      update:
+        audio: Sumá este audio y lo que dice.
+        video: Sumá este video y lo que se dice en él.
+        picture: Sumá esta foto y contá qué muestra.
+        file: Sumá este archivo y lo que dice.
+        files: Sumá estos archivos y lo que dicen.
+        text: Sumá esto que me mandaron.
+      create:
+        audio: Armá una tarjeta con este audio y lo que dice.
+        video: Armá una tarjeta con este video y lo que se dice en él.
+        picture: Armá una tarjeta con esta foto.
+        file: Armá una tarjeta con este archivo y lo que dice.
+        files: Armá una tarjeta con estos archivos y lo que dicen.
+        text: Armá una tarjeta con esto que me mandaron.
+      quote: "«%{text}»"
 
   settings:
     show:

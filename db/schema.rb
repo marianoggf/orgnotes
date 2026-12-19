@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -219,6 +219,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "shares", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.text "text", default: "", null: false
+    t.jsonb "recommended", default: [], null: false
+    t.datetime "recommending_at"
+    t.string "error"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_shares_on_user_id"
+  end
+
   create_table "topic_activities", force: :cascade do |t|
     t.bigint "topic_id", null: false
     t.bigint "user_id"
@@ -316,6 +327,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
   add_foreign_key "organization_reorganizations", "organizations"
   add_foreign_key "organization_reorganizations", "users"
   add_foreign_key "sessions", "users"
+  add_foreign_key "shares", "users"
   add_foreign_key "topic_activities", "topics"
   add_foreign_key "topic_activities", "users"
   add_foreign_key "topic_animations", "topic_animations", column: "based_on_id"

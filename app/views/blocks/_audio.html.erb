@@ -1,9 +1,10 @@
-<%# A recording plays right on the card, under its name. %>
+<%# A recording plays right on the card, under its name, with what it says under it when it was transcribed. %>
 <ul class="card-audios">
   <% block.files_with_labels.each do |blob, name| %>
     <li>
       <div class="audio-name"><span class="doc-tile"><%= icon(:audio) %></span><span class="doc-name"><%= name.presence || blob.filename %></span></div>
       <audio src="<%= rails_blob_path(blob) %>" controls preload="metadata" data-controller="media"></audio>
+      <%= render "blocks/transcript", blob: blob %>
     </li>
   <% end %>
 </ul>

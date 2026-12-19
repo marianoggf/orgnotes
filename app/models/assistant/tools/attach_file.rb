@@ -1,5 +1,6 @@
-# Puts a file the user attached in the field on the card: a picture as a picture block, a PDF as a document block.
-# The block keeps the message's own file, which stays until neither of them has it.
+# Puts a file the user attached in the field on the card, in the part of its kind: a picture, a video, an audio
+# (with what it says under it, when it was transcribed) or, for anything else, a document. The block keeps the
+# message's own file, which stays until neither of them has it.
 class Assistant::Tools::AttachFile
   def initialize(conversation)
     @conversation = conversation
@@ -8,9 +9,10 @@ class Assistant::Tools::AttachFile
   def definition
     {
       name: "attach_file",
-      description: "Put a file the user attached to one of their messages on the card: a picture as a picture block, a PDF as a " \
-        "document block. Call it when they ask for the file to be on the card, or when they send files with no instruction. " \
-        "Don't call it for a file they only want you to read.",
+      description: "Put a file the user attached to one of their messages on the card: a picture as a picture block, a video as a " \
+        "video block, an audio as an audio block (its transcript shows under it), anything else as a document block. Call it when " \
+        "they ask for the file to be on the card, or when they send files with no instruction. Don't call it for a file they only " \
+        "want you to read.",
       input_schema: {
         type: "object", additionalProperties: false, required: %w[ name ],
         properties: {
@@ -29,6 +31,10 @@ class Assistant::Tools::AttachFile
 
     block = if blob.image?
       draft.blocks.create!(type: "Block::Picture", content: [ [ blob.id, input["caption"].to_s.strip ] ], files: [ blob ])
+    elsif blob.video?
+      draft.blocks.create!(type: "Block::Video", content: [ [ blob.id, "" ] ], files: [ blob ])
+    elsif blob.audio?
+      draft.blocks.create!(type: "Block::Audio", content: [ [ blob.id, blob.filename.to_s ] ], files: [ blob ])
     else
       draft.blocks.create!(type: "Block::Document", content: [ [ blob.id, blob.filename.base ] ], files: [ blob ])
     end

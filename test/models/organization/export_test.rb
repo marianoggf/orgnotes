@@ -64,13 +64,26 @@ class Organization::ExportTest < ActiveSupport::TestCase
     assert_equal Organization::Export.new(users(:mariano)).to_csv.b, files["Tarjetas.csv"]
   end
 
-  test "an audio goes in the zip as it is, and stays out of the CSV" do
+  test "an audio goes in the zip as it is, and stays out of the CSV while nobody transcribed it" do
     blob = ActiveStorage::Blob.create_and_upload!(io: file_fixture("nota_de_voz.opus").open, filename: "nota_de_voz.opus")
     topics(:papers).blocks.create!(type: "Block::Audio", content: [ [ blob.id, "nota_de_voz.opus" ] ], files: [ blob ])
     export = Organization::Export.new(users(:mariano), files: true)
 
     assert_equal file_fixture("nota_de_voz.opus").binread, unzipped(export.data)["Aldea S.A/Papeles/nota_de_voz.opus"]
     assert_no_match "nota_de_voz", Organization::Export.text_of(topics(:papers))
+  end
+
+  test "what a transcribed audio or video says goes in the CSV, after its name" do
+    audio, clip = stored("nota_de_voz.opus"), ActiveStorage::Blob.create_and_upload!(io: StringIO.new("x"), filename: "galpon.mp4", content_type: "video/mp4", identify: false)
+    audio.update!(metadata: audio.metadata.merge("transcript" => "El techista pasa el lunes."))
+    clip.update!(metadata: clip.metadata.merge("transcript" => "Acá se ve la gotera."))
+    topics(:papers).blocks.create!(type: "Block::Audio", content: [ [ audio.id, "Del techista" ] ], files: [ audio ])
+    topics(:papers).blocks.create!(type: "Block::Video", content: [ [ clip.id, "" ] ], files: [ clip ])
+
+    text = Organization::Export.text_of(topics(:papers))
+
+    assert_includes text, "Del techista: El techista pasa el lunes."
+    assert_includes text, "galpon.mp4: Acá se ve la gotera."
   end
 
   test "the zip holds only the files of the cards the user sees" do

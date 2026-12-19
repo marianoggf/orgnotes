@@ -121,7 +121,7 @@ export default class extends Controller {
     const transfer = new DataTransfer()
     this.files.forEach(file => transfer.items.add(file))
     this.inputTarget.files = transfer.files
-    this.field.classList.toggle("attach-has", this.files.length > 0 || this.listTarget.querySelector("input") !== null)
+    this.field.classList.toggle("attach-has", this.files.length > 0 || this.listTarget.querySelector(".attach-item input") !== null)
   }
 
   // What stayed out, in the bar under the field, as the assistant's own failures show; the field shakes.

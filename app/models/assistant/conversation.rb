@@ -75,10 +75,13 @@ class Assistant::Conversation < ApplicationRecord
   # What the user says, typed or spoken, with the file they upload when Claude asked for one and the files they
   # attach in the field themselves. A question still waiting gets its answer: what they wrote for an ask; the file,
   # or word that none came, for a file request. Each file attached goes along under its name, so Claude can read it
-  # or put it on the card (attach_file); one that isn't a picture or a PDF, or is too big, stays out, and Claude is
-  # told. A file the widget offered with the card comes stored, and goes as the same file. On the form, the card as it is goes along, since the user also edits it by hand. Returns the new message, or
+  # or put it on the card (attach_file). A picture or a PDF goes as it is; of any other file (an audio, a video, a
+  # Word file, one too big to read) Claude is told what it says when that can be known, as the message is sent
+  # (Assistant::Message#to_api): an audio's or a video's transcript, made then unless `transcribe` is false, and a
+  # Word or text file's text. A file the widget offered with the card, or one shared from a phone (decision 134),
+  # comes stored, and goes as the same file. On the form, the card as it is goes along, since the user also edits it by hand. Returns the new message, or
   # nil when there's nothing to send.
-  def ask(text, file: nil, files: [])
+  def ask(text, file: nil, files: [], transcribe: true)
     text = text.to_s.strip
     return if text.empty? && file.nil? && files.empty?
 
@@ -93,18 +96,20 @@ class Assistant::Conversation < ApplicationRecord
       elsif file
         content << attached_block(file)
       end
-      readable, refused = files.partition { |upload| readable?(upload) }
-      readable.each_with_index do |upload, index|
-        content << { type: "text", text: "Attached file \"#{filename(upload)}\":" }
-        content << { type: attached_block(upload)[:type], attached_file: index }
+      files.each_with_index do |upload, index|
+        if readable?(upload)
+          content << { type: "text", text: "Attached file \"#{filename(upload)}\":" }
+          content << { type: attached_block(upload)[:type], attached_file: index }
+        else
+          content << { type: "text", text: "Attached file \"#{filename(upload)}\":", told_file: index, transcribe: transcribe }
+        end
       end
-      refused.each { |upload| content << { type: "text", text: "\"#{filename(upload)}\" was attached, but it isn't a picture or a PDF, or it's too big to read." } }
       if !waiting || (waiting.file_request && text.present?)
         content << { type: "text", text: "#{context}#{text.presence || (files.any? ? "(files attached, no instruction)" : "(a file)")}" }
       end
 
       shown = text.presence || [ file, *files ].compact.map { |upload| "📎 #{filename(upload)}" }.join(" ")
-      messages.create!(role: "user", content: content, text: shown, file: file, files: readable)
+      messages.create!(role: "user", content: content, text: shown, file: file, files: files)
     end
   end
 
