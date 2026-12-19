@@ -2,7 +2,7 @@
 # after, "dusk" the same around sunset, "day" between them and "night" the rest. Sunrise and sunset come from the
 # NOAA's solar equations, which are within a minute or two, plenty for the colour of a background.
 #
-# At Christmas (decision 134), from December 8 to January 6, the sky doesn't follow the sun: it is the night's at any
+# At Christmas (decision 135), from December 8 to January 6, the sky doesn't follow the sun: it is the night's at any
 # hour, which the snow, the lights and Santa's sleigh are drawn over, and the greeting is the season's.
 class Sky
   LATITUDE = -32.89

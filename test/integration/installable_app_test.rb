@@ -40,4 +40,15 @@ class InstallableAppTest < ActionDispatch::IntegrationTest
 
     assert_select "html[data-controller~='install'][data-action~='beforeinstallprompt@window->install#keep'][data-action~='appinstalled@window->install#forget']"
   end
+
+  test "the manifest puts the app in Android's share list, for texts and the files it does something with" do
+    get pwa_manifest_url(format: :json)
+
+    target = response.parsed_body["share_target"]
+    assert_equal [ shares_path, "POST", "multipart/form-data" ], target.values_at("action", "method", "enctype")
+    assert_equal({ "title" => "title", "text" => "text", "url" => "url" }, target["params"].except("files"))
+    files = target.dig("params", "files").sole
+    assert_equal "files[]", files["name"], "so every file shared at once reaches SharesController"
+    assert_empty %w[ audio/* image/* video/* application/pdf .opus .docx text/plain ] - files["accept"]
+  end
 end

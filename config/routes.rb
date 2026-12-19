@@ -47,6 +47,17 @@ Rails.application.routes.draw do
       end
     end
   end
+  # What a phone shares to the app from another one (decision 134): Android posts it to create, as the manifest's
+  # share_target says, and its page asks where it goes. Its recommendation is three cards more from the assistant; its
+  # topics, every card, to pick one by hand; its card, the form it opens on with what was shared waiting in the field
+  # (new asks which company a new card is for).
+  resources :shares, only: %i[ create show ] do
+    scope module: :shares do
+      resource :recommendation, only: :create
+      resources :topics, only: :index
+      resource :card, only: %i[ new create ]
+    end
+  end
   # The notice of the cards' videos, at the foot of every page (decision 94): how they're going, and one closed.
   resources :animation_notices, only: %i[ index destroy ]
   # The user's settings, and for the developer and Mariano the switch of the assistant's proposals, for everyone

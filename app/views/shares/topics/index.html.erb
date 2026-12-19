@@ -1,0 +1,40 @@
+<%# Every card, company by company, to pick by hand the one a share goes to (decision 134). The box narrows the list
+    as it's typed, by title and kind; "Crear una tarjeta nueva" stays at the foot. %>
+<% content_for :title, t(".title") %>
+<% content_for :depth, 2 %>
+<% one = @organizations.one? ? @organizations.first : nil %>
+
+<div class="company share-page" data-controller="filter">
+  <div class="page-top">
+    <%= link_to t(".back"), @share, class: "back" %>
+    <%= render "shared/me" %>
+  </div>
+  <section class="share">
+    <%= render "shares/items", share: @share, small: true %>
+    <label class="share-find">
+      <%= icon(:search) %>
+      <input type="search" placeholder="<%= t(".find") %>" aria-label="<%= t(".find") %>" autocomplete="off" data-filter-target="input" data-action="input->filter#narrow">
+    </label>
+    <% @organizations.each do |organization| %>
+      <% topics = @topics[organization.id].to_a %>
+      <% next if topics.empty? %>
+      <div class="share-group" data-filter-target="group">
+        <% unless one %><h2 class="share-heading"><%= organization.name %></h2><% end %>
+        <div class="share-hits">
+          <% topics.each do |topic| %>
+            <%= button_to share_card_path(@share), params: { topic_id: topic.id }, class: "share-hit",
+              form: { data: { filter_target: "item", filter_text: "#{topic.title} #{topic.kind.name}" } } do %>
+              <span class="entry-tile" style="--kind: <%= topic.kind.color %>"><%= icon(topic.kind.icon) %></span>
+              <b><%= topic.title.presence || t("untitled") %></b>
+              <span class="kind-pill" style="--kind: <%= topic.kind.color %>"><%= topic.kind.name %></span>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+    <p class="share-note" hidden data-filter-target="none"><%= t(".none") %></p>
+    <div class="share-always">
+      <%= render "shares/new_card", share: @share, one: one, css: "btn share-new" %>
+    </div>
+  </section>
+</div>

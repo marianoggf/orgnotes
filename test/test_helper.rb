@@ -4,11 +4,13 @@ require "rails/test_help"
 
 OmniAuth.config.test_mode = true
 
-# Tests never reach Linear, Claude or R2, even with the real credentials around: a test fakes them
-# (with_linear_filing, with_claude_answering, claude_answers), sends the backup to a folder, or the call fails.
+# Tests never reach Linear, Claude, ElevenLabs or R2, even with the real credentials around: a test fakes them
+# (with_linear_filing, with_claude_answering, claude_answers, with_transcribing), sends the backup to a folder, or
+# the call fails.
 Linear.prepend(Module.new { private def credentials = nil })
 Backup::Offsite.prepend(Module.new { private def r2 = {}; private def secrets = {} })
 Anthropic::Client.singleton_class.include(Module.new { def new(**) = raise("A test called Claude without faking it") })
+Transcript.prepend(Module.new { private def post(_file) = raise("A test called ElevenLabs without faking it") })
 
 module ActiveSupport
   class TestCase
@@ -107,6 +109,25 @@ module ActiveSupport
       yield said, given
     ensure
       Topic::Animation::Voice.define_singleton_method(:speak, piper)
+    end
+
+    # Makes every recording transcribed inside the block say `text` (or raise it, when it's an error), and keeps the
+    # names of the files that were transcribed.
+    def with_transcribing(text)
+      heard = []
+      real = Transcript.instance_method(:text)
+      Transcript.define_method(:text) do
+        heard << @blob.filename.to_s
+        text.is_a?(Exception) ? raise(text) : text
+      end
+      yield heard
+    ensure
+      Transcript.define_method(:text, real)
+    end
+
+    # A file from test/fixtures/files, stored: what a share or a message keeps.
+    def stored(name, content_type = nil)
+      ActiveStorage::Blob.create_and_upload!(io: file_fixture(name).open, filename: name, content_type: content_type)
     end
 
     def claude_message(stop_reason, *content)

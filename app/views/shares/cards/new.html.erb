@@ -1,0 +1,24 @@
+<%# A new card for a share (decision 134): what was shared doesn't say which company it's about, so with several the
+    user says. Each opens a new card's form in it, with what was shared waiting in the assistant's field. %>
+<% content_for :title, t(".title") %>
+<% content_for :depth, 2 %>
+
+<div class="company share-page">
+  <div class="page-top">
+    <%= link_to t(".back"), @share, class: "back" %>
+    <%= render "shared/me" %>
+  </div>
+  <section class="share">
+    <p class="share-from"><%= t(".from") %></p>
+    <h1><%= t(".which") %></h1>
+    <%= render "shares/items", share: @share, small: true %>
+    <div class="share-hits">
+      <% @organizations.each do |organization| %>
+        <%= button_to share_card_path(@share), params: { organization_id: organization.slug }, class: "share-hit share-company" do %>
+          <span class="monogram <%= "has-image" if organization.logo.attached? %>" style="<%= look_style(organization, :logo) %>"><%= organization.initials %></span>
+          <span><b><%= organization.name %></b><small><%= organization.tagline %></small></span>
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+</div>

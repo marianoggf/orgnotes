@@ -10,7 +10,8 @@
 # It follows the database: a new block type, or a change to what a block holds, changes how it reads here too.
 class Organization::Export
   COLUMNS = %w[company kind title content created updated created_by edited_by].freeze
-  # The parts that read as text, and how; the rest (pictures, videos, audios, documents) stay out.
+  # The parts that read as text, and how: of an audio or a video, what it says when it was transcribed (decision
+  # 134), after its name. The rest (pictures, documents, a recording nobody transcribed) stay out.
   TEXT = {
     "text" => ->(block) { block.plain_text },
     "list" => ->(block) { block.content.map { |item| "• #{item}" }.join("\n") },
@@ -20,9 +21,11 @@ class Organization::Export
     "link" => ->(block) { block.plain_text },
     "number" => ->(block) { block.plain_text },
     "place" => ->(block) { block.plain_text },
-    "animation" => ->(block) { block.plain_text }
+    "animation" => ->(block) { block.plain_text },
+    "audio" => ->(block) { block.transcripts.map { |name, text| "#{name}: #{text}" }.join("\n") },
+    "video" => ->(block) { block.transcripts.map { |name, text| "#{name}: #{text}" }.join("\n") }
   }.freeze
-  SKIPPED = %w[picture video audio document].freeze
+  SKIPPED = %w[picture document].freeze
 
   # A card's parts, in order, as text: what its content cell holds, and what "Compartir por WhatsApp" sends (MAR-95).
   def self.text_of(topic)

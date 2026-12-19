@@ -403,7 +403,7 @@ body:has(.landscape[data-sky="night"]) .greeting:not(.faq-sky *, .intro-video-la
 .landscape-mist { fill: #fff; opacity: .85; filter: blur(8px); animation: landscape-mist 70s linear infinite; }
 .landscape-mist + .landscape-mist { opacity: .7; animation-duration: 95s; animation-delay: -50s; }
 @keyframes landscape-mist { from { transform: translateX(-300px); } to { transform: translateX(1900px); } }
-/* ---------- Christmas, from December 8 to January 6 (decision 134, shared/_christmas_sky and _christmas_hills) ----------
+/* ---------- Christmas, from December 8 to January 6 (decision 135, shared/_christmas_sky and _christmas_hills) ----------
    Over the night's sky and mountains, whatever the hour. A string of red and green lights hangs along the top of the
    window, the reds and the greens glowing in turns. */
 .landscape-lights { position: absolute; left: 0; top: 0; width: 100%; height: 40px; }
@@ -962,6 +962,14 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .card-audios { list-style: none; margin: 0; padding: 0; }
 .card-audios .audio-name { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
 .card-audios audio { display: block; width: 100%; }
+/* What an audio or a video says, under it (decision 134): a quiet line that opens into the text, on the AI's palest lilac. */
+.transcript { justify-self: stretch; margin-top: 8px; font-size: 14px; }
+.transcript summary { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; list-style: none; padding: 3px 10px 3px 8px; border-radius: 999px; color: var(--ai-violet); font-size: 13px; font-weight: 500; }
+.transcript summary::-webkit-details-marker { display: none; }
+.transcript summary:hover { background: #f3f0fe; }
+.transcript summary:focus-visible { outline: 3px solid #e6e1fb; }
+.transcript summary .t-ico { width: 14px; height: 14px; }
+.transcript p { margin: 6px 0 0; padding: 10px 14px; border-radius: 14px; background: #f3f0fe; color: #3d3a55; line-height: 1.5; white-space: pre-line; }
 .media .pic-open { all: unset; display: block; max-width: 100%; cursor: zoom-in; border-radius: 14px; }
 .media .pic-open:focus-visible { outline: 3px solid var(--h-bg); outline-offset: 2px; }
 .pics-add {
@@ -1629,6 +1637,9 @@ body:has(.proposal-page) .wrap { max-width: 1240px; }
   position: absolute; left: 6px; bottom: 6px; padding: 1px 5px; border-radius: 4px; background: #d9493e; color: #fff;
   font-size: 9px; line-height: 14px; font-weight: 700; font-style: normal; letter-spacing: .04em;
 }
+/* The box that says whether a shared audio is transcribed as it's sent (decision 134), on a line of its own. */
+.attach-transcribe { flex-basis: 100%; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); cursor: pointer; }
+.attach-transcribe input[type="checkbox"] { margin: 0; accent-color: var(--ai-violet); }
 .attach-name { font-size: 11.5px; line-height: 1.25; color: var(--muted); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .attach-x {
   all: unset; box-sizing: border-box; cursor: pointer; position: absolute; right: -7px; top: -7px; display: grid; place-items: center;
@@ -3642,3 +3653,102 @@ div.card-video-photo p { font-size: calc(16 * var(--u)); color: var(--muted); te
 @keyframes card-video-out { to { opacity: 0; } }
 @keyframes card-video-near { from { scale: .92; } }
 @keyframes card-video-drop { 0% { opacity: 0; transform: translateY(calc(-60 * var(--u))); } 70% { opacity: 1; transform: translateY(calc(4 * var(--u))); } }
+
+/* ---------- what a phone shared (decision 134) ----------
+   A narrow column, made for a phone: what came, then where it goes. The two ways are big buttons, the assistant's
+   with its gradient edge; its cards are buttons too, each with its kind, its company and why. The three ways out
+   (three more, search, a new card) stay together at the foot. */
+.share-page { max-width: 560px; width: 100%; margin: 0 auto; }
+.share { display: flex; flex-direction: column; gap: 12px; }
+.share h1 { font-size: 26px; letter-spacing: -.02em; margin: -6px 0 4px; }
+.share-from { margin: 0; font-size: 13px; color: var(--muted); }
+.share form.button_to { display: contents; }
+.share-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.share-item { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 18px; background: var(--surface); box-shadow: var(--shadow); }
+.share-file { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.share-name { display: flex; flex-direction: column; min-width: 0; }
+.share-name b { font-size: 14.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.share-name small { font-size: 12.5px; color: var(--muted); }
+.share-thumb { flex: none; width: 56px; height: 56px; border-radius: 12px; object-fit: cover; }
+.share-item audio { display: block; width: 100%; }
+.share-item .transcript { margin-top: 0; }
+.share-text { flex-direction: row; align-items: flex-start; gap: 12px; }
+.share-text p { margin: 0; min-width: 0; font-size: 14.5px; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 8; overflow: hidden; }
+.share-items-small .share-item { padding: 9px 12px; border-radius: 14px; }
+.share-items-small .share-thumb { width: 36px; height: 36px; border-radius: 10px; }
+.share-items-small .share-text p { -webkit-line-clamp: 2; font-size: 13.5px; }
+.share-opt {
+  all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 14px; width: 100%;
+  padding: 16px; border-radius: 20px; background: var(--surface); box-shadow: var(--shadow); transition: transform .15s;
+}
+.share-opt:hover { transform: translateY(-1px); }
+.share-opt:focus-visible { outline: 3px solid var(--h-bg); outline-offset: 2px; }
+.share-opt b { display: block; font-size: 16px; font-weight: 600; line-height: 1.25; }
+.share-opt small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.35; color: var(--muted); }
+.share-opt-ico { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--hover); color: var(--muted); }
+.share-opt-ico .t-ico { width: 20px; height: 20px; }
+.share-opt-ai { border: 1.5px solid transparent; background: linear-gradient(#fff, #fff) padding-box, var(--ai-mix) border-box; }
+.share-opt-ai .share-opt-ico { background: var(--ai-mix); color: #fff; }
+.share-quiet { align-self: center; padding: 8px 14px; border-radius: 999px; font-size: 14px; color: var(--muted); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+.share-quiet:hover { color: var(--text); }
+.share-fine { margin: 8px 0 0; text-align: center; font-size: 12.5px; color: var(--faint); }
+.share-note { margin: 0; padding: 12px 16px; border-radius: 14px; background: var(--hover); font-size: 14px; color: var(--muted); text-align: center; }
+.share-note[hidden] { display: none; }
+.share-heading { display: flex; align-items: center; gap: 7px; margin: 6px 4px -2px; }
+.share-heading .t-ico { width: 15px; height: 15px; color: var(--ai-violet); }
+.share-cards, .share-hits { display: flex; flex-direction: column; gap: 8px; }
+.share-card {
+  all: unset; box-sizing: border-box; cursor: pointer; display: block; width: 100%; padding: 13px 16px 14px; border-radius: 18px;
+  background: var(--surface); box-shadow: var(--shadow); transition: transform .15s; animation: share-in .4s cubic-bezier(.32,.72,0,1) both;
+}
+.share-cards form:nth-child(2) .share-card { animation-delay: .07s; }
+.share-cards form:nth-child(3) .share-card { animation-delay: .14s; }
+@keyframes share-in { from { opacity: 0; transform: translateY(10px); } }
+.share-card:hover { transform: translateY(-1px); }
+.share-card:focus-visible, .share-hit:focus-visible { outline: 3px solid var(--h-bg); outline-offset: 2px; }
+.share-card-top { display: flex; align-items: center; gap: 7px; margin-bottom: 4px; }
+.share-best { flex: none; white-space: nowrap; padding: 2px 9px; border-radius: 999px; background: var(--ai-mix); color: #fff; font-size: 11.5px; font-weight: 600; }
+.share-org { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--faint); }
+.share-card b { display: block; font-size: 16px; font-weight: 600; line-height: 1.3; }
+.share-card small { display: block; margin-top: 1px; font-size: 13.5px; line-height: 1.4; color: var(--muted); }
+/* The three ways out, always: two side by side, and the new card across. */
+.share-always { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.share-always .btn { justify-content: center; gap: 7px; padding: 12px 10px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+.share-always .btn:hover { background: var(--hover); }
+.share-always .btn .t-ico { width: 16px; height: 16px; }
+.share-always > a.btn:first-child, .share-always .share-new { grid-column: 1 / -1; }
+.share-always .share-new { background: var(--text); color: #fff; box-shadow: none; }
+.share-always .share-new:hover { background: var(--text); filter: brightness(1.25); }
+/* While the assistant transcribes and looks: its wave, and three cards' worth of shimmer. */
+.share-working { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 20px; background: #f3f0fe; }
+.share-working b { display: block; font-size: 15px; }
+.share-working small { font-size: 13px; color: #6a658c; }
+.share-wave { flex: none; display: flex; align-items: center; gap: 3px; height: 32px; }
+.share-wave i { width: 3px; height: 100%; border-radius: 3px; background: var(--ai-mix); transform: scaleY(.3); animation: ai-field-wave 1s ease-in-out infinite; }
+.share-wave i:nth-child(2) { animation-delay: -.3s; animation-duration: .8s; }
+.share-wave i:nth-child(3) { animation-delay: -.6s; }
+.share-wave i:nth-child(4) { animation-delay: -.15s; animation-duration: 1.3s; }
+.share-wave i:nth-child(5) { animation-delay: -.45s; animation-duration: .9s; }
+.share-ghost { height: 78px; border-radius: 18px; background: linear-gradient(100deg, #efeff0 30%, #f8f7fd 50%, #efeff0 70%) 0 0 / 300% 100%; animation: share-shimmer 1.3s linear infinite; }
+@keyframes share-shimmer { to { background-position: -150% 0; } }
+/* The list to pick a card by hand, under its box, and the companies for a new card. */
+.share-find { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 16px; border-radius: 999px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); color: var(--faint); }
+.share-find input { all: unset; flex: 1; min-width: 0; font-size: 16px; color: var(--text); }
+.share-find:focus-within { box-shadow: 0 0 0 1px var(--accent), 0 0 0 4px var(--accent-soft); }
+.share-find .t-ico { width: 18px; height: 18px; }
+.share-group { display: flex; flex-direction: column; gap: 8px; }
+.share-group[hidden], .share-hits form[hidden] { display: none; }
+.share-hit {
+  all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px;
+  border-radius: 16px; background: var(--surface); box-shadow: 0 1px 2px rgba(30,30,20,.05);
+}
+.share-hit:hover { background: var(--hover); }
+.share-hit b { flex: 1; min-width: 0; font-size: 15.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.share-hit .entry-tile { flex: none; width: 36px; height: 36px; border-radius: 11px; }
+.share-hit .entry-tile .t-ico { width: 18px; height: 18px; }
+.share-company { padding: 14px 16px; border-radius: 18px; box-shadow: var(--shadow); }
+.share-company .monogram { width: 48px; height: 48px; border-radius: 15px; font-size: 16px; }
+.share-company span:last-child { min-width: 0; }
+.share-company small { display: block; font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .share-card, .share-wave i, .share-ghost { animation: none; } }

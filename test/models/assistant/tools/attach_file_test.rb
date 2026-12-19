@@ -37,4 +37,21 @@ class Assistant::Tools::AttachFileTest < ActiveSupport::TestCase
     assert_equal "No file called \"plano.pdf\" was attached. Attached: photo.jpg, acta.pdf.", error.message
     assert_empty @draft.blocks
   end
+
+  test "an audio goes on as an audio block under its name, a video as a video block, and a Word file as a document" do
+    video = Rack::Test::UploadedFile.new(StringIO.new("x"), "video/mp4", original_filename: "galpon.mp4")
+    @conversation.ask("Y estos", files: [ fixture_file_upload("nota_de_voz.opus", "audio/ogg"), video, fixture_file_upload("nota.docx", Topic::Animation::Files::WORD) ])
+
+    @tool.call("name" => "nota_de_voz.opus")
+    @tool.call("name" => "galpon.mp4")
+    @tool.call("name" => "nota.docx")
+
+    audio, clip, document = @draft.blocks.order(:position).to_a
+    assert_instance_of Block::Audio, audio
+    assert_equal [ [ "nota_de_voz.opus", "nota_de_voz.opus" ] ], audio.files_with_labels.map { |blob, label| [ blob.filename.to_s, label ] }
+    assert_instance_of Block::Video, clip
+    assert_equal [ "galpon.mp4" ], clip.files_with_labels.map { |blob, _| blob.filename.to_s }
+    assert_instance_of Block::Document, document
+    assert_equal [ [ "nota.docx", "nota" ] ], document.files_with_labels.map { |blob, label| [ blob.filename.to_s, label ] }
+  end
 end

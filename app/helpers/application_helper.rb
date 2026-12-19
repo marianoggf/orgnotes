@@ -113,7 +113,7 @@ module ApplicationHelper
     Sky.new(time).time_of_day
   end
 
-  # Whether the landscape is the Christmas one (decision 134).
+  # Whether the landscape is the Christmas one (decision 135).
   def christmas?(time = sky_time)
     Sky.new(time).christmas?
   end

@@ -308,15 +308,48 @@ class Assistant::ConversationTest < ActiveSupport::TestCase
     assert content.last[:text].end_with?("Sumá las tareas")
   end
 
-  test "files with no words say so, and one that can't be read stays out and Claude is told" do
+  test "files with no words say so, and of one Claude can't be given it's told what it says" do
     notes = Rack::Test::UploadedFile.new(StringIO.new("hola"), "text/plain", original_filename: "notas.txt")
-    message = @form.ask("", files: [ fixture_file_upload("photo.jpg", "image/jpeg"), notes ])
+    sheet = Rack::Test::UploadedFile.new(StringIO.new("x"), "application/vnd.ms-excel", original_filename: "gastos.xls")
+    message = @form.ask("", files: [ fixture_file_upload("photo.jpg", "image/jpeg"), notes, fixture_file_upload("nota.docx", Topic::Animation::Files::WORD), sheet ])
 
-    assert_equal "📎 photo.jpg 📎 notas.txt", message.text
-    assert_equal [ "photo.jpg" ], message.files.map { |file| file.filename.to_s }
-    texts = message.content.filter_map { |block| block["text"] }
-    assert_includes texts, "\"notas.txt\" was attached, but it isn't a picture or a PDF, or it's too big to read."
-    assert texts.last.end_with?("(files attached, no instruction)")
+    assert_equal "📎 photo.jpg 📎 notas.txt 📎 nota.docx 📎 gastos.xls", message.text
+    assert_equal %w[ photo.jpg notas.txt nota.docx gastos.xls ], message.files.map { |file| file.filename.to_s }
+    content = message.to_api[:content]
+    assert_equal %w[ text image text text text text ], content.pluck(:type)
+    assert_equal "Attached file \"notas.txt\": a file you can't open. What it says:\nhola", content.third[:text]
+    assert content.fourth[:text].start_with?("Attached file \"nota.docx\": a file you can't open. What it says:\n")
+    assert_equal "Attached file \"gastos.xls\": a file you can't read (it isn't a picture or a PDF, or it's too big): you have only its name.", content.fifth[:text]
+    assert content.last[:text].end_with?("(files attached, no instruction)")
+  end
+
+  test "an audio goes as what it says, transcribed as the message is sent and kept with the file" do
+    message = @form.ask("Sumá este audio", files: [ fixture_file_upload("nota_de_voz.opus", "audio/ogg") ])
+    assert_nil Transcript.read(message.files.blobs.sole), "nothing is transcribed until the message goes to Claude"
+
+    with_transcribing("El techista pasa el lunes.") do |heard|
+      2.times do
+        told = message.to_api[:content].first[:text]
+        assert told.start_with?("Attached file \"nota_de_voz.opus\": an audio you can't play. What it says, transcribed")
+        assert told.end_with?("\nEl techista pasa el lunes.")
+      end
+      assert_equal 1, heard.size
+    end
+    assert_equal "El techista pasa el lunes.", Transcript.read(message.files.blobs.sole.reload)
+  end
+
+  test "an audio the user said not to transcribe, or that couldn't be, goes with only its name" do
+    quiet = @form.ask("Sumá este audio", files: [ fixture_file_upload("nota_de_voz.opus", "audio/ogg") ], transcribe: false)
+    with_transcribing("no") do |heard|
+      assert_equal "Attached file \"nota_de_voz.opus\": an audio you can't play, and there's no transcript of it: you have only its name.", quiet.to_api[:content].first[:text]
+      assert_empty heard
+    end
+
+    failed = @form.ask("Y este", files: [ fixture_file_upload("nota_de_voz.opus", "audio/ogg") ])
+    with_transcribing(Transcript::Error.new("ElevenLabs answered 401")) do |heard|
+      2.times { assert failed.to_api[:content].first[:text].end_with?("you have only its name.") }
+      assert_equal 1, heard.size, "it isn't tried again for the same message"
+    end
   end
 
   test "a new message instead of the file says none came" do

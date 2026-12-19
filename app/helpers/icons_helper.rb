@@ -2,6 +2,7 @@
 module IconsHelper
   ICONS = {
     text: '<path d="M5 7h14M5 12h14M5 17h9"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
     list: '<circle cx="5.5" cy="7" r="1"/><circle cx="5.5" cy="12" r="1"/><circle cx="5.5" cy="17" r="1"/><path d="M10 7h9M10 12h9M10 17h9"/>',
     todo: '<rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
     people: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c.8-3 3-4.6 5.5-4.6s4.7 1.6 5.5 4.6"/><circle cx="16.8" cy="9.5" r="2.4"/><path d="M16 14.7c2.3.1 3.8 1.6 4.4 4.3"/>',

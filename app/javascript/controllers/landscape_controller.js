@@ -4,7 +4,7 @@ import { Controller } from "@hotwired/stimulus"
 // from the pointer, sends a shooting star across the night sky now and then, and keeps every animation in the
 // landscape going from one page to the next. For one hunter, a secret (decision 69): near the condor the pointer turns
 // into a sight, and a click on it brings the condor down. At Christmas it also sends Santa's sleigh across the sky
-// (decision 134).
+// (decision 135).
 //
 // The landscape is permanent, so Turbo carries the same element over, but the browser starts its animations again
 // when it's moved. Its clock lives on the element, and on each connect every animation is put back where it was.
@@ -322,7 +322,7 @@ export default class extends Controller {
     this.skyTarget.append(star)
   }
 
-  // ---------- Santa's sleigh at Christmas (decision 134): it crosses the sky from left to right, climbing, a few
+  // ---------- Santa's sleigh at Christmas (decision 135): it crosses the sky from left to right, climbing, a few
   // seconds after the page loads and then every 2 to 5 minutes. As the condor's flight, it goes on from one page to
   // the next.
 
