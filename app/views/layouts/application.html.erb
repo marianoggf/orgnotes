@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" data-controller="slide install" data-action="turbo:before-render@document->slide#prepare turbo:load@document->slide#finish beforeinstallprompt@window->install#keep appinstalled@window->install#forget">
+<html lang="es" data-controller="slide install" data-action="turbo:visit@document->slide#visit turbo:before-render@document->slide#prepare turbo:load@document->slide#finish beforeinstallprompt@window->install#keep appinstalled@window->install#forget">
   <head>
     <title><%= content_for?(:title) ? "#{yield(:title)} · #{t("app.name")}" : t("app.name") %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">

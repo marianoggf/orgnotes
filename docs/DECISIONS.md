@@ -733,6 +733,10 @@ Replaced by decision 35: there is no "off" any more.
   new card's form 2, the form editing a card 3). Comparing the page you leave with the one you reach gives the way,
   so the browser's back and forward slide right too, and a new section only has to say its depth. A page that says nothing (settings, sign-in) changes as before, and so does
   coming back to the same page, like saving a company's details.
+- **One slide a visit.** Opening a card goes through its draft: `topics#show` redirects to the draft's form, and
+  Turbo follows a redirect with a second visit that draws the page again, in a view transition of its own. That
+  second visit, to the same depth, slid the card in again; now it doesn't slide. A cached copy and then the fresh
+  page, in one visit, still share the one slide.
 - **No widget on the card form**: "El widget no debería aparecen en la página de edición de una card". The
   field under the card (decision 26) is how you ask for changes there. The widget's conversation on a draft went
   with it, and so did the flag that told it from the field's: a draft has one conversation per user, the field's.
