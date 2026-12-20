@@ -46,4 +46,30 @@ class SkyTest < ActiveSupport::TestCase
     assert_equal now.to_date, Sky.at("night", now).to_date
     assert_nil Sky.at("noon", now)
   end
+
+  test "Christmas lasts from December 8 to January 6" do
+    { "2026-12-07 23:59" => false, "2026-12-08 00:00" => true, "2026-12-25 12:00" => true, "2026-12-31 23:59" => true,
+      "2027-01-01 00:00" => true, "2027-01-06 23:59" => true, "2027-01-07 00:00" => false, "2026-06-21 12:00" => false
+    }.each do |time, christmas|
+      assert_equal christmas, Sky.new(Time.zone.parse(time)).christmas?, time
+    end
+  end
+
+  test "at Christmas the sky is the night's at any hour, and the greeting is the season's" do
+    %w[ 06:00 11:00 15:00 20:40 23:00 ].each do |hour|
+      sky = Sky.new(Time.zone.parse("2026-12-19 #{hour}"))
+
+      assert_equal %w[ night night christmas ], [ sky.part, sky.time_of_day, sky.greeting ], hour
+    end
+
+    assert_equal %w[ day evening night ], %w[ 11:00 15:00 23:00 ].map { |hour| Sky.new(Time.zone.parse("2026-11-27 #{hour}")).greeting }
+  end
+
+  test "the development panel's Christmas is this year's Christmas Eve, from any day" do
+    now = Time.zone.parse("2026-06-21 15:00")
+
+    assert_equal Time.zone.parse("2026-12-24 22:00"), Sky.at("christmas", now)
+    assert Sky.new(Sky.at("christmas", now)).christmas?
+    assert_equal [ *Sky::PARTS, "christmas" ], Sky::PICKS
+  end
 end

@@ -3,7 +3,9 @@
     (decision 56) the sun is a character, at any hour: it starts as the usual sun, seen from behind, turns round, rises
     and grows. The mask keeps it behind the mountains (and under the ground, unless it's down by your menu), until it
     sets off for your menu: from then until it's home again it passes in front of them (decision 102). The clip keeps
-    its face on it while it turns. The usual sun or moon comes back when it's over. %>
+    its face on it while it turns. The usual sun or moon comes back when it's over. At Christmas, which is always
+    night, every peak has snow (decision 135). %>
+<% christmas = part == "night" && christmas? %>
 <% far = "M380 160 L520 52 L575 92 L640 30 L720 96 L780 62 L900 140 L900 160Z" %>
 <% near = "M300 160 L450 90 L520 120 L610 70 L700 128 L790 100 L900 160Z" %>
 <svg class="cordillera" viewBox="0 0 900 160" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
@@ -20,7 +22,13 @@
   <% end %>
   <path class="cordillera-far" d="<%= far %>"/>
   <path class="cordillera-snow" d="M622 44 L640 30 L660 46 L648 44 L640 52 L632 44Z"/>
+  <% if christmas %>
+    <path class="cordillera-snow" d="M501 67 L520 52 L540 67 L529 62.5 L521 71.5 L512.4 63.3Z M754 77 L780 62 L803 77 L790.4 72.5 L781.2 81.5 L769.6 73.3Z"/>
+  <% end %>
   <path class="cordillera-near" d="<%= near %>"/>
+  <% if christmas %>
+    <path class="cordillera-snow" d="M425 102 L450 90 L478 102 L462.6 98.4 L451.4 105.6 L440 99Z M589 82 L610 70 L628 82 L618.1 78.4 L610.9 85.6 L601.6 79Z M752 112 L790 100 L812 112 L799.9 108.4 L791.1 115.6 L774.8 109Z"/>
+  <% end %>
   <% if local_assigns[:welcome] %>
     <defs>
       <mask id="welcome-sky" maskUnits="userSpaceOnUse" x="-3000" y="-3000" width="7000" height="7000">

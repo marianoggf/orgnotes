@@ -6,6 +6,14 @@ class ApplicationHelperTest < ActionView::TestCase
     assert_equal "night", part_of_day(Time.zone.parse("2026-11-30 23:00"))
   end
 
+  test "the greeting is the part of the day's, and at Christmas the season's, under the night's sky" do
+    assert_equal "¡Buenas tardes!", greeting(Time.zone.parse("2026-11-30 20:01"))
+    assert_not christmas?(Time.zone.parse("2026-11-30 20:01"))
+
+    noon = Time.zone.parse("2026-12-25 12:00")
+    assert_equal [ "¡Felices fiestas!", "night", true ], [ greeting(noon), part_of_day(noon), christmas?(noon) ]
+  end
+
   test "an image is shown through its lighter copy, at an address that doesn't change" do
     logo = organizations(:aldea).logo
     logo.attach(io: file_fixture("photo.jpg").open, filename: "photo.jpg")

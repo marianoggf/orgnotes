@@ -19,6 +19,10 @@ export default class extends Controller {
     this.landscapeOutlet.shoot(true)
   }
 
+  sleigh() {
+    this.landscapeOutlet.sendSleigh()
+  }
+
   glider() {
     this.gliderOutlet.send()
   }

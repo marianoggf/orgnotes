@@ -3,13 +3,15 @@ import { Controller } from "@hotwired/stimulus"
 // The landscape behind every page (decision 66): sends the condor up now and then, has it beat its wings and fly away
 // from the pointer, sends a shooting star across the night sky now and then, and keeps every animation in the
 // landscape going from one page to the next. For one hunter, a secret (decision 69): near the condor the pointer turns
-// into a sight, and a click on it brings the condor down.
+// into a sight, and a click on it brings the condor down. At Christmas it also sends Santa's sleigh across the sky
+// (decision 135).
 //
 // The landscape is permanent, so Turbo carries the same element over, but the browser starts its animations again
 // when it's moved. Its clock lives on the element, and on each connect every animation is put back where it was.
 const MIN_WAIT = 3 * 60_000, MAX_WAIT = 7 * 60_000
 const REACH = 120, BACK = 18, STILL_BEATING = 900
 const STAR_MIN = 8_000, STAR_MAX = 25_000
+const SLEIGH_FIRST = 6_000, SLEIGH_MIN = 2 * 60_000, SLEIGH_MAX = 5 * 60_000
 // How the condor flees: calmly from everyone, fast and far from the hunter, who sees the sight within AIM px of it.
 const CALM = { flee: 70, far: 150, ease: 2.5 }, HUNTED = { flee: 230, far: 320, ease: 7 }
 const AIM = 200, GRAVITY = 1100, SPIN = 540, FEATHERS = 14
@@ -18,11 +20,12 @@ const CONTROLS = "a, button, input, textarea, select, label, summary, [contented
 const COVERS = ".panel, .me-menu"
 
 export default class extends Controller {
-  static targets = [ "dodge", "bird", "sky" ]
+  static targets = [ "dodge", "bird", "sky", "sleigh" ]
   static values = { first: Number }
 
   connect() {
-    this.clock = this.element.landscapeClock ||= { epoch: Date.now(), due: null, flight: null, downed: false }
+    this.clock = this.element.landscapeClock ||=
+      { epoch: Date.now(), due: null, flight: null, downed: false, sleigh: null, sleighDue: null }
     this.sync()
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return
 
@@ -38,11 +41,13 @@ export default class extends Controller {
     else if (this.clock.flight) this.waitToLand()
     else this.schedule(this.clock.due ? this.clock.due - Date.now() : this.firstValue * 1000 || null)
     this.nextStar()
+    if (this.hasSleighTarget) this.resumeSleigh()
   }
 
   disconnect() {
     clearTimeout(this.timer)
     clearTimeout(this.starTimer)
+    clearTimeout(this.sleighTimer)
     cancelAnimationFrame(this.frame)
     this.frame = null
     document.removeEventListener("pointermove", this.watch)
@@ -56,8 +61,9 @@ export default class extends Controller {
       if (!animation.animationName || animation.animationName === "landscape-shooting") return
 
       const flying = animation.animationName.startsWith("condor-")
-      if (flying && !this.clock.flight) return
-      animation.currentTime = now - (flying ? this.clock.flight : this.clock.epoch)
+      const sleighing = animation.animationName.startsWith("sleigh-")
+      if ((flying && !this.clock.flight) || (sleighing && !this.clock.sleigh)) return
+      animation.currentTime = now - (flying ? this.clock.flight : sleighing ? this.clock.sleigh : this.clock.epoch)
     })
   }
 
@@ -314,5 +320,50 @@ export default class extends Controller {
     star.style.setProperty("--angle", `${18 + Math.random() * 20}deg`)
     star.addEventListener("animationend", () => star.remove())
     this.skyTarget.append(star)
+  }
+
+  // ---------- Santa's sleigh at Christmas (decision 135): it crosses the sky from left to right, climbing, a few
+  // seconds after the page loads and then every 2 to 5 minutes. As the condor's flight, it goes on from one page to
+  // the next.
+
+  resumeSleigh() {
+    if (this.clock.sleigh) this.waitForSleigh()
+    else this.scheduleSleigh(this.clock.sleighDue ? this.clock.sleighDue - Date.now() : SLEIGH_FIRST)
+  }
+
+  scheduleSleigh(wait) {
+    wait ??= SLEIGH_MIN + Math.random() * (SLEIGH_MAX - SLEIGH_MIN)
+    this.clock.sleighDue = Date.now() + wait
+    clearTimeout(this.sleighTimer)
+    this.sleighTimer = setTimeout(() => this.rideSleigh(), Math.max(0, wait))
+  }
+
+  // The development panel sends it at once (decision 101), unless it's already up.
+  sendSleigh() {
+    if (!this.hasSleighTarget || this.clock.sleigh || matchMedia("(prefers-reduced-motion: reduce)").matches) return
+
+    clearTimeout(this.sleighTimer)
+    this.rideSleigh()
+  }
+
+  rideSleigh() {
+    this.clock.sleighDue = null
+    this.clock.sleigh = Date.now()
+    this.waitForSleigh()
+  }
+
+  waitForSleigh() {
+    this.element.classList.add("is-sleighing")
+    this.sync()
+    const crossing = this.flight("sleigh-cross", this.sleighTarget)
+    if (!crossing) return this.endSleigh()
+
+    crossing.finished.then(() => { if (crossing.playState === "finished") this.endSleigh() }, () => {})
+  }
+
+  endSleigh() {
+    this.clock.sleigh = null
+    this.element.classList.remove("is-sleighing")
+    this.scheduleSleigh()
   }
 }

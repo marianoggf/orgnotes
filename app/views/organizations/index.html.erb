@@ -7,7 +7,7 @@
   <%= render "shared/me", faq: "bienvenida" %>
   <div class="scene">
     <%= render "organizations/cordillera", part: part, welcome: welcome, curse: curse %>
-    <p class="greeting"><%= t(".greeting.#{part}") %></p>
+    <p class="greeting"><%= greeting %></p>
   </div>
   <%= render "organizations/welcome" if welcome %>
   <%# When the hunter shoots the condor down here, the sun says it instead of the toast (decision 109). %>

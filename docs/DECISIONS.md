@@ -3602,6 +3602,47 @@ MAR-94: a video asked to tell a person's sexual orientation ("Contá que … es 
   things later, a whole exported chat, a button back to WhatsApp, and transcribing the audios uploaded from the
   computer. None was asked for.
 - Tried on Android's emulator with the app installed from Chrome (`docs/qa/share.md`).
+## 135. A Christmas landscape, from December 8 to January 6
+
+> "Creá un theme navideño. Este va a estar desde que lo publiquemos hasta el día de los reyes magos. Ponele mansa
+> onda, nieve, Papá Noél, Renos, luces verdes y rojas, etc. Lo clásico. Esto va a suplantar los themes de los horarios
+> [...] pero usá el de noche cómo base."
+
+Asked for directly, so no options page.
+
+- **It takes the place of the hours.** In the season the sky doesn't follow the sun (66, 68): `Sky#part` and
+  `Sky#time_of_day` are "night" at any hour, so every page has the night's sky, stars and shooting stars, the home
+  page its moon, and all that follows the night (the white question, the light greeting) follows it all day.
+- **Until January 6, the day of the Three Kings, included.** It starts on December 8, the day the tree goes up in
+  Argentina: my call, since "from when we publish it" is a date the code can't know, and it was published after the
+  8th. With no year in the rule it comes back every December; taking it out is deleting `Sky#christmas?`.
+- **The greeting is "¡Felices fiestas!"** all season (`Sky#greeting`), in place of the hour's: "¡Buenas noches!" at
+  noon would be wrong, and one greeting holds from the 8th to Kings' day. My call.
+- **A string of lights along the top of the window**, red and green, hanging in scallops, the reds and the greens
+  glowing in turns.
+- **Snow falls down the whole window**, 56 flakes, each at its own pace and swaying, with a faint blue halo so they
+  show where the sky has faded into the page's pale colour.
+- **Santa's sleigh crosses the sky** from left to right in 14 seconds, climbing and rocking: Santa with his sack of
+  presents, three reindeer galloping in a line, the first with a glowing red nose, gold dust behind. Six seconds
+  after a page loads, so everyone sees it, and then every 2 to 5 minutes (the landscape controller). It flies in the
+  strip over the page's boxes: lower down the list hid it. Like the condor it's under the page, and its flight goes
+  on from one page to the next.
+- **On the Andes at the foot**: snow on the far range's peaks and along the near one's ridge, eight pines dusted with
+  snow, a decorated one near the middle with red and gold lights and a star, and a snowman beside it. The tree and
+  the snowman are near the middle because that is the part of the drawing a phone shows. They were not asked for by
+  name: "etc. Lo clásico".
+- **The home page's mountains have snow on every peak**; its moon is the night's.
+- **Everything else in the landscape stays**: the condor, the hunt (69), the glider and the cars (87).
+- **Only in the season is any of it in the page** (`shared/_christmas_sky`, `shared/_christmas_hills`).
+- **"Reducir movimiento"** leaves the lights lit and the snow still, scattered over the window, and Santa doesn't fly.
+  Found while checking it: with nothing moving, the sky had the day's colour at any hour (66), so the night's white
+  question was lost on it. The sky now keeps the hour's first colour.
+- **The introductory video's home page stays the day's** (71), and so does the phone's status bar colour (133).
+- **The development panel (101) has "Navidad" among the sky's buttons**, which shows this year's Christmas Eve from
+  any day, and then "Mandar a Papá Noel". In the season its hours all show Christmas, since each is a moment of today.
+- **Not in the FAQ**, which says nothing of the sky.
+- Seen in headless Chrome (Selenium, signed in with the development button), at 1440 px and at a phone's width, on
+  the home page, a company's and the frequent questions.
 
 ## Standing rules that came out of all this
 
