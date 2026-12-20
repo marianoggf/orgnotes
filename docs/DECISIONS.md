@@ -625,7 +625,10 @@ How it works:
   clear cross of a search input.
 - **The wave follows the voice**: each of its five bars is one band of the voice's range (the lowest in the middle),
   read from the microphone with the Web Audio API while it listens. Without access to the sound, or with reduced
-  motion, the bars keep moving on their own.
+  motion, the bars keep moving on their own. **On Android too**: it gives the microphone's sound to one listener
+  only, and once the wave opened it, the browser's listening (Google's recognizer) was silenced and nothing was
+  written. Seen in the emulator's audio state (`dumpsys audio`: the recognizer `silenced:true` while the page's
+  microphone is open).
 - **Stopping**: twenty seconds without a word (it was a little over two, too short to think between phrases;
   the browser stops by itself after a few quiet seconds, so it's started again, keeping what was said), a second click or a press outside the field. The words go
   into the input after what was typed, as if typed, with the cursor at the end; the search waits for Enter, like
