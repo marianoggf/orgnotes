@@ -15,6 +15,9 @@ export default class extends Controller {
     this.Recognition = window.SpeechRecognition || window.webkitSpeechRecognition
     if (!this.Recognition) this.buttonTarget.hidden = true
     this.placeholder = this.input.placeholder
+    // The words take the text's place: on the card form the text sits under the files waiting for the assistant,
+    // and the words beside them were pushed to the field's right half.
+    this.input.after(this.wordsTarget.parentElement)
   }
 
   disconnect() {
@@ -140,9 +143,11 @@ export default class extends Controller {
   }
 
   // The wave follows the sound: five bands of the voice's range, the lowest in the middle bar. Without access to
-  // the sound, or with reduced motion, the bars keep their own animation.
+  // the sound, or with reduced motion, the bars keep their own animation. So on Android too: it gives the
+  // microphone's sound to one listener only, and once the wave opened it the browser's listening heard silence.
   async meter(recognition) {
     if (!navigator.mediaDevices?.getUserMedia || matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    if (/Android/i.test(navigator.userAgent)) return
     let stream
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true })
