@@ -3651,6 +3651,20 @@ Asked for directly, so no options page.
 - Seen in headless Chrome (Selenium, signed in with the development button), at 1440 px and at a phone's width, on
   the home page, a company's and the frequent questions.
 
+## 136. The AI's field has a button that sends
+
+> "No se pueden enviar mensajes desde el asistente de la app." / "El asistente no tiene botón de enviar y hoy solo se
+> manda con el teclado."
+
+- **An arrow after the microphone sends what's in the field**, in every place the field is (`shared/_ai_field`): the
+  widget, the card's field, a proposal's, tidying up a company and the search over its cards. It's the form's own
+  submit button, so each place sends it the way Enter already did.
+- **Why**: many phones' keyboards only start a new line on Enter (or send it while composing, which the field skips),
+  so on a phone there was no way to send.
+- **Grey while the field is empty, the AI's gradient once there's text**, like the badge. It goes while the assistant
+  works (the × takes its place where there is one) and while the microphone listens.
+- **Enter still sends.** The FAQ's "Mandala con Enter" stays true; its demos still show the field without the arrow.
+
 ## Standing rules that came out of all this
 
 - What orgnotes shows inside Claude looks and works as the app does, as close as it can, always (decision 124). > "Que

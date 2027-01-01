@@ -575,6 +575,7 @@ es:
     listening: Escuchando
     no_microphone: No tengo permiso para usar el micrófono
     not_heard: No pude escucharte
+    send: Enviar
   assistant:
     name: Asistente
     typing: Escribiendo
