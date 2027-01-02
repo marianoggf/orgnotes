@@ -1135,6 +1135,18 @@ html.dragging-part, html.dragging-part * { cursor: grabbing !important; user-sel
 .ai-field.listening .ai-field-mic .t-ico:first-child { display: none; }
 .ai-field.listening .ai-field-mic .t-ico:last-child { display: block; }
 @keyframes ai-field-pulse { from { box-shadow: 0 0 0 0 rgba(124,116,217,.4); } to { box-shadow: 0 0 0 10px transparent; } }
+/* The send button after the microphone (decision 136): a keyboard's Enter sends, but many phones' keyboards only
+   start a new line, so the arrow sends too. Grey while the field is empty, the AI's gradient once there's something
+   to send; it goes while the assistant works and while the microphone listens. */
+.ai-field-send {
+  all: unset; box-sizing: border-box; flex: none; cursor: pointer; display: grid; place-items: center;
+  width: 36px; height: 36px; border-radius: 999px; background: var(--ai-mix); color: #fff; transition: background .15s, color .15s;
+}
+.ai-field-send:focus-visible { outline: 3px solid #e6e1fb; outline-offset: 1px; }
+.ai-field-send .t-ico { width: 18px; height: 18px; stroke-width: 2.2; }
+.ai-field:has(textarea:placeholder-shown) .ai-field-send { background: none; color: var(--faint); }
+.ai-field:has(textarea:placeholder-shown) .ai-field-send:hover { background: var(--hover); color: var(--ai-violet); }
+.ai-field.working .ai-field-send, .ai-field.listening .ai-field-send { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .ai-field-mini-wave i { animation: none; transform: scaleY(.6); }
   .ai-field-words i.new { animation: none; }

@@ -232,6 +232,7 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".entry-peek", "Engorde de ganado en un campo de Mendoza."
     assert_select ".entries form.search-form[action='#{organization_searches_path(organizations(:aldea))}'] .ai-field .ai-field-badge + textarea[rows='1'][name=query][placeholder='¿Qué tarjeta estás buscando?'][data-search-target=input]"
     assert_select ".entries .ai-field[data-controller=microphone] button.ai-field-mic[aria-pressed=false][aria-label=Hablar]"
+    assert_select ".entries form.search-form .ai-field button.ai-field-mic + button.ai-field-send[type=submit][aria-label=Enviar]"
     assert_select ".entries .ai-field[data-microphone-no-microphone-value='No tengo permiso para usar el micrófono'] .ai-field-words[data-microphone-target=words]"
     assert_select "#details-modal input[name='organization[name]'][value='Aldea S.A.']"
   end

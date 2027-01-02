@@ -1,5 +1,6 @@
 <%# The AI's text field: the gradient sparkle badge (a spinner while the AI works) and a faint blue-to-lilac tint
-    fading out from it (decision 23), and a microphone at its end that writes what's said into it (decision 28). What goes
+    fading out from it (decision 23), a microphone at its end that writes what's said into it (decision 28), and after
+    it a button that sends what's in it, for the phones whose keyboard has no Enter that sends (decision 136). What goes
     in it (the input) comes from the caller, so a change to its look shows everywhere it's used: the search on an
     organization's page and the instructions under the card form's card. %>
 <div class="ai-field" data-controller="microphone"
@@ -14,4 +15,5 @@
   <span class="ai-field-mini-wave" aria-hidden="true" data-microphone-target="wave"><i></i><i></i><i></i><i></i><i></i></span>
   <button type="button" class="ai-field-mic" aria-pressed="false" aria-label="<%= t("ai_field.speak") %>" title="<%= t("ai_field.speak") %>"
     data-microphone-target="button" data-action="microphone#toggle"><%= icon(:mic) %><%= icon(:stop) %></button>
+  <button type="submit" class="ai-field-send" aria-label="<%= t("ai_field.send") %>" title="<%= t("ai_field.send") %>"><%= icon(:send) %></button>
 </div>

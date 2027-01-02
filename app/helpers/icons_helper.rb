@@ -56,6 +56,7 @@ module IconsHelper
     phone: '<rect x="7" y="3.5" width="10" height="17" rx="2.5"/><path d="M11 17.5h2"/>',
     attach: '<path d="M20 11.5l-7.8 7.8a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.4 8.4a1.7 1.7 0 0 1-2.4-2.4l7.7-7.7"/>',
     upload: '<path d="M12 16V5M7.5 9.5 12 5l4.5 4.5M5 19h14"/>',
+    send: '<path d="M12 19V5.5M6.5 11 12 5.5l5.5 5.5"/>',
     # Claude's sidebar, in the question about Claude's videos (decision 83).
     projects: '<path d="M8 4h8M6.5 7h11"/><path d="M5 10h14v8.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 18.5Z"/>',
     library: '<rect x="3.5" y="5" width="4" height="14.5" rx="1"/><rect x="8.5" y="5" width="4" height="14.5" rx="1"/><path d="m14 5.6 3-.9 3.4 13.8-3 .9Z"/>',
